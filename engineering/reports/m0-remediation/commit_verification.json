@@ -1,0 +1,60 @@
+{
+  "tested_commit": "e56f8e22b4c8d6188a1d146a3ddc0ddd5af71ac8",
+  "commands": [
+    {
+      "command": [
+        "/private/tmp/uim-maef-check/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/m0",
+        "-v"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_bad_status_and_commit (test_remediation.GateChecks.test_bad_status_and_commit) ... ok\ntest_complete_synthetic_evidence_is_not_accepted (test_remediation.GateChecks.test_complete_synthetic_evidence_is_not_accepted) ... ok\ntest_missing_each_mandatory_gate (test_remediation.GateChecks.test_missing_each_mandatory_gate) ... ok\ntest_real_repo_evidence_remains_blocked (test_remediation.GateChecks.test_real_repo_evidence_remains_blocked) ... ok\ntest_same_author_or_no_artifact (test_remediation.GateChecks.test_same_author_or_no_artifact) ... ok\ntest_tamper_and_path_escape (test_remediation.GateChecks.test_tamper_and_path_escape) ... ok\ntest_existing_24_ids_and_effective_permissions_preserved (test_remediation.TaskDefinitions.test_existing_24_ids_and_effective_permissions_preserved) ... ok\ntest_boundaries_and_format (test_remediation.TimeBounds.test_boundaries_and_format) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.170s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/private/tmp/uim-maef-check/bin/python",
+        "tools/m0/gates.py"
+      ],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"candidate_commit\",\n    \"gates:sources\",\n    \"gates:baseline\",\n    \"gates:contract_review\",\n    \"gates:task_definitions\",\n    \"gates:executable_acceptance\",\n    \"gates:maef\",\n    \"gates:runner\",\n    \"gates:framework_e2e\",\n    \"gates:independent_review\",\n    \"gates:close_M0-A01\",\n    \"gates:close_M0-A02\",\n    \"gates:close_M0-A03\",\n    \"gates:close_M0-A04\",\n    \"gates:close_M0-A05\",\n    \"gates:close_M0-A06\",\n    \"gates:close_M0-A07\",\n    \"gates:close_M0-A08\",\n    \"gates:close_M0-A09\",\n    \"gates:close_M0-A10\",\n    \"release_gates:G0\",\n    \"release_gates:G1\",\n    \"release_gates:G2\",\n    \"release_gates:G3\",\n    \"release_gates:G4\",\n    \"release_gates:G5\",\n    \"release_gates:G6\",\n    \"release_gates:G7\",\n    \"release_gates:G8\",\n    \"release_gates:G9\",\n    \"release_gates:G10\",\n    \"release_gates:G11\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/uim-maef-check/bin/python",
+        "tools/m0/check_task.py",
+        "UIM-ENG-CT-002"
+      ],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"candidate_commit\",\n    \"gates:M0-EVIDENCE-CT-002\",\n    \"gates:sources\",\n    \"gates:baseline\",\n    \"required_artifact_coverage\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/uim-maef-check/bin/python",
+        "tools/bootstrap/validate.py"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+      "stderr": ""
+    }
+  ],
+  "source_hashes": {
+    "tools/m0/gates.py": "a7874c091250972e9cd18fa26b6afa3eb52ec536a779b239b8c001f4787b7d87",
+    "tools/m0/check_task.py": "b78bab59936b08c20cad1b2a84bf4b9c2dac4ebe80f2e89aa58d729cd86be27c",
+    "tests/m0/test_remediation.py": "9e4ab91c35e9d9d38bb7669e98b25665af76df77913db55e9aca157f79d574fc",
+    "engineering/candidates/time.uint64.schema.json": "5669f62dbfb26061addc1717a8215603be80c112cc4249adb12c47526b8c3e64",
+    "engineering/remediation/gate_policy.yaml": "d332817b8f317a764aeeb51deae419c8c627e1cc92a70774d916837a840bdc2a",
+    "engineering/remediation/m0_task_acceptance.yaml": "79a9a61bc48a02303ce770fb875d1968b1274692d74b0eda4998eb16f77638d6"
+  },
+  "formal_acceptance": false
+}
