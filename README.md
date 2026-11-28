@@ -32,3 +32,7 @@ python tools/bootstrap/validate.py --strict
 - `test_vectors/`、`scenarios/`：参考测试输入与候选场景。
 - `.agents/skills/`、`.codex/`、`engineering/agent_profiles/`：候选角色与规则。
 - `VALIDATION_REPORT.md`：实际验证报告；`FILE_MANIFEST.sha256`：交付时文件摘要（不含自身）。
+
+
+## Context Transfer V0.1.0
+先阅读 CONTEXT.md、HANDOVER.md、START_CONTEXT_TRANSFER.md。原文状态见 engineering/context_sources.yaml；仍以 source_manifest.yaml 为冻结门禁。迁移整理稿不能替代规范。

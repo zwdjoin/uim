@@ -8,3 +8,7 @@
 - SHOULD：优先复用，纵向闭环，小范围修复，确定性工具优先，按任务读取上下文。偏离建议记录理由。
 - HUMAN：范围、冻结契约、重大架构、安全/验收降低、依赖许可风险、真实执行器、权限预算、框架不兼容升级、发布需维护者批准。
 执行：确认需求与契约 → 实现 → 真实测试 → 修复 → 独立评审 → 集成 → 证据验收。局部阻塞继续独立任务；预算耗尽、风险、目标达成时安全停止。会话不是权威。不得假装持续调度已启动。
+
+
+## Context Transfer V0.1.0
+先阅读 CONTEXT.md、HANDOVER.md、START_CONTEXT_TRANSFER.md。原文状态见 engineering/context_sources.yaml；仍以 source_manifest.yaml 为冻结门禁。迁移整理稿不能替代规范。

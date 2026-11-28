@@ -1,0 +1,28 @@
+{
+  "new": [
+    "CONTEXT.md",
+    "CONTEXT_TRANSFER_REPORT.md",
+    "HANDOVER.md",
+    "START_CONTEXT_TRANSFER.md",
+    "engineering/CHANGE_SYNC.md",
+    "engineering/CONTEXT_OPEN_ISSUES.md",
+    "engineering/change_requests/TEMPLATE.yaml",
+    "engineering/context_sources.yaml",
+    "engineering/decisions/context_decisions.yaml",
+    "engineering/traceability/source_traceability.csv",
+    "specifications/history/INDEX.md",
+    "specifications/history/excerpts/UIM-ARCH-002.md",
+    "specifications/history/excerpts/UIM-DEV-001.md",
+    "specifications/history/excerpts/UIM-PLAN-001.md",
+    "specifications/history/excerpts/UIM-TEST-001.md",
+    "tools/bootstrap/stage_original.py",
+    "tools/bootstrap/validate_context.py"
+  ],
+  "changed": [
+    "AGENTS.md",
+    "FILE_MANIFEST.sha256",
+    "README.md",
+    "START_CODEX.md"
+  ],
+  "unchanged": 277
+}

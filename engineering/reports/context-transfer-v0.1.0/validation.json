@@ -1,0 +1,77 @@
+[
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "tools/bootstrap/validate.py"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "tools/bootstrap/validate.py",
+      "--strict"
+    ],
+    "expected_exit": 2,
+    "exit_code": 2,
+    "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "tools/bootstrap/validate_context.py"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "PASS context source index: 15 records, 8 excerpt assets; 80 candidate trace rows\nBLOCKED: originals not complete; no source approval or product acceptance\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "tools/bootstrap/check_vectors.py"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "PASS 2 reference vector calculations (not product tests)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "cmake",
+      "--preset",
+      "bootstrap"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "-- The C compiler identification is AppleClang 21.0.0.21000101\n-- The CXX compiler identification is AppleClang 21.0.0.21000101\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - done\n-- Check for working C compiler: /usr/bin/cc - skipped\n-- Detecting C compile features\n-- Detecting C compile features - done\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: /usr/bin/c++ - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Configuring done (1.6s)\n-- Generating done (0.0s)\n-- Build files have been written to: /private/tmp/uim-context-integration/build/bootstrap\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "cmake",
+      "--build",
+      "--preset",
+      "bootstrap"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "[ 25%] Building C object CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o\n[ 50%] Linking C executable bootstrap_header_c\n[ 50%] Built target bootstrap_header_c\n[ 75%] Building CXX object CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o\n[100%] Linking CXX executable bootstrap_header_cpp\n[100%] Built target bootstrap_header_cpp\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "ctest",
+      "--preset",
+      "bootstrap"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "Test project /private/tmp/uim-context-integration/build/bootstrap\n    Start 1: bootstrap_header_c\n1/2 Test #1: bootstrap_header_c ...............   Passed    0.45 sec\n    Start 2: bootstrap_header_cpp\n2/2 Test #2: bootstrap_header_cpp .............   Passed    0.41 sec\n\n100% tests passed out of 2\n\nTotal Test time (real) =   0.87 sec\n",
+    "stderr": ""
+  }
+]

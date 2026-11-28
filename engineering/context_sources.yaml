@@ -1,0 +1,137 @@
+schema_version: 1.0.0
+records:
+- id: UIM-SPEC-001
+  expected_path: specifications/domain/UIM-SPEC-001.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-002
+  expected_path: specifications/domain/UIM-SPEC-002.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-003
+  expected_path: specifications/domain/UIM-SPEC-003.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-004
+  expected_path: specifications/domain/UIM-SPEC-004.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-005
+  expected_path: specifications/domain/UIM-SPEC-005.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-006
+  expected_path: specifications/domain/UIM-SPEC-006.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-007
+  expected_path: specifications/domain/UIM-SPEC-007.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-008
+  expected_path: specifications/domain/UIM-SPEC-008.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-SPEC-009
+  expected_path: specifications/domain/UIM-SPEC-009.md
+  version: null
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-ARCH-001
+  expected_path: specifications/architecture/UIM-ARCH-001.md
+  version: 0.2.0
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-CONTRACT-001
+  expected_path: specifications/contracts/UIM-CONTRACT-001.md
+  version: 0.1.0
+  status: MISSING_FULL_ORIGINAL
+  complete: false
+  approved: false
+  assets: []
+- id: UIM-ARCH-002
+  expected_path: specifications/architecture/UIM-ARCH-002.md
+  version: 0.1.0
+  status: PARTIAL_EXCERPTS
+  complete: false
+  approved: false
+  assets:
+  - path: specifications/history/excerpts/UIM-ARCH-002.md
+    sha256: f77ced50082a2d5273ffb1a95ed0a5541b60d1a7aca566923609c8978fb52403
+    kind: verbatim_excerpt
+  - path: specifications/excerpts/UIM-ARCH-002.excerpt.md
+    sha256: 453ca725404ca15aa6db9311d184a8911e2ee8b251eec062ec976d3c15038232
+    kind: inherited_excerpt
+- id: UIM-TEST-001
+  expected_path: specifications/testing/UIM-TEST-001.md
+  version: 0.1.0
+  status: PARTIAL_EXCERPTS
+  complete: false
+  approved: false
+  assets:
+  - path: specifications/history/excerpts/UIM-TEST-001.md
+    sha256: b74744b67db46dece7e04f2ce90fcad8d62e58fd776e71c54801a17123b098f8
+    kind: verbatim_excerpt
+  - path: specifications/excerpts/UIM-TEST-001.excerpt.md
+    sha256: 155b24cbfd5fe270e31c45108656b89d7f060e21752ea0a8cbdc3b53cac442c6
+    kind: inherited_excerpt
+- id: UIM-PLAN-001
+  expected_path: specifications/planning/UIM-PLAN-001.md
+  version: 0.1.0
+  status: PARTIAL_EXCERPTS
+  complete: false
+  approved: false
+  assets:
+  - path: specifications/history/excerpts/UIM-PLAN-001.md
+    sha256: 6590723dd1c38335a55d6a1b01186caef220b345ef9a9828246535d364acddc8
+    kind: verbatim_excerpt
+  - path: specifications/excerpts/UIM-PLAN-001.excerpt.md
+    sha256: e0d0492ab62448734c02a3fd29fdd3da8d8fdd1f3ceabc29329a844da042f5f1
+    kind: inherited_excerpt
+- id: UIM-DEV-001
+  expected_path: specifications/development/UIM-DEV-001.md
+  version: 0.1.0
+  status: PARTIAL_EXCERPTS
+  complete: false
+  approved: false
+  assets:
+  - path: specifications/history/excerpts/UIM-DEV-001.md
+    sha256: 8bd9eabdcb8e6dafb815f56e77ba05b972746c28688c77ea581b90ed4dbf6670
+    kind: verbatim_excerpt
+  - path: specifications/excerpts/UIM-DEV-001.excerpt.md
+    sha256: 186dd84eb024a12f514479b019a6d0e6b7eb0e4607d2086c5be119b78c9bd192
+    kind: inherited_excerpt
+search_scope:
+- current visible conversation
+- prior conversation retrieval
+- project and library search
+- existing Bootstrap ZIP
+limitation: 未取得可核验完整原文；无新增全文。

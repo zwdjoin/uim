@@ -1,0 +1,18 @@
+id: null
+state: PROPOSED
+base_commit: null
+source_document: null
+source_revision: null
+source_clause: null
+old_text: null
+proposed_text: null
+reason: null
+impact:
+  requirements: []
+  contracts: []
+  tasks: []
+  tests: []
+migration: null
+rollback: null
+approval: null
+evidence: []
