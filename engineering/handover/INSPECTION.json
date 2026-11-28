@@ -1,0 +1,90 @@
+{
+  "base_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "refs": {
+    "refs/heads/audit/m0-engineering": [
+      "specifications/domain/UIM-SPEC-001.md",
+      "specifications/domain/UIM-SPEC-002.md"
+    ],
+    "refs/heads/integrate/context-transfer-v0.1.0": [
+      "specifications/domain/UIM-SPEC-001.md",
+      "specifications/domain/UIM-SPEC-002.md"
+    ],
+    "refs/heads/main": [
+      "specifications/domain/UIM-SPEC-001.md",
+      "specifications/domain/UIM-SPEC-002.md"
+    ],
+    "refs/heads/remediation/m0": [
+      "specifications/domain/UIM-SPEC-001.md",
+      "specifications/domain/UIM-SPEC-002.md"
+    ],
+    "refs/remotes/origin/HEAD": [
+      "specifications/domain/UIM-SPEC-001.md",
+      "specifications/domain/UIM-SPEC-002.md"
+    ],
+    "refs/remotes/origin/main": [
+      "specifications/domain/UIM-SPEC-001.md",
+      "specifications/domain/UIM-SPEC-002.md"
+    ]
+  },
+  "worktrees": [
+    {
+      "path": "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0",
+      "status": "",
+      "candidate_paths": [
+        "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-001.md",
+        "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-002.md"
+      ]
+    },
+    {
+      "path": "/private/tmp/uim-context-integration",
+      "status": "",
+      "candidate_paths": [
+        "/private/tmp/uim-context-integration/specifications/domain/UIM-SPEC-001.md",
+        "/private/tmp/uim-context-integration/specifications/domain/UIM-SPEC-002.md"
+      ]
+    },
+    {
+      "path": "/private/tmp/uim-m0-audit",
+      "status": "",
+      "candidate_paths": [
+        "/private/tmp/uim-m0-audit/specifications/domain/UIM-SPEC-001.md",
+        "/private/tmp/uim-m0-audit/specifications/domain/UIM-SPEC-002.md"
+      ]
+    },
+    {
+      "path": "/private/tmp/uim-m0-remediation",
+      "status": "",
+      "candidate_paths": [
+        "/private/tmp/uim-m0-remediation/specifications/domain/UIM-SPEC-001.md",
+        "/private/tmp/uim-m0-remediation/specifications/domain/UIM-SPEC-002.md"
+      ]
+    }
+  ],
+  "local_search": [
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-001.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-002.md",
+    "/Users/zwd/Downloads/UIM-SPEC-001-recovery-v0.1.0.zip",
+    "/Users/zwd/Downloads/UIM-SPEC-001-recovery-v0.1.0/specifications/recovery/UIM-SPEC-001.RECONSTRUCTED.v0.1.0.md"
+  ],
+  "scope": "all fetched local/remote refs and reachable path history; all registered worktree candidate filenames/status; project and Downloads names depth<=5; no inaccessible ChatGPT full-text archives",
+  "history": "fbad4e5 Initialize UIM Bootstrap V0.1.0\nspecifications/domain/UIM-SPEC-001.md\nspecifications/domain/UIM-SPEC-002.md",
+  "remote": "origin\tgit@github.com:zwdjoin/uim.git (fetch)\norigin\tgit@github.com:zwdjoin/uim.git (push)",
+  "branches": "+ audit/m0-engineering              0fba732 (/private/tmp/uim-m0-audit) Audit M0 engineering bootstrap and record readiness gaps\n+ integrate/context-transfer-v0.1.0 a859152 (/private/tmp/uim-context-integration) Record M0 source and tooling readiness checkpoint\n* main                              9266ea2 [origin/main] Bind M0 remediation test evidence to implementation commit\n+ remediation/m0                    9266ea2 (/private/tmp/uim-m0-remediation) Bind M0 remediation test evidence to implementation commit\n  remotes/origin/HEAD               -> origin/main\n  remotes/origin/main               9266ea2 Bind M0 remediation test evidence to implementation commit",
+  "main_vs_remote": "0\t0",
+  "spec001_import": {
+    "source": "/Users/zwd/Downloads/UIM-SPEC-001-recovery-v0.1.0",
+    "zip_sha256": "77b34aa4c92a2c9d039a57aa6e4dc36fa92ad0b59744a611b6cef27c6ce30b6b",
+    "manifest_files_verified": [
+      "README_RECOVERY.md",
+      "engineering/change_requests/CR-SPEC001-RECOVERY-001.yaml",
+      "engineering/recovery/SPEC001_REVIEW.md",
+      "engineering/recovery/SPEC001_VALIDATION.md",
+      "engineering/recovery/spec001_sources.yaml",
+      "engineering/traceability/spec001_recovery.csv",
+      "specifications/recovery/UIM-SPEC-001.RECONSTRUCTED.v0.1.0.md"
+    ],
+    "candidate_sha256": "63c2b73a50fe3bf275f5bb3aa373c0d7ae0a1f3b6d2817e462148013d71f8296",
+    "before_this_branch": "not committed on any inspected ref; existed only in Downloads",
+    "after_import": "included in this handover branch; RECONSTRUCTED / PENDING / CANDIDATE_NOT_FROZEN"
+  }
+}

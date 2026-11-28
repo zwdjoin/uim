@@ -1,0 +1,39 @@
+status: RECONSTRUCTED
+original_retrieval: NOT_RECOVERED
+audit_report_base_commit: a859152cdea8da2fe733f2f19e9acc60b9620ed8
+remote_commit_verified: false
+local_zip_sha256: f408de36f3d3a52184db0458162b65a3e304681afee6a9d22c3c9a754a4e1142
+audit_report_sha256: df96e6f2177b94beb46ef5ba82710210b83a2aeb9f8eda0465c00a7c78cb38a4
+inputs:
+- path: CONTEXT.md
+  sha256: 807b2a565017641f8a6b272a18d0428e6fb7bf74824a5ffbd9e08afbea8a9093
+- path: specifications/domain/UIM-SPEC-001.md
+  sha256: 704517a84192293c8c22b8e6d3f5784fdabd0b071b28cec95d09aa51fafc3fb8
+- path: engineering/context_sources.yaml
+  sha256: 2766574dd66aef26beffc3d9c601af3270e8a5b021624752f8af2f6de0cffcaa
+- path: engineering/source_manifest.yaml
+  sha256: 20381b9f8004a8fb42c3259e1422c97bfd7be1431a4ce0ee00ce132744033480
+- path: engineering/decisions/context_decisions.yaml
+  sha256: 96209ac798ca2c740b5ad7726f2a219d036c349ad42ffabd5bc68a6af4c519a5
+- path: engineering/CONTEXT_OPEN_ISSUES.md
+  sha256: dc78e81c84b389d52db07190e10de8d29521243cf5dade3b49e62deed4e5f849
+- path: registry/requirements.yaml
+  sha256: ac2e18ecafce55360b3713cabe8ed641647c9a93fd9466242f49113d4a379614
+- path: registry/test_cases.yaml
+  sha256: 7b0ff325711104430f70e609f9eaf45be6f3780f0f6e360bb80be57dcef5a940
+- path: engineering/traceability/source_traceability.csv
+  sha256: a30709701bfcfb0f4a0dbb99e9ec40378aebe5a70b62966a5ec481c5a5d15090
+- path: engineering/baseline.lock.yaml
+  sha256: bf5d26e6c4578d3b25ce20d74f233cd191cf43ce18a14a168393bb9e05327138
+- path: engineering/CHANGE_SYNC.md
+  sha256: 0d263450ddce8604b2ba6bdcdd55e86ac5d16f47f75aba4cfad382298d22b8ea
+- path: scenarios/acceptance/device_00001.yaml
+  sha256: b667c97b8522651d1ee8cdb217f4f5220a2158681138e0b86a8d89ae9b8bc8cb
+- path: scenarios/acceptance/device_00002.yaml
+  sha256: e0a691685e1726e292e0f9919a98c3e7ff6ff466cdca131f9d02aa18fe7fb117
+- path: scenarios/acceptance/device_00010.yaml
+  sha256: 39e9c68d5445a5b7f0e9b297334066586a07c8fde00e1de8854097807c207064
+- path: scenarios/acceptance/device_00100.yaml
+  sha256: 7ef2dd741e23f06e51ffb125273fce5f0957a9fe10f1a08d40e08ea45e89c9cc
+historical_context: prior conversation design summaries, not verbatim originals
+approval: null

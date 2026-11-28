@@ -1,0 +1,44 @@
+{
+  "base_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "checks": [
+    {
+      "command": [
+        "/private/tmp/uim-maef-check/bin/python",
+        "tools/bootstrap/validate.py"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/uim-maef-check/bin/python",
+        "tools/bootstrap/validate_context.py"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "stdout": "PASS context source index: 15 records, 8 excerpt assets; 80 candidate trace rows\nBLOCKED: originals not complete; no source approval or product acceptance\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/uim-maef-check/bin/python",
+        "tools/bootstrap/validate.py",
+        "--strict"
+      ],
+      "exit_code": 2,
+      "expected": 2,
+      "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+      "stderr": ""
+    }
+  ],
+  "yaml_json_parse": "PASS",
+  "delivery_and_recovery_hashes": "PASS",
+  "D1_D9": "PASS",
+  "recovery_CR_references": "PASS",
+  "original_placeholders_and_approval_gates_unchanged": true,
+  "scope": "documents only; no product/MAEF/model runtime tests repeated",
+  "issues": "strict exit2 expected existing M0 block; historical recovery review/validation unverified for current HEAD; no new structural errors",
+  "whitespace_check": "Imported recovery CSV uses CRLF; default staged diff check flags CR. Preserve original bytes and digest; git -c core.whitespace=cr-at-eol diff --cached --check used for review."
+}

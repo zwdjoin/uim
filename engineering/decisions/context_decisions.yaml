@@ -84,3 +84,55 @@ decisions:
   review_needed: 实际兼容性
   status: proposed
   original_adr_ref: null
+user_confirmations:
+  source: 2026-11-28 用户提示词：UIM项目“ChatGPT ↔ Codex 双向交接核实与状态落盘”，第三节
+  scope: 仅总体设计方向；不是SPEC-001全文批准、契约冻结、CR整体批准或M0验收
+  records:
+  - id: D1
+    direction: 能力驱动、低功耗、分布式自治、硬件无关。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-001
+    - CTX-DEC-008
+  - id: D2
+    direction: 设备自动发现，管理平台不得替代真实发现。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-001
+  - id: D3
+    direction: 仿真优先，先 Simulator，硬件后续。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-008
+  - id: D4
+    direction: MVP 为100个真实 Device Core 实例（Simulator 0.1）。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-013
+  - id: D5
+    direction: C11 Core、C++17 Simulator、统一 C ABI 与 HAL。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-009
+    - CTX-DEC-010
+  - id: D6
+    direction: 云断开后，在授权及资源预算内局部自治。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-005
+    - CTX-DEC-006
+  - id: D7
+    direction: MVP 任务只读、幂等、可合并，不开放不可逆操作。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-006
+  - id: D8
+    direction: MAEF 保持独立，UIM 不重复实现通用框架。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-014
+  - id: D9
+    direction: 规范原文优先；无法恢复时，重建替代须独立评审。
+    status: USER_CONFIRMED_DIRECTION
+    related_candidate_decisions:
+    - CTX-DEC-012
