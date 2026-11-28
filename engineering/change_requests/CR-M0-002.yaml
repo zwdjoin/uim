@@ -1,0 +1,46 @@
+id: CR-M0-002
+state: APPROVAL_REQUIRED
+base_commit: 0fba7327fc46462a02b81748c5e06236aa4df3e8
+title: 24项M0任务最小写入路径修正
+source_document: engineering/reports/M0_AUDIT_REPORT.md
+source_revision: 0fba7327fc46462a02b81748c5e06236aa4df3e8
+source_clause:
+- M0-A06
+old_text: 见审计基线文件与证据
+proposed_text: 逐项精确旧/新路径见engineering/remediation/m0_task_acceptance.yaml；正式effective路径保持原值。审批后按文件主要任务收敛并测试路径交集。
+reason: M0整改；不代表正式验收
+impact:
+  requirements: []
+  contracts: []
+  tasks:
+  - UIM-ENG-BOOT-001
+  - UIM-ENG-BOOT-002
+  - UIM-ENG-BOOT-003
+  - UIM-ENG-BOOT-004
+  - UIM-ENG-BOOT-005
+  - UIM-ENG-BOOT-006
+  - UIM-ENG-CI-001
+  - UIM-ENG-CT-001
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-003
+  - UIM-ENG-CT-004
+  - UIM-ENG-CT-005
+  - UIM-ENG-CT-006
+  - UIM-ENG-CT-007
+  - UIM-ENG-CT-008
+  - UIM-ENG-CT-009
+  - UIM-ENG-CT-010
+  - UIM-ENG-CT-011
+  - UIM-ENG-CT-012
+  - UIM-ENG-CT-013
+  - UIM-ENG-CT-014
+  - UIM-ENG-GATE-M0
+  - UIM-ENG-TEST-001
+  - UIM-ENG-TEST-002
+  tests:
+  - tests/m0/test_remediation.py
+migration: 仅候选实验；批准前不替换生效契约或扩展正式权限
+rollback: 撤销候选文件/后续获批提交，保留证据与历史
+approval: null
+evidence:
+- engineering/reports/m0-remediation/tests.json

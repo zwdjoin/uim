@@ -1,0 +1,37 @@
+status: CANDIDATE
+required_gates:
+- sources
+- baseline
+- contract_review
+- task_definitions
+- executable_acceptance
+- maef
+- runner
+- framework_e2e
+- independent_review
+- close_M0-A01
+- close_M0-A02
+- close_M0-A03
+- close_M0-A04
+- close_M0-A05
+- close_M0-A06
+- close_M0-A07
+- close_M0-A08
+- close_M0-A09
+- close_M0-A10
+release_gates:
+- G0
+- G1
+- G2
+- G3
+- G4
+- G5
+- G6
+- G7
+- G8
+- G9
+- G10
+- G11
+success_decision: READY_FOR_INDEPENDENT_REVIEW
+missing_decision: BLOCKED
+authority: candidate_offline_checker_only

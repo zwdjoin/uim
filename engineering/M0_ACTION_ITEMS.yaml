@@ -1,46 +1,50 @@
-status: audit_follow_up_proposals_only
+mode: manual_m0_only
 state_authority: external_maef
-baseline_commit: a859152cdea8da2fe733f2f19e9acc60b9620ed8
+status: REMEDIATION_NOT_ACCEPTED
+plan: engineering/M0_REMEDIATION_PLAN.md
+task_definitions: engineering/remediation/m0_task_acceptance.yaml
 items:
-- id: M0-ACT-001
+- id: M0-A01
   priority: P0
-  title: 恢复15份原始规范
-  status: BLOCKED_EXTERNAL_INPUT
-  prerequisites: 完整全文与来源/版本
-  acceptance: 逐份摘要、章节及审批记录；禁止自动批准
-- id: M0-ACT-002
+  remediation_status: BLOCKED_SOURCE_RECOVERY
+  formally_closed: false
+- id: M0-A02
   priority: P0
-  title: 核对171任务交付与写入范围
-  status: READY_FOR_MANUAL_PROPOSAL
-  prerequisites: 本审计及现有资产
-  acceptance: 形成最小权限差异提案及任务验收定义，不修改MAEF状态
-- id: M0-ACT-003
+  remediation_status: PARTIAL_24_M0_DEFINITIONS_ENGINEERED
+  formally_closed: false
+- id: M0-A03
   priority: P0
-  title: 时间范围与跨表示契约提案
-  status: READY_FOR_MANUAL_PROPOSAL
-  prerequisites: M0-A04/M0-A05
-  acceptance: 范围/边界/时钟语义ADR与向量设计，待原文和审批后实现
-- id: M0-ACT-004
+  remediation_status: BLOCKED_ORIGINAL_AC_INV_TC
+  formally_closed: false
+- id: M0-A04
   priority: P0
-  title: 恢复原始AC/INV/TC映射
-  status: BLOCKED_EXTERNAL_INPUT
-  prerequisites: 完整测试及领域规范
-  acceptance: 80需求逐条对应原文及独立可执行断言
-- id: M0-ACT-005
+  remediation_status: CANDIDATE_TESTED_PENDING_APPROVAL
+  formally_closed: false
+- id: M0-A05
   priority: P0
-  title: 定位MAEF并冻结兼容性测试计划
-  status: BLOCKED_EXTERNAL_INPUT
-  prerequisites: 真实源码路径、批准版本及入口
-  acceptance: 真实租约、fencing、outbox、恢复、证据测试，不重复造框架
-- id: M0-ACT-006
-  priority: P1
-  title: 候选门禁生命周期设计
-  status: READY_FOR_MANUAL_PROPOSAL
-  prerequisites: M0-A08/M0-A09
-  acceptance: 区分静态定义和运行状态；合法归档可验证且缺失仍阻塞
-- id: M0-ACT-007
-  priority: P1
-  title: 规划独立评审与跨平台CI证据
-  status: READY_FOR_MANUAL_PROPOSAL
-  prerequisites: 报告及后续获批候选变更
-  acceptance: 指定独立评审者、Linux/macOS检查和提交SHA绑定；不得算产品通过
+  remediation_status: PROPOSED_PENDING_SOURCE_RECONCILIATION
+  formally_closed: false
+- id: M0-A06
+  priority: P0
+  remediation_status: PATH_CHANGE_REQUEST_PENDING_APPROVAL
+  formally_closed: false
+- id: M0-A07
+  priority: P0
+  remediation_status: FRAMEWORK_OFFLINE_TESTED_PROVENANCE_AND_UIM_MAPPING_BLOCKED
+  formally_closed: false
+- id: M0-A08
+  priority: P0
+  remediation_status: CANDIDATE_GATE_TESTED_PENDING_INTEGRATION
+  formally_closed: false
+- id: M0-A09
+  priority: P0
+  remediation_status: LAYERING_DOCUMENTED_PENDING_INDEPENDENT_REVIEW
+  formally_closed: false
+- id: M0-A10
+  priority: P0
+  remediation_status: RUNNER_PARTIAL_ROLE_AND_UIM_E2E_UNVERIFIED
+  formally_closed: false
+- id: M0-A11
+  priority: DEFERRED_PRODUCT
+  remediation_status: DEFERRED_NO_PRODUCT_IMPLEMENTATION
+  formally_closed: false

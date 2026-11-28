@@ -1,0 +1,24 @@
+{
+  "command": [
+    "codex",
+    "exec",
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "-C",
+    "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/uim-runner-probe-aio2rslr",
+    "--json",
+    "--output-schema",
+    "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/uim-runner-probe-aio2rslr/output.schema.json",
+    "-o",
+    "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/uim-runner-probe-aio2rslr/result.json",
+    "Use the uim-probe skill. Return the JSON requested by output schema. No other task."
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Operation not permitted (os error 1)\n2026-11-28T07:13:17.832875Z  WARN codex_state::runtime::logs_maintenance: failed to prune diagnostic logs: error returned from database: (code: 8) attempt to write a readonly database\n2026-11-28T07:13:17.833548Z  WARN codex_state::runtime::logs_maintenance: failed to checkpoint diagnostic logs: error returned from database: (code: 8) attempt to write a readonly database\nReading additional input from stdin...\nError: failed to initialize in-process app-server client: Operation not permitted (os error 1)\n",
+  "fixture": "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/uim-runner-probe-aio2rslr",
+  "result": null,
+  "scope": "synthetic skill + JSONL + structured-output probe; no UIM product or formal task execution"
+}

@@ -1,0 +1,26 @@
+id: CR-M0-004
+state: APPROVAL_REQUIRED
+base_commit: 0fba7327fc46462a02b81748c5e06236aa4df3e8
+title: 数据驱动门禁与状态/证据分层
+source_document: engineering/reports/M0_AUDIT_REPORT.md
+source_revision: 0fba7327fc46462a02b81748c5e06236aa4df3e8
+source_clause:
+- M0-A08
+- M0-A09
+old_text: 见审计基线文件与证据
+proposed_text: 新增离线候选门禁验证器，不改当前strict、CI或正式Schema。静态任务/执行尝试/工程状态/租约/验收分开；仅核对强制证据，不领取任务、不签发租约、不输出ACCEPTED。正式接入MAEF需评审批准。
+reason: M0整改；不代表正式验收
+impact:
+  requirements: []
+  contracts: []
+  tasks:
+  - UIM-ENG-TEST-001
+  - UIM-ENG-CI-001
+  - UIM-ENG-GATE-M0
+  tests:
+  - tests/m0/test_remediation.py
+migration: 仅候选实验；批准前不替换生效契约或扩展正式权限
+rollback: 撤销候选文件/后续获批提交，保留证据与历史
+approval: null
+evidence:
+- engineering/reports/m0-remediation/tests.json

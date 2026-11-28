@@ -1,0 +1,854 @@
+status: CANDIDATE_NOT_ACCEPTED
+tasks:
+- task_id: UIM-ENG-BOOT-001
+  work_packages:
+  - R1
+  scope: 规范归档
+  prerequisites: []
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - engineering/source_manifest.yaml
+  - engineering/context_sources.yaml
+  evidence_id: M0-EVIDENCE-BOOT-001
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-BOOT-001
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - engineering/**
+  proposed_allowed_write_paths:
+  - engineering/**
+  - engineering/source_manifest.yaml
+  - engineering/context_sources.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-BOOT-002
+  work_packages:
+  - R1
+  scope: 需求核对
+  prerequisites:
+  - UIM-ENG-BOOT-001
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - registry/requirements.yaml
+  - engineering/traceability/source_traceability.csv
+  evidence_id: M0-EVIDENCE-BOOT-002
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-BOOT-002
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - engineering/**
+  proposed_allowed_write_paths:
+  - engineering/**
+  - registry/requirements.yaml
+  - engineering/traceability/source_traceability.csv
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-BOOT-003
+  work_packages:
+  - R3
+  scope: Git初始化
+  prerequisites:
+  - UIM-ENG-BOOT-001
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - engineering/reports/M0_REMEDIATION_STATUS.md
+  evidence_id: M0-EVIDENCE-BOOT-003
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-BOOT-003
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - engineering/**
+  proposed_allowed_write_paths:
+  - engineering/**
+  - engineering/reports/M0_REMEDIATION_STATUS.md
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-BOOT-004
+  work_packages:
+  - R3
+  scope: CMake配置
+  prerequisites:
+  - UIM-ENG-BOOT-003
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - CMakeLists.txt
+  - CMakePresets.json
+  evidence_id: M0-EVIDENCE-BOOT-004
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-BOOT-004
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - engineering/**
+  proposed_allowed_write_paths:
+  - engineering/**
+  - CMakeLists.txt
+  - CMakePresets.json
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-BOOT-005
+  work_packages:
+  - R5
+  - R6
+  scope: MAEF兼容性及任务状态
+  prerequisites:
+  - UIM-ENG-BOOT-003
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - engineering/framework.lock.yaml
+  - engineering/maef_adapter.yaml
+  evidence_id: M0-EVIDENCE-BOOT-005
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-BOOT-005
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - engineering/**
+  proposed_allowed_write_paths:
+  - engineering/**
+  - engineering/framework.lock.yaml
+  - engineering/maef_adapter.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-BOOT-006
+  work_packages:
+  - R3
+  scope: Agent规则
+  prerequisites:
+  - UIM-ENG-BOOT-002
+  - UIM-ENG-BOOT-005
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - AGENTS.md
+  - .codex/config.toml
+  evidence_id: M0-EVIDENCE-BOOT-006
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-BOOT-006
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - engineering/**
+  proposed_allowed_write_paths:
+  - engineering/**
+  - AGENTS.md
+  - .codex/config.toml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CI-001
+  work_packages:
+  - R4
+  - R6
+  scope: CI基础
+  prerequisites:
+  - UIM-ENG-BOOT-004
+  - UIM-ENG-TEST-001
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - .github/workflows/bootstrap.yml
+  evidence_id: M0-EVIDENCE-CI-001
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CI-001
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - ci/**
+  proposed_allowed_write_paths:
+  - ci/**
+  - .github/workflows/bootstrap.yml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-001
+  work_packages:
+  - R2
+  scope: 公共类型/宽度/单位与布局
+  prerequisites:
+  - UIM-ENG-BOOT-002
+  - UIM-ENG-BOOT-004
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-001.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-001
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-001
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-001.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-002
+  work_packages:
+  - R2
+  scope: 时间域/纪元/uint64范围/错误码
+  prerequisites:
+  - UIM-ENG-CT-001
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-002.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-002
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-002
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-002.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs:
+  - MVP-REQ-004
+  test_refs:
+  - TC-CAND-004
+- task_id: UIM-ENG-CT-003
+  work_packages:
+  - R2
+  scope: C ABI/内存所有权/跨语言布局
+  prerequisites:
+  - UIM-ENG-CT-001
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-003.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-003
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-003
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-003.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs:
+  - MVP-REQ-002
+  test_refs:
+  - TC-CAND-002
+- task_id: UIM-ENG-CT-004
+  work_packages:
+  - R2
+  scope: 异步完成/取消/超时/生命周期
+  prerequisites:
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-003
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-004.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-004
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-004
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-004.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-005
+  work_packages:
+  - R2
+  scope: HAL Provider/缓冲区/完成队列容量
+  prerequisites:
+  - UIM-ENG-CT-004
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-005.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-005
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-005
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-005.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-006
+  work_packages:
+  - R2
+  scope: 能力Profile/Manifest/可用性状态
+  prerequisites:
+  - UIM-ENG-CT-001
+  - UIM-ENG-CT-004
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-006.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-006
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-006
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-006.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-007
+  work_packages:
+  - R2
+  scope: 资源租约/容量变化/唯一物理能源扣账
+  prerequisites:
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-004
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-007.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-007
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-007
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-007.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-008
+  work_packages:
+  - R2
+  scope: 空间真值/设备观测隔离
+  prerequisites:
+  - UIM-ENG-CT-001
+  - UIM-ENG-CT-002
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-008.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-008
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-008
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-008.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-009
+  work_packages:
+  - R2
+  scope: 消息请求操作ID/确认层级/未知结果
+  prerequisites:
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-004
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-009.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-009
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-009
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-009.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-010
+  work_packages:
+  - R2
+  scope: 身份授权/凭据/逻辑与真实密码边界
+  prerequisites:
+  - UIM-ENG-CT-009
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-010.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-010
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-010
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-010.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-011
+  work_packages:
+  - R2
+  scope: 任务执行权/副作用/重分配约束
+  prerequisites:
+  - UIM-ENG-CT-006
+  - UIM-ENG-CT-007
+  - UIM-ENG-CT-009
+  - UIM-ENG-CT-010
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-011.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-011
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-011
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-011.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-012
+  work_packages:
+  - R2
+  scope: 事件排序/delta/独立随机流/快照
+  prerequisites:
+  - UIM-ENG-CT-004
+  - UIM-ENG-CT-005
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-012.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-012
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-012
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-012.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-013
+  work_packages:
+  - R2
+  scope: 显式序列化/版本迁移/未来相关状态
+  prerequisites:
+  - UIM-ENG-CT-004
+  - UIM-ENG-CT-006
+  - UIM-ENG-CT-007
+  - UIM-ENG-CT-008
+  - UIM-ENG-CT-009
+  - UIM-ENG-CT-010
+  - UIM-ENG-CT-011
+  - UIM-ENG-CT-012
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-013.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-013
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-013
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-013.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-CT-014
+  work_packages:
+  - R2
+  scope: Registry编号/编码/兼容性
+  prerequisites:
+  - UIM-ENG-CT-013
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - contracts/ct-014.candidate.yaml
+  evidence_id: M0-EVIDENCE-CT-014
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-CT-014
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - contracts/**
+  proposed_allowed_write_paths:
+  - contracts/**
+  - contracts/ct-014.candidate.yaml
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-GATE-M0
+  work_packages:
+  - R7
+  scope: M0里程碑验收
+  prerequisites:
+  - UIM-ENG-BOOT-001
+  - UIM-ENG-BOOT-002
+  - UIM-ENG-BOOT-003
+  - UIM-ENG-BOOT-004
+  - UIM-ENG-BOOT-005
+  - UIM-ENG-BOOT-006
+  - UIM-ENG-CT-001
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-003
+  - UIM-ENG-CT-004
+  - UIM-ENG-CT-005
+  - UIM-ENG-CT-006
+  - UIM-ENG-CT-007
+  - UIM-ENG-CT-008
+  - UIM-ENG-CT-009
+  - UIM-ENG-CT-010
+  - UIM-ENG-CT-011
+  - UIM-ENG-CT-012
+  - UIM-ENG-CT-013
+  - UIM-ENG-CT-014
+  - UIM-ENG-TEST-001
+  - UIM-ENG-TEST-002
+  - UIM-ENG-CI-001
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - engineering/reports/M0_ACCEPTANCE.json
+  evidence_id: M0-EVIDENCE-GATE-M0
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-GATE-M0
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths: []
+  proposed_allowed_write_paths:
+  - engineering/reports/M0_ACCEPTANCE.json
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-TEST-001
+  work_packages:
+  - R4
+  scope: 测试Schema追踪
+  prerequisites:
+  - UIM-ENG-BOOT-002
+  - UIM-ENG-BOOT-004
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - schemas/task.schema.json
+  - engineering/traceability/matrix.csv
+  evidence_id: M0-EVIDENCE-TEST-001
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-TEST-001
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - tests/**
+  proposed_allowed_write_paths:
+  - tests/**
+  - schemas/task.schema.json
+  - engineering/traceability/matrix.csv
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []
+- task_id: UIM-ENG-TEST-002
+  work_packages:
+  - R4
+  scope: 黄金向量
+  prerequisites:
+  - UIM-ENG-CT-014
+  - UIM-ENG-TEST-001
+  manual_preconditions:
+  - manual_m0_only
+  - 独立Worktree
+  - 仅批准范围；路径扩展须CR批准
+  required_artifacts:
+  - test_vectors/pcg32.json
+  - test_vectors/energy.json
+  evidence_id: M0-EVIDENCE-TEST-002
+  acceptance_command:
+  - python3
+  - tools/m0/check_task.py
+  - UIM-ENG-TEST-002
+  acceptance_requirements:
+  - 必需文件存在且摘要与证据一致
+  - 证据status为PASS且绑定实际候选commit
+  - 独立评审人不得为实现者
+  - 完整规范与基线审批未满足时禁止正式关闭
+  effective_allowed_write_paths:
+  - tests/**
+  proposed_allowed_write_paths:
+  - tests/**
+  - test_vectors/pcg32.json
+  - test_vectors/energy.json
+  path_change_approval: PENDING_CR_M0_002
+  finding_refs:
+  - M0-A02
+  - M0-A06
+  requirement_refs: []
+  test_refs: []

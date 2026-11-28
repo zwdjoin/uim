@@ -10,7 +10,8 @@ definition_status: proposed
 allowed_write_paths:
 - contracts/**
 deliverables:
-- Registry及编码（待细化为文件与接口）
+- contracts/ct-014.candidate.yaml
+- engineering/reports/m0-remediation/CT-014.evidence.json
 acceptance_status: BLOCKED_PENDING_DEFINITION
 legacy_refs:
 - CT-014

@@ -1,0 +1,5 @@
+{
+  "load": "BLOCKED",
+  "error_type": "FileNotFoundError",
+  "reason": "[Errno 2] No such file or directory: '/private/tmp/uim-m0-remediation/.multiagent/project.yaml'"
+}

@@ -1,0 +1,20 @@
+status: CANDIDATE_NOT_APPLIED
+framework_package: maef-core 0.2.5
+framework_source: /Users/zwd/Downloads/maef_core_p2_5
+framework_build_provenance: DEVELOPMENT_FIXTURE_NOT_TRUSTED
+entries:
+- uim: engineering/tasks/M0/*.yaml
+  maef: work-items/tasks/TASK-*.yaml
+  mapping: 需要保留UIM ID→框架任务ID映射；definition_digest及source_commit绑定
+- uim: engineering/baseline.lock.yaml
+  maef: requirements/baselines + detached P2 signatures
+  mapping: approved布尔值不够，须外部可信签名
+- uim: schemas/agent_result.schema.json
+  maef: maef.runners.RESULT_SCHEMA
+  mapping: 结果字段不兼容，采用外层适配并保留原始结果；禁止将completed自述视为验收
+- uim: engineering/framework.lock.yaml
+  maef: .multiagent/framework.lock.yaml + verified framework identity
+  mapping: 待维护者批准真实来源，不能使用fixture哈希
+- uim: manual_m0_only
+  maef: project-local SQLite executions/attempts/outbox
+  mapping: 不把本次手工日志导入为正式执行或租约

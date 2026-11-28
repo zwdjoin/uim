@@ -1,0 +1,33 @@
+{
+  "scope": [
+    "~/work",
+    "~/Downloads"
+  ],
+  "max_depth": 5,
+  "matches": [
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0",
+    "/Users/zwd/work/project/uim/uim-context-transfer-v0.1.0.zip",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0.zip",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/contracts/UIM-CONTRACT-001.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-001.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-005.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-004.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-009.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-008.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-007.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-003.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-002.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/specifications/domain/UIM-SPEC-006.md",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/engineering/maef_adapter.yaml",
+    "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0/engineering/reports/MAEF_COMPATIBILITY.md",
+    "/Users/zwd/Downloads/maef_core_p2_5",
+    "/Users/zwd/Downloads/maef-codex-native-zh-v2.1",
+    "/Users/zwd/Downloads/uim-context-transfer-v0.1.0.zip",
+    "/Users/zwd/Downloads/maef_core-0.2.5-py3-none-any.whl",
+    "/Users/zwd/Downloads/MAEF_Core_P2_5_Session_Bridge.zip",
+    "/Users/zwd/Downloads/uim-bootstrap-v0.1.0.zip",
+    "/Users/zwd/Downloads/maef_core_p2_5/maef",
+    "/Users/zwd/Downloads/maef-codex-native-zh-v2.1/skill/maef"
+  ],
+  "limitations": "name-based local search, not proof of absence; original ChatGPT retrieval previously reported no full originals in audit evidence"
+}

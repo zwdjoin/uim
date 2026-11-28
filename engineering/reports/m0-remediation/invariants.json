@@ -1,0 +1,12 @@
+{
+  "base_commit": "0fba7327fc46462a02b81748c5e06236aa4df3e8",
+  "existing_M0_task_ids": 24,
+  "ids_dependencies_permissions_states_unchanged": true,
+  "public_contract_and_baseline_unchanged": true,
+  "delivery_hashes": 297,
+  "runner_exit": 0,
+  "jsonl_events": 12,
+  "actual_skill_file_read": true,
+  "structured_response_valid": true,
+  "role_activation": "NOT_VERIFIED"
+}

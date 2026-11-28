@@ -1,0 +1,25 @@
+id: CR-M0-003
+state: APPROVAL_REQUIRED
+base_commit: 0fba7327fc46462a02b81748c5e06236aa4df3e8
+title: 原文恢复与RECONSTRUCTED替代基线机制
+source_document: engineering/reports/M0_AUDIT_REPORT.md
+source_revision: 0fba7327fc46462a02b81748c5e06236aa4df3e8
+source_clause:
+- M0-A01
+- M0-A03
+old_text: 见审计基线文件与证据
+proposed_text: 原始全文优先；逐份来源/版本/章节/摘要/完整性审查。无法恢复须记录原因；替代文件单独版本标RECONSTRUCTED，记录推导依据及与原文差异，独立评审+维护者审批；本CR未批准前不得替代source_manifest中的缺失。
+reason: M0整改；不代表正式验收
+impact:
+  requirements: []
+  contracts: []
+  tasks:
+  - UIM-ENG-BOOT-001
+  - UIM-ENG-BOOT-002
+  tests:
+  - tests/m0/test_remediation.py
+migration: 仅候选实验；批准前不替换生效契约或扩展正式权限
+rollback: 撤销候选文件/后续获批提交，保留证据与历史
+approval: null
+evidence:
+- engineering/reports/m0-remediation/tests.json

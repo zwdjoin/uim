@@ -1,0 +1,153 @@
+{
+  "config": {
+    "approval_policy": "never",
+    "sandbox_mode": "workspace-write",
+    "sandbox_workspace_write": {
+      "network_access": false
+    }
+  },
+  "registered_agents": {},
+  "role_files": [
+    {
+      "path": ".codex/agents/capability.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/contract.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/coordinator.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/core.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/integration.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/network.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/platform.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/resource.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/reviewer.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/security.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/simulation.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/studio.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/task.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    },
+    {
+      "path": ".codex/agents/test.toml",
+      "parse": "PASS",
+      "keys": [
+        "description",
+        "developer_instructions",
+        "name"
+      ],
+      "runtime_loaded": "NOT_VERIFIED"
+    }
+  ],
+  "finding": "Root config does not register these role files. TOML parse is not runtime activation proof."
+}

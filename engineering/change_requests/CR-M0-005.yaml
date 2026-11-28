@@ -1,0 +1,26 @@
+id: CR-M0-005
+state: APPROVAL_REQUIRED
+base_commit: 0fba7327fc46462a02b81748c5e06236aa4df3e8
+title: 真实MAEF版本来源与UIM薄适配
+source_document: engineering/reports/MAEF_COMPATIBILITY.md
+old_text: framework.lock未固定；UIM候选定义不是MAEF v1.1项目格式
+proposed_text: 已定位本地maef-core 0.2.5；先核对可信release provenance，再审批engine/framework锁定。使用薄导出/适配保持UIM任务ID追踪，不重建状态数据库。正式任务须独立签名需求、基线、任务定义及验收；不接受开发夹具framework-build.json作为可信版本。
+impact:
+  requirements: []
+  contracts:
+  - MAEF v1.1 task-definition
+  - MAEF P2 signed governance
+  tasks:
+  - UIM-ENG-BOOT-005
+  - UIM-ENG-CI-001
+  tests:
+  - MAEF tests/test_core.py
+  - MAEF tests/test_p2.py
+  - MAEF tests/test_bridge.py
+migration: 候选映射先只读，不初始化真实UIM数据库，不直接替换任务格式；审批后独立集成并测试
+rollback: 移除尚未批准的适配候选，保留原Git任务和所有证据
+approval: null
+evidence:
+- engineering/reports/m0-remediation/maef_source.json
+- engineering/reports/m0-remediation/maef_tests.json
+- engineering/reports/m0-remediation/uim_maef_load.json

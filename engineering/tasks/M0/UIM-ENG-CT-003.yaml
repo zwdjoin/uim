@@ -12,7 +12,8 @@ definition_status: proposed
 allowed_write_paths:
 - contracts/**
 deliverables:
-- ABI及内存（待细化为文件与接口）
+- contracts/ct-003.candidate.yaml
+- engineering/reports/m0-remediation/CT-003.evidence.json
 acceptance_status: BLOCKED_PENDING_DEFINITION
 legacy_refs:
 - CT-003

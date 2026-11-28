@@ -1,0 +1,66 @@
+[
+  {
+    "phase": "initial_boundary_test",
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/m0",
+      "-v"
+    ],
+    "exit_code": 1,
+    "observed_failures": [
+      "time_ns value 1 + newline accepted",
+      "uncertainty_ns value 1 + newline accepted"
+    ],
+    "resolution": "Candidate regex end anchor changed to negative any-character lookahead; assertions retained."
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/m0",
+      "-v"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_bad_status_and_commit (test_remediation.GateChecks) ... ok\ntest_complete_synthetic_evidence_is_not_accepted (test_remediation.GateChecks) ... ok\ntest_missing_each_mandatory_gate (test_remediation.GateChecks) ... ok\ntest_real_repo_evidence_remains_blocked (test_remediation.GateChecks) ... ok\ntest_same_author_or_no_artifact (test_remediation.GateChecks) ... ok\ntest_tamper_and_path_escape (test_remediation.GateChecks) ... ok\ntest_existing_24_ids_and_effective_permissions_preserved (test_remediation.TaskDefinitions) ... ok\ntest_boundaries_and_format (test_remediation.TimeBounds) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.133s\n\nOK\n"
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "tools/m0/gates.py"
+    ],
+    "expected_exit": 2,
+    "exit_code": 2,
+    "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"gates:sources\",\n    \"gates:baseline\",\n    \"gates:contract_review\",\n    \"gates:task_definitions\",\n    \"gates:executable_acceptance\",\n    \"gates:maef\",\n    \"gates:runner\",\n    \"gates:framework_e2e\",\n    \"gates:independent_review\",\n    \"gates:close_M0-A01\",\n    \"gates:close_M0-A02\",\n    \"gates:close_M0-A03\",\n    \"gates:close_M0-A04\",\n    \"gates:close_M0-A05\",\n    \"gates:close_M0-A06\",\n    \"gates:close_M0-A07\",\n    \"gates:close_M0-A08\",\n    \"gates:close_M0-A09\",\n    \"gates:close_M0-A10\",\n    \"release_gates:G0\",\n    \"release_gates:G1\",\n    \"release_gates:G2\",\n    \"release_gates:G3\",\n    \"release_gates:G4\",\n    \"release_gates:G5\",\n    \"release_gates:G6\",\n    \"release_gates:G7\",\n    \"release_gates:G8\",\n    \"release_gates:G9\",\n    \"release_gates:G10\",\n    \"release_gates:G11\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-002"
+    ],
+    "expected_exit": 2,
+    "exit_code": 2,
+    "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"candidate_commit\",\n    \"gates:M0-EVIDENCE-CT-002\",\n    \"gates:sources\",\n    \"gates:baseline\",\n    \"required_artifact_coverage\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/python",
+      "tools/bootstrap/validate.py"
+    ],
+    "expected_exit": 0,
+    "exit_code": 0,
+    "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+    "stderr": ""
+  }
+]
