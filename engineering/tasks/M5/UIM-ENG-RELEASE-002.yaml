@@ -1,0 +1,18 @@
+id: UIM-ENG-RELEASE-002
+title: 发布证据
+milestone: M5
+dependencies:
+- UIM-ENG-TEST-010
+- UIM-ENG-RELEASE-001
+- UIM-ENG-GATE-M4
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- engineering/release/**
+deliverables:
+- 发布证据（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- RELEASE-002

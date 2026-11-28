@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "bootstrap",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/bootstrap",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "bootstrap",
+      "configurePreset": "bootstrap"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "bootstrap",
+      "configurePreset": "bootstrap",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

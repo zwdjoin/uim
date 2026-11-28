@@ -1,0 +1,17 @@
+id: UIM-ENG-CLI-001
+title: 无界面入口
+milestone: M1
+dependencies:
+- UIM-ENG-SIM-004
+- UIM-ENG-GATE-M0
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- tools/cli/**
+deliverables:
+- 无界面入口（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CLI-001

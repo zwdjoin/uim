@@ -1,0 +1,23 @@
+id: UIM-ENG-CT-013
+title: Core状态序列化
+milestone: M0
+dependencies:
+- UIM-ENG-CT-004
+- UIM-ENG-CT-006
+- UIM-ENG-CT-007
+- UIM-ENG-CT-008
+- UIM-ENG-CT-009
+- UIM-ENG-CT-010
+- UIM-ENG-CT-011
+- UIM-ENG-CT-012
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- contracts/**
+deliverables:
+- Core状态序列化（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CT-013

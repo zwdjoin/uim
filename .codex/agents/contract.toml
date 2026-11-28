@@ -1,0 +1,3 @@
+name = "uim_contract"
+description = "UIM contract role candidate"
+developer_instructions = "遵守根AGENTS.md及任务输入包；禁止自行验收；实际权限由MAEF控制。"

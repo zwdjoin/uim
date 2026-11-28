@@ -1,0 +1,20 @@
+id: UIM-ENG-CAP-003
+title: 能力调用及采样
+milestone: M1
+dependencies:
+- UIM-ENG-CAP-002
+- UIM-ENG-CORE-006
+- UIM-ENG-HAL-005
+- UIM-ENG-RES-002
+- UIM-ENG-GATE-M0
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/capability/**
+deliverables:
+- 能力调用及采样（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CAP-003

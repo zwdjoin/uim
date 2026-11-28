@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "clock_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "clock_domain": {
+      "enum": [
+        "monotonic",
+        "utc",
+        "simulation",
+        "gnss",
+        "synchronized"
+      ]
+    },
+    "epoch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time_ns": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$"
+    },
+    "uncertainty_ns": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$"
+    }
+  },
+  "required": [
+    "clock_id",
+    "clock_domain",
+    "epoch_id",
+    "time_ns",
+    "uncertainty_ns"
+  ],
+  "additionalProperties": false
+}

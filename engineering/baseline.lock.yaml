@@ -1,0 +1,7 @@
+id: UIM-MVP-0.1
+state: proposed
+contract_target: 1.0.0
+source_manifest: engineering/source_manifest.yaml
+requirements_complete: false
+approved: false
+target: M5

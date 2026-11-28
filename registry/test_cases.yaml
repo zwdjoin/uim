@@ -1,0 +1,642 @@
+status: candidate
+test_cases:
+- id: TC-CAND-001
+  requirement_refs:
+  - MVP-REQ-001
+  title: Core独立于Simulator
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-002
+  requirement_refs:
+  - MVP-REQ-002
+  title: C11公开ABI
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-003
+  requirement_refs:
+  - MVP-REQ-003
+  title: 设备实例独立
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-004
+  requirement_refs:
+  - MVP-REQ-004
+  title: 公共时间语义
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-005
+  requirement_refs:
+  - MVP-REQ-005
+  title: 异步运行时
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-006
+  requirement_refs:
+  - MVP-REQ-006
+  title: 内存有界
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-007
+  requirement_refs:
+  - MVP-REQ-007
+  title: 自动发现能力
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-008
+  requirement_refs:
+  - MVP-REQ-008
+  title: 多个能力实例
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-009
+  requirement_refs:
+  - MVP-REQ-009
+  title: 动态增加移除
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-010
+  requirement_refs:
+  - MVP-REQ-010
+  title: 能力清单
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-011
+  requirement_refs:
+  - MVP-REQ-011
+  title: Manifest增量同步
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-012
+  requirement_refs:
+  - MVP-REQ-012
+  title: Desired Reported分离
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-013
+  requirement_refs:
+  - MVP-REQ-013
+  title: 四种设备模板
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-014
+  requirement_refs:
+  - MVP-REQ-014
+  title: Provider替换
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-015
+  requirement_refs:
+  - MVP-REQ-015
+  title: 管理台识别能力
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-016
+  requirement_refs:
+  - MVP-REQ-016
+  title: 资源自动发现
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-017
+  requirement_refs:
+  - MVP-REQ-017
+  title: 原子多资源预留
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-018
+  requirement_refs:
+  - MVP-REQ-018
+  title: 资源租约回收
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-019
+  requirement_refs:
+  - MVP-REQ-019
+  title: 禁止超额分配
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-020
+  requirement_refs:
+  - MVP-REQ-020
+  title: 唯一能源扣账
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-021
+  requirement_refs:
+  - MVP-REQ-021
+  title: 能源积分余量
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-022
+  requirement_refs:
+  - MVP-REQ-022
+  title: 电池保护
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-023
+  requirement_refs:
+  - MVP-REQ-023
+  title: 耗尽停止运行
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-024
+  requirement_refs:
+  - MVP-REQ-024
+  title: 三维空间
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-025
+  requirement_refs:
+  - MVP-REQ-025
+  title: 地理坐标高程
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-026
+  requirement_refs:
+  - MVP-REQ-026
+  title: 确定性环境场
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-027
+  requirement_refs:
+  - MVP-REQ-027
+  title: 移动设备
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-028
+  requirement_refs:
+  - MVP-REQ-028
+  title: 真实值观测隔离
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-029
+  requirement_refs:
+  - MVP-REQ-029
+  title: 五类观测
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-030
+  requirement_refs:
+  - MVP-REQ-030
+  title: 空间查询无遗漏
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-031
+  requirement_refs:
+  - MVP-REQ-031
+  title: 正式消息通信
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-032
+  requirement_refs:
+  - MVP-REQ-032
+  title: 请求响应关联
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-033
+  requirement_refs:
+  - MVP-REQ-033
+  title: 重传去重
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-034
+  requirement_refs:
+  - MVP-REQ-034
+  title: 业务幂等
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-035
+  requirement_refs:
+  - MVP-REQ-035
+  title: 多层确认分离
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-036
+  requirement_refs:
+  - MVP-REQ-036
+  title: 期限有界缓存
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-037
+  requirement_refs:
+  - MVP-REQ-037
+  title: 自动组网
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-038
+  requirement_refs:
+  - MVP-REQ-038
+  title: 邻居发现
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-039
+  requirement_refs:
+  - MVP-REQ-039
+  title: 多跳路由
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-040
+  requirement_refs:
+  - MVP-REQ-040
+  title: 路径恢复
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-041
+  requirement_refs:
+  - MVP-REQ-041
+  title: 休眠通信
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-042
+  requirement_refs:
+  - MVP-REQ-042
+  title: 半双工碰撞
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-043
+  requirement_refs:
+  - MVP-REQ-043
+  title: 移动拓扑
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-044
+  requirement_refs:
+  - MVP-REQ-044
+  title: 分区融合
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-045
+  requirement_refs:
+  - MVP-REQ-045
+  title: 无全局拓扑oracle
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-046
+  requirement_refs:
+  - MVP-REQ-046
+  title: 模板任务
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-047
+  requirement_refs:
+  - MVP-REQ-047
+  title: 能力选择
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-048
+  requirement_refs:
+  - MVP-REQ-048
+  title: 任务资源预算
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-049
+  requirement_refs:
+  - MVP-REQ-049
+  title: 工作单元依赖
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-050
+  requirement_refs:
+  - MVP-REQ-050
+  title: 分布式协商
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-051
+  requirement_refs:
+  - MVP-REQ-051
+  title: 执行权验证
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-052
+  requirement_refs:
+  - MVP-REQ-052
+  title: 故障安全重分配
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-053
+  requirement_refs:
+  - MVP-REQ-053
+  title: 结果验证
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-054
+  requirement_refs:
+  - MVP-REQ-054
+  title: 无云局部自治
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-055
+  requirement_refs:
+  - MVP-REQ-055
+  title: 身份主体绑定
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-056
+  requirement_refs:
+  - MVP-REQ-056
+  title: 能力授权
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-057
+  requirement_refs:
+  - MVP-REQ-057
+  title: 防重放
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-058
+  requirement_refs:
+  - MVP-REQ-058
+  title: 资源与执行权不可绕过
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-059
+  requirement_refs:
+  - MVP-REQ-059
+  title: 虚实安全隔离
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-060
+  requirement_refs:
+  - MVP-REQ-060
+  title: 未知结果语义
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-061
+  requirement_refs:
+  - MVP-REQ-061
+  title: 离散事件内核
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-062
+  requirement_refs:
+  - MVP-REQ-062
+  title: 确定性排序
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-063
+  requirement_refs:
+  - MVP-REQ-063
+  title: PCG32独立随机流
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-064
+  requirement_refs:
+  - MVP-REQ-064
+  title: 虚拟时钟期限驱动
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-065
+  requirement_refs:
+  - MVP-REQ-065
+  title: 真实Core多实例
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-066
+  requirement_refs:
+  - MVP-REQ-066
+  title: Virtual HAL兼容
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-067
+  requirement_refs:
+  - MVP-REQ-067
+  title: 场景校验
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-068
+  requirement_refs:
+  - MVP-REQ-068
+  title: 故障注入
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-069
+  requirement_refs:
+  - MVP-REQ-069
+  title: 持久化重启
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-070
+  requirement_refs:
+  - MVP-REQ-070
+  title: 快照恢复
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-071
+  requirement_refs:
+  - MVP-REQ-071
+  title: 输入回放
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-072
+  requirement_refs:
+  - MVP-REQ-072
+  title: 十次确定性
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-073
+  requirement_refs:
+  - MVP-REQ-073
+  title: 多种子实验
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-074
+  requirement_refs:
+  - MVP-REQ-074
+  title: 指标断言
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-075
+  requirement_refs:
+  - MVP-REQ-075
+  title: 无界面CLI
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-076
+  requirement_refs:
+  - MVP-REQ-076
+  title: Studio控制
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-077
+  requirement_refs:
+  - MVP-REQ-077
+  title: 百级集成
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-078
+  requirement_refs:
+  - MVP-REQ-078
+  title: 虚实Core复用
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-079
+  requirement_refs:
+  - MVP-REQ-079
+  title: Schema编码
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言
+- id: TC-CAND-080
+  requirement_refs:
+  - MVP-REQ-080
+  title: 工程证据追踪
+  status: NOT_RUN
+  executable: false
+  expected: null
+  blocker: 须恢复源规范、对应原始TC编号并冻结可执行断言

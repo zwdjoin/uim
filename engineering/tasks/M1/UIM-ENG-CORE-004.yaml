@@ -1,0 +1,17 @@
+id: UIM-ENG-CORE-004
+title: 有界事件队列
+milestone: M1
+dependencies:
+- UIM-ENG-CORE-002
+- UIM-ENG-GATE-M0
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/runtime/**
+deliverables:
+- 有界事件队列（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CORE-004

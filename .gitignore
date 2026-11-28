@@ -1,0 +1,7 @@
+build/
+.venv/
+__pycache__/
+engineering/.runtime/
+runs/
+*.sqlite3*
+.env

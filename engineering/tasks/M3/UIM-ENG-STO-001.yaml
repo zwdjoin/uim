@@ -1,0 +1,16 @@
+id: UIM-ENG-STO-001
+title: 事务存储
+milestone: M3
+dependencies:
+- UIM-ENG-GATE-M2
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/storage/**
+deliverables:
+- 事务存储（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- STO-001

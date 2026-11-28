@@ -1,0 +1,7 @@
+status: unverified
+implementation: external_maef
+interface_mapping: null
+state_store: external_maef
+runner: external_maef
+fallback: manual_m0_only
+no_duplicate_framework: true

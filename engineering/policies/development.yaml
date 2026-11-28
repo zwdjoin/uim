@@ -1,0 +1,29 @@
+status: candidate
+must:
+- valid_lease
+- worktree_isolation
+- no_unapproved_contract_changes
+- real_test_evidence
+- independent_review
+- no_fake_implementation
+- no_secret_leak
+- core_independent
+should:
+- reuse
+- small_changes
+- deterministic_tools_first
+human:
+- scope_change
+- abi_break
+- security_policy
+- budget_increase
+- release
+repair:
+  max_attempts: 5
+  max_wall_minutes: 60
+lease:
+  duration_seconds: 300
+  heartbeat_seconds: 30
+parallelism:
+  development: 3
+  test: 2

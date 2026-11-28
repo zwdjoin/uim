@@ -1,0 +1,19 @@
+id: UIM-ENG-ASSERT-002
+title: 时序断言
+milestone: M4
+dependencies:
+- UIM-ENG-TASK-008
+- UIM-ENG-GATE-M3
+requirement_refs:
+- MVP-REQ-074
+test_refs:
+- TC-CAND-074
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/assertion/**
+deliverables:
+- 时序断言（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- ASSERT-002

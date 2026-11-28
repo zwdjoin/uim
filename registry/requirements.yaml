@@ -1,0 +1,722 @@
+status: candidate
+requirements:
+- id: MVP-REQ-001
+  title: Core独立于Simulator
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CORE-001
+  test_refs:
+  - TC-CAND-001
+  status: proposed
+- id: MVP-REQ-002
+  title: C11公开ABI
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CT-003
+  test_refs:
+  - TC-CAND-002
+  status: proposed
+- id: MVP-REQ-003
+  title: 设备实例独立
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CORE-001
+  test_refs:
+  - TC-CAND-003
+  status: proposed
+- id: MVP-REQ-004
+  title: 公共时间语义
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CT-002
+  test_refs:
+  - TC-CAND-004
+  status: proposed
+- id: MVP-REQ-005
+  title: 异步运行时
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CORE-006
+  test_refs:
+  - TC-CAND-005
+  status: proposed
+- id: MVP-REQ-006
+  title: 内存有界
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CORE-002
+  test_refs:
+  - TC-CAND-006
+  status: proposed
+- id: MVP-REQ-007
+  title: 自动发现能力
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CAP-002
+  test_refs:
+  - TC-CAND-007
+  status: proposed
+- id: MVP-REQ-008
+  title: 多个能力实例
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CAP-001
+  test_refs:
+  - TC-CAND-008
+  status: proposed
+- id: MVP-REQ-009
+  title: 动态增加移除
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CAP-007
+  test_refs:
+  - TC-CAND-009
+  status: proposed
+- id: MVP-REQ-010
+  title: 能力清单
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CAP-004
+  test_refs:
+  - TC-CAND-010
+  status: proposed
+- id: MVP-REQ-011
+  title: Manifest增量同步
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-MSG-007
+  test_refs:
+  - TC-CAND-011
+  status: proposed
+- id: MVP-REQ-012
+  title: Desired Reported分离
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CAP-006
+  test_refs:
+  - TC-CAND-012
+  status: proposed
+- id: MVP-REQ-013
+  title: 四种设备模板
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SCN-003
+  test_refs:
+  - TC-CAND-013
+  status: proposed
+- id: MVP-REQ-014
+  title: Provider替换
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CORE-008
+  test_refs:
+  - TC-CAND-014
+  status: proposed
+- id: MVP-REQ-015
+  title: 管理台识别能力
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-STUDIO-005
+  test_refs:
+  - TC-CAND-015
+  status: proposed
+- id: MVP-REQ-016
+  title: 资源自动发现
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-RES-001
+  test_refs:
+  - TC-CAND-016
+  status: proposed
+- id: MVP-REQ-017
+  title: 原子多资源预留
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-RES-002
+  test_refs:
+  - TC-CAND-017
+  status: proposed
+- id: MVP-REQ-018
+  title: 资源租约回收
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-RES-002
+  test_refs:
+  - TC-CAND-018
+  status: proposed
+- id: MVP-REQ-019
+  title: 禁止超额分配
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-RES-002
+  test_refs:
+  - TC-CAND-019
+  status: proposed
+- id: MVP-REQ-020
+  title: 唯一能源扣账
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-ENE-001
+  test_refs:
+  - TC-CAND-020
+  status: proposed
+- id: MVP-REQ-021
+  title: 能源积分余量
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-ENE-001
+  test_refs:
+  - TC-CAND-021
+  status: proposed
+- id: MVP-REQ-022
+  title: 电池保护
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-ENE-002
+  test_refs:
+  - TC-CAND-022
+  status: proposed
+- id: MVP-REQ-023
+  title: 耗尽停止运行
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-HAL-004
+  test_refs:
+  - TC-CAND-023
+  status: proposed
+- id: MVP-REQ-024
+  title: 三维空间
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-WORLD-001
+  test_refs:
+  - TC-CAND-024
+  status: proposed
+- id: MVP-REQ-025
+  title: 地理坐标高程
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-WORLD-006
+  test_refs:
+  - TC-CAND-025
+  status: proposed
+- id: MVP-REQ-026
+  title: 确定性环境场
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-WORLD-002
+  test_refs:
+  - TC-CAND-026
+  status: proposed
+- id: MVP-REQ-027
+  title: 移动设备
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-WORLD-004
+  test_refs:
+  - TC-CAND-027
+  status: proposed
+- id: MVP-REQ-028
+  title: 真实值观测隔离
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SENSOR-001
+  test_refs:
+  - TC-CAND-028
+  status: proposed
+- id: MVP-REQ-029
+  title: 五类观测
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SENSOR-003
+  test_refs:
+  - TC-CAND-029
+  status: proposed
+- id: MVP-REQ-030
+  title: 空间查询无遗漏
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-WORLD-003
+  test_refs:
+  - TC-CAND-030
+  status: proposed
+- id: MVP-REQ-031
+  title: 正式消息通信
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-MSG-002
+  test_refs:
+  - TC-CAND-031
+  status: proposed
+- id: MVP-REQ-032
+  title: 请求响应关联
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-MSG-003
+  test_refs:
+  - TC-CAND-032
+  status: proposed
+- id: MVP-REQ-033
+  title: 重传去重
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-MSG-006
+  test_refs:
+  - TC-CAND-033
+  status: proposed
+- id: MVP-REQ-034
+  title: 业务幂等
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-MSG-006
+  test_refs:
+  - TC-CAND-034
+  status: proposed
+- id: MVP-REQ-035
+  title: 多层确认分离
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-MSG-003
+  test_refs:
+  - TC-CAND-035
+  status: proposed
+- id: MVP-REQ-036
+  title: 期限有界缓存
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-MSG-005
+  test_refs:
+  - TC-CAND-036
+  status: proposed
+- id: MVP-REQ-037
+  title: 自动组网
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-NET-002
+  test_refs:
+  - TC-CAND-037
+  status: proposed
+- id: MVP-REQ-038
+  title: 邻居发现
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-NET-004
+  test_refs:
+  - TC-CAND-038
+  status: proposed
+- id: MVP-REQ-039
+  title: 多跳路由
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-NET-007
+  test_refs:
+  - TC-CAND-039
+  status: proposed
+- id: MVP-REQ-040
+  title: 路径恢复
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-NET-008
+  test_refs:
+  - TC-CAND-040
+  status: proposed
+- id: MVP-REQ-041
+  title: 休眠通信
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-NET-010
+  test_refs:
+  - TC-CAND-041
+  status: proposed
+- id: MVP-REQ-042
+  title: 半双工碰撞
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-RADIO-004
+  test_refs:
+  - TC-CAND-042
+  status: proposed
+- id: MVP-REQ-043
+  title: 移动拓扑
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-RADIO-005
+  test_refs:
+  - TC-CAND-043
+  status: proposed
+- id: MVP-REQ-044
+  title: 分区融合
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-FAULT-002
+  test_refs:
+  - TC-CAND-044
+  status: proposed
+- id: MVP-REQ-045
+  title: 无全局拓扑oracle
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-NET-006
+  test_refs:
+  - TC-CAND-045
+  status: proposed
+- id: MVP-REQ-046
+  title: 模板任务
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-003
+  test_refs:
+  - TC-CAND-046
+  status: proposed
+- id: MVP-REQ-047
+  title: 能力选择
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-004
+  test_refs:
+  - TC-CAND-047
+  status: proposed
+- id: MVP-REQ-048
+  title: 任务资源预算
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-005
+  test_refs:
+  - TC-CAND-048
+  status: proposed
+- id: MVP-REQ-049
+  title: 工作单元依赖
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-002
+  test_refs:
+  - TC-CAND-049
+  status: proposed
+- id: MVP-REQ-050
+  title: 分布式协商
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-COLLAB-002
+  test_refs:
+  - TC-CAND-050
+  status: proposed
+- id: MVP-REQ-051
+  title: 执行权验证
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SEC-006
+  test_refs:
+  - TC-CAND-051
+  status: proposed
+- id: MVP-REQ-052
+  title: 故障安全重分配
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-009
+  test_refs:
+  - TC-CAND-052
+  status: proposed
+- id: MVP-REQ-053
+  title: 结果验证
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-008
+  test_refs:
+  - TC-CAND-053
+  status: proposed
+- id: MVP-REQ-054
+  title: 无云局部自治
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-COLLAB-003
+  test_refs:
+  - TC-CAND-054
+  status: proposed
+- id: MVP-REQ-055
+  title: 身份主体绑定
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SEC-001
+  test_refs:
+  - TC-CAND-055
+  status: proposed
+- id: MVP-REQ-056
+  title: 能力授权
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SEC-003
+  test_refs:
+  - TC-CAND-056
+  status: proposed
+- id: MVP-REQ-057
+  title: 防重放
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SEC-004
+  test_refs:
+  - TC-CAND-057
+  status: proposed
+- id: MVP-REQ-058
+  title: 资源与执行权不可绕过
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-007
+  test_refs:
+  - TC-CAND-058
+  status: proposed
+- id: MVP-REQ-059
+  title: 虚实安全隔离
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SEC-005
+  test_refs:
+  - TC-CAND-059
+  status: proposed
+- id: MVP-REQ-060
+  title: 未知结果语义
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TASK-009
+  test_refs:
+  - TC-CAND-060
+  status: proposed
+- id: MVP-REQ-061
+  title: 离散事件内核
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SIM-004
+  test_refs:
+  - TC-CAND-061
+  status: proposed
+- id: MVP-REQ-062
+  title: 确定性排序
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SIM-003
+  test_refs:
+  - TC-CAND-062
+  status: proposed
+- id: MVP-REQ-063
+  title: PCG32独立随机流
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SIM-005
+  test_refs:
+  - TC-CAND-063
+  status: proposed
+- id: MVP-REQ-064
+  title: 虚拟时钟期限驱动
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-HAL-001
+  test_refs:
+  - TC-CAND-064
+  status: proposed
+- id: MVP-REQ-065
+  title: 真实Core多实例
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-HAL-002
+  test_refs:
+  - TC-CAND-065
+  status: proposed
+- id: MVP-REQ-066
+  title: Virtual HAL兼容
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-HAL-002
+  test_refs:
+  - TC-CAND-066
+  status: proposed
+- id: MVP-REQ-067
+  title: 场景校验
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SCN-002
+  test_refs:
+  - TC-CAND-067
+  status: proposed
+- id: MVP-REQ-068
+  title: 故障注入
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-FAULT-004
+  test_refs:
+  - TC-CAND-068
+  status: proposed
+- id: MVP-REQ-069
+  title: 持久化重启
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-STO-002
+  test_refs:
+  - TC-CAND-069
+  status: proposed
+- id: MVP-REQ-070
+  title: 快照恢复
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SNAP-006
+  test_refs:
+  - TC-CAND-070
+  status: proposed
+- id: MVP-REQ-071
+  title: 输入回放
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-REPLAY-002
+  test_refs:
+  - TC-CAND-071
+  status: proposed
+- id: MVP-REQ-072
+  title: 十次确定性
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TEST-007
+  test_refs:
+  - TC-CAND-072
+  status: proposed
+- id: MVP-REQ-073
+  title: 多种子实验
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-EXP-002
+  test_refs:
+  - TC-CAND-073
+  status: proposed
+- id: MVP-REQ-074
+  title: 指标断言
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-ASSERT-002
+  test_refs:
+  - TC-CAND-074
+  status: proposed
+- id: MVP-REQ-075
+  title: 无界面CLI
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CLI-004
+  test_refs:
+  - TC-CAND-075
+  status: proposed
+- id: MVP-REQ-076
+  title: Studio控制
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-STUDIO-003
+  test_refs:
+  - TC-CAND-076
+  status: proposed
+- id: MVP-REQ-077
+  title: 百级集成
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-SCN-004
+  test_refs:
+  - TC-CAND-077
+  status: proposed
+- id: MVP-REQ-078
+  title: 虚实Core复用
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CORE-001
+  test_refs:
+  - TC-CAND-078
+  status: proposed
+- id: MVP-REQ-079
+  title: Schema编码
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-CODEC-002
+  test_refs:
+  - TC-CAND-079
+  status: proposed
+- id: MVP-REQ-080
+  title: 工程证据追踪
+  source: UIM-TEST-001 §7 candidate index
+  mandatory_candidate: true
+  task_refs:
+  - UIM-ENG-TEST-009
+  test_refs:
+  - TC-CAND-080
+  status: proposed

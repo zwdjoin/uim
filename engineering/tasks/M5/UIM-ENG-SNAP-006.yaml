@@ -1,0 +1,19 @@
+id: UIM-ENG-SNAP-006
+title: 恢复验证
+milestone: M5
+dependencies:
+- UIM-ENG-SNAP-005
+- UIM-ENG-GATE-M4
+requirement_refs:
+- MVP-REQ-070
+test_refs:
+- TC-CAND-070
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/snapshot/**
+deliverables:
+- 恢复验证（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- SNAP-006

@@ -1,0 +1,7 @@
+id: security
+write_scope:
+- core/security/**
+task_scope_intersection: true
+requires_lease: true
+model_policy: coding_standard
+independent_review: false

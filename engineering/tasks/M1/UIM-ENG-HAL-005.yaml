@@ -1,0 +1,18 @@
+id: UIM-ENG-HAL-005
+title: Virtual Sensor
+milestone: M1
+dependencies:
+- UIM-ENG-SENSOR-001
+- UIM-ENG-HAL-002
+- UIM-ENG-GATE-M0
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- platforms/simulation/**
+deliverables:
+- Virtual Sensor（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- HAL-005

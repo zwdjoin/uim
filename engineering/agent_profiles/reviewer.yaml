@@ -1,0 +1,6 @@
+id: reviewer
+write_scope: []
+task_scope_intersection: true
+requires_lease: true
+model_policy: review_high
+independent_review: true

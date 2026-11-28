@@ -1,0 +1,14 @@
+{
+  "initstate": 42,
+  "initseq": 54,
+  "expected": [
+    "a15c02b7",
+    "7b47f409",
+    "ba1d3330",
+    "83d2f293",
+    "bfa4784b",
+    "cbed606e"
+  ],
+  "source": "ARCH-002 §39.1 visible conversation",
+  "status": "candidate"
+}

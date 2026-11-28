@@ -1,0 +1,17 @@
+id: UIM-ENG-FAULT-003
+title: 传感器资源故障
+milestone: M3
+dependencies:
+- UIM-ENG-CAP-007
+- UIM-ENG-GATE-M2
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/fault/**
+deliverables:
+- 传感器资源故障（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- FAULT-003

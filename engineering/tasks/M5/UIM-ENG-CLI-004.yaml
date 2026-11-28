@@ -1,0 +1,19 @@
+id: UIM-ENG-CLI-004
+title: 测试验收CLI
+milestone: M5
+dependencies:
+- UIM-ENG-CLI-003
+- UIM-ENG-GATE-M4
+requirement_refs:
+- MVP-REQ-075
+test_refs:
+- TC-CAND-075
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- tools/cli/**
+deliverables:
+- 测试验收CLI（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CLI-004

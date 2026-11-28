@@ -1,0 +1,17 @@
+id: UIM-ENG-SNAP-002
+title: 队列随机流保存
+milestone: M5
+dependencies:
+- UIM-ENG-SNAP-001
+- UIM-ENG-GATE-M4
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/snapshot/**
+deliverables:
+- 队列随机流保存（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- SNAP-002

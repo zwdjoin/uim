@@ -1,0 +1,18 @@
+id: UIM-ENG-CORE-007
+title: Poll及唤醒期限
+milestone: M1
+dependencies:
+- UIM-ENG-CORE-005
+- UIM-ENG-CORE-006
+- UIM-ENG-GATE-M0
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/runtime/**
+deliverables:
+- Poll及唤醒期限（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CORE-007

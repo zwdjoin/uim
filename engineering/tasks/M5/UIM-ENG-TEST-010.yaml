@@ -1,0 +1,23 @@
+id: UIM-ENG-TEST-010
+title: 完整追踪回归
+milestone: M5
+dependencies:
+- UIM-ENG-TEST-007
+- UIM-ENG-TEST-008
+- UIM-ENG-TEST-009
+- UIM-ENG-PORT-001
+- UIM-ENG-PORT-002
+- UIM-ENG-BENCH-001
+- UIM-ENG-REPORT-001
+- UIM-ENG-GATE-M4
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- tests/**
+deliverables:
+- 完整追踪回归（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- TEST-010

@@ -1,0 +1,20 @@
+id: UIM-ENG-CORE-008
+title: Provider Registry
+milestone: M1
+dependencies:
+- UIM-ENG-CORE-001
+- UIM-ENG-CORE-003
+- UIM-ENG-GATE-M0
+requirement_refs:
+- MVP-REQ-014
+test_refs:
+- TC-CAND-014
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/runtime/**
+deliverables:
+- Provider Registry（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CORE-008

@@ -1,0 +1,18 @@
+id: UIM-ENG-CT-003
+title: ABI及内存
+milestone: M0
+dependencies:
+- UIM-ENG-CT-001
+requirement_refs:
+- MVP-REQ-002
+test_refs:
+- TC-CAND-002
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- contracts/**
+deliverables:
+- ABI及内存（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CT-003

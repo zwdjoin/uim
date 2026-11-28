@@ -1,0 +1,16 @@
+name: maef
+version: null
+git_commit: null
+status: unverified
+required_capabilities:
+- task_dag
+- persistent_task_state
+- atomic_task_claim
+- execution_lease
+- codex_runner
+- git_worktree
+- checkpoint
+- event_log
+- outbox
+- quality_gate
+- acceptance_engine

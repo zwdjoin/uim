@@ -1,0 +1,22 @@
+id: UIM-ENG-MSG-006
+title: 幂等去重
+milestone: M2
+dependencies:
+- UIM-ENG-MSG-003
+- UIM-ENG-MSG-005
+- UIM-ENG-GATE-M1
+requirement_refs:
+- MVP-REQ-033
+- MVP-REQ-034
+test_refs:
+- TC-CAND-033
+- TC-CAND-034
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/messaging/**
+deliverables:
+- 幂等去重（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- MSG-006

@@ -1,0 +1,7 @@
+id: uim
+target: M5
+framework: maef
+baseline: engineering/baseline.lock.yaml
+tasks: engineering/tasks
+state_authority: external_maef
+status: bootstrap_candidate

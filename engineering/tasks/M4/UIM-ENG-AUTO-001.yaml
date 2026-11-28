@@ -1,0 +1,17 @@
+id: UIM-ENG-AUTO-001
+title: 本地规则
+milestone: M4
+dependencies:
+- UIM-ENG-TASK-005
+- UIM-ENG-GATE-M3
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/rules/**
+deliverables:
+- 本地规则（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- AUTO-001

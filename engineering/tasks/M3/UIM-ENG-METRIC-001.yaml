@@ -1,0 +1,16 @@
+id: UIM-ENG-METRIC-001
+title: 指标轨迹
+milestone: M3
+dependencies:
+- UIM-ENG-GATE-M2
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/metrics/**
+deliverables:
+- 指标轨迹（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- METRIC-001

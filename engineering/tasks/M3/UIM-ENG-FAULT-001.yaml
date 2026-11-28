@@ -1,0 +1,17 @@
+id: UIM-ENG-FAULT-001
+title: 断电恢复
+milestone: M3
+dependencies:
+- UIM-ENG-STO-002
+- UIM-ENG-GATE-M2
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/fault/**
+deliverables:
+- 断电恢复（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- FAULT-001

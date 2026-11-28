@@ -1,0 +1,19 @@
+id: UIM-ENG-NET-008
+title: 路由恢复
+milestone: M3
+dependencies:
+- UIM-ENG-NET-007
+- UIM-ENG-GATE-M2
+requirement_refs:
+- MVP-REQ-040
+test_refs:
+- TC-CAND-040
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/network/**
+deliverables:
+- 路由恢复（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- NET-008

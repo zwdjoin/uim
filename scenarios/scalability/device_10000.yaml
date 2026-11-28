@@ -1,0 +1,7 @@
+id: SCN-SCALE-10000
+node_count: 10000
+duration_ns: '600000000000'
+status: candidate
+seed: '2026'
+model: NET-S1
+assertions_status: unfrozen

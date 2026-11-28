@@ -1,0 +1,19 @@
+{
+  "power_uw": [
+    30,
+    20000,
+    45000,
+    90000,
+    30
+  ],
+  "duration_ns": [
+    2000000000,
+    1000000000,
+    2000000000,
+    1000000000,
+    4000000000
+  ],
+  "expected_uj": 200180,
+  "source": "TEST-001 §25.1 visible conversation",
+  "status": "candidate"
+}

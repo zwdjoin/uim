@@ -1,0 +1,17 @@
+status: UNFROZEN
+units:
+  time: ns
+  energy: uJ
+  power: uW
+  distance: m
+event_order:
+- timestamp_ns
+- delta_cycle
+- priority
+- source_id
+- source_sequence
+identity: 128-bit candidate
+ownership: pending source reconciliation
+errors: pending registry
+state_serialization: pending
+security_profile: pending

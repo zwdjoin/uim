@@ -1,0 +1,7 @@
+id: capability
+write_scope:
+- core/capability/**
+task_scope_intersection: true
+requires_lease: true
+model_policy: coding_standard
+independent_review: false

@@ -1,0 +1,18 @@
+id: UIM-ENG-CT-002
+title: 时间及错误码
+milestone: M0
+dependencies:
+- UIM-ENG-CT-001
+requirement_refs:
+- MVP-REQ-004
+test_refs:
+- TC-CAND-004
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- contracts/**
+deliverables:
+- 时间及错误码（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CT-002

@@ -1,0 +1,19 @@
+id: UIM-ENG-SCN-002
+title: 场景装配
+milestone: M3
+dependencies:
+- UIM-ENG-SCN-001
+- UIM-ENG-GATE-M2
+requirement_refs:
+- MVP-REQ-067
+test_refs:
+- TC-CAND-067
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- scenarios/**
+deliverables:
+- 场景装配（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- SCN-002

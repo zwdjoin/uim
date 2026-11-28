@@ -1,0 +1,24 @@
+id: UIM-ENG-RES-002
+title: 原子预留及租约
+milestone: M1
+dependencies:
+- UIM-ENG-RES-001
+- UIM-ENG-CORE-005
+- UIM-ENG-GATE-M0
+requirement_refs:
+- MVP-REQ-017
+- MVP-REQ-018
+- MVP-REQ-019
+test_refs:
+- TC-CAND-017
+- TC-CAND-018
+- TC-CAND-019
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/resource/**
+deliverables:
+- 原子预留及租约（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- RES-002

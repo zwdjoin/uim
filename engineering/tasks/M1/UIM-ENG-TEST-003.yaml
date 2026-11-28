@@ -1,0 +1,21 @@
+id: UIM-ENG-TEST-003
+title: 单设备验收
+milestone: M1
+dependencies:
+- UIM-ENG-CAP-003
+- UIM-ENG-CAP-004
+- UIM-ENG-HAL-001
+- UIM-ENG-HAL-004
+- UIM-ENG-CLI-001
+- UIM-ENG-GATE-M0
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- tests/**
+deliverables:
+- 单设备验收（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- TEST-003

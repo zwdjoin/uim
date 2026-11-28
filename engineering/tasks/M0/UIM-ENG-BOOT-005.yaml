@@ -1,0 +1,16 @@
+id: UIM-ENG-BOOT-005
+title: MAEF兼容性及任务状态
+milestone: M0
+dependencies:
+- UIM-ENG-BOOT-003
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- engineering/**
+deliverables:
+- MAEF兼容性及任务状态（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- BOOT-005

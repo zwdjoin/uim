@@ -1,0 +1,20 @@
+id: UIM-ENG-CAP-002
+title: 自动发现
+milestone: M1
+dependencies:
+- UIM-ENG-CAP-001
+- UIM-ENG-HAL-003
+- UIM-ENG-GATE-M0
+requirement_refs:
+- MVP-REQ-007
+test_refs:
+- TC-CAND-007
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/capability/**
+deliverables:
+- 自动发现（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CAP-002

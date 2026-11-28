@@ -1,0 +1,16 @@
+id: UIM-ENG-NET-001
+title: 网络接口地址
+milestone: M2
+dependencies:
+- UIM-ENG-GATE-M1
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/network/**
+deliverables:
+- 网络接口地址（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- NET-001

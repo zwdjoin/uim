@@ -1,0 +1,19 @@
+id: UIM-ENG-STO-002
+title: Storage HAL
+milestone: M3
+dependencies:
+- UIM-ENG-STO-001
+- UIM-ENG-GATE-M2
+requirement_refs:
+- MVP-REQ-069
+test_refs:
+- TC-CAND-069
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/storage/**
+deliverables:
+- Storage HAL（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- STO-002

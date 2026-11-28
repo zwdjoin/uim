@@ -1,0 +1,19 @@
+id: UIM-ENG-SEC-005
+title: 生产测试隔离
+milestone: M2
+dependencies:
+- UIM-ENG-SEC-002
+- UIM-ENG-GATE-M1
+requirement_refs:
+- MVP-REQ-059
+test_refs:
+- TC-CAND-059
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/security/**
+deliverables:
+- 生产测试隔离（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- SEC-005

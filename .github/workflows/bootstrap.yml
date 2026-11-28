@@ -1,0 +1,28 @@
+name: Bootstrap structural checks
+on: [push, pull_request]
+jobs:
+  bootstrap:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-bootstrap.txt
+      - run: python tools/bootstrap/validate.py
+      - run: python tools/bootstrap/check_vectors.py
+      - run: cmake --preset bootstrap
+      - run: cmake --build --preset bootstrap
+      - run: ctest --preset bootstrap
+  freeze-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-bootstrap.txt
+      - run: python tools/bootstrap/validate.py --strict

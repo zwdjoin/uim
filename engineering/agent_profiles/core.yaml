@@ -1,0 +1,7 @@
+id: core
+write_scope:
+- core/**
+task_scope_intersection: true
+requires_lease: true
+model_policy: coding_standard
+independent_review: false

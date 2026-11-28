@@ -1,0 +1,17 @@
+id: UIM-ENG-RADIO-003
+title: Radio HAL
+milestone: M2
+dependencies:
+- UIM-ENG-RADIO-002
+- UIM-ENG-GATE-M1
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/models/network/**
+deliverables:
+- Radio HAL（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- RADIO-003

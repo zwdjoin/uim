@@ -1,0 +1,18 @@
+id: UIM-ENG-RADIO-004
+title: 半双工碰撞
+milestone: M3
+dependencies:
+- UIM-ENG-GATE-M2
+requirement_refs:
+- MVP-REQ-042
+test_refs:
+- TC-CAND-042
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/models/network/**
+deliverables:
+- 半双工碰撞（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- RADIO-004

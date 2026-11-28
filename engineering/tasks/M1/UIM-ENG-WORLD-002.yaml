@@ -1,0 +1,19 @@
+id: UIM-ENG-WORLD-002
+title: 常量环境场
+milestone: M1
+dependencies:
+- UIM-ENG-WORLD-001
+- UIM-ENG-GATE-M0
+requirement_refs:
+- MVP-REQ-026
+test_refs:
+- TC-CAND-026
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- simulator/world/**
+deliverables:
+- 常量环境场（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- WORLD-002

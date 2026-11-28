@@ -1,0 +1,37 @@
+id: UIM-ENG-GATE-M0
+title: M0里程碑验收
+milestone: M0
+dependencies:
+- UIM-ENG-BOOT-001
+- UIM-ENG-BOOT-002
+- UIM-ENG-BOOT-003
+- UIM-ENG-BOOT-004
+- UIM-ENG-BOOT-005
+- UIM-ENG-BOOT-006
+- UIM-ENG-CT-001
+- UIM-ENG-CT-002
+- UIM-ENG-CT-003
+- UIM-ENG-CT-004
+- UIM-ENG-CT-005
+- UIM-ENG-CT-006
+- UIM-ENG-CT-007
+- UIM-ENG-CT-008
+- UIM-ENG-CT-009
+- UIM-ENG-CT-010
+- UIM-ENG-CT-011
+- UIM-ENG-CT-012
+- UIM-ENG-CT-013
+- UIM-ENG-CT-014
+- UIM-ENG-TEST-001
+- UIM-ENG-TEST-002
+- UIM-ENG-CI-001
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths: []
+deliverables:
+- 独立验收证据
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- GATE-M0

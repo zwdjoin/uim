@@ -1,0 +1,22 @@
+id: UIM-ENG-CORE-001
+title: 设备生命周期
+milestone: M1
+dependencies:
+- UIM-ENG-GATE-M0
+requirement_refs:
+- MVP-REQ-001
+- MVP-REQ-003
+- MVP-REQ-078
+test_refs:
+- TC-CAND-001
+- TC-CAND-003
+- TC-CAND-078
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/runtime/**
+deliverables:
+- 设备生命周期（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CORE-001

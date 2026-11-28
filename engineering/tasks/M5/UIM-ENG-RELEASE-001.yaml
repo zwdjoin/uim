@@ -1,0 +1,18 @@
+id: UIM-ENG-RELEASE-001
+title: 使用文档
+milestone: M5
+dependencies:
+- UIM-ENG-CLI-004
+- UIM-ENG-STUDIO-007
+- UIM-ENG-GATE-M4
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- engineering/release/**
+deliverables:
+- 使用文档（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- RELEASE-001

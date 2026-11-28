@@ -1,0 +1,23 @@
+status: candidate
+bootstrap:
+- schema
+- dag
+- trace_links
+- header_compile
+- reference_vectors
+release:
+  required:
+  - G0
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  - G7
+  - G8
+  - G9
+  - G10
+  - G11
+  status: BLOCKED
+  reason: Product gates not implemented; originals and contracts not frozen

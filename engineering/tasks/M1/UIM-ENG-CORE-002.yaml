@@ -1,0 +1,19 @@
+id: UIM-ENG-CORE-002
+title: Allocator及对象池
+milestone: M1
+dependencies:
+- UIM-ENG-CORE-001
+- UIM-ENG-GATE-M0
+requirement_refs:
+- MVP-REQ-006
+test_refs:
+- TC-CAND-006
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/runtime/**
+deliverables:
+- Allocator及对象池（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CORE-002

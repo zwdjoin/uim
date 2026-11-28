@@ -1,0 +1,18 @@
+id: UIM-ENG-STUDIO-007
+title: 回放界面
+milestone: M5
+dependencies:
+- UIM-ENG-STUDIO-003
+- UIM-ENG-CLI-003
+- UIM-ENG-GATE-M4
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- studio/**
+deliverables:
+- 回放界面（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- STUDIO-007

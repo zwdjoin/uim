@@ -1,0 +1,17 @@
+id: UIM-ENG-CORE-005
+title: Timer Manager
+milestone: M1
+dependencies:
+- UIM-ENG-CORE-004
+- UIM-ENG-GATE-M0
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/runtime/**
+deliverables:
+- Timer Manager（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- CORE-005

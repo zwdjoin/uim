@@ -1,0 +1,18 @@
+status: candidate
+profiles:
+  deterministic_tool:
+    provider: native_tool
+    model: null
+  local_light:
+    provider: local_model
+    model: null
+  coding_standard:
+    provider: codex
+    model: null
+  reasoning_high:
+    provider: codex
+    model: null
+  review_high:
+    provider: codex
+    model: null
+forbid_unapproved_provider_transfer: true

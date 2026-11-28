@@ -1,0 +1,19 @@
+id: UIM-ENG-TASK-008
+title: 结果验证
+milestone: M4
+dependencies:
+- UIM-ENG-TASK-007
+- UIM-ENG-GATE-M3
+requirement_refs:
+- MVP-REQ-053
+test_refs:
+- TC-CAND-053
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/task/**
+deliverables:
+- 结果验证（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- TASK-008

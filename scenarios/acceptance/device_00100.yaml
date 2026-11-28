@@ -1,0 +1,7 @@
+id: SCN-MVP-100
+node_count: 100
+duration_ns: '3600000000000'
+status: candidate
+seed: '2026'
+model: NET-S2
+assertions_status: unfrozen

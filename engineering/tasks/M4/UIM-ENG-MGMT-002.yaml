@@ -1,0 +1,17 @@
+id: UIM-ENG-MGMT-002
+title: 网关配置同步
+milestone: M4
+dependencies:
+- UIM-ENG-MGMT-001
+- UIM-ENG-GATE-M3
+requirement_refs: []
+test_refs: []
+state: CREATED
+definition_status: proposed
+allowed_write_paths:
+- core/management/**
+deliverables:
+- 网关配置同步（待细化为文件与接口）
+acceptance_status: BLOCKED_PENDING_DEFINITION
+legacy_refs:
+- MGMT-002
