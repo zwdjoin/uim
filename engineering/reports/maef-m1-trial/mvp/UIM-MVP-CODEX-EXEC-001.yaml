@@ -1,0 +1,66 @@
+id: UIM-MVP-CODEX-EXEC-001
+status: PROPOSED_NOT_ACTIVE
+formal_task_registered: false
+milestone: M0-candidate
+title: 原生 Codex 只读检查与证据交接试用
+objective: >-
+  在 UIM 维护者批准的范围内，以单个原生 Codex 会话执行一项 M0 允许的只读工程检查，
+  保存可复核证据并验证文件交接；不把手工检查伪装成 MAEF scheduler 执行。
+executor:
+  mode: native_codex_single_agent
+  profile_candidate: .codex/agents/maef-m0-readonly.toml
+  load_status_before_real_host_verification: NOT_VERIFIED
+  scheduler_lease_runner: NOT_USED
+inputs:
+  - approved_task_input_sha
+  - uim_commit_sha
+  - approved_read_only_check_command
+reads:
+  - AGENTS.md
+  - CONTEXT.md
+  - engineering/tasks/M0/UIM-ENG-BOOT-001.yaml
+  - engineering/source_manifest.yaml
+  - engineering/reports/m0-remediation/**
+allowed_paths:
+  current_proposal_only:
+    - engineering/reports/maef-m1-trial/mvp/**
+  future_codex_session_outputs_after_approval:
+    - engineering/reports/m0-remediation/maef-codex-mvp/**
+  future_profile_after_separate_approval:
+    - .codex/agents/maef-m0-readonly.toml
+  explicit_exclusions:
+    - AGENTS.md
+    - .codex/config.toml
+    - existing .codex/agents/*.toml
+    - engineering/tasks/**
+    - engineering/baseline.lock.yaml
+    - engineering/source_manifest.yaml
+    - engineering/framework.lock.yaml
+    - src/**
+    - databases/**
+outputs_candidate:
+  - engineering/reports/m0-remediation/maef-codex-mvp/evidence.json
+  - engineering/reports/m0-remediation/maef-codex-mvp/raw-session.txt
+handover:
+  entry: .maef/HANDOVER.md
+  create: maef project handover --create
+  recover: maef project handover --recover
+  task_status_changed: false
+acceptance_evidence:
+  - input UIM SHA and proposal/task digest
+  - native host and profile loading evidence, not static parsing alone
+  - exact commands, exit codes, raw stdout/stderr, and M0 gate decision
+  - before/after file hashes, modes, mtimes, and allowed-path diff
+  - handover create/recover results
+  - explicit confirmation that no task status or formal acceptance changed
+approval_prerequisites:
+  - UIM owner approves exact task scope and allowed paths
+  - ChatGPT reviews the task contract and acceptance evidence
+  - UIM M0 policy confirms a manual native Codex read-only check is permitted
+  - separate approval required if existing AGENTS.md or .codex/config.toml must change
+  - if formal scheduler/lease/runner execution is required, block until those capabilities are reviewed and available
+task_state: NOT_CREATED
+acceptance_status: NOT_RUN
+note: >-
+  This proposal is not an active task, execution authorization, host-loading proof,
+  M0 closure, or product acceptance. No task state has been changed.

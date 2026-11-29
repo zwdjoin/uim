@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "project": "/private/tmp/uim-m1-trial-worktree",
+  "profile": "project-sidecar",
+  "framework_version": "0.1.0",
+  "source_resources": {
+    ".maef/templates/HANDOVER.md": "ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47",
+    ".maef/templates/STATUS.md": "745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f",
+    ".maef/templates/TASK.md": "4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9",
+    ".maef/templates/WORKLOG.md": "465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833"
+  },
+  "entries": [
+    {
+      "path": ".maef/framework.lock.json",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "94e97b0f0f6adabcb255997c5b22ef4c350c2dfb75ae83a3929dddf85a371e6c",
+      "bytes": 2265
+    },
+    {
+      "path": ".maef/templates/HANDOVER.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47",
+      "bytes": 197
+    },
+    {
+      "path": ".maef/templates/STATUS.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f",
+      "bytes": 255
+    },
+    {
+      "path": ".maef/templates/TASK.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9",
+      "bytes": 263
+    },
+    {
+      "path": ".maef/templates/WORKLOG.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833",
+      "bytes": 170
+    },
+    {
+      "path": ".maef/STATUS.md",
+      "action": "guard_absent",
+      "before_sha256": null,
+      "after_sha256": null,
+      "bytes": 0
+    },
+    {
+      "path": ".maef/WORKLOG.md",
+      "action": "guard_absent",
+      "before_sha256": null,
+      "after_sha256": null,
+      "bytes": 0
+    },
+    {
+      "path": ".maef/HANDOVER.md",
+      "action": "guard_absent",
+      "before_sha256": null,
+      "after_sha256": null,
+      "bytes": 0
+    }
+  ],
+  "preconditions": {
+    ".maef/framework.lock.json": null,
+    ".maef/templates/HANDOVER.md": null,
+    ".maef/templates/STATUS.md": null,
+    ".maef/templates/TASK.md": null,
+    ".maef/templates/WORKLOG.md": null,
+    ".maef/STATUS.md": null,
+    ".maef/WORKLOG.md": null,
+    ".maef/HANDOVER.md": null
+  },
+  "external_references": {
+    "AGENTS.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9"
+    },
+    ".codex/config.toml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3"
+    },
+    "README.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "4647763bb60309e4ab335653dd36746787db62e80b9317bf9fcd9909a39ccc65"
+    },
+    "CONTEXT.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "807b2a565017641f8a6b272a18d0428e6fb7bf74824a5ffbd9e08afbea8a9093"
+    },
+    "PROJECT_STATUS.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "cf0e979aa535dd7e724056964ffda2641c9a54a751552cd54069ccc49bc4b920"
+    },
+    "HANDOVER.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "c8c850951190d08fbb3c56c9d8a12e16c52a535f1d253816a0570b0df9ef715b"
+    },
+    "engineering/project.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "df9f71df0aa210c66aafd89e0607ff741679861fdb57805acc20ff7f046f73ba"
+    },
+    "engineering/baseline.lock.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "bf5d26e6c4578d3b25ce20d74f233cd191cf43ce18a14a168393bb9e05327138"
+    },
+    "engineering/source_manifest.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "20381b9f8004a8fb42c3259e1422c97bfd7be1431a4ce0ee00ce132744033480"
+    },
+    "engineering/framework.lock.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "4848aa311e381d7e9eac8eaea5094253a41601b667bdfb0bfc57dbae7d89ecb4"
+    },
+    "engineering/maef_adapter.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "c7a5ac4f4bd9090f648c0585d859c11ba1f1b261d84dfda5ce8eabde9c06ce2b"
+    },
+    ".maef/STATUS.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    },
+    ".maef/WORKLOG.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    },
+    ".maef/HANDOVER.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    }
+  },
+  "plan_sha256": "67e0d064fa0ded306abdddd2e6de24ed3be39bdfb10300881bbebb9893c25cc2"
+}

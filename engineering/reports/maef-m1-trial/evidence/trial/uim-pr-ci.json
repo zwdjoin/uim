@@ -1,0 +1,30 @@
+{
+  "repository": "zwdjoin/uim",
+  "pull_request": 1,
+  "head_commit": "d0ecca1cf6cb2bd5ddc8ec59b0fc904682df07b9",
+  "base_branch": "main",
+  "base_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "workflow": "Bootstrap structural checks",
+  "run_id": "46234408679",
+  "jobs": [
+    {
+      "name": "bootstrap (ubuntu-latest)",
+      "conclusion": "success",
+      "steps": ["requirements-bootstrap install", "tools/bootstrap/validate.py", "tools/bootstrap/check_vectors.py", "cmake --preset bootstrap", "cmake --build --preset bootstrap", "ctest --preset bootstrap"]
+    },
+    {
+      "name": "bootstrap (macos-latest)",
+      "conclusion": "success",
+      "steps": ["requirements-bootstrap install", "tools/bootstrap/validate.py", "tools/bootstrap/check_vectors.py", "cmake --preset bootstrap", "cmake --build --preset bootstrap", "ctest --preset bootstrap"]
+    },
+    {
+      "name": "freeze-readiness",
+      "conclusion": "failure",
+      "failed_step": "python tools/bootstrap/validate.py --strict",
+      "interpretation": "Expected gate remains unsatisfied: local non-strict validation reports source freeze BLOCKED (15/15 originals missing or unapproved); strict readiness must not pass until project governance resolves it. This is not a sidecar deployment or M0 acceptance failure."
+    }
+  ],
+  "overall": "PARTIAL_EXPECTED_GOVERNANCE_BLOCK",
+  "formal_acceptance": false,
+  "evidence_api": "gh api repos/zwdjoin/uim/actions/runs/46234408679/jobs"
+}
