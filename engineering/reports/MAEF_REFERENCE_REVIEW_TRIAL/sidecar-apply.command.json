@@ -1,0 +1,1 @@
+{"command": ["/private/tmp/maef-contracts-py311/bin/python", "-m", "maef.cli", "project", "deploy", "--profile", "project-sidecar", "--apply", "--plan-file", "/private/tmp/uim-reference-review-20261129/engineering/reports/MAEF_REFERENCE_REVIEW_TRIAL/fresh-sidecar-plan.json", "--path", "/private/tmp/uim-reference-review-20261129"], "exit_code": 0}

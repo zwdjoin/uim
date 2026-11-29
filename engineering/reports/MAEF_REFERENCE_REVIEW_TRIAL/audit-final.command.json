@@ -1,0 +1,1 @@
+{"command": ["/private/tmp/maef-contracts-py311/bin/python", "-m", "maef.cli", "project", "deployment-audit", "--path", "/private/tmp/uim-reference-review-20261129"], "exit_code": 0}

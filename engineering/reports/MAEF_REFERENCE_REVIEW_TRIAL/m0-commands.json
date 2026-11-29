@@ -1,0 +1,40 @@
+{
+  "uim-validator": {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-B",
+      "tools/bootstrap/validate.py"
+    ],
+    "exit_code": 0
+  },
+  "uim-validator-strict": {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-B",
+      "tools/bootstrap/validate.py",
+      "--strict"
+    ],
+    "exit_code": 2
+  },
+  "uim-context": {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-B",
+      "tools/bootstrap/validate_context.py"
+    ],
+    "exit_code": 0
+  },
+  "uim-m0": {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/m0",
+      "-v"
+    ],
+    "exit_code": 0
+  }
+}
