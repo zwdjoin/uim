@@ -2,6 +2,12 @@
   "date": "2026-11-29",
   "observations": [
     {
+      "command": "git fetch origin main (MAEF repository)",
+      "first_result": "BLOCKED",
+      "first_error": "Operation not permitted while writing .git/FETCH_HEAD in the default restricted invocation.",
+      "correction": "Repeated as an explicitly authorized read-only ref refresh; origin/main advanced to e08744d7d82b7ac58d60ac36cff3db7cae13dd60 and was used for source inspection/install."
+    },
+    {
       "command": "python3 tools/bootstrap/validate.py",
       "first_result": "FAIL",
       "first_exit_code": 1,

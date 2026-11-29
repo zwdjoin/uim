@@ -5,7 +5,11 @@
 
 上方“当前真实状态”保留其原记录时点，不覆盖为本轮审计事实。本轮从 UIM `main` 基线 `9266ea2805f37d75dccfd68f1e870183aa98f356` 创建独立分支 `integration/maef-native-progress-20261129`。MAEF 最新远端主线实测为 `e08744d7d82b7ac58d60ac36cff3db7cae13dd60`，已包含项目级进度账本 CLI、结构校验和只读 `recover`；版本 `0.1.0`，要求 Python `>=3.11`。
 
-本轮实际变更和命令证据在 `engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/README.md`、`verification.json` 及同目录原始输出；项目级 MAEF Skill 副本位于 `.agents/skills/maef-native-development/`，7 个文件摘要与该 MAEF 提交一致。`.maef/progress.json` 只记录本次用户明确授权的接入变更，revision 1；`tasks` 与 `tests` 都为空，未把 `UIM-ENG-BOOT-005` 伪装成获批任务。恢复结果正确报告无活动任务/测试、`ready_to_resume=false`、阻塞和下一步。MAEF 账本不替代 UIM 正式任务状态、审批、租约或验收。
+本轮实际变更和命令证据在 `engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/README.md`、`verification.json` 及同目录原始输出；项目级 MAEF Skill 副本位于 `.agents/skills/maef-native-development/`，7 个文件摘要与该 MAEF 提交一致。`.maef/progress.json` 只记录本次用户明确授权的接入变更，revision 2；`tasks` 与 `tests` 都为空，未把 `UIM-ENG-BOOT-005` 伪装成获批任务。恢复结果正确报告无活动任务/测试、`ready_to_resume=false`、阻塞和下一步。MAEF 账本不替代 UIM 正式任务状态、审批、租约或验收。
+
+首个集成提交：`095a3d5e41ac9c50fafc814bdd950bf4676ddf75`。该提交后的独立 `recover` 已在报告中留证，退出码 1 来自账本明确的未解决阻塞，Git 工作区为空且账本摘要前后相同。
+
+账本 revision 2 及其关联首个集成提交的元数据提交：`97a831a237065c31940e12684c38e8821ccd29ae`。它只更新 `.maef/progress.json`，不包含任务状态或测试结果。
 
 Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时，宿主是否实际加载/遵循仍 **NOT_VERIFIED**。系统默认 Python 3.9.6 不满足 MAEF `>=3.11`；本次 CLI 只安装在 `/private/tmp` 隔离环境，未配置 UIM 可移植运行时。项目 sidecar 部署只检查 plan，因 MAEF 缺少通用项目引用复核更新机制而未 apply；未创建 `.maef/framework.lock.json`、未改 UIM 正式 `engineering/framework.lock.yaml`。`engineering/maef_adapter.yaml` 仍 `unverified`。
 

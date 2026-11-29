@@ -1,5 +1,12 @@
 {
   "source_commit": "e08744d7d82b7ac58d60ac36cff3db7cae13dd60",
+  "upstream_license": {
+    "source_path": "LICENSE",
+    "uim_path": ".agents/skills/maef-native-development/LICENSE",
+    "copyright": "Copyright (c) 2026 MAEF Contributors",
+    "sha256": "accecd20190fce767cfbad73824e72913819487a923fd09f019c8f76fd11a69e",
+    "identical": true
+  },
   "files": [
     {
       "path": "SKILL.md",
