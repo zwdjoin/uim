@@ -1,0 +1,72 @@
+{
+  "uim_commit": "e981428d2ce9af92dd2da33d3b36bcf32a15fda1",
+  "framework_commit": "b33dcae4a78fe1d08d9d0e03558178b8cfdd064b",
+  "commands": [
+    {
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "-m",
+        "maef.cli",
+        "project",
+        "deployment-audit",
+        "--path",
+        "/private/tmp/uim-m1-trial-worktree"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"project\": \"/private/tmp/uim-m1-trial-worktree\",\n  \"status\": \"CLEAN\",\n  \"managed\": [\n    {\n      \"path\": \".maef/templates/HANDOVER.md\",\n      \"expected_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"actual_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/STATUS.md\",\n      \"expected_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"actual_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/TASK.md\",\n      \"expected_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"actual_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"status\": \"CLEAN\"\n    },\n    {\n      \"path\": \".maef/templates/WORKLOG.md\",\n      \"expected_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"actual_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"status\": \"CLEAN\"\n    }\n  ],\n  \"user_records\": [],\n  \"unknown_files\": {\n    \"status\": \"NOT_SCANNED\",\n    \"note\": \"仅检查锁清单路径，不枚举项目文件\"\n  },\n  \"profile\": \"project-sidecar\",\n  \"external_references\": [\n    {\n      \"path\": \".codex/config.toml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/HANDOVER.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"b468cb6e21cf4530142d064158017fb454c64ed1f2791abde6250c803d76fada\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/STATUS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \".maef/WORKLOG.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"ABSENT\",\n      \"sha256\": null,\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"CONTEXT.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"807b2a565017641f8a6b272a18d0428e6fb7bf74824a5ffbd9e08afbea8a9093\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"HANDOVER.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"c8c850951190d08fbb3c56c9d8a12e16c52a535f1d253816a0570b0df9ef715b\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"PROJECT_STATUS.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"cf0e979aa535dd7e724056964ffda2641c9a54a751552cd54069ccc49bc4b920\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"README.md\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"4647763bb60309e4ab335653dd36746787db62e80b9317bf9fcd9909a39ccc65\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/baseline.lock.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"bf5d26e6c4578d3b25ce20d74f233cd191cf43ce18a14a168393bb9e05327138\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/framework.lock.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"4848aa311e381d7e9eac8eaea5094253a41601b667bdfb0bfc57dbae7d89ecb4\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/maef_adapter.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"c7a5ac4f4bd9090f648c0585d859c11ba1f1b261d84dfda5ce8eabde9c06ce2b\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/project.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"df9f71df0aa210c66aafd89e0607ff741679861fdb57805acc20ff7f046f73ba\",\n      \"status\": \"UNCHANGED\"\n    },\n    {\n      \"path\": \"engineering/source_manifest.yaml\",\n      \"owner\": \"project\",\n      \"current_status\": \"PRESENT\",\n      \"sha256\": \"20381b9f8004a8fb42c3259e1422c97bfd7be1431a4ce0ee00ce132744033480\",\n      \"status\": \"UNCHANGED\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "-m",
+        "maef.cli",
+        "project",
+        "handover",
+        "--path",
+        "/private/tmp/uim-m1-trial-worktree",
+        "--recover"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"status\": \"RECOVERED\",\n  \"handover\": \"\\n---\\n\\n# MAEF 跨会话交接\\n\\n- 框架版本：0.1.0\\n- 来源资源摘要：{\\\".maef/templates/HANDOVER.md\\\": \\\"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\\\", \\\".maef/templates/STATUS.md\\\": \\\"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\\\", \\\".maef/templates/TASK.md\\\": \\\"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\\\", \\\".maef/templates/WORKLOG.md\\\": \\\"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\\\"}\\n- 状态：记录进度；不产生批准，不改变任务完成状态。\\n\\n## 当前进度\\n\\nMAEF project-sidecar fixed commit 0c6206859494bc5b40f8ff45bade01a3e518fcd5 deployed only .maef/templates and framework lock. UIM-ENG-BOOT-001 remains CREATED; its read-only structural validation was run as a checkpoint, not scheduler execution.\\n\\n## 验证证据\\n\\ndeployment-audit CLEAN; tools/bootstrap/validate.py exit 0 (171 tasks/542 edges/80 candidate requirements/80 candidate test records); tests/m0 8 passed; tools/m0/gates.py exit 2 and BLOCKED with formal_acceptance=false. Full output is in engineering/reports/maef-m1-trial/evidence/.\\n\\n## 下一步\\n\\nRecover this handover in a later session and verify task state remains CREATED. Keep M0 blocked until source freeze, approved baseline, required reviews, executable acceptance and MAEF/runner evidence are satisfied.\\n\",\n  \"task_status_changed\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "tools/bootstrap/validate.py"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/m0",
+        "-v"
+      ],
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_bad_status_and_commit (test_remediation.GateChecks.test_bad_status_and_commit) ... ok\ntest_complete_synthetic_evidence_is_not_accepted (test_remediation.GateChecks.test_complete_synthetic_evidence_is_not_accepted) ... ok\ntest_missing_each_mandatory_gate (test_remediation.GateChecks.test_missing_each_mandatory_gate) ... ok\ntest_real_repo_evidence_remains_blocked (test_remediation.GateChecks.test_real_repo_evidence_remains_blocked) ... ok\ntest_same_author_or_no_artifact (test_remediation.GateChecks.test_same_author_or_no_artifact) ... ok\ntest_tamper_and_path_escape (test_remediation.GateChecks.test_tamper_and_path_escape) ... ok\ntest_existing_24_ids_and_effective_permissions_preserved (test_remediation.TaskDefinitions.test_existing_24_ids_and_effective_permissions_preserved) ... ok\ntest_boundaries_and_format (test_remediation.TimeBounds.test_boundaries_and_format) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.215s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "tools/m0/gates.py"
+      ],
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"candidate_commit\",\n    \"gates:sources\",\n    \"gates:baseline\",\n    \"gates:contract_review\",\n    \"gates:task_definitions\",\n    \"gates:executable_acceptance\",\n    \"gates:maef\",\n    \"gates:runner\",\n    \"gates:framework_e2e\",\n    \"gates:independent_review\",\n    \"gates:close_M0-A01\",\n    \"gates:close_M0-A02\",\n    \"gates:close_M0-A03\",\n    \"gates:close_M0-A04\",\n    \"gates:close_M0-A05\",\n    \"gates:close_M0-A06\",\n    \"gates:close_M0-A07\",\n    \"gates:close_M0-A08\",\n    \"gates:close_M0-A09\",\n    \"gates:close_M0-A10\",\n    \"release_gates:G0\",\n    \"release_gates:G1\",\n    \"release_gates:G2\",\n    \"release_gates:G3\",\n    \"release_gates:G4\",\n    \"release_gates:G5\",\n    \"release_gates:G6\",\n    \"release_gates:G7\",\n    \"release_gates:G8\",\n    \"release_gates:G9\",\n    \"release_gates:G10\",\n    \"release_gates:G11\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+      "stderr": ""
+    }
+  ]
+}
