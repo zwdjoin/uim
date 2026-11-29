@@ -73,4 +73,6 @@ apply 前后对比确认 334 个已跟踪文件的字节、模式、mtime 均未
 - C. **scheduler/lease/fencing/runner：未接入或未验证。** 本轮未伪造租约或令牌；MAEF CLI 只做资料部署和文件交接。
 - D. **UIM M0/业务验收：仍阻断。** gate 的真实决定为 `BLOCKED`，exit 2，`formal_acceptance=false`；15/15 正式原件缺失或未批准，业务接受及 MAEF/runner 证据不足。资料接入没有改变该结论。
 
+UIM PR #1 云端 CI：Ubuntu/macOS bootstrap 结构检查、向量检查及 CMake 构建/ctest 全部成功；`freeze-readiness` 在 `python tools/bootstrap/validate.py --strict` 失败，符合当前15/15规范缺失/未批准的治理阻断，不能将其标成全面 CI 通过。逐项结果见 `engineering/reports/maef-m1-trial/evidence/trial/uim-pr-ci.json`。不为使 CI 变绿而放宽 freeze 门禁。
+
 未验证项：真实 Codex profile/资料加载；MAEF 运行时任务领取、lease/fencing/runner 对 UIM 的端到端适配；UIM 正式规范恢复、独立验收和产品功能；非合作写进程和多文件崩溃原子事务。D1-D3、UIM framework lock、M0 与产品状态均未改变。

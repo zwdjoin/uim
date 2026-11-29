@@ -16,5 +16,6 @@
   "host_entrypoints_modified": false,
   "host_loading_verified": false,
   "scheduler_lease_fencing_runner_verified": false,
+  "uim_pr_ci": "bootstrap jobs pass on Ubuntu/macOS; freeze-readiness fails at strict source freeze as expected; see uim-pr-ci.json",
   "details": "UIM-specific evidence is retained in this review branch; this trial is not UIM upgrade or product acceptance approval."
 }
