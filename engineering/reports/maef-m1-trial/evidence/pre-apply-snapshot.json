@@ -1,0 +1,1750 @@
+{
+  "maef_fixed_sha": "0c6206859494bc5b40f8ff45bade01a3e518fcd5",
+  "uim_start_sha": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "plan_sha256": "67e0d064fa0ded306abdddd2e6de24ed3be39bdfb10300881bbebb9893c25cc2",
+  "tracked": {
+    ".agents/skills/uim-contract-review/SKILL.md": {
+      "sha256": "fcc4d515b4269eed31f611a44265f33c4f91fd01f0e0b4325a4d021ae94e919f",
+      "mode": 33188,
+      "mtime_ns": 1795931054621998281
+    },
+    ".agents/skills/uim-development/SKILL.md": {
+      "sha256": "61b2ea519c5a404a5b0fc0bb03cff2a371e82a0aa304484a70bc975381c4db1c",
+      "mode": 33188,
+      "mtime_ns": 1795931054622322873
+    },
+    ".agents/skills/uim-recovery/SKILL.md": {
+      "sha256": "ea5737203ee96b17a3287bb0cfa8f3c0549f6a0965c6d92f5f0ab891179d48e8",
+      "mode": 33188,
+      "mtime_ns": 1795931054622558380
+    },
+    ".agents/skills/uim-system-acceptance/SKILL.md": {
+      "sha256": "3632d23a222b53d53fc65739639633340fcc9fae4fc76de732220f71ef27d99f",
+      "mode": 33188,
+      "mtime_ns": 1795931054622798136
+    },
+    ".codex/agents/capability.toml": {
+      "sha256": "e619024e6f8d8e09071a28d79b04fd26c4d523b92e64ed4e8a86e9f9fff8c36a",
+      "mode": 33188,
+      "mtime_ns": 1795931054623135937
+    },
+    ".codex/agents/contract.toml": {
+      "sha256": "0c28363e84bd89e31422eaa890db9b9261fcd83fb0c9c1324a307c4a79099d5f",
+      "mode": 33188,
+      "mtime_ns": 1795931054623361485
+    },
+    ".codex/agents/coordinator.toml": {
+      "sha256": "2be0fe00bf0d0e90366a95b261353556d937ccc1ba6b22335fee1b0b1d5c392f",
+      "mode": 33188,
+      "mtime_ns": 1795931054623553531
+    },
+    ".codex/agents/core.toml": {
+      "sha256": "d6ae71c803225f6287d0b0a57db09b6dd8d006e583dd3e00656c7fbd7a1754cd",
+      "mode": 33188,
+      "mtime_ns": 1795931054623744953
+    },
+    ".codex/agents/integration.toml": {
+      "sha256": "7ddd49d4e094d797f9a1813e82892466c285a6f77760371ad78abd669e34499a",
+      "mode": 33188,
+      "mtime_ns": 1795931054623971126
+    },
+    ".codex/agents/network.toml": {
+      "sha256": "ad8bda430d923e6db081314b804f9cfb0d9dd4983ec815f658939d73d0124af8",
+      "mode": 33188,
+      "mtime_ns": 1795931054624186757
+    },
+    ".codex/agents/platform.toml": {
+      "sha256": "9e7af322c20713b6c961eac67623579a8277f050a227dc4285f9364508a9dae5",
+      "mode": 33188,
+      "mtime_ns": 1795931054624448722
+    },
+    ".codex/agents/resource.toml": {
+      "sha256": "8384dae78a512b3fd966ed04254b3838f4e322ec53ac743863e94a1dc70bb567",
+      "mode": 33188,
+      "mtime_ns": 1795931054624707896
+    },
+    ".codex/agents/reviewer.toml": {
+      "sha256": "b0eec1ecb5c15a83b2c1d663ebed8919e81dc236b3c37d67d314d052cdba5c79",
+      "mode": 33188,
+      "mtime_ns": 1795931054624915109
+    },
+    ".codex/agents/security.toml": {
+      "sha256": "efd6f12f998c5852c74fffc270bc2017cbbb103529d35155866230dbd28804e3",
+      "mode": 33188,
+      "mtime_ns": 1795931054625100031
+    },
+    ".codex/agents/simulation.toml": {
+      "sha256": "b3ef37e848b39ef4ad7b4daf0f7a6e73f0f0f83b27799652447f0d7c81dd637a",
+      "mode": 33188,
+      "mtime_ns": 1795931054625316162
+    },
+    ".codex/agents/studio.toml": {
+      "sha256": "616e4d9f71af5bfbd59299a6fe47b90c7cc0b98b8eac35ebd92f61a67735334e",
+      "mode": 33188,
+      "mtime_ns": 1795931054625719547
+    },
+    ".codex/agents/task.toml": {
+      "sha256": "bce479929e82c91bb0a346695bb2bb4bab5ed5383164c6e698139d177db1e993",
+      "mode": 33188,
+      "mtime_ns": 1795931054625959346
+    },
+    ".codex/agents/test.toml": {
+      "sha256": "e6bd207358bb8d95d320d62cace3f94997018746f42e513fce668ad3a84c7781",
+      "mode": 33188,
+      "mtime_ns": 1795931054626205727
+    },
+    ".codex/config.toml": {
+      "sha256": "e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3",
+      "mode": 33188,
+      "mtime_ns": 1795931054626692115
+    },
+    ".github/workflows/bootstrap.yml": {
+      "sha256": "4995024fc074b8bb633bc0ef17a2b1235d132fd59d9f6aa15b43e01693ab1e6b",
+      "mode": 33188,
+      "mtime_ns": 1795931054626985998
+    },
+    ".gitignore": {
+      "sha256": "0a8a6f1e5a428e13492a9092beab0aeef82bf700791c1ea43eb033433a7d934a",
+      "mode": 33188,
+      "mtime_ns": 1795931054627923731
+    },
+    "AGENTS.md": {
+      "sha256": "014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9",
+      "mode": 33188,
+      "mtime_ns": 1795931054628196405
+    },
+    "CMakeLists.txt": {
+      "sha256": "8a587edbe13da95131effc5e03b6e70ed1b038c4ea7e5db548e7922819612a85",
+      "mode": 33188,
+      "mtime_ns": 1795931054629572275
+    },
+    "CMakePresets.json": {
+      "sha256": "8f46df1763378dfae6cb58de8f5ba73209101559f9a2ad1675ff60a62c73c0a9",
+      "mode": 33188,
+      "mtime_ns": 1795931054629805407
+    },
+    "CONTEXT.md": {
+      "sha256": "807b2a565017641f8a6b272a18d0428e6fb7bf74824a5ffbd9e08afbea8a9093",
+      "mode": 33188,
+      "mtime_ns": 1795931054630030913
+    },
+    "CONTEXT_TRANSFER_REPORT.md": {
+      "sha256": "26a774538cfc9a8b7177be61179017afb38b4392679249eb68baadac0a49ff0b",
+      "mode": 33188,
+      "mtime_ns": 1795931054630240918
+    },
+    "FILE_MANIFEST.sha256": {
+      "sha256": "5759750b29f852ab64b029c09b088f4098095331d99da53fb305169e7e1140d0",
+      "mode": 33188,
+      "mtime_ns": 1795931054630532759
+    },
+    "HANDOVER.md": {
+      "sha256": "c8c850951190d08fbb3c56c9d8a12e16c52a535f1d253816a0570b0df9ef715b",
+      "mode": 33188,
+      "mtime_ns": 1795931054630826767
+    },
+    "PROJECT_STATUS.md": {
+      "sha256": "cf0e979aa535dd7e724056964ffda2641c9a54a751552cd54069ccc49bc4b920",
+      "mode": 33188,
+      "mtime_ns": 1795931054631064148
+    },
+    "README.md": {
+      "sha256": "4647763bb60309e4ab335653dd36746787db62e80b9317bf9fcd9909a39ccc65",
+      "mode": 33188,
+      "mtime_ns": 1795931054631306696
+    },
+    "START_CODEX.md": {
+      "sha256": "8eb634b0cb61c819d35e25f48dd91188611c28dcbe7552a0c0e916191ca068c5",
+      "mode": 33188,
+      "mtime_ns": 1795931054631504743
+    },
+    "START_CONTEXT_TRANSFER.md": {
+      "sha256": "6a25cfe0750c871130242f73e40260a0e0573a6376eaa1e672650d4facfd99de",
+      "mode": 33188,
+      "mtime_ns": 1795931054631781542
+    },
+    "VALIDATION_REPORT.md": {
+      "sha256": "8a903461a9fef03ba397dcf5c96776c3eca8f46421a09d03149ca63b48d6fc3e",
+      "mode": 33188,
+      "mtime_ns": 1795931054631986340
+    },
+    "contracts/AGENTS.md": {
+      "sha256": "2d7bcf6b9063f6f42cac307e4498c15a9af4d4389e4a06b1ef5d0d53e75e9e87",
+      "mode": 33188,
+      "mtime_ns": 1795931054632250888
+    },
+    "contracts/candidate.yaml": {
+      "sha256": "46d01ed00916063d4c26a50d58c92caedc4a254e13e8404aa75f03f6559dc3a5",
+      "mode": 33188,
+      "mtime_ns": 1795931054632460519
+    },
+    "core/AGENTS.md": {
+      "sha256": "b35dc9224dd943fb3c4db094264275070d6293e94071a76825d37023d10222d2",
+      "mode": 33188,
+      "mtime_ns": 1795931054632687067
+    },
+    "engineering/CHANGE_SYNC.md": {
+      "sha256": "0d263450ddce8604b2ba6bdcdd55e86ac5d16f47f75aba4cfad382298d22b8ea",
+      "mode": 33188,
+      "mtime_ns": 1795931054632926156
+    },
+    "engineering/CONTEXT_OPEN_ISSUES.md": {
+      "sha256": "dc78e81c84b389d52db07190e10de8d29521243cf5dade3b49e62deed4e5f849",
+      "mode": 33188,
+      "mtime_ns": 1795931054633144621
+    },
+    "engineering/M0_ACTION_ITEMS.yaml": {
+      "sha256": "5d4610fd5b08168ecdfe8705c2c2bcab2d6a897e0a2d0d505167a60fb3ca5ec7",
+      "mode": 33188,
+      "mtime_ns": 1795931054633418420
+    },
+    "engineering/M0_REMEDIATION_PLAN.md": {
+      "sha256": "dc409339fdd329bcd24d001bbbffc52be86251e258de7995bfb9c50d41617870",
+      "mode": 33188,
+      "mtime_ns": 1795931054633632467
+    },
+    "engineering/OPEN_ISSUES.md": {
+      "sha256": "ea3fbe7c635d77501ed766d6daff3afc8f461aff9467046ab347d229df43e839",
+      "mode": 33188,
+      "mtime_ns": 1795931054633832931
+    },
+    "engineering/agent_profiles/capability.yaml": {
+      "sha256": "55e6ee6428e66554a6e57d3fa6fcafdffa959f30aa1281110c6280a2b03f8465",
+      "mode": 33188,
+      "mtime_ns": 1795931054634074812
+    },
+    "engineering/agent_profiles/contract.yaml": {
+      "sha256": "f5adc15eb80e1ede020bb56ff6211733394da458b3dfe18a84b95675b8f0e4bd",
+      "mode": 33188,
+      "mtime_ns": 1795931054634337944
+    },
+    "engineering/agent_profiles/coordinator.yaml": {
+      "sha256": "187e7848cd9a1e1cd2ec49374ccdc21fd4fb8be5eaf240320c7593ed9f8e2cdb",
+      "mode": 33188,
+      "mtime_ns": 1795931054634528491
+    },
+    "engineering/agent_profiles/core.yaml": {
+      "sha256": "ae6ae7af5ef7dfe0bde81b4f0c799b7b46211f51308cf29b62a1d1b3763b5b65",
+      "mode": 33188,
+      "mtime_ns": 1795931054634788081
+    },
+    "engineering/agent_profiles/integration.yaml": {
+      "sha256": "6e23d8b7a266fce5f7b0e6e8ff75a8c2a7e66fb8e9920ae03c97a15363c50e96",
+      "mode": 33188,
+      "mtime_ns": 1795931054634978711
+    },
+    "engineering/agent_profiles/network.yaml": {
+      "sha256": "ca3ceec9a9b923bf857f69f7260fa3da5fa65c3c844bfb0fe59f8a7f690d18d0",
+      "mode": 33188,
+      "mtime_ns": 1795931054635605145
+    },
+    "engineering/agent_profiles/platform.yaml": {
+      "sha256": "eb2acbad1fe45ba86afa41354727d17ded114eecb3710e8e7b959c65aa9f48e9",
+      "mode": 33188,
+      "mtime_ns": 1795931054635895611
+    },
+    "engineering/agent_profiles/resource.yaml": {
+      "sha256": "a26ec1add54064530648f6708cfb0087b8ed47ae33f67504653b0a1af1713e6a",
+      "mode": 33188,
+      "mtime_ns": 1795931054636113533
+    },
+    "engineering/agent_profiles/reviewer.yaml": {
+      "sha256": "6088385ff51323dd4a3a99c43a899a8ed58dad9fabd8bacf8c2e10cda5661c7b",
+      "mode": 33188,
+      "mtime_ns": 1795931054636342206
+    },
+    "engineering/agent_profiles/security.yaml": {
+      "sha256": "08aaa6d88c94f18f4d3803a12bbee3e1a117e601f8677ea210309511266b205e",
+      "mode": 33188,
+      "mtime_ns": 1795931054636558295
+    },
+    "engineering/agent_profiles/simulation.yaml": {
+      "sha256": "eb7795d477709f9b8cc717a4b7482693050410c9f5951aa1c8cc416541d393b0",
+      "mode": 33188,
+      "mtime_ns": 1795931054636852094
+    },
+    "engineering/agent_profiles/studio.yaml": {
+      "sha256": "f8f339f092d6586fa932baa6b192cae623da7180f5bf5b34813b8ba1d0452502",
+      "mode": 33188,
+      "mtime_ns": 1795931054637062517
+    },
+    "engineering/agent_profiles/task.yaml": {
+      "sha256": "ceef440769b429a9f8389a3c53a96cb77a4b5a7c91c0fbcf08980a4f3eb403b6",
+      "mode": 33188,
+      "mtime_ns": 1795931054637279897
+    },
+    "engineering/agent_profiles/test.yaml": {
+      "sha256": "b7a3e96cced20cf77c7a3220e226dab77bd41dba48e6ed1d1e2f0db798920a70",
+      "mode": 33188,
+      "mtime_ns": 1795931054637479236
+    },
+    "engineering/baseline.lock.yaml": {
+      "sha256": "bf5d26e6c4578d3b25ce20d74f233cd191cf43ce18a14a168393bb9e05327138",
+      "mode": 33188,
+      "mtime_ns": 1795931054637672241
+    },
+    "engineering/candidates/time.uint64.schema.json": {
+      "sha256": "5669f62dbfb26061addc1717a8215603be80c112cc4249adb12c47526b8c3e64",
+      "mode": 33188,
+      "mtime_ns": 1795931054637965332
+    },
+    "engineering/change_requests/CR-M0-001.yaml": {
+      "sha256": "322d91f190408faf62f16f76084b5e626cfe298bdf7e4d7226360e67693bf805",
+      "mode": 33188,
+      "mtime_ns": 1795931054638203839
+    },
+    "engineering/change_requests/CR-M0-002.yaml": {
+      "sha256": "2aeac7ca317db16f7bf3465e33968d8e6c9edcbb399278a07fa684c4e7d39b17",
+      "mode": 33188,
+      "mtime_ns": 1795931054638395219
+    },
+    "engineering/change_requests/CR-M0-003.yaml": {
+      "sha256": "9d4c45b3de292fe939dc07bb594ef609cff518648bf99c972fc6b23b88330028",
+      "mode": 33188,
+      "mtime_ns": 1795931054638583557
+    },
+    "engineering/change_requests/CR-M0-004.yaml": {
+      "sha256": "a7430d7140cb6b80e7d9fe3facc70c33c9fe35a88ad83009800edfb040bb7227",
+      "mode": 33188,
+      "mtime_ns": 1795931054638767604
+    },
+    "engineering/change_requests/CR-M0-005.yaml": {
+      "sha256": "25870eaab7f76f8e1d0a65deb1fae0da9f677e31251e42f8269dbf9e691a8cf0",
+      "mode": 33188,
+      "mtime_ns": 1795931054638959151
+    },
+    "engineering/change_requests/TEMPLATE.yaml": {
+      "sha256": "9d494d2adddf93efbf7bbf743671412547a918cb65d8ffa05f1f100a6acae8bd",
+      "mode": 33188,
+      "mtime_ns": 1795931054639144031
+    },
+    "engineering/context_sources.yaml": {
+      "sha256": "2766574dd66aef26beffc3d9c601af3270e8a5b021624752f8af2f6de0cffcaa",
+      "mode": 33188,
+      "mtime_ns": 1795931054639739296
+    },
+    "engineering/decisions/context_decisions.yaml": {
+      "sha256": "96209ac798ca2c740b5ad7726f2a219d036c349ad42ffabd5bc68a6af4c519a5",
+      "mode": 33188,
+      "mtime_ns": 1795931054641353548
+    },
+    "engineering/framework.lock.yaml": {
+      "sha256": "4848aa311e381d7e9eac8eaea5094253a41601b667bdfb0bfc57dbae7d89ecb4",
+      "mode": 33188,
+      "mtime_ns": 1795931054641614096
+    },
+    "engineering/maef_adapter.yaml": {
+      "sha256": "c7a5ac4f4bd9090f648c0585d859c11ba1f1b261d84dfda5ce8eabde9c06ce2b",
+      "mode": 33188,
+      "mtime_ns": 1795931054641809060
+    },
+    "engineering/milestones/M0.yaml": {
+      "sha256": "cb15b37ef3c01db809b709fcc9f05acf167ae25c6058136c1cf09ba85a92ec64",
+      "mode": 33188,
+      "mtime_ns": 1795931054642047400
+    },
+    "engineering/milestones/M1.yaml": {
+      "sha256": "0e322e27df109fba0abe3fe5aa98818c45250368c442dfd94a23764907d2ec29",
+      "mode": 33188,
+      "mtime_ns": 1795931054642242738
+    },
+    "engineering/milestones/M2.yaml": {
+      "sha256": "d9953b45f76bd5d93a8a9a47efa14ebf00e19e582db77d1af990232726603469",
+      "mode": 33188,
+      "mtime_ns": 1795931054642435785
+    },
+    "engineering/milestones/M3.yaml": {
+      "sha256": "fe045b0cbc2136dd0bf4768bfbfa72fdd0683e88387c22f41b24b38c5bad58c9",
+      "mode": 33188,
+      "mtime_ns": 1795931054642742627
+    },
+    "engineering/milestones/M4.yaml": {
+      "sha256": "953594e5d824cf5d783991d1f1fed4d966cd8a440b22d00f1b567959c6c0dfe6",
+      "mode": 33188,
+      "mtime_ns": 1795931054642962382
+    },
+    "engineering/milestones/M5.yaml": {
+      "sha256": "1d7ae924c6af5a03111721794220931390db8e07b1bee045ff22fe64d5bb86ef",
+      "mode": 33188,
+      "mtime_ns": 1795931054643176263
+    },
+    "engineering/policies/development.yaml": {
+      "sha256": "fb5e55eb24645a3941a7ede1c8dedad4f84b04ed11ca06417332cc8670ac2d5f",
+      "mode": 33188,
+      "mtime_ns": 1795931054643433020
+    },
+    "engineering/policies/model_policy.yaml": {
+      "sha256": "c8df61c14f8dda6225497dc3ce9b4d9397374dce84831815f52c15521bd6ffe3",
+      "mode": 33188,
+      "mtime_ns": 1795931054643623525
+    },
+    "engineering/policies/quality_gates.yaml": {
+      "sha256": "10b24d4a5038175878a774d3d31f07f59942554b4047651a52768141f1c46237",
+      "mode": 33188,
+      "mtime_ns": 1795931054643887324
+    },
+    "engineering/project.yaml": {
+      "sha256": "df9f71df0aa210c66aafd89e0607ff741679861fdb57805acc20ff7f046f73ba",
+      "mode": 33188,
+      "mtime_ns": 1795931054644155373
+    },
+    "engineering/remediation/gate_evidence.yaml": {
+      "sha256": "072260671685c47df603a5227935459a5e7beea7b9df04bb8b72b49cff0f8ab1",
+      "mode": 33188,
+      "mtime_ns": 1795931054644404879
+    },
+    "engineering/remediation/gate_policy.yaml": {
+      "sha256": "d332817b8f317a764aeeb51deae419c8c627e1cc92a70774d916837a840bdc2a",
+      "mode": 33188,
+      "mtime_ns": 1795931054644582509
+    },
+    "engineering/remediation/m0_task_acceptance.yaml": {
+      "sha256": "79a9a61bc48a02303ce770fb875d1968b1274692d74b0eda4998eb16f77638d6",
+      "mode": 33188,
+      "mtime_ns": 1795931054644811015
+    },
+    "engineering/remediation/maef_mapping.candidate.yaml": {
+      "sha256": "47ee4f11fb1bd09a0a79721c55d34bd03a51620305847dd00d0da464098151a5",
+      "mode": 33188,
+      "mtime_ns": 1795931054645012729
+    },
+    "engineering/reports/CONTRACT_CONFLICTS.md": {
+      "sha256": "d52729be8720787f3f0eee110ed904af04cc890239bc17494c7d6f8f6b5e1a1d",
+      "mode": 33188,
+      "mtime_ns": 1795931054645236610
+    },
+    "engineering/reports/M0_AUDIT_REPORT.json": {
+      "sha256": "322c10a73589e873cbff4630a2a9729f5aea16abd8c86d7a910ae48d7a77c0ee",
+      "mode": 33188,
+      "mtime_ns": 1795931054647516837
+    },
+    "engineering/reports/M0_AUDIT_REPORT.md": {
+      "sha256": "df96e6f2177b94beb46ef5ba82710210b83a2aeb9f8eda0465c00a7c78cb38a4",
+      "mode": 33188,
+      "mtime_ns": 1795931054648679118
+    },
+    "engineering/reports/M0_REMEDIATION_STATUS.md": {
+      "sha256": "742f5aee2661e79748232b85df4a78d04c52bba370005e03fa0515c00744923e",
+      "mode": 33188,
+      "mtime_ns": 1795931054648877124
+    },
+    "engineering/reports/MAEF_COMPATIBILITY.md": {
+      "sha256": "a448b26447006eb6a2b661c98a69995b13c569b2f9412b8b8fc6f4b59e8bfd57",
+      "mode": 33188,
+      "mtime_ns": 1795931054649128464
+    },
+    "engineering/reports/SPECIFICATION_GAPS.md": {
+      "sha256": "927030b351be52269b8bf165e15a24c8752d63aca7a6379dbb3b87ba9358a4fb",
+      "mode": 33188,
+      "mtime_ns": 1795931054649332969
+    },
+    "engineering/reports/context-transfer-v0.1.0/REPORT.md": {
+      "sha256": "be2087ac550d4b54dd07d0f79571d85e23d7adabcdef7caffb0379984aa39639",
+      "mode": 33188,
+      "mtime_ns": 1795931054649577517
+    },
+    "engineering/reports/context-transfer-v0.1.0/changes.json": {
+      "sha256": "0c23b66749d6e71ae8bf0f6a6064d68acc4bf377864afe90cc7184f9d729ec91",
+      "mode": 33188,
+      "mtime_ns": 1795931054649786189
+    },
+    "engineering/reports/context-transfer-v0.1.0/validation.json": {
+      "sha256": "599257f7966984ef09d193c8363592099b5bbbb66ef4137f6a26993d1d8dd5bd",
+      "mode": 33188,
+      "mtime_ns": 1795931054649982195
+    },
+    "engineering/reports/m0-20261128/CHECKPOINT.md": {
+      "sha256": "7192bd0a161e209a79083ed86d48c5b4b844ad60cadee1cb2b8ee31ec413d245",
+      "mode": 33188,
+      "mtime_ns": 1795931054650243743
+    },
+    "engineering/reports/m0-20261128/environment.json": {
+      "sha256": "99699a6e58783906e3743e116997323dadec439a9cfb155854b9bb7752d1c9a3",
+      "mode": 33188,
+      "mtime_ns": 1795931054650435748
+    },
+    "engineering/reports/m0-remediation/commit_verification.json": {
+      "sha256": "8034ad994231f4300fea5bee41fcb3ba19b727952fdb2e1b7a5b4cc6bf24794d",
+      "mode": 33188,
+      "mtime_ns": 1795931054650701172
+    },
+    "engineering/reports/m0-remediation/invariants.json": {
+      "sha256": "e2b2e19c435441b387f0b48963bb5781aacfe9a4c18996c600b800c81cffac48",
+      "mode": 33188,
+      "mtime_ns": 1795931054650902761
+    },
+    "engineering/reports/m0-remediation/maef_source.json": {
+      "sha256": "eba49e297f5f1a0a487f192c99e8351f17de6e068b93d8a3d6f56f7671373112",
+      "mode": 33188,
+      "mtime_ns": 1795931054651136100
+    },
+    "engineering/reports/m0-remediation/maef_tests.json": {
+      "sha256": "18487615f3b9bf6e3d2d8b0ebf4fc959d18c9099f587d6e551dd2fcb891f62a7",
+      "mode": 33188,
+      "mtime_ns": 1795931054651387357
+    },
+    "engineering/reports/m0-remediation/role_config.json": {
+      "sha256": "78e66a260b404be8a6b614343175166e4f0cfd5b19652a92205be1ec54af5a03",
+      "mode": 33188,
+      "mtime_ns": 1795931054651584904
+    },
+    "engineering/reports/m0-remediation/runner_probe.json": {
+      "sha256": "70fe87b36904d88522925d7932ae1713b2c78234d8d44e8eac05b0832389106f",
+      "mode": 33188,
+      "mtime_ns": 1795931054651800827
+    },
+    "engineering/reports/m0-remediation/runner_probe_sandbox_failure.json": {
+      "sha256": "8d0aa3e030a39c0c3d0571f0a2bdf8911f404de61859fdd87de2041875ab2b94",
+      "mode": 33188,
+      "mtime_ns": 1795931054651998832
+    },
+    "engineering/reports/m0-remediation/source_search.json": {
+      "sha256": "2811edc0884689474770b45d7cf42f21d702f4c7db3a7d941cd46d24d4a69cb1",
+      "mode": 33188,
+      "mtime_ns": 1795931054652194587
+    },
+    "engineering/reports/m0-remediation/tests.json": {
+      "sha256": "8d2c826779590769103d6b7714da82d36ea5af2796cf4fea35b5f530a5eaf0bd",
+      "mode": 33188,
+      "mtime_ns": 1795931054652392759
+    },
+    "engineering/reports/m0-remediation/uim_maef_load.json": {
+      "sha256": "f06f0c071cc7c1ef3575abd699734fc3b3ec7e2abf487f72c9379ab16b65cfc7",
+      "mode": 33188,
+      "mtime_ns": 1795931054652579931
+    },
+    "engineering/source_manifest.yaml": {
+      "sha256": "20381b9f8004a8fb42c3259e1422c97bfd7be1431a4ce0ee00ce132744033480",
+      "mode": 33188,
+      "mtime_ns": 1795931054653378160
+    },
+    "engineering/task_dag.dot": {
+      "sha256": "ac456a79cec8abf482a63578b92b4f3471616a5aee180dc802a164842984990d",
+      "mode": 33188,
+      "mtime_ns": 1795931054653692794
+    },
+    "engineering/task_dag.json": {
+      "sha256": "4c65184221353c39ec1277b2114fdd8933a2fa4140d460071933d3620c0616d6",
+      "mode": 33188,
+      "mtime_ns": 1795931054654308310
+    },
+    "engineering/tasks/M0/UIM-ENG-BOOT-001.yaml": {
+      "sha256": "cd59395635cef25a1012de0b4c16248df433c2735707abe4ed863a9ccf6d4038",
+      "mode": 33188,
+      "mtime_ns": 1795931054654621527
+    },
+    "engineering/tasks/M0/UIM-ENG-BOOT-002.yaml": {
+      "sha256": "654a0fdb2b6736fd91bd634aa76de651ac9d45f289257dce5d243a699142d211",
+      "mode": 33188,
+      "mtime_ns": 1795931054654830782
+    },
+    "engineering/tasks/M0/UIM-ENG-BOOT-003.yaml": {
+      "sha256": "b4b470b4f863cb0c0faa5eea01abb9c316d0abbd50895e7305844f60bbf09307",
+      "mode": 33188,
+      "mtime_ns": 1795931054655037455
+    },
+    "engineering/tasks/M0/UIM-ENG-BOOT-004.yaml": {
+      "sha256": "bff56dbb0e224ab77711a57888e2c5a37ad6df771fd8828a1694110f76a7cfe4",
+      "mode": 33188,
+      "mtime_ns": 1795931054655254419
+    },
+    "engineering/tasks/M0/UIM-ENG-BOOT-005.yaml": {
+      "sha256": "bfd95fc494fa76d94a2282c7311e45ce3a08ae87d203fc6c310bae0afbaf4b68",
+      "mode": 33188,
+      "mtime_ns": 1795931054655648179
+    },
+    "engineering/tasks/M0/UIM-ENG-BOOT-006.yaml": {
+      "sha256": "b7ac9f65a00b139e0ee58c705ee7ecfb68162b166d4772e5f5fa730d7a2930e0",
+      "mode": 33188,
+      "mtime_ns": 1795931054656021897
+    },
+    "engineering/tasks/M0/UIM-ENG-CI-001.yaml": {
+      "sha256": "6d203df8a4456d0cce5c04eb387344dd66b5d9456ed33f57595cc284a1c738e9",
+      "mode": 33188,
+      "mtime_ns": 1795931054656334697
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-001.yaml": {
+      "sha256": "7b9b4bd6b2aca8fbc2c644b2fe4b0e6852ed4643c779cf246117a67d213d4b51",
+      "mode": 33188,
+      "mtime_ns": 1795931054656615997
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-002.yaml": {
+      "sha256": "52e437076048200c0704cdae2d51377ba95184a016114a5cd61b127d24ac5d6b",
+      "mode": 33188,
+      "mtime_ns": 1795931054656924380
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-003.yaml": {
+      "sha256": "7b9e08882b6ad332f8eaa12b90f8e96d090c051fb925c69b9079518fa9d2f9ea",
+      "mode": 33188,
+      "mtime_ns": 1795931054658165371
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-004.yaml": {
+      "sha256": "3b85e26d407747c9bd5db7a3b989f06cef39ebbdced34f7f6f3c5ebfefafe3f2",
+      "mode": 33188,
+      "mtime_ns": 1795931054659016102
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-005.yaml": {
+      "sha256": "889731bc5caa75d9cd60e5973c80a4564a014b84efdd89fec069c8814a5e70df",
+      "mode": 33188,
+      "mtime_ns": 1795931054659429863
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-006.yaml": {
+      "sha256": "34940877924d9d372030345445e826b865ef469368751ccca03f3f3a574f773d",
+      "mode": 33188,
+      "mtime_ns": 1795931054660114923
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-007.yaml": {
+      "sha256": "e0751bf95ae0740d643578ca409235fdb4b74a27a46ef82cd7992becd81ac5a0",
+      "mode": 33188,
+      "mtime_ns": 1795931054660867777
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-008.yaml": {
+      "sha256": "6fb06eafb4368a5e8607c5a0d0260ae359a2b007f2c698b557350f921ca4102b",
+      "mode": 33188,
+      "mtime_ns": 1795931054661204119
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-009.yaml": {
+      "sha256": "485a451b452aa9be764a9486b15c3d188e608380d2096809f47477dc5d2e10c7",
+      "mode": 33188,
+      "mtime_ns": 1795931054661424917
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-010.yaml": {
+      "sha256": "1aeed3f9f3f3268e9223b8ec385c7e104aa1dc24a797bc8cf765bfe588c4d42d",
+      "mode": 33188,
+      "mtime_ns": 1795931054661608546
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-011.yaml": {
+      "sha256": "d315b8d0dd0a11edc34138e045b5de5f4de77e26d87735e7131d0c330466ee4a",
+      "mode": 33188,
+      "mtime_ns": 1795931054661829177
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-012.yaml": {
+      "sha256": "f4f8f4f541d817cb0f9e6bfa4caada9e8b6eb2d6b5a00aa09dfa15b08303a1d0",
+      "mode": 33188,
+      "mtime_ns": 1795931054662096685
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-013.yaml": {
+      "sha256": "fc5846018dc9a0882e0734d06159ff9fe76f4501dab8c452e03fe91badd35049",
+      "mode": 33188,
+      "mtime_ns": 1795931054662327149
+    },
+    "engineering/tasks/M0/UIM-ENG-CT-014.yaml": {
+      "sha256": "dd7a0bdd2942416f6b232b5dedb373e417e5775ea1b39332a77a09df411b4030",
+      "mode": 33188,
+      "mtime_ns": 1795931054662548572
+    },
+    "engineering/tasks/M0/UIM-ENG-GATE-M0.yaml": {
+      "sha256": "a40e81fe8657f9adc3b23b86edf85ab7876786726ba0a7508f4f2dce4a2e2170",
+      "mode": 33188,
+      "mtime_ns": 1795931054662747410
+    },
+    "engineering/tasks/M0/UIM-ENG-TEST-001.yaml": {
+      "sha256": "8c40319dd5b490f9054aef96369caca96116171d4b718c7bf397323c4ad5b9d3",
+      "mode": 33188,
+      "mtime_ns": 1795931054662935874
+    },
+    "engineering/tasks/M0/UIM-ENG-TEST-002.yaml": {
+      "sha256": "24654d7e8b11e1e62ced326fa24f9d7dd05ae03b6db3eb272a73e215eec29e59",
+      "mode": 33188,
+      "mtime_ns": 1795931054663134796
+    },
+    "engineering/tasks/M1/UIM-ENG-CAP-001.yaml": {
+      "sha256": "589909e7ff0bde6df4c77fbbe2859d20234f2ce693534d08bded30c6a045c0c6",
+      "mode": 33188,
+      "mtime_ns": 1795931054663369635
+    },
+    "engineering/tasks/M1/UIM-ENG-CAP-002.yaml": {
+      "sha256": "3a4be0c6cd16ddc98b6a2ffa91cf331bfc2f95f63b17b5539730e1b206310832",
+      "mode": 33188,
+      "mtime_ns": 1795931054663551265
+    },
+    "engineering/tasks/M1/UIM-ENG-CAP-003.yaml": {
+      "sha256": "da7aa000dcc432c5aae9433fd5950e019285b8f5f978f209df3fc373ed98a8e7",
+      "mode": 33188,
+      "mtime_ns": 1795931054663748770
+    },
+    "engineering/tasks/M1/UIM-ENG-CAP-004.yaml": {
+      "sha256": "e6a2757c8646b1bb9fd6a20ca0badc2d44b35b89a98cd45705ac7c7f28448d62",
+      "mode": 33188,
+      "mtime_ns": 1795931054664046153
+    },
+    "engineering/tasks/M1/UIM-ENG-CLI-001.yaml": {
+      "sha256": "bcdfba4da65bb39ee217d222b1336776754ed0ca00b2ccbdbba5d1320f5c7e4e",
+      "mode": 33188,
+      "mtime_ns": 1795931054664286118
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-001.yaml": {
+      "sha256": "8a64d1e730f4b3f326544ae8ed8b4d76ccccb5e79d2d3d9a205d3c97e3ea93cd",
+      "mode": 33188,
+      "mtime_ns": 1795931054665847451
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-002.yaml": {
+      "sha256": "c6415e0c955825735990e5754c961a6b113a220213fc83f64ea8633d7826a81b",
+      "mode": 33188,
+      "mtime_ns": 1795931054666104458
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-003.yaml": {
+      "sha256": "0bf8cfe129b28e674912329417636814391c1dc5b07f2438a28a76583cc1577a",
+      "mode": 33188,
+      "mtime_ns": 1795931054666328256
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-004.yaml": {
+      "sha256": "1e45b93254cd00d63f1ff27946ef4b24c2ade817b89f442e9cf9e9e03d1127d2",
+      "mode": 33188,
+      "mtime_ns": 1795931054666557387
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-005.yaml": {
+      "sha256": "9a1ba9bf14147f75071f5f68d9640a92d8e93aea41fece4c6dfedfd8f3737430",
+      "mode": 33188,
+      "mtime_ns": 1795931054666770768
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-006.yaml": {
+      "sha256": "262304df5b21dac38e79a197220fa44e406917d1ed58cc9943293ba0b179aa8d",
+      "mode": 33188,
+      "mtime_ns": 1795931054666986440
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-007.yaml": {
+      "sha256": "1eed91badb067be94ee214254dcf133c1a3903d587ea9655c16cf1a2d7e5d210",
+      "mode": 33188,
+      "mtime_ns": 1795931054667191487
+    },
+    "engineering/tasks/M1/UIM-ENG-CORE-008.yaml": {
+      "sha256": "96ec40a99594c710104e5b647efee9be46a2265ece47f118e6690581a9234fb7",
+      "mode": 33188,
+      "mtime_ns": 1795931054667389618
+    },
+    "engineering/tasks/M1/UIM-ENG-ENE-001.yaml": {
+      "sha256": "2c8e11a68d507a5a156b8c83c3a1e76882f6bc23e17b7c8c82be050d8672b688",
+      "mode": 33188,
+      "mtime_ns": 1795931054667592664
+    },
+    "engineering/tasks/M1/UIM-ENG-ENE-002.yaml": {
+      "sha256": "9e66ac262468b85dd37b7df0f07e4f6cfb6eb53b8a86bb70584a1ea3db1f1ae4",
+      "mode": 33188,
+      "mtime_ns": 1795931054667760919
+    },
+    "engineering/tasks/M1/UIM-ENG-GATE-M1.yaml": {
+      "sha256": "244a6784065df207c34c9d55f4ca99b1c28a23db16f2f983cc9d76c0c28f619b",
+      "mode": 33188,
+      "mtime_ns": 1795931054667957758
+    },
+    "engineering/tasks/M1/UIM-ENG-HAL-001.yaml": {
+      "sha256": "b55c8968f9f0d3eedbf636e045915810bf21ee1fd3ab5d398d72cdb3cbac655f",
+      "mode": 33188,
+      "mtime_ns": 1795931054668156971
+    },
+    "engineering/tasks/M1/UIM-ENG-HAL-002.yaml": {
+      "sha256": "205b8769435c527d9503f96b7b0bb53b1ff772230b322770f96e8b3ffff8e2ea",
+      "mode": 33188,
+      "mtime_ns": 1795931054668350976
+    },
+    "engineering/tasks/M1/UIM-ENG-HAL-003.yaml": {
+      "sha256": "8506c77ff057174e35835aaad933d14eb9d92542f55ffa5913ad1cb8062ab948",
+      "mode": 33188,
+      "mtime_ns": 1795931054668502897
+    },
+    "engineering/tasks/M1/UIM-ENG-HAL-004.yaml": {
+      "sha256": "78bae2c3074ba44354e8706280e24dc0f3fb50dfef8960752d0ae1d74c24ba8b",
+      "mode": 33188,
+      "mtime_ns": 1795931054668690777
+    },
+    "engineering/tasks/M1/UIM-ENG-HAL-005.yaml": {
+      "sha256": "6b845954508b5f6010de2290d6687b26b8328cc53767fc41cfb8242b9f4b72a3",
+      "mode": 33188,
+      "mtime_ns": 1795931054668878657
+    },
+    "engineering/tasks/M1/UIM-ENG-RES-001.yaml": {
+      "sha256": "6a1e2af1a8dcdd4e13a8636cd03cf3e852f50494e18f9ae02f6b9035e889251d",
+      "mode": 33188,
+      "mtime_ns": 1795931054669033203
+    },
+    "engineering/tasks/M1/UIM-ENG-RES-002.yaml": {
+      "sha256": "570f01ae93784bf1e3c3c8f93646ab946d31fe4aa6245de463cb3997a51fb0a2",
+      "mode": 33188,
+      "mtime_ns": 1795931054669220500
+    },
+    "engineering/tasks/M1/UIM-ENG-SENSOR-001.yaml": {
+      "sha256": "b069105fe0e81862583093c84b1b91e24d12e0fe1893e95b06e834d375af7066",
+      "mode": 33188,
+      "mtime_ns": 1795931054669416130
+    },
+    "engineering/tasks/M1/UIM-ENG-SIM-001.yaml": {
+      "sha256": "a6cb1e2f185297ff2cb7f2df4120b089a8f9147bac517d4d277f6270ca6ddc25",
+      "mode": 33188,
+      "mtime_ns": 1795931054669603343
+    },
+    "engineering/tasks/M1/UIM-ENG-SIM-002.yaml": {
+      "sha256": "6bba60c1b8b70526c23e5d07172585669bfaa90e38e5791218df055a823c70db",
+      "mode": 33188,
+      "mtime_ns": 1795931054669788640
+    },
+    "engineering/tasks/M1/UIM-ENG-SIM-003.yaml": {
+      "sha256": "0bc40b7edf2b1ab0417bb82c5f1e6871eaf6e09c44bc1f760bf326f08bab6dd5",
+      "mode": 33188,
+      "mtime_ns": 1795931054669981520
+    },
+    "engineering/tasks/M1/UIM-ENG-SIM-004.yaml": {
+      "sha256": "05ad7f0818934609c7cf03d108965c91ff376b3d52e1cfa4438c5f9271bd2725",
+      "mode": 33188,
+      "mtime_ns": 1795931054670190817
+    },
+    "engineering/tasks/M1/UIM-ENG-SIM-005.yaml": {
+      "sha256": "b5e5bdc0799bed7533fca375abb8f81b8fea009a914882c1f580645c5452b746",
+      "mode": 33188,
+      "mtime_ns": 1795931054670404114
+    },
+    "engineering/tasks/M1/UIM-ENG-SIM-006.yaml": {
+      "sha256": "220dcddc94e9a9bd857411d367fb1570f597f28de5148151c1f27f65c148f995",
+      "mode": 33188,
+      "mtime_ns": 1795931054670598620
+    },
+    "engineering/tasks/M1/UIM-ENG-TEST-003.yaml": {
+      "sha256": "89b813d4ba5b7541ab1b81fa6a027a2299020d98a18d66615f4a03d31793fd6c",
+      "mode": 33188,
+      "mtime_ns": 1795931054671568020
+    },
+    "engineering/tasks/M1/UIM-ENG-WORLD-001.yaml": {
+      "sha256": "020c54b7e38c0662a4049b75708ba944cc0735b3d274caae9c3b908d740bac98",
+      "mode": 33188,
+      "mtime_ns": 1795931054672033116
+    },
+    "engineering/tasks/M1/UIM-ENG-WORLD-002.yaml": {
+      "sha256": "ac48b28a87a1d49eb8eb6c51501810906cefd084d47488debb1102b9c9bd313b",
+      "mode": 33188,
+      "mtime_ns": 1795931054673002850
+    },
+    "engineering/tasks/M2/UIM-ENG-CAP-005.yaml": {
+      "sha256": "93a528da01c7958247bc1f9692dccf4e9d2372f99610db2d00e3e4c3f63c8dce",
+      "mode": 33188,
+      "mtime_ns": 1795931054673460029
+    },
+    "engineering/tasks/M2/UIM-ENG-CAP-006.yaml": {
+      "sha256": "056f0d923c11505c51bf9e4a2a699eb71f59544be9f582e8dc3c0ec17cf45e37",
+      "mode": 33188,
+      "mtime_ns": 1795931054673761246
+    },
+    "engineering/tasks/M2/UIM-ENG-CODEC-001.yaml": {
+      "sha256": "a67c2758fb786b3e9d23b1f10f52e1a1a9c5676e943bbe78bfa15cf1f3db1fdb",
+      "mode": 33188,
+      "mtime_ns": 1795931054674080837
+    },
+    "engineering/tasks/M2/UIM-ENG-CODEC-002.yaml": {
+      "sha256": "707645a4de57bde9ad51c93b7eded4f1c1db1b606bb2aa3af6611fe9383e9e16",
+      "mode": 33188,
+      "mtime_ns": 1795931054674431722
+    },
+    "engineering/tasks/M2/UIM-ENG-GATE-M2.yaml": {
+      "sha256": "5d83e11d4b1cb3fb81f59e94917e927cac567f51f3ef3825c172df8fd7aa4448",
+      "mode": 33188,
+      "mtime_ns": 1795931054674758981
+    },
+    "engineering/tasks/M2/UIM-ENG-MSG-001.yaml": {
+      "sha256": "b9840154a3a13b4af19ebd37126f8f1f84e5de85d43c9465e5bfb1cae6870eaf",
+      "mode": 33188,
+      "mtime_ns": 1795931054675048697
+    },
+    "engineering/tasks/M2/UIM-ENG-MSG-002.yaml": {
+      "sha256": "8643e649b29800d5ff87e35cb52e028b53aa7126cf620d861d843e6d404db3d5",
+      "mode": 33188,
+      "mtime_ns": 1795931054675448082
+    },
+    "engineering/tasks/M2/UIM-ENG-MSG-003.yaml": {
+      "sha256": "42d8fe2a3e6b5a77a5a0b8bfc9f9b549395587768c7afc850cad9578cdc24664",
+      "mode": 33188,
+      "mtime_ns": 1795931054675797800
+    },
+    "engineering/tasks/M2/UIM-ENG-MSG-004.yaml": {
+      "sha256": "b5c60160594eae359d2d776060dd439b8217972027104c1957993846ca3e4191",
+      "mode": 33188,
+      "mtime_ns": 1795931054676222728
+    },
+    "engineering/tasks/M2/UIM-ENG-MSG-005.yaml": {
+      "sha256": "0d94c3234b2abb049712d1d5ac0c631af0962b223e859aaf41eb5f563ae13d86",
+      "mode": 33188,
+      "mtime_ns": 1795931054678339701
+    },
+    "engineering/tasks/M2/UIM-ENG-MSG-006.yaml": {
+      "sha256": "038c6078d6371646a7aebf98bb441718a1bbee06910d32c85b65c89a5af34c50",
+      "mode": 33188,
+      "mtime_ns": 1795931054681273655
+    },
+    "engineering/tasks/M2/UIM-ENG-MSG-007.yaml": {
+      "sha256": "c93adbf4b8ba826eca7cc3d937897f6b35a45331702c2dbc7b02bd829f091034",
+      "mode": 33188,
+      "mtime_ns": 1795931054681617080
+    },
+    "engineering/tasks/M2/UIM-ENG-NET-001.yaml": {
+      "sha256": "9a23adcbbee5ef93e8e942f41a2584d015aeaef6f4cf7ad21c1011c85ec909de",
+      "mode": 33188,
+      "mtime_ns": 1795931054681864795
+    },
+    "engineering/tasks/M2/UIM-ENG-NET-002.yaml": {
+      "sha256": "a1a626ed243e0446d6826cd8e7b924f3969a0da443d01835d68fa0ddc9192f60",
+      "mode": 33188,
+      "mtime_ns": 1795931054683490672
+    },
+    "engineering/tasks/M2/UIM-ENG-NET-003.yaml": {
+      "sha256": "94484c87c82075f5db686c9a531af07c73cd5690ee9418492ead752ae3bdfcba",
+      "mode": 33188,
+      "mtime_ns": 1795931054685229760
+    },
+    "engineering/tasks/M2/UIM-ENG-RADIO-001.yaml": {
+      "sha256": "c89ccb4cd023e8840917a0db43d7d0b379d0da514556aecd72d3d091b88eeb70",
+      "mode": 33188,
+      "mtime_ns": 1795931054685637896
+    },
+    "engineering/tasks/M2/UIM-ENG-RADIO-002.yaml": {
+      "sha256": "da1150a0b34bd70f9ef3b98fd10963a3469034949149a1dba2296a3e5e162324",
+      "mode": 33188,
+      "mtime_ns": 1795931054685948987
+    },
+    "engineering/tasks/M2/UIM-ENG-RADIO-003.yaml": {
+      "sha256": "8ea60ce4983a9adff3a6aaf6b338cfdd0691703791477d115d9bb50a62666a93",
+      "mode": 33188,
+      "mtime_ns": 1795931054686268121
+    },
+    "engineering/tasks/M2/UIM-ENG-SEC-001.yaml": {
+      "sha256": "d007394c8442b13ffecc7617c6803def9c01bd0d520eaba227465fd543359452",
+      "mode": 33188,
+      "mtime_ns": 1795931054687738785
+    },
+    "engineering/tasks/M2/UIM-ENG-SEC-002.yaml": {
+      "sha256": "4ac42f513b484ef5683e78b3f48e44d678b0827f48691b484b8e51431e879d35",
+      "mode": 33188,
+      "mtime_ns": 1795931054688192589
+    },
+    "engineering/tasks/M2/UIM-ENG-SEC-003.yaml": {
+      "sha256": "1288e9a6d9568c7fcb8591905927034c3c681c9afbd79ddc8200b3dfbc897c6f",
+      "mode": 33188,
+      "mtime_ns": 1795931054688527348
+    },
+    "engineering/tasks/M2/UIM-ENG-SEC-004.yaml": {
+      "sha256": "8034f911cf0938c2bcc3b4eb334829532a06f38b99546e9df63bdee35baa1901",
+      "mode": 33188,
+      "mtime_ns": 1795931054688826064
+    },
+    "engineering/tasks/M2/UIM-ENG-SEC-005.yaml": {
+      "sha256": "dcf1682ad962368d600078007756d6bc5b2410eb643af85980951fb553734ef9",
+      "mode": 33188,
+      "mtime_ns": 1795931054689169990
+    },
+    "engineering/tasks/M2/UIM-ENG-TEST-004.yaml": {
+      "sha256": "2ce08423d0cf962702ae5a91c4e86a892ce20c30cb563886d23e78949f5e400f",
+      "mode": 33188,
+      "mtime_ns": 1795931054689488040
+    },
+    "engineering/tasks/M3/UIM-ENG-ASSERT-001.yaml": {
+      "sha256": "2ce0dbbcd12c9fd9a9c894eb07bc4eea53f834dd23a98fba7034c011a0ede097",
+      "mode": 33188,
+      "mtime_ns": 1795931054691730142
+    },
+    "engineering/tasks/M3/UIM-ENG-CAP-007.yaml": {
+      "sha256": "83396d8970688a7f0c67679652c410fae19c3253eb7224e48b027d83c19bd6f4",
+      "mode": 33188,
+      "mtime_ns": 1795931054692031441
+    },
+    "engineering/tasks/M3/UIM-ENG-FAULT-001.yaml": {
+      "sha256": "e0786cc49e251e224c5707586a97cb27d5af458f5a9ce5f81075cdc8d0d2bb59",
+      "mode": 33188,
+      "mtime_ns": 1795931054692538913
+    },
+    "engineering/tasks/M3/UIM-ENG-FAULT-002.yaml": {
+      "sha256": "fd3b7d00ab6b335b4066b4012afb4932c3f3abd274491ed25da151735d0ac2a8",
+      "mode": 33188,
+      "mtime_ns": 1795931054692943549
+    },
+    "engineering/tasks/M3/UIM-ENG-FAULT-003.yaml": {
+      "sha256": "f1f2aedf801eff121447d60543dd518a140d9e2d40be45eff771909718dd4e77",
+      "mode": 33188,
+      "mtime_ns": 1795931054693247141
+    },
+    "engineering/tasks/M3/UIM-ENG-FAULT-004.yaml": {
+      "sha256": "eb82af3480c462399f496e156a6e7cca63c033fbaea1a497a4c8f12263aa8288",
+      "mode": 33188,
+      "mtime_ns": 1795931054693496481
+    },
+    "engineering/tasks/M3/UIM-ENG-GATE-M3.yaml": {
+      "sha256": "d252764f919b3f6d961da1265886763b2ae9dfcec9340a546b0db05cfd1d5368",
+      "mode": 33188,
+      "mtime_ns": 1795931054693809447
+    },
+    "engineering/tasks/M3/UIM-ENG-METRIC-001.yaml": {
+      "sha256": "e05ee6641a5e17584a7a2a328feb4badef5c4006fb20f011973a0c7d777bd84e",
+      "mode": 33188,
+      "mtime_ns": 1795931054694248834
+    },
+    "engineering/tasks/M3/UIM-ENG-NET-004.yaml": {
+      "sha256": "64afc4354471971676e3437049e43ba8a0c97754e3bcc9a2c4588329c2468786",
+      "mode": 33188,
+      "mtime_ns": 1795931054694530133
+    },
+    "engineering/tasks/M3/UIM-ENG-NET-005.yaml": {
+      "sha256": "cf0b2d141292b97f5dd714984909a5d427ea1569f2cacd60cc0ea476edbc1c51",
+      "mode": 33188,
+      "mtime_ns": 1795931054694748222
+    },
+    "engineering/tasks/M3/UIM-ENG-NET-006.yaml": {
+      "sha256": "5b1ebed3f77e29847b318c692fd13f8b368e798560c9c26af6eeb068f1741c6c",
+      "mode": 33188,
+      "mtime_ns": 1795931054694933436
+    },
+    "engineering/tasks/M3/UIM-ENG-NET-007.yaml": {
+      "sha256": "a8990bc27bd3e5dbcfd82a7d0ee618fa77c6ba16b18513c518a8ecb47c6001e9",
+      "mode": 33188,
+      "mtime_ns": 1795931054695148358
+    },
+    "engineering/tasks/M3/UIM-ENG-NET-008.yaml": {
+      "sha256": "9c0cd212cc6cf8cd20cebdb294ccc9a8dff53a762365a864122dc1ede90c62c5",
+      "mode": 33188,
+      "mtime_ns": 1795931054695361405
+    },
+    "engineering/tasks/M3/UIM-ENG-NET-009.yaml": {
+      "sha256": "3c1ea39341e2b861ea749ea449bda69293b838ff75451fa67d5210ae72491096",
+      "mode": 33188,
+      "mtime_ns": 1795931054695591245
+    },
+    "engineering/tasks/M3/UIM-ENG-NET-010.yaml": {
+      "sha256": "5383c5104b4b842822914ed4d28a7cfb483516b96e93fb873bdeddcf610860d4",
+      "mode": 33188,
+      "mtime_ns": 1795931054695835501
+    },
+    "engineering/tasks/M3/UIM-ENG-RADIO-004.yaml": {
+      "sha256": "222c0b4adea18e47e80e49f3fe7b3fbb62185b8d6e75f3a961f347746294685c",
+      "mode": 33188,
+      "mtime_ns": 1795931054696078549
+    },
+    "engineering/tasks/M3/UIM-ENG-RADIO-005.yaml": {
+      "sha256": "e951ceb488986719c176e39a7928d04afbc5b09478c032dcfcc7d034b55b8fd9",
+      "mode": 33188,
+      "mtime_ns": 1795931054696292639
+    },
+    "engineering/tasks/M3/UIM-ENG-SCN-001.yaml": {
+      "sha256": "48918e3f7540ce4a3a4418d81c2ee40e89c8f8b9038cdbd5f53a915d41b7309f",
+      "mode": 33188,
+      "mtime_ns": 1795931054696517145
+    },
+    "engineering/tasks/M3/UIM-ENG-SCN-002.yaml": {
+      "sha256": "9ea026de3f695ffc40f78d08a7c9d63bbe509657180b19238e9ded83b44fc347",
+      "mode": 33188,
+      "mtime_ns": 1795931054696735525
+    },
+    "engineering/tasks/M3/UIM-ENG-SENSOR-002.yaml": {
+      "sha256": "06e71078a7c69cd866e0763293cdad7245a38cc1a9ff34434d93e9f98d670ae4",
+      "mode": 33188,
+      "mtime_ns": 1795931054696956073
+    },
+    "engineering/tasks/M3/UIM-ENG-SENSOR-003.yaml": {
+      "sha256": "f5604ceaf6a85bb740ac715d6d825866b576e5d25d9381debd24c5fe23ffe06b",
+      "mode": 33188,
+      "mtime_ns": 1795931054697200579
+    },
+    "engineering/tasks/M3/UIM-ENG-SENSOR-004.yaml": {
+      "sha256": "94ace4b25149d54e0e79c4d695ed80eae4fe9ea925cdffe7c4e4110fdcd16b79",
+      "mode": 33188,
+      "mtime_ns": 1795931054697529005
+    },
+    "engineering/tasks/M3/UIM-ENG-STO-001.yaml": {
+      "sha256": "530fd95edead6c99b17b21a907fc895292760853be683883f1fe0865757213b6",
+      "mode": 33188,
+      "mtime_ns": 1795931054698488114
+    },
+    "engineering/tasks/M3/UIM-ENG-STO-002.yaml": {
+      "sha256": "07b2d23f2e1482c2c2ef8cec7fad999eb324bcc7ce51bd644a87b89904c4e459",
+      "mode": 33188,
+      "mtime_ns": 1795931054700816551
+    },
+    "engineering/tasks/M3/UIM-ENG-STO-003.yaml": {
+      "sha256": "a3cab0c94207422e368fa9f764d5c1575fa5049fb24b127f6a9e16b57e03435e",
+      "mode": 33188,
+      "mtime_ns": 1795931054701308564
+    },
+    "engineering/tasks/M3/UIM-ENG-TEST-005.yaml": {
+      "sha256": "4e8bc2cdf20231d958304569ad7950d7881ca2ea9726bb40f7ddd0f8f8420876",
+      "mode": 33188,
+      "mtime_ns": 1795931054701682157
+    },
+    "engineering/tasks/M3/UIM-ENG-WORLD-003.yaml": {
+      "sha256": "672182a35bce7459843dfd8152b77f118ca02801af71f432d9954e4e6b6a50c2",
+      "mode": 33188,
+      "mtime_ns": 1795931054701924914
+    },
+    "engineering/tasks/M3/UIM-ENG-WORLD-004.yaml": {
+      "sha256": "75b278e7dafddda3c9d48e3218ebe8165cb02f407515ceaf8f2f592617a5d914",
+      "mode": 33188,
+      "mtime_ns": 1795931054702571014
+    },
+    "engineering/tasks/M3/UIM-ENG-WORLD-005.yaml": {
+      "sha256": "cd92cfd0714e3b9a6d44472e87c616501fae2e64857e68ba318dd1d5ac982b57",
+      "mode": 33188,
+      "mtime_ns": 1795931054702793979
+    },
+    "engineering/tasks/M3/UIM-ENG-WORLD-006.yaml": {
+      "sha256": "6012a54640a3910a2576cc4ab9ba3455c3e2e5fc327dba29d5da16ea5f9d1ba9",
+      "mode": 33188,
+      "mtime_ns": 1795931054703122237
+    },
+    "engineering/tasks/M4/UIM-ENG-ASSERT-002.yaml": {
+      "sha256": "c51fc369b668bd05d660f84a17a41211a1131e7df105d402970e178a5320595e",
+      "mode": 33188,
+      "mtime_ns": 1795931054703408870
+    },
+    "engineering/tasks/M4/UIM-ENG-AUTO-001.yaml": {
+      "sha256": "fb097732340836bac3f7f96df321601d85e5121092a04fad6d59847746252d3e",
+      "mode": 33188,
+      "mtime_ns": 1795931054703734379
+    },
+    "engineering/tasks/M4/UIM-ENG-COLLAB-001.yaml": {
+      "sha256": "783dc8847d7dbb8440920ad41a487900346edaa1bc2712bc708606386e1ba6b3",
+      "mode": 33188,
+      "mtime_ns": 1795931054704018636
+    },
+    "engineering/tasks/M4/UIM-ENG-COLLAB-002.yaml": {
+      "sha256": "574b3bf139877f962ff82a075acf98fcaec7ed64e69102bf2baaa4d51f2556bb",
+      "mode": 33188,
+      "mtime_ns": 1795931054704307186
+    },
+    "engineering/tasks/M4/UIM-ENG-COLLAB-003.yaml": {
+      "sha256": "f1a2930f41c9d8c9e3da3c6ae400c19aa39f8c6a7dccc5587991c145979ae3cd",
+      "mode": 33188,
+      "mtime_ns": 1795931054704675404
+    },
+    "engineering/tasks/M4/UIM-ENG-COLLAB-004.yaml": {
+      "sha256": "e0da9d13da62e3adb07bd345b1c23b38f4da9b259baeb3f82690f8414670ca0a",
+      "mode": 33188,
+      "mtime_ns": 1795931054704960786
+    },
+    "engineering/tasks/M4/UIM-ENG-ENE-003.yaml": {
+      "sha256": "9c8cbe46d519584cbc807029064ba94961077e8e432894fc034b6ea87d4541db",
+      "mode": 33188,
+      "mtime_ns": 1795931054705267628
+    },
+    "engineering/tasks/M4/UIM-ENG-GATE-M4.yaml": {
+      "sha256": "1036ff30ae3f5ef5f9bc746aed53dcb556d1a2d385a8ebe64b559dc044a8a343",
+      "mode": 33188,
+      "mtime_ns": 1795931054705673139
+    },
+    "engineering/tasks/M4/UIM-ENG-MGMT-001.yaml": {
+      "sha256": "bb9c49f7b5e24ed255b09d4550ba6b250d78c70e080fa3be702da46e780d61ad",
+      "mode": 33188,
+      "mtime_ns": 1795931054707344558
+    },
+    "engineering/tasks/M4/UIM-ENG-MGMT-002.yaml": {
+      "sha256": "83630434d39b708fd122a1e1707105b941420f23a3b41609e9b5ac231c1f5e90",
+      "mode": 33188,
+      "mtime_ns": 1795931054707727110
+    },
+    "engineering/tasks/M4/UIM-ENG-RES-003.yaml": {
+      "sha256": "f84841fac1d369e5cdefd72031b62c1d1d6b788a3a5ea150fa1562540538bf07",
+      "mode": 33188,
+      "mtime_ns": 1795931054708048785
+    },
+    "engineering/tasks/M4/UIM-ENG-SCN-003.yaml": {
+      "sha256": "69b9577d41012f09249754cae2db87f897682fc82cd599454f01887eac335771",
+      "mode": 33188,
+      "mtime_ns": 1795931054708337543
+    },
+    "engineering/tasks/M4/UIM-ENG-SCN-004.yaml": {
+      "sha256": "0d0be7501504dff937023c39875d5c1f442d73ab171dae9ed633840de1235440",
+      "mode": 33188,
+      "mtime_ns": 1795931054708661593
+    },
+    "engineering/tasks/M4/UIM-ENG-SEC-006.yaml": {
+      "sha256": "d12f16715925c61a32d596100f6cd2a3aa67ba9d0c06981ff3f77f961fc5bb6b",
+      "mode": 33188,
+      "mtime_ns": 1795931054708974602
+    },
+    "engineering/tasks/M4/UIM-ENG-SEC-007.yaml": {
+      "sha256": "e2939a5855175fd6b76a343b582bf4a794a677437d5e847922b641645e28cfbd",
+      "mode": 33188,
+      "mtime_ns": 1795931054709528116
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-001.yaml": {
+      "sha256": "bfd407cf6b249bf06f42179783016b6d5b9c3b3e6681d111589f8cddfffd46d5",
+      "mode": 33188,
+      "mtime_ns": 1795931054709918835
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-002.yaml": {
+      "sha256": "d8945902d4190bfe57b5e09908249bf2852db808249934b12b29dd14cb27410a",
+      "mode": 33188,
+      "mtime_ns": 1795931054710142591
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-003.yaml": {
+      "sha256": "a4f969156fae391b0545abc237e0cf28a380fcf5f2b74c3a6abb2e99d64e4f6a",
+      "mode": 33188,
+      "mtime_ns": 1795931054710386931
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-004.yaml": {
+      "sha256": "69e5c1971821cb939c1c040cfec42c65aca3ed5ca0098c44de3198f66ff5d822",
+      "mode": 33188,
+      "mtime_ns": 1795931054710632396
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-005.yaml": {
+      "sha256": "98ef5cc034233cc2f5dc920031128022979bf6fa8103d91b5de859693903fdb4",
+      "mode": 33188,
+      "mtime_ns": 1795931054711031782
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-006.yaml": {
+      "sha256": "c901799b2b6b93b3107ed01943743c4bdf7393fd1d454e22ed87f9bfdb9b136d",
+      "mode": 33188,
+      "mtime_ns": 1795931054711431292
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-007.yaml": {
+      "sha256": "322115fd35f35457fe4894c26f34dafe360c375262e5b48d671570071248ec56",
+      "mode": 33188,
+      "mtime_ns": 1795931054711729342
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-008.yaml": {
+      "sha256": "cffc6687f1c6adf4251009b8f33e657daf8bf26f324d6a58ec1ac17ad3229614",
+      "mode": 33188,
+      "mtime_ns": 1795931054712021100
+    },
+    "engineering/tasks/M4/UIM-ENG-TASK-009.yaml": {
+      "sha256": "6fae3d519b77308c97bc0898f5444fa03535e2dfc052ec78b22c57910f57ecf5",
+      "mode": 33188,
+      "mtime_ns": 1795931054712302607
+    },
+    "engineering/tasks/M4/UIM-ENG-TEST-006.yaml": {
+      "sha256": "7c6946596f814c9b02a3b87aaa3686799702aa105dbc384841416d3593bf8a7f",
+      "mode": 33188,
+      "mtime_ns": 1795931054712662908
+    },
+    "engineering/tasks/M5/UIM-ENG-BENCH-001.yaml": {
+      "sha256": "14f328cd6aab564d80e612d8ef8f43f20389413ff31ee02fddf2ad6ecd2155d5",
+      "mode": 33188,
+      "mtime_ns": 1795931054712963833
+    },
+    "engineering/tasks/M5/UIM-ENG-CLI-002.yaml": {
+      "sha256": "10e4c110cb4d1f95bde79932a884a6a9bb6a6ae008eda3d1aa823c5b10f3ac93",
+      "mode": 33188,
+      "mtime_ns": 1795931054714062612
+    },
+    "engineering/tasks/M5/UIM-ENG-CLI-003.yaml": {
+      "sha256": "c1ca66805fd291a469cf5a8223111c1037e7b12be55b95c8615d52bd4703fe20",
+      "mode": 33188,
+      "mtime_ns": 1795931054715906287
+    },
+    "engineering/tasks/M5/UIM-ENG-CLI-004.yaml": {
+      "sha256": "e46f7b7795d6d413183d917404f3cf98d5cddadb0233f05e0983a8d3f5f23bce",
+      "mode": 33188,
+      "mtime_ns": 1795931054716381549
+    },
+    "engineering/tasks/M5/UIM-ENG-EXP-001.yaml": {
+      "sha256": "fb4e49a38d03926e7eebf082e42423ae1125b5e08f7b6f071bce628f6f07e3cd",
+      "mode": 33188,
+      "mtime_ns": 1795931054723569741
+    },
+    "engineering/tasks/M5/UIM-ENG-EXP-002.yaml": {
+      "sha256": "db6156e430dae8894e98e7bc4a0d02e4e1c03ac1174b201251d43c2a54c385d4",
+      "mode": 33188,
+      "mtime_ns": 1795931054724638186
+    },
+    "engineering/tasks/M5/UIM-ENG-GATE-M5.yaml": {
+      "sha256": "4e262c01c19c31e86d78cdff5f7eb2cddd56bc34c007b611af4d2133e0c696bf",
+      "mode": 33188,
+      "mtime_ns": 1795931054725401665
+    },
+    "engineering/tasks/M5/UIM-ENG-METRIC-002.yaml": {
+      "sha256": "429bfcae3e4f0d443c9d251dfc763e13409ba0f2d8264ace0e79499b758a7c72",
+      "mode": 33188,
+      "mtime_ns": 1795931054726048891
+    },
+    "engineering/tasks/M5/UIM-ENG-PORT-001.yaml": {
+      "sha256": "fe14dc8679850481f95b94380dcb48818f0e0c1b27add76608923cd1fad379e5",
+      "mode": 33188,
+      "mtime_ns": 1795931054726460152
+    },
+    "engineering/tasks/M5/UIM-ENG-PORT-002.yaml": {
+      "sha256": "7087f6451562b4c1f7aade72e448ae9364c307e342bc6faf2cb5f721074d8e31",
+      "mode": 33188,
+      "mtime_ns": 1795931054726962415
+    },
+    "engineering/tasks/M5/UIM-ENG-RELEASE-001.yaml": {
+      "sha256": "2d367e92dc97ca35ab65cd3fe4597129fad1bbf9a1381ad8435e6e148d37f217",
+      "mode": 33188,
+      "mtime_ns": 1795931054727445220
+    },
+    "engineering/tasks/M5/UIM-ENG-RELEASE-002.yaml": {
+      "sha256": "540b5103ef66e6eb8880ccabf8227ab539b0f9faebfaca78c00f885f40964739",
+      "mode": 33188,
+      "mtime_ns": 1795931054727989484
+    },
+    "engineering/tasks/M5/UIM-ENG-REPLAY-001.yaml": {
+      "sha256": "4986dbf62877d14e2c27e21f04355b64e74ad63e68e659933ab6a7bc68da3a5a",
+      "mode": 33188,
+      "mtime_ns": 1795931054731126318
+    },
+    "engineering/tasks/M5/UIM-ENG-REPLAY-002.yaml": {
+      "sha256": "33238eb59a523140ce482a45c6c9c4773c7a752866095724cc5f8ce7d9702917",
+      "mode": 33188,
+      "mtime_ns": 1795931054731985799
+    },
+    "engineering/tasks/M5/UIM-ENG-REPLAY-003.yaml": {
+      "sha256": "0ecd9e4ff36e9b626c967d04420d46440cf9a39ec54d084a5a06d7e9dedc5973",
+      "mode": 33188,
+      "mtime_ns": 1795931054737565073
+    },
+    "engineering/tasks/M5/UIM-ENG-REPORT-001.yaml": {
+      "sha256": "899e592089322a27de8770553b8cef859c0d2fe8cdf03cec0d0958b8dd257212",
+      "mode": 33188,
+      "mtime_ns": 1795931054746708275
+    },
+    "engineering/tasks/M5/UIM-ENG-SNAP-001.yaml": {
+      "sha256": "f84f8d2fb7bab1450d1296024a862f55b24a76f996360dac01207d2b47df5b83",
+      "mode": 33188,
+      "mtime_ns": 1795931054750798509
+    },
+    "engineering/tasks/M5/UIM-ENG-SNAP-002.yaml": {
+      "sha256": "67ec58a1099ddb5496b48711a666f7914926b0608a2459d28fde5dd48e381b00",
+      "mode": 33188,
+      "mtime_ns": 1795931054752614474
+    },
+    "engineering/tasks/M5/UIM-ENG-SNAP-003.yaml": {
+      "sha256": "fa5429535f2fb64c0f711804f8ce6f768bac2dc10cdbc2bf40cb77cc099d7d04",
+      "mode": 33188,
+      "mtime_ns": 1795931054753060945
+    },
+    "engineering/tasks/M5/UIM-ENG-SNAP-004.yaml": {
+      "sha256": "3c4baef642278c37227b71cc4c92356868bc1f1af1729fc25af7bed983bb001b",
+      "mode": 33188,
+      "mtime_ns": 1795931054753403579
+    },
+    "engineering/tasks/M5/UIM-ENG-SNAP-005.yaml": {
+      "sha256": "ccc05842dda68ea120c281a6fba439d6bfd51f3ca9dad0585a43beca61e5606c",
+      "mode": 33188,
+      "mtime_ns": 1795931054753687003
+    },
+    "engineering/tasks/M5/UIM-ENG-SNAP-006.yaml": {
+      "sha256": "1941c821905079c93c5de5022b15fa4d288915542aa500e6ee3b015ab23e8f64",
+      "mode": 33188,
+      "mtime_ns": 1795931054753921634
+    },
+    "engineering/tasks/M5/UIM-ENG-STATE-001.yaml": {
+      "sha256": "aaa1ff79702fac13925ae635bb6d6c2b7309860aea9cd25dcc7f3470a3d2c3d8",
+      "mode": 33188,
+      "mtime_ns": 1795931054755900312
+    },
+    "engineering/tasks/M5/UIM-ENG-STATE-002.yaml": {
+      "sha256": "47b5cfc3a24d707b656b9bc5b07031435fddb5731b45d3b22357717ea042ca87",
+      "mode": 33188,
+      "mtime_ns": 1795931054756445785
+    },
+    "engineering/tasks/M5/UIM-ENG-STUDIO-001.yaml": {
+      "sha256": "8474f30643d8436f61648c09af2e76ef80a9d0a6567531e3792d7804d303fab6",
+      "mode": 33188,
+      "mtime_ns": 1795931054758278792
+    },
+    "engineering/tasks/M5/UIM-ENG-STUDIO-002.yaml": {
+      "sha256": "560db2ed8113246527198a90c02465a5a0422a21c1cd321fbf39c22bd6ccc415",
+      "mode": 33188,
+      "mtime_ns": 1795931054758692636
+    },
+    "engineering/tasks/M5/UIM-ENG-STUDIO-003.yaml": {
+      "sha256": "8afab201566ad7eb05162196d56fdac937c64e27c49d1a8c978be3673e617135",
+      "mode": 33188,
+      "mtime_ns": 1795931054758940893
+    },
+    "engineering/tasks/M5/UIM-ENG-STUDIO-004.yaml": {
+      "sha256": "df7b0d9519686e1d12f95ac155ebf8b107e1f64e049f19a9c5529187cd9b8049",
+      "mode": 33188,
+      "mtime_ns": 1795931054759169024
+    },
+    "engineering/tasks/M5/UIM-ENG-STUDIO-005.yaml": {
+      "sha256": "2b2fbbd905b7c7cb4e8f17925aab3fba1741e987aa617c631b7f2afb27631f4e",
+      "mode": 33188,
+      "mtime_ns": 1795931054759555701
+    },
+    "engineering/tasks/M5/UIM-ENG-STUDIO-006.yaml": {
+      "sha256": "e2863ca2314ed0328866c0d88d323d65c7ee8b7180b2404fdea88ad383fd8975",
+      "mode": 33188,
+      "mtime_ns": 1795931054759839334
+    },
+    "engineering/tasks/M5/UIM-ENG-STUDIO-007.yaml": {
+      "sha256": "59f3023e67adf27c5c0f7aabb875c432f875c0bd283966de6c60b04f9f5a8ee9",
+      "mode": 33188,
+      "mtime_ns": 1795931054760103257
+    },
+    "engineering/tasks/M5/UIM-ENG-TEST-007.yaml": {
+      "sha256": "0e79e00354a8e395cfe1a2748c66631340b18b5648dbc003b75445c29e6f4e20",
+      "mode": 33188,
+      "mtime_ns": 1795931054760479267
+    },
+    "engineering/tasks/M5/UIM-ENG-TEST-008.yaml": {
+      "sha256": "dad59221548a0f9d7d53ca197aac36c01647f4cd8d68baa4ce46edf01be85168",
+      "mode": 33188,
+      "mtime_ns": 1795931054761053033
+    },
+    "engineering/tasks/M5/UIM-ENG-TEST-009.yaml": {
+      "sha256": "24c57df4ecb7e1bb67c211854ee53beea14913057bf5c144a7dfe58a6c9c0039",
+      "mode": 33188,
+      "mtime_ns": 1795931054761534671
+    },
+    "engineering/tasks/M5/UIM-ENG-TEST-010.yaml": {
+      "sha256": "914595d6db42910bb68a73d3d43e62de063283393968b87a51b5a13ca4598957",
+      "mode": 33188,
+      "mtime_ns": 1795931054763796273
+    },
+    "engineering/traceability/matrix.csv": {
+      "sha256": "91c9be521ee4db8c31e69654c2d5a4423f20a787040760ce23df953c2b00fe9c",
+      "mode": 33188,
+      "mtime_ns": 1795931054765795493
+    },
+    "engineering/traceability/source_traceability.csv": {
+      "sha256": "a30709701bfcfb0f4a0dbb99e9ec40378aebe5a70b62966a5ec481c5a5d15090",
+      "mode": 33188,
+      "mtime_ns": 1795931054766123585
+    },
+    "include/uim/candidate.h": {
+      "sha256": "18a8eb2c2b2c0c973c4f28610530c792e835955b12a789f7de6894937df7b513",
+      "mode": 33188,
+      "mtime_ns": 1795931054766572305
+    },
+    "platforms/AGENTS.md": {
+      "sha256": "7cf5fa84d739a21cd0129a83275a3d68af639c64af545c52a6c74dfdf72384a3",
+      "mode": 33188,
+      "mtime_ns": 1795931054766870771
+    },
+    "registry/requirements.yaml": {
+      "sha256": "ac2e18ecafce55360b3713cabe8ed641647c9a93fd9466242f49113d4a379614",
+      "mode": 33188,
+      "mtime_ns": 1795931054769125832
+    },
+    "registry/test_cases.yaml": {
+      "sha256": "7b0ff325711104430f70e609f9eaf45be6f3780f0f6e360bb80be57dcef5a940",
+      "mode": 33188,
+      "mtime_ns": 1795931054770227194
+    },
+    "requirements-bootstrap.txt": {
+      "sha256": "773122b5831f22fac85ed13f524c7114ff0985995a8674170a56c2499969e5d1",
+      "mode": 33188,
+      "mtime_ns": 1795931054770573203
+    },
+    "scenarios/acceptance/device_00001.yaml": {
+      "sha256": "b667c97b8522651d1ee8cdb217f4f5220a2158681138e0b86a8d89ae9b8bc8cb",
+      "mode": 33188,
+      "mtime_ns": 1795931054770930879
+    },
+    "scenarios/acceptance/device_00002.yaml": {
+      "sha256": "e0a691685e1726e292e0f9919a98c3e7ff6ff466cdca131f9d02aa18fe7fb117",
+      "mode": 33188,
+      "mtime_ns": 1795931054771842071
+    },
+    "scenarios/acceptance/device_00010.yaml": {
+      "sha256": "39e9c68d5445a5b7f0e9b297334066586a07c8fde00e1de8854097807c207064",
+      "mode": 33188,
+      "mtime_ns": 1795931054772094411
+    },
+    "scenarios/acceptance/device_00100.yaml": {
+      "sha256": "7ef2dd741e23f06e51ffb125273fce5f0957a9fe10f1a08d40e08ea45e89c9cc",
+      "mode": 33188,
+      "mtime_ns": 1795931054772317083
+    },
+    "scenarios/scalability/device_01000.yaml": {
+      "sha256": "98677e7610c6a03d6963a327a835df97f1e8f5a385f0f6d69bc76a1920720e17",
+      "mode": 33188,
+      "mtime_ns": 1795931054772564090
+    },
+    "scenarios/scalability/device_10000.yaml": {
+      "sha256": "a3357d643fb603f475e959d8cc07c797d40b29237fa3eeaebf5b404a6957060c",
+      "mode": 33188,
+      "mtime_ns": 1795931054772792763
+    },
+    "schemas/agent_result.schema.json": {
+      "sha256": "d7ddcda790bdec7a70e87faf8df9f0cb3a5e4fdeb50c9cda159a65ae44abae90",
+      "mode": 33188,
+      "mtime_ns": 1795931054773062603
+    },
+    "schemas/scenario.schema.json": {
+      "sha256": "a6f4e5d467b82c617581d5ca38e4f86d714b2bbb481135914034a5805893b879",
+      "mode": 33188,
+      "mtime_ns": 1795931054773272692
+    },
+    "schemas/task.schema.json": {
+      "sha256": "55aacfd1c4ec408086caf0cc7382fdb32e1d8392d096990d0b6470dda0b844bd",
+      "mode": 33188,
+      "mtime_ns": 1795931054773478697
+    },
+    "schemas/time.schema.json": {
+      "sha256": "8c392536bc69f8d19660ad89f98911ba42d4e16591e54f397773ae3bb9ad14f8",
+      "mode": 33188,
+      "mtime_ns": 1795931054773673911
+    },
+    "simulator/AGENTS.md": {
+      "sha256": "0c5bf907c9d32e89dfa87b627a9b121ce5f64041666df468972729b7d7201284",
+      "mode": 33188,
+      "mtime_ns": 1795931054773931960
+    },
+    "specifications/architecture/UIM-ARCH-001.md": {
+      "sha256": "121e23a50649a9ed20243f1be4ff27c1e3033ce107d484013347dcaaa1db9b11",
+      "mode": 33188,
+      "mtime_ns": 1795931054774219884
+    },
+    "specifications/architecture/UIM-ARCH-002.md": {
+      "sha256": "aa32eeb2109f033067839b5a687ce42bc51d578e30d8d85660ba319cc9e2040d",
+      "mode": 33188,
+      "mtime_ns": 1795931054775235703
+    },
+    "specifications/contracts/UIM-CONTRACT-001.md": {
+      "sha256": "4f434d62580d24391ac25dd6ecdbe8545ce0d1f801270335679352ff50bb59d8",
+      "mode": 33188,
+      "mtime_ns": 1795931054775698632
+    },
+    "specifications/development/UIM-DEV-001.md": {
+      "sha256": "00987e01c1c35b581b51c64e269e968f239977a9ba7f277af954b0cd7db0a3b6",
+      "mode": 33188,
+      "mtime_ns": 1795931054775981014
+    },
+    "specifications/domain/UIM-SPEC-001.md": {
+      "sha256": "704517a84192293c8c22b8e6d3f5784fdabd0b071b28cec95d09aa51fafc3fb8",
+      "mode": 33188,
+      "mtime_ns": 1795931054776313940
+    },
+    "specifications/domain/UIM-SPEC-002.md": {
+      "sha256": "24219cc7d30bf289f549b365a473fcbb4f2c43e4476d01d93088126edaca0f70",
+      "mode": 33188,
+      "mtime_ns": 1795931054776565238
+    },
+    "specifications/domain/UIM-SPEC-003.md": {
+      "sha256": "4702948e5ed437dc444ff600ca2941e68dbd0e93b6abb326f109b7aadcae5d63",
+      "mode": 33188,
+      "mtime_ns": 1795931054776792453
+    },
+    "specifications/domain/UIM-SPEC-004.md": {
+      "sha256": "e36dce2dde246db6fafa4425f5e9cef70e8e6c911d67ac006aea4211b86b467d",
+      "mode": 33188,
+      "mtime_ns": 1795931054777401136
+    },
+    "specifications/domain/UIM-SPEC-005.md": {
+      "sha256": "44fdd1749e111a2c9941a7a715444db4aaee96d7a4622e11d4aa1457d5def83a",
+      "mode": 33188,
+      "mtime_ns": 1795931054777634225
+    },
+    "specifications/domain/UIM-SPEC-006.md": {
+      "sha256": "331bbd7d6288d4a38249bf6f2bc6ed264d3f9a79794d15feb32a1582374fba08",
+      "mode": 33188,
+      "mtime_ns": 1795931054777839939
+    },
+    "specifications/domain/UIM-SPEC-007.md": {
+      "sha256": "1ef9d5ae602da58d50960366238055c0b9b0758b7a8e4c4cdcea5de87a1a0f47",
+      "mode": 33188,
+      "mtime_ns": 1795931054778037819
+    },
+    "specifications/domain/UIM-SPEC-008.md": {
+      "sha256": "384a5cf9bf05688d644cce594af99f1e4b552007a93a8e91ae3db1929584424d",
+      "mode": 33188,
+      "mtime_ns": 1795931054778232324
+    },
+    "specifications/domain/UIM-SPEC-009.md": {
+      "sha256": "a8ae4ae75ef0d86fe10fbc231e8b0ab37a465f1a9028057b55f8d1c4fd4dc2a4",
+      "mode": 33188,
+      "mtime_ns": 1795931054778428038
+    },
+    "specifications/excerpts/README.md": {
+      "sha256": "1db6297c7236b499488589c0dfb81ed6c0fa9c0bb58064818b42028fb00f928a",
+      "mode": 33188,
+      "mtime_ns": 1795931054778692045
+    },
+    "specifications/excerpts/UIM-ARCH-002.excerpt.md": {
+      "sha256": "453ca725404ca15aa6db9311d184a8911e2ee8b251eec062ec976d3c15038232",
+      "mode": 33188,
+      "mtime_ns": 1795931054778892384
+    },
+    "specifications/excerpts/UIM-DEV-001.excerpt.md": {
+      "sha256": "186dd84eb024a12f514479b019a6d0e6b7eb0e4607d2086c5be119b78c9bd192",
+      "mode": 33188,
+      "mtime_ns": 1795931054779108389
+    },
+    "specifications/excerpts/UIM-PLAN-001.excerpt.md": {
+      "sha256": "e0d0492ab62448734c02a3fd29fdd3da8d8fdd1f3ceabc29329a844da042f5f1",
+      "mode": 33188,
+      "mtime_ns": 1795931054779510192
+    },
+    "specifications/excerpts/UIM-TEST-001.excerpt.md": {
+      "sha256": "155b24cbfd5fe270e31c45108656b89d7f060e21752ea0a8cbdc3b53cac442c6",
+      "mode": 33188,
+      "mtime_ns": 1795931054779841117
+    },
+    "specifications/history/INDEX.md": {
+      "sha256": "08a923f0e189c016b3c007139fab43532df2fa2433af4841c6a6b6d53fdb8281",
+      "mode": 33188,
+      "mtime_ns": 1795931054780948855
+    },
+    "specifications/history/excerpts/UIM-ARCH-002.md": {
+      "sha256": "f77ced50082a2d5273ffb1a95ed0a5541b60d1a7aca566923609c8978fb52403",
+      "mode": 33188,
+      "mtime_ns": 1795931054781285447
+    },
+    "specifications/history/excerpts/UIM-DEV-001.md": {
+      "sha256": "8bd9eabdcb8e6dafb815f56e77ba05b972746c28688c77ea581b90ed4dbf6670",
+      "mode": 33188,
+      "mtime_ns": 1795931054782488646
+    },
+    "specifications/history/excerpts/UIM-PLAN-001.md": {
+      "sha256": "6590723dd1c38335a55d6a1b01186caef220b345ef9a9828246535d364acddc8",
+      "mode": 33188,
+      "mtime_ns": 1795931054782735528
+    },
+    "specifications/history/excerpts/UIM-TEST-001.md": {
+      "sha256": "b74744b67db46dece7e04f2ce90fcad8d62e58fd776e71c54801a17123b098f8",
+      "mode": 33188,
+      "mtime_ns": 1795931054782965742
+    },
+    "specifications/planning/UIM-PLAN-001.md": {
+      "sha256": "23f57eec586b992951964d02451b96e606c913d174d8647c1d606a096c8db090",
+      "mode": 33188,
+      "mtime_ns": 1795931054783235791
+    },
+    "specifications/testing/UIM-TEST-001.md": {
+      "sha256": "d6f0874b04b7c5c3e8a88e0636b00df16bd2a636db05db116ba3f80231221e4e",
+      "mode": 33188,
+      "mtime_ns": 1795931054783488256
+    },
+    "studio/AGENTS.md": {
+      "sha256": "2e73df14ae764619c504f236a50fd3c7dc749520a267d1f397eab61d1f4b46dd",
+      "mode": 33188,
+      "mtime_ns": 1795931054783736638
+    },
+    "test_vectors/energy.json": {
+      "sha256": "454756e696ea4449be6512c4aa2c930f23d92e25b42eaa699745172aebde467f",
+      "mode": 33188,
+      "mtime_ns": 1795931054783944185
+    },
+    "test_vectors/pcg32.json": {
+      "sha256": "2a048a1c626e8c340eee4d867c2baa7e17b70a8426975b03b6f6f5c45acabc4c",
+      "mode": 33188,
+      "mtime_ns": 1795931054784152066
+    },
+    "tests/AGENTS.md": {
+      "sha256": "1f1f7c9573d855d9dfd42dde5348d06a488bf1b2c9c2057b2846345717005226",
+      "mode": 33188,
+      "mtime_ns": 1795931054784394780
+    },
+    "tests/bootstrap/header_c.c": {
+      "sha256": "0d99aa5cf315c97bc60f540304acf996b1ad68e6c219a6a1fd2901e697048c7b",
+      "mode": 33188,
+      "mtime_ns": 1795931054784629537
+    },
+    "tests/bootstrap/header_cpp.cpp": {
+      "sha256": "215ed29db36b2a8a257a59e7b9821edfced90bd8d6cd16001af23f294c32c047",
+      "mode": 33188,
+      "mtime_ns": 1795931054784909086
+    },
+    "tests/m0/test_remediation.py": {
+      "sha256": "9e4ab91c35e9d9d38bb7669e98b25665af76df77913db55e9aca157f79d574fc",
+      "mode": 33188,
+      "mtime_ns": 1795931054785226094
+    },
+    "tools/bootstrap/check_environment.py": {
+      "sha256": "974f92d7229c06fea6a48e0a1212e0549ecf69722653d843588299cc0137f3f1",
+      "mode": 33188,
+      "mtime_ns": 1795931054785510769
+    },
+    "tools/bootstrap/check_vectors.py": {
+      "sha256": "d44bb4ef086c2fca0004edbe46c8a78aeac5a28d6d4c66a1761511bc83f63273",
+      "mode": 33188,
+      "mtime_ns": 1795931054785733316
+    },
+    "tools/bootstrap/initialize_project.py": {
+      "sha256": "04b8d688b0aa62a1d1849865b5a8052af3554c97aac49c676abc9adbaab818c3",
+      "mode": 33188,
+      "mtime_ns": 1795931054786009365
+    },
+    "tools/bootstrap/stage_original.py": {
+      "sha256": "ea1aa668d2c02e4d06794238eabcd5da557defcb2353d1caf96d5b207b563340",
+      "mode": 33188,
+      "mtime_ns": 1795931054786333332
+    },
+    "tools/bootstrap/validate.py": {
+      "sha256": "db81f1bbfad36d32af02a9374649d053346dad6788eac8c0a83d53e7c9c2b98f",
+      "mode": 33188,
+      "mtime_ns": 1795931054786698509
+    },
+    "tools/bootstrap/validate_context.py": {
+      "sha256": "4d6ec23d621e8f549d6892b95591bb923405905ef8bcd6ba6cbc3ee77d440a53",
+      "mode": 33188,
+      "mtime_ns": 1795931054786903764
+    },
+    "tools/m0/check_task.py": {
+      "sha256": "b78bab59936b08c20cad1b2a84bf4b9c2dac4ebe80f2e89aa58d729cd86be27c",
+      "mode": 33188,
+      "mtime_ns": 1795931054787301400
+    },
+    "tools/m0/gates.py": {
+      "sha256": "a7874c091250972e9cd18fa26b6afa3eb52ec536a779b239b8c001f4787b7d87",
+      "mode": 33188,
+      "mtime_ns": 1795931054787584574
+    }
+  },
+  "git": {},
+  "external_refs": {
+    "AGENTS.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9"
+    },
+    ".codex/config.toml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3"
+    },
+    "README.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "4647763bb60309e4ab335653dd36746787db62e80b9317bf9fcd9909a39ccc65"
+    },
+    "CONTEXT.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "807b2a565017641f8a6b272a18d0428e6fb7bf74824a5ffbd9e08afbea8a9093"
+    },
+    "PROJECT_STATUS.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "cf0e979aa535dd7e724056964ffda2641c9a54a751552cd54069ccc49bc4b920"
+    },
+    "HANDOVER.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "c8c850951190d08fbb3c56c9d8a12e16c52a535f1d253816a0570b0df9ef715b"
+    },
+    "engineering/project.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "df9f71df0aa210c66aafd89e0607ff741679861fdb57805acc20ff7f046f73ba"
+    },
+    "engineering/baseline.lock.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "bf5d26e6c4578d3b25ce20d74f233cd191cf43ce18a14a168393bb9e05327138"
+    },
+    "engineering/source_manifest.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "20381b9f8004a8fb42c3259e1422c97bfd7be1431a4ce0ee00ce132744033480"
+    },
+    "engineering/framework.lock.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "4848aa311e381d7e9eac8eaea5094253a41601b667bdfb0bfc57dbae7d89ecb4"
+    },
+    "engineering/maef_adapter.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "c7a5ac4f4bd9090f648c0585d859c11ba1f1b261d84dfda5ce8eabde9c06ce2b"
+    },
+    ".maef/STATUS.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    },
+    ".maef/WORKLOG.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    },
+    ".maef/HANDOVER.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    }
+  }
+}

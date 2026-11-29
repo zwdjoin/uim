@@ -1,0 +1,76 @@
+{
+  "maef_fixed_commit": "0c6206859494bc5b40f8ff45bade01a3e518fcd5",
+  "uim_start_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "plan_sha256": "67e0d064fa0ded306abdddd2e6de24ed3be39bdfb10300881bbebb9893c25cc2",
+  "commands": [
+    {
+      "command": "PYTHONPATH=/private/tmp/maef-sidecar-fixed/src /tmp/maef-contracts-py311/bin/python -m maef.cli project deploy --path /private/tmp/uim-m1-trial-worktree --profile project-sidecar",
+      "exit_code": 0,
+      "result": "Plan only. Four template and lock paths create; three active-record guards guard_absent; no conflict; external references recorded."
+    },
+    {
+      "command": "PYTHONPATH=/private/tmp/maef-sidecar-fixed/src /tmp/maef-contracts-py311/bin/python -m maef.cli project deploy --path /private/tmp/uim-m1-trial-worktree --profile project-sidecar --apply --plan-file /private/tmp/uim-m1-trial-worktree/engineering/reports/maef-m1-trial/evidence/plans/project-sidecar-plan.json",
+      "exit_code": 0,
+      "result": "APPLIED, operation 50626cc7730d4f1abd920212f453df6d; user_seed_files empty."
+    },
+    {
+      "command": "PYTHONPATH=/private/tmp/maef-sidecar-fixed/src /tmp/maef-contracts-py311/bin/python -m maef.cli project deployment-audit --path /private/tmp/uim-m1-trial-worktree",
+      "exit_code": 0,
+      "result": "CLEAN; four templates clean; user_records empty; all project-owned external references unchanged."
+    },
+    {
+      "command": "/tmp/uim-m1-py311/bin/python tools/bootstrap/validate.py",
+      "exit_code": 0,
+      "result": "171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records structurally valid; source freeze and product acceptance blocked."
+    },
+    {
+      "command": "/tmp/uim-m1-py311/bin/python -m unittest discover -s tests/m0 -v",
+      "exit_code": 0,
+      "result": "8 passed."
+    },
+    {
+      "command": "/tmp/uim-m1-py311/bin/python tools/m0/gates.py",
+      "exit_code": 2,
+      "result": "decision BLOCKED; formal_acceptance false; required source/baseline/review/executable acceptance/MAEF/runner and release gates remain blocked."
+    },
+    {
+      "command": "PYTHONPATH=/private/tmp/maef-sidecar-fixed/src /tmp/maef-contracts-py311/bin/python -m maef.cli project handover --path /private/tmp/uim-m1-trial-worktree --create --progress 'MAEF project-sidecar fixed commit 0c6206859494bc5b40f8ff45bade01a3e518fcd5 deployed only .maef/templates and framework lock. UIM-ENG-BOOT-001 remains CREATED; its read-only structural validation was run as a checkpoint, not scheduler execution.' --evidence 'deployment-audit CLEAN; tools/bootstrap/validate.py exit 0 (171 tasks/542 edges/80 candidate requirements/80 candidate test records); tests/m0 8 passed; tools/m0/gates.py exit 2 and BLOCKED with formal_acceptance=false. Full output is in engineering/reports/maef-m1-trial/evidence/.' --next 'Recover this handover in a later session and verify task state remains CREATED. Keep M0 blocked until source freeze, approved baseline, required reviews, executable acceptance and MAEF/runner evidence are satisfied.'",
+      "exit_code": 0,
+      "result": "APPENDED to new project-owned .maef/HANDOVER.md; task_status_changed false; lock records resulting digest. Full handover is preserved by handover-recover.json."
+    },
+    {
+      "command": "PYTHONPATH=/private/tmp/maef-sidecar-fixed/src /tmp/maef-contracts-py311/bin/python -m maef.cli project handover --path /private/tmp/uim-m1-trial-worktree --recover",
+      "exit_code": 0,
+      "result": "RECOVERED in a fresh CLI process; UIM-ENG-BOOT-001 remains CREATED; task_status_changed false."
+    },
+    {
+      "command": "PYTHONPATH=/private/tmp/maef-sidecar-fixed/src /tmp/maef-contracts-py311/bin/python -m maef.cli project deployment-audit --path /private/tmp/uim-m1-trial-worktree",
+      "exit_code": 0,
+      "result": "CLEAN after explicit handover update."
+    },
+    {
+      "command": "PYTHONPATH=/private/tmp/maef-sidecar-fixed/src /tmp/maef-contracts-py311/bin/python -m maef.cli project deployment-clean --path /private/tmp/uim-m1-trial-worktree --operation 50626cc7730d4f1abd920212f453df6d",
+      "exit_code": 0,
+      "result": "CLEANED terminal operation journal/stage/backup metadata after preserving plan and outputs in this report; removed the now-empty generated deploy mutex after all MAEF processes exited."
+    }
+  ],
+  "preservation_check": "334 tracked UIM files matched byte-for-byte, mode and mtime before/after apply; AGENTS/config and declared project references matched plan SHA-256 values; no tracked UIM file changed.",
+  "source_archive": "../initial/commands.json and ../initial/original-files.sha256",
+  "raw_outputs": [
+    "../plans/project-sidecar-plan.json",
+    "../plans/project-sidecar-apply.json",
+    "../plans/deployment-audit.json",
+    "../m0-boot-001-validate.stdout",
+    "../m0-boot-001-validate.stderr",
+    "../m0-tests.stdout",
+    "../m0-tests.stderr",
+    "../m0-gates.stdout",
+    "../m0-gates.stderr",
+    "../handover-create.json",
+    "../handover-recover.json",
+    "../post-handover-audit.json",
+    "../deployment-clean.json",
+    "../pre-apply-snapshot.json",
+    "../post-apply-snapshot.json"
+  ]
+}

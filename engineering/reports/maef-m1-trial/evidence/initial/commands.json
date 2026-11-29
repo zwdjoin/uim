@@ -1,0 +1,88 @@
+{
+  "maef_commit": "6a1beb334634937b211e6b238e1f8162e662cffd",
+  "uim_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "python": "3.11.17",
+  "venv": "/private/tmp/uim-m1-py311/bin/python",
+  "results": [
+    {
+      "name": "plan_single_agent",
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "deploy",
+        "--path",
+        "/private/tmp/uim-m1-trial-worktree",
+        "--profile",
+        "single-agent"
+      ],
+      "cwd": "/private/tmp/uim-m1-trial-worktree",
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"schema\": 1,\n  \"project\": \"/private/tmp/uim-m1-trial-worktree\",\n  \"profile\": \"single-agent\",\n  \"framework_version\": \"0.1.0\",\n  \"source_resources\": {\n    \".maef/templates/AGENTS.md\": \"3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59\",\n    \".maef/templates/HANDOVER.md\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n    \".maef/templates/STATUS.md\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n    \".maef/templates/TASK.md\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n    \".maef/templates/WORKLOG.md\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\"\n  },\n  \"entries\": [\n    {\n      \"path\": \".maef/HANDOVER.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"bytes\": 197\n    },\n    {\n      \"path\": \".maef/STATUS.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"bytes\": 255\n    },\n    {\n      \"path\": \".maef/WORKLOG.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"bytes\": 170\n    },\n    {\n      \"path\": \".maef/framework.lock.json\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"c18570d0b005cc2b3a32cc567f1ec20f9aa6f152180217fcc53f907d3eb41429\",\n      \"bytes\": 677\n    },\n    {\n      \"path\": \".maef/templates/AGENTS.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59\",\n      \"bytes\": 616\n    },\n    {\n      \"path\": \".maef/templates/HANDOVER.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"bytes\": 197\n    },\n    {\n      \"path\": \".maef/templates/STATUS.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"bytes\": 255\n    },\n    {\n      \"path\": \".maef/templates/TASK.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"bytes\": 263\n    },\n    {\n      \"path\": \".maef/templates/WORKLOG.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"bytes\": 170\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"action\": \"conflict\",\n      \"before_sha256\": \"014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9\",\n      \"after_sha256\": \"3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59\",\n      \"bytes\": 616\n    }\n  ],\n  \"preconditions\": {\n    \".maef/HANDOVER.md\": null,\n    \".maef/STATUS.md\": null,\n    \".maef/WORKLOG.md\": null,\n    \".maef/framework.lock.json\": null,\n    \".maef/templates/AGENTS.md\": null,\n    \".maef/templates/HANDOVER.md\": null,\n    \".maef/templates/STATUS.md\": null,\n    \".maef/templates/TASK.md\": null,\n    \".maef/templates/WORKLOG.md\": null,\n    \"AGENTS.md\": \"014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9\"\n  },\n  \"plan_sha256\": \"3649122ea11f0a166f1654ee913711d14750915de8903cb959a43361377e6b61\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "plan_codex_collaboration",
+      "command": [
+        "/Users/zwd/work/project/maef/.venv/bin/python",
+        "-m",
+        "maef",
+        "project",
+        "deploy",
+        "--path",
+        "/private/tmp/uim-m1-trial-worktree",
+        "--profile",
+        "codex-collaboration"
+      ],
+      "cwd": "/private/tmp/uim-m1-trial-worktree",
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "{\n  \"schema\": 1,\n  \"project\": \"/private/tmp/uim-m1-trial-worktree\",\n  \"profile\": \"codex-collaboration\",\n  \"framework_version\": \"0.1.0\",\n  \"source_resources\": {\n    \".codex/agents/maef-coordinator.toml\": \"84d0f3f90bde89dac9d5dc632c4c4e18c5d820f3ef70ce6d0dbfa18a77c3375f\",\n    \".codex/config.toml\": \"cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3\",\n    \".maef/templates/AGENTS.md\": \"3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59\",\n    \".maef/templates/HANDOVER.md\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n    \".maef/templates/STATUS.md\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n    \".maef/templates/TASK.md\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n    \".maef/templates/WORKLOG.md\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\"\n  },\n  \"entries\": [\n    {\n      \"path\": \".codex/agents/maef-coordinator.toml\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"84d0f3f90bde89dac9d5dc632c4c4e18c5d820f3ef70ce6d0dbfa18a77c3375f\",\n      \"bytes\": 303\n    },\n    {\n      \"path\": \".codex/config.toml\",\n      \"action\": \"conflict\",\n      \"before_sha256\": \"e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3\",\n      \"after_sha256\": \"cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3\",\n      \"bytes\": 228\n    },\n    {\n      \"path\": \".maef/HANDOVER.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"bytes\": 197\n    },\n    {\n      \"path\": \".maef/STATUS.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"bytes\": 255\n    },\n    {\n      \"path\": \".maef/WORKLOG.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"bytes\": 170\n    },\n    {\n      \"path\": \".maef/framework.lock.json\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"101eca98e6f9b18955ed5bd2c4a67965d3df4409128064b64cdd634eab2bae2a\",\n      \"bytes\": 884\n    },\n    {\n      \"path\": \".maef/templates/AGENTS.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59\",\n      \"bytes\": 616\n    },\n    {\n      \"path\": \".maef/templates/HANDOVER.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47\",\n      \"bytes\": 197\n    },\n    {\n      \"path\": \".maef/templates/STATUS.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f\",\n      \"bytes\": 255\n    },\n    {\n      \"path\": \".maef/templates/TASK.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9\",\n      \"bytes\": 263\n    },\n    {\n      \"path\": \".maef/templates/WORKLOG.md\",\n      \"action\": \"create\",\n      \"before_sha256\": null,\n      \"after_sha256\": \"465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833\",\n      \"bytes\": 170\n    },\n    {\n      \"path\": \"AGENTS.md\",\n      \"action\": \"conflict\",\n      \"before_sha256\": \"014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9\",\n      \"after_sha256\": \"3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59\",\n      \"bytes\": 616\n    }\n  ],\n  \"preconditions\": {\n    \".codex/agents/maef-coordinator.toml\": null,\n    \".codex/config.toml\": \"e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3\",\n    \".maef/HANDOVER.md\": null,\n    \".maef/STATUS.md\": null,\n    \".maef/WORKLOG.md\": null,\n    \".maef/framework.lock.json\": null,\n    \".maef/templates/AGENTS.md\": null,\n    \".maef/templates/HANDOVER.md\": null,\n    \".maef/templates/STATUS.md\": null,\n    \".maef/templates/TASK.md\": null,\n    \".maef/templates/WORKLOG.md\": null,\n    \"AGENTS.md\": \"014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9\"\n  },\n  \"plan_sha256\": \"89551466e7d3695c3d5aad615bd191bcb8be1dbba93385cc80faf8dcd137bd63\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "uim_bootstrap_validate",
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "tools/bootstrap/validate.py"
+      ],
+      "cwd": "/private/tmp/uim-m1-trial-worktree",
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+      "stderr": ""
+    },
+    {
+      "name": "uim_m0_unit_tests",
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/m0",
+        "-v"
+      ],
+      "cwd": "/private/tmp/uim-m1-trial-worktree",
+      "expected_exit_code": 0,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_bad_status_and_commit (test_remediation.GateChecks.test_bad_status_and_commit) ... ok\ntest_complete_synthetic_evidence_is_not_accepted (test_remediation.GateChecks.test_complete_synthetic_evidence_is_not_accepted) ... ok\ntest_missing_each_mandatory_gate (test_remediation.GateChecks.test_missing_each_mandatory_gate) ... ok\ntest_real_repo_evidence_remains_blocked (test_remediation.GateChecks.test_real_repo_evidence_remains_blocked) ... ok\ntest_same_author_or_no_artifact (test_remediation.GateChecks.test_same_author_or_no_artifact) ... ok\ntest_tamper_and_path_escape (test_remediation.GateChecks.test_tamper_and_path_escape) ... ok\ntest_existing_24_ids_and_effective_permissions_preserved (test_remediation.TaskDefinitions.test_existing_24_ids_and_effective_permissions_preserved) ... ok\ntest_boundaries_and_format (test_remediation.TimeBounds.test_boundaries_and_format) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.091s\n\nOK\n"
+    },
+    {
+      "name": "uim_m0_gate",
+      "command": [
+        "/private/tmp/uim-m1-py311/bin/python",
+        "tools/m0/gates.py"
+      ],
+      "cwd": "/private/tmp/uim-m1-trial-worktree",
+      "expected_exit_code": 2,
+      "exit_code": 2,
+      "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"candidate_commit\",\n    \"gates:sources\",\n    \"gates:baseline\",\n    \"gates:contract_review\",\n    \"gates:task_definitions\",\n    \"gates:executable_acceptance\",\n    \"gates:maef\",\n    \"gates:runner\",\n    \"gates:framework_e2e\",\n    \"gates:independent_review\",\n    \"gates:close_M0-A01\",\n    \"gates:close_M0-A02\",\n    \"gates:close_M0-A03\",\n    \"gates:close_M0-A04\",\n    \"gates:close_M0-A05\",\n    \"gates:close_M0-A06\",\n    \"gates:close_M0-A07\",\n    \"gates:close_M0-A08\",\n    \"gates:close_M0-A09\",\n    \"gates:close_M0-A10\",\n    \"release_gates:G0\",\n    \"release_gates:G1\",\n    \"release_gates:G2\",\n    \"release_gates:G3\",\n    \"release_gates:G4\",\n    \"release_gates:G5\",\n    \"release_gates:G6\",\n    \"release_gates:G7\",\n    \"release_gates:G8\",\n    \"release_gates:G9\",\n    \"release_gates:G10\",\n    \"release_gates:G11\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "worktree_before_after_git_status": "clean before report/evidence creation; these commands are read-only"
+}

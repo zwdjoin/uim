@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "project": "/private/tmp/uim-m1-trial-worktree",
+  "profile": "single-agent",
+  "framework_version": "0.1.0",
+  "source_resources": {
+    ".maef/templates/AGENTS.md": "3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59",
+    ".maef/templates/HANDOVER.md": "ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47",
+    ".maef/templates/STATUS.md": "745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f",
+    ".maef/templates/TASK.md": "4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9",
+    ".maef/templates/WORKLOG.md": "465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833"
+  },
+  "entries": [
+    {
+      "path": ".maef/HANDOVER.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47",
+      "bytes": 197
+    },
+    {
+      "path": ".maef/STATUS.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f",
+      "bytes": 255
+    },
+    {
+      "path": ".maef/WORKLOG.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833",
+      "bytes": 170
+    },
+    {
+      "path": ".maef/framework.lock.json",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "c18570d0b005cc2b3a32cc567f1ec20f9aa6f152180217fcc53f907d3eb41429",
+      "bytes": 677
+    },
+    {
+      "path": ".maef/templates/AGENTS.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59",
+      "bytes": 616
+    },
+    {
+      "path": ".maef/templates/HANDOVER.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "ede19f6d74a1acd6717dee5785b3df2f0f2648a49dd6d96609c94ffe9202eb47",
+      "bytes": 197
+    },
+    {
+      "path": ".maef/templates/STATUS.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "745a65a3525c0bef7fbab880fea946981029164c9408f2c90d99b86fd5a9373f",
+      "bytes": 255
+    },
+    {
+      "path": ".maef/templates/TASK.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "4790085be528ffa12c25bcbc170597d85b5f67c927f6c44c4397c70eca0efbd9",
+      "bytes": 263
+    },
+    {
+      "path": ".maef/templates/WORKLOG.md",
+      "action": "create",
+      "before_sha256": null,
+      "after_sha256": "465eccb7a069c37b70d12a76666e6d0edc9e740ad39f364f4337cb0c27ccd833",
+      "bytes": 170
+    },
+    {
+      "path": "AGENTS.md",
+      "action": "conflict",
+      "before_sha256": "014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9",
+      "after_sha256": "3c9e68dbdf235cc81686d7363c16aacc9614b872f19ea9ae094a445192951c59",
+      "bytes": 616
+    }
+  ],
+  "preconditions": {
+    ".maef/HANDOVER.md": null,
+    ".maef/STATUS.md": null,
+    ".maef/WORKLOG.md": null,
+    ".maef/framework.lock.json": null,
+    ".maef/templates/AGENTS.md": null,
+    ".maef/templates/HANDOVER.md": null,
+    ".maef/templates/STATUS.md": null,
+    ".maef/templates/TASK.md": null,
+    ".maef/templates/WORKLOG.md": null,
+    "AGENTS.md": "014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9"
+  },
+  "plan_sha256": "3649122ea11f0a166f1654ee913711d14750915de8903cb959a43361377e6b61"
+}

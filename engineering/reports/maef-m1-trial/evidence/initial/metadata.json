@@ -1,0 +1,13 @@
+{
+  "maef_commit": "6a1beb334634937b211e6b238e1f8162e662cffd",
+  "maef_pr": "https://github.com/zwdjoin/maef/pull/4",
+  "uim_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "uim_repository": "git@github.com:zwdjoin/uim.git",
+  "uim_trial_branch_start": "review-maef-m1-trial",
+  "plan_sha256": {
+    "single-agent": "3649122ea11f0a166f1654ee913711d14750915de8903cb959a43361377e6b61",
+    "codex-collaboration": "89551466e7d3695c3d5aad615bd191bcb8be1dbba93385cc80faf8dcd137bd63"
+  },
+  "apply_attempted": false,
+  "reason": "Both legacy profiles report collisions with project-owned AGENTS.md and/or .codex/config.toml; fail-closed behavior retained."
+}

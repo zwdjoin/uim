@@ -1,0 +1,20 @@
+{
+  "maef_commit": "0c6206859494bc5b40f8ff45bade01a3e518fcd5",
+  "maef_pr": "https://github.com/zwdjoin/maef/pull/5",
+  "uim_repository": "git@github.com:zwdjoin/uim.git",
+  "uim_start_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "uim_review_branch": "review-maef-m1-trial",
+  "profile": "project-sidecar",
+  "plan_sha256": "67e0d064fa0ded306abdddd2e6de24ed3be39bdfb10300881bbebb9893c25cc2",
+  "apply_status": "APPLIED",
+  "deployment_audit": "CLEAN",
+  "handover": "APPENDED_AND_RECOVERED",
+  "uim_eng_boot_001_state_before_after": "CREATED",
+  "m0_gate_decision": "BLOCKED",
+  "formal_acceptance": false,
+  "uim_main_modified": false,
+  "host_entrypoints_modified": false,
+  "host_loading_verified": false,
+  "scheduler_lease_fencing_runner_verified": false,
+  "details": "UIM-specific evidence is retained in this review branch; this trial is not UIM upgrade or product acceptance approval."
+}
