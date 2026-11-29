@@ -1,0 +1,24 @@
+test_competing_cli_records_with_same_revision_do_not_lose_history (test_progress.ProgressTests.test_competing_cli_records_with_same_revision_do_not_lose_history) ... ok
+test_complete_chain_and_cross_process_recovery (test_progress.ProgressTests.test_complete_chain_and_cross_process_recovery) ... ok
+test_default_checks_do_not_create_files_or_database (test_progress.ProgressTests.test_default_checks_do_not_create_files_or_database) ... ok
+test_dirty_code_and_untracked_code_are_stale (test_progress.ProgressTests.test_dirty_code_and_untracked_code_are_stale) ... ok
+test_evidence_path_escape_and_symlink_rejected (test_progress.ProgressTests.test_evidence_path_escape_and_symlink_rejected) ... ok
+test_failed_atomic_replace_preserves_previous_revision (test_progress.ProgressTests.test_failed_atomic_replace_preserves_previous_revision) ... ok
+test_failed_test_history_preserved_and_test_ids_immutable (test_progress.ProgressTests.test_failed_test_history_preserved_and_test_ids_immutable) ... ok
+test_fake_commit_and_empty_note_rejected_without_write (test_progress.ProgressTests.test_fake_commit_and_empty_note_rejected_without_write) ... ok
+test_invalid_snapshot_types_and_done_requirements_rejected (test_progress.ProgressTests.test_invalid_snapshot_types_and_done_requirements_rejected) ... ok
+test_ledger_metadata_commit_is_ignored_even_with_broad_scope (test_progress.ProgressTests.test_ledger_metadata_commit_is_ignored_even_with_broad_scope) ... ok
+test_looping_project_path_has_explicit_error_recovery (test_progress.ProgressTests.test_looping_project_path_has_explicit_error_recovery) ... ok
+test_malformed_ledger_is_not_silently_reinitialized (test_progress.ProgressTests.test_malformed_ledger_is_not_silently_reinitialized) ... ok
+test_metadata_commit_keeps_evidence_but_changed_code_is_stale (test_progress.ProgressTests.test_metadata_commit_keeps_evidence_but_changed_code_is_stale) ... ok
+test_missing_references_and_dependency_cycle_rejected (test_progress.ProgressTests.test_missing_references_and_dependency_cycle_rejected) ... ok
+test_no_checkpoint_is_not_ready_and_recorded_command_is_not_run (test_progress.ProgressTests.test_no_checkpoint_is_not_ready_and_recorded_command_is_not_run) ... ok
+test_not_run_and_old_commit_cannot_complete_new_implementation (test_progress.ProgressTests.test_not_run_and_old_commit_cannot_complete_new_implementation) ... ok
+test_proposed_change_and_incomplete_dependency_cannot_be_started (test_progress.ProgressTests.test_proposed_change_and_incomplete_dependency_cannot_be_started) ... ok
+test_revision_conflict_and_init_never_overwrite (test_progress.ProgressTests.test_revision_conflict_and_init_never_overwrite) ... ok
+test_tampered_or_missing_evidence_is_not_recoverable (test_progress.ProgressTests.test_tampered_or_missing_evidence_is_not_recoverable) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 7.590s
+
+OK

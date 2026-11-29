@@ -1,0 +1,26 @@
+{
+  "codex_cli_version": "0.166.0",
+  "skill_path": ".agents/skills/maef-native-development/SKILL.md",
+  "skill_file_digest_matches_maef_main": true,
+  "host_discovery": "PARTIAL_OBSERVED",
+  "host_skill_execution": "NOT_VERIFIED",
+  "attempts": [
+    {
+      "command": "codex exec --json --ephemeral --sandbox read-only -C <UIM-worktree> '<explicitly invoke maef-native-development and read its entry/reference>'",
+      "exit_code": 1,
+      "result": "BLOCKED",
+      "observation": "In-sandbox app-server client initialization failed with Operation not permitted."
+    },
+    {
+      "command": "same read-only Skill probe with reviewed elevated execution",
+      "exit_code": 1,
+      "result": "INCONCLUSIVE",
+      "observation": "Codex emitted Skill interface parsing warnings and started a model turn; model-list refresh and sampling requests timed out repeatedly. The process was interrupted after retries 1/5 through 3/5. No final response proved Skill content was loaded into or followed by the model."
+    }
+  ],
+  "warnings": [
+    "Skill interface icon paths containing '..' were ignored by the Codex interface parser.",
+    "Model-service request timeout prevented an end-to-end Skill invocation result."
+  ],
+  "conclusion": "The project-local files and their MAEF source hashes are verified. Actual host loading/instruction-following remains unverified; no claim of success is made."
+}

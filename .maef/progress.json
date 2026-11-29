@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "project_id": "uim",
+  "revision": 1,
+  "history": [
+    {
+      "revision": 1,
+      "note": "按明确选用初始化本地协作账本；无获批UIM任务，保留空任务/测试集合及阻塞检查点",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "uim-maef-trial-20261129",
+          "head_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+          "current_task": null,
+          "next_action": "等待维护者批准一项可执行的现有 UIM M0 任务；再按原任务ID关联需求、依赖、有效路径、实际测试、实现提交与证据。MAEF project-sidecar 仅在受控项目引用更新机制可用后再评估。",
+          "blockers": [
+            "UIM 当前没有获批可执行的正式任务；所有现有 M0 任务仍为候选/阻塞状态，因此本轮不创建或执行业务任务、不伪造测试/证据。",
+            "MAEF 当前没有通用的项目自有引用复核更新命令；project-sidecar 计划未应用，未创建其 framework.lock 或模板。"
+          ]
+        }
+      }
+    }
+  ]
+}

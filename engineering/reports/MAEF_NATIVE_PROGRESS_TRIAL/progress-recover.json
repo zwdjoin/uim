@@ -1,0 +1,48 @@
+{
+  "status": "NEEDS_REVALIDATION",
+  "exit_code": 1,
+  "revision": 1,
+  "current_head": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+  "checkpoint": {
+    "coordinator": "Codex primary agent",
+    "run_id": "uim-maef-trial-20261129",
+    "head_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+    "current_task": null,
+    "next_action": "等待维护者批准一项可执行的现有 UIM M0 任务；再按原任务ID关联需求、依赖、有效路径、实际测试、实现提交与证据。MAEF project-sidecar 仅在受控项目引用更新机制可用后再评估。",
+    "blockers": [
+      "UIM 当前没有获批可执行的正式任务；所有现有 M0 任务仍为候选/阻塞状态，因此本轮不创建或执行业务任务、不伪造测试/证据。",
+      "MAEF 当前没有通用的项目自有引用复核更新命令；project-sidecar 计划未应用，未创建其 framework.lock 或模板。"
+    ]
+  },
+  "task_stages": {},
+  "test_results": {},
+  "stale_tasks": [],
+  "dirty_paths": [
+    ".agents/skills/maef-native-development/SKILL.md",
+    ".agents/skills/maef-native-development/agents/openai.yaml",
+    ".agents/skills/maef-native-development/references/learning.md",
+    ".agents/skills/maef-native-development/references/maef-tools.md",
+    ".agents/skills/maef-native-development/references/progress.md",
+    ".agents/skills/maef-native-development/references/startup.md",
+    ".agents/skills/maef-native-development/sync.json",
+    ".maef/progress.json",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/README.md",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/progress-before-readonly.sha256",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/progress-check.exit",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/progress-check.json",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/progress-recover.json",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-context-validator.exit",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-context-validator.stdout",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-m0-tests.exit",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-m0-tests.stdout",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-validator-strict.exit",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-validator-strict.stdout",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-validator.exit",
+    "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-validator.stdout"
+  ],
+  "issues": [],
+  "revalidation_required": true,
+  "ready_to_resume": false,
+  "next_action": "等待维护者批准一项可执行的现有 UIM M0 任务；再按原任务ID关联需求、依赖、有效路径、实际测试、实现提交与证据。MAEF project-sidecar 仅在受控项目引用更新机制可用后再评估。",
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

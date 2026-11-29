@@ -1,6 +1,16 @@
 # ChatGPT → Codex 正式交接（候选）
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
+## 2026-11-29 当前交接：MAEF 文件协作与进度试用
+
+上方“当前真实状态”保留其原记录时点，不覆盖为本轮审计事实。本轮从 UIM `main` 基线 `9266ea2805f37d75dccfd68f1e870183aa98f356` 创建独立分支 `integration/maef-native-progress-20261129`。MAEF 最新远端主线实测为 `e08744d7d82b7ac58d60ac36cff3db7cae13dd60`，已包含项目级进度账本 CLI、结构校验和只读 `recover`；版本 `0.1.0`，要求 Python `>=3.11`。
+
+本轮实际变更和命令证据在 `engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/README.md`、`verification.json` 及同目录原始输出；项目级 MAEF Skill 副本位于 `.agents/skills/maef-native-development/`，7 个文件摘要与该 MAEF 提交一致。`.maef/progress.json` 只记录本次用户明确授权的接入变更，revision 1；`tasks` 与 `tests` 都为空，未把 `UIM-ENG-BOOT-005` 伪装成获批任务。恢复结果正确报告无活动任务/测试、`ready_to_resume=false`、阻塞和下一步。MAEF 账本不替代 UIM 正式任务状态、审批、租约或验收。
+
+Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时，宿主是否实际加载/遵循仍 **NOT_VERIFIED**。系统默认 Python 3.9.6 不满足 MAEF `>=3.11`；本次 CLI 只安装在 `/private/tmp` 隔离环境，未配置 UIM 可移植运行时。项目 sidecar 部署只检查 plan，因 MAEF 缺少通用项目引用复核更新机制而未 apply；未创建 `.maef/framework.lock.json`、未改 UIM 正式 `engineering/framework.lock.yaml`。`engineering/maef_adapter.yaml` 仍 `unverified`。
+
+没有获批可执行的既有 UIM 任务：现有 M0 任务仍为候选/阻塞状态。没有执行业务任务，也没有修改 M0/M1 状态、SPEC、业务代码或验收结论。下一步由维护者指定/批准一项现有 M0 任务及有效路径；之后才按原任务ID记录需求、依赖、路径、真实测试、证据和实现提交。project-sidecar 还须等待受控引用更新机制。接手后先核对 Git，再读取本节、试用报告和 `.maef/progress.json`，运行只读 `maef progress check` / `recover`；不得因本地账本恢复而认领任务。
+
 ## 当前真实状态
 原Bootstrap已存在；本包保留原工程任务、候选契约、测试向量及CI。没有新增UIM业务实现。完整原文0/15，正式冻结0/15；产品测试、MAEF及Codex本机能力尚未验证。历史原文片段独立保存，不能作为完整规范。
 

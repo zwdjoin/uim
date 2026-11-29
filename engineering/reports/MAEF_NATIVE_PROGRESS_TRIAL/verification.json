@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "uim": {
+    "repository": "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0",
+    "remote": "git@github.com:zwdjoin/uim.git",
+    "base_commit": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+    "base_branch": "main",
+    "trial_branch": "integration/maef-native-progress-20261129",
+    "formal_task_demo": "NOT_RUN_NO_APPROVED_TASK",
+    "m0_m1_status_changed": false,
+    "product_code_changed": false,
+    "formal_framework_lock_changed": false,
+    "adapter_status_changed": false,
+    "maef_project_sidecar_applied": false
+  },
+  "maef": {
+    "repository": "/Users/zwd/work/project/maef",
+    "remote": "git@github.com:zwdjoin/maef.git",
+    "checked_ref": "origin/main",
+    "commit": "e08744d7d82b7ac58d60ac36cff3db7cae13dd60",
+    "package_version": "0.1.0",
+    "python_requires": ">=3.11",
+    "current_working_checkout_branch": "feature/m1-deployment-handover",
+    "current_working_checkout_head": "d582693521b1ec72145b37bfcc8db9e91061f9e6",
+    "main_contains_progress_cli": true,
+    "main_contains_progress_module_and_tests": true,
+    "main_skill_sync_check": "PASS"
+  },
+  "installation": {
+    "method": "pip install -e <local archive of exact MAEF origin/main commit>",
+    "environment": "/private/tmp/maef-progress-venv",
+    "python": "3.11.17",
+    "installed_globally": false,
+    "durable_uim_runtime_configured": false
+  },
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -p test_progress.py -v (MAEF main snapshot)",
+      "exit_code": 0,
+      "result": "PASS",
+      "count": 19,
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/maef-progress-tests.stdout"
+    },
+    {
+      "command": "python scripts/verify_skill_sync.py (MAEF main snapshot)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/maef-skill-sync.json"
+    },
+    {
+      "command": "python tools/bootstrap/validate.py (UIM)",
+      "exit_code": 0,
+      "result": "PASS_WITH_BLOCKED_GATES",
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-validator.stdout",
+      "details": "171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records; 15/15 full originals missing or unapproved; product acceptance blocked."
+    },
+    {
+      "command": "python tools/bootstrap/validate.py --strict (UIM)",
+      "exit_code": 2,
+      "result": "EXPECTED_BLOCK",
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-validator-strict.stdout"
+    },
+    {
+      "command": "python tools/bootstrap/validate_context.py (UIM)",
+      "exit_code": 0,
+      "result": "PASS_WITH_SOURCE_BLOCKERS",
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-context-validator.stdout"
+    },
+    {
+      "command": "python -m unittest discover -s tests/m0 -p 'test_*.py' -v (UIM)",
+      "exit_code": 0,
+      "result": "PASS",
+      "count": 8,
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/uim-m0-tests.stdout"
+    },
+    {
+      "command": "maef progress recover --project <UIM worktree> before initialization",
+      "exit_code": 2,
+      "result": "EXPECTED_NO_LEDGER",
+      "details": "No pre-existing .maef/progress.json was present; command did not initialize state."
+    },
+    {
+      "command": "maef progress check --project <UIM worktree> after initialization",
+      "exit_code": 0,
+      "result": "PASS",
+      "details": "revision 1; one user-authorized integration change; zero tasks and zero tests."
+    },
+    {
+      "command": "maef progress recover --project <UIM worktree> in a separate CLI process",
+      "exit_code": 1,
+      "result": "EXPECTED_BLOCKED_RECOVERY",
+      "details": "revision 1; no task stages or test evidence; next action and both blockers returned; ready_to_resume=false."
+    },
+    {
+      "command": "compare Git porcelain status and progress.json SHA-256 before/after read-only recover",
+      "exit_code": 0,
+      "result": "PASS_NO_WRITE",
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/recover-status-compare.exit and recover-ledger-compare.exit"
+    },
+    {
+      "command": "cmake / ctest baseline check",
+      "exit_code": 127,
+      "result": "BLOCKED_TOOL_MISSING",
+      "evidence": "engineering/reports/MAEF_NATIVE_PROGRESS_TRIAL/environment-blockers.json"
+    }
+  ],
+  "skill_host_load": "NOT_VERIFIED",
+  "formal_acceptance": "NOT_GRANTED",
+  "notes": [
+    "MAEF progress tests validate MAEF behavior, not UIM product acceptance.",
+    "MAEF progress.json is a coordination checkpoint only, not task DB, lease, approval, or acceptance authority.",
+    "The only progress change recorded is this user's explicitly authorized integration trial; no synthetic business task was created."
+  ]
+}

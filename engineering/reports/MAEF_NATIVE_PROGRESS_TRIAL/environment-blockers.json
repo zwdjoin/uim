@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-29",
+  "observations": [
+    {
+      "command": "python3 tools/bootstrap/validate.py",
+      "first_result": "FAIL",
+      "first_exit_code": 1,
+      "cause": "System Python 3.9.6 lacks PyYAML.",
+      "correction": "Installed requirements-bootstrap.txt only in /private/tmp/uim-bootstrap-venv using Python 3.11.17; rerun from UIM worktree passed structural checks."
+    },
+    {
+      "command": "cmake -S . -B /private/tmp/uim-maef-cmake; cmake --build ...; ctest ...",
+      "result": "BLOCKED_ENVIRONMENT",
+      "exit_code": 127,
+      "cause": "cmake/ctest are not installed or available in PATH; no CMake result is claimed."
+    },
+    {
+      "command": "capture of UIM validators initially launched with MAEF source snapshot as cwd",
+      "result": "INVALID_INVOCATION_PRESERVED_AND_CORRECTED",
+      "details": "Those attempts could not find tools/bootstrap/validate.py or tests/m0. They were not counted as UIM test results. The commands were rerun from the UIM worktree; successful/expected-blocked outputs are in the uim-*.stdout files."
+    }
+  ],
+  "impact": "No system/global package, UIM source, CMake configuration, or product implementation was changed to hide these environment limitations."
+}
