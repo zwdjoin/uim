@@ -1,0 +1,59 @@
+{
+  "prs": [
+    {
+      "url": "https://github.com/zwdjoin/uim/pull/1",
+      "number": 1,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "body": "## 范围\n\n这是 MAEF `project-sidecar` 固定提交 `0c6206859494bc5b40f8ff45bade01a3e518fcd5` 的独立 UIM review worktree 试用记录。仅新增 `.maef/templates/*`、`.maef/framework.lock.json`、显式生成的 `.maef/HANDOVER.md` 以及 UIM 专属评估/证据。根 `AGENTS.md`、`.codex/config.toml`、现有工程资料、冻结基线、任务定义和业务代码未修改。\n\n本 PR 记录试用证据，不代表 UIM 正式适配批准、MAEF 集成批准或业务验收。未执行数据库迁移、生产部署或模型任务。\n\n## 实际结果\n\n- sidecar plan SHA-256：`67e0d064fa0ded306abdddd2e6de24ed3be39bdfb10300881bbebb9893c25cc2`；仅目标模板和锁为 create，三个活动记录 guard 为 absent。\n- apply 成功；部署审计和显式 handover create/recover 后审计均 `CLEAN`。\n- apply 前后 334 个已跟踪文件内容、模式、mtime 不变；现有 AGENTS/config 及列明的工程引用 SHA 与计划一致。\n- `tools/bootstrap/validate.py` exit 0：结构检查通过，source freeze（15/15）与 product acceptance 仍 BLOCKED。\n- `python -m unittest discover -s tests/m0 -v`：8 passed。\n- `tools/m0/gates.py` exit 2：`decision=BLOCKED`、`formal_acceptance=false`。\n- `UIM-ENG-BOOT-001` 仍为 `CREATED`；这是只读检查，不是 MAEF scheduler/lease/runner 任务执行。\n\n原始输出、命令、计划和摘要在 `engineering/reports/maef-m1-trial/evidence/`。PR 不自动合并；UIM M0 与业务验收仍独立阻断。\n",
+      "title": "记录 MAEF 边车模式 UIM 隔离试用",
+      "base": "main",
+      "base_sha": "9266ea2805f37d75dccfd68f1e870183aa98f356",
+      "head": "review-maef-m1-trial",
+      "head_sha": "23a91ee3636156a6068563b30c21df437cb20e37",
+      "head_repo_id": 1475255228,
+      "head_repo_full_name": "zwdjoin/uim",
+      "merge_commit_sha": "376ba3d71a442415232b366f940c7f518b0a1765",
+      "user": {
+        "login": "zwdjoin",
+        "name": "zwdjoin",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/1177243?v=4",
+        "id": 1177243
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": null,
+      "comments": null,
+      "created_at": "2026-11-29T06:38:41Z",
+      "updated_at": "2026-11-29T07:13:58Z",
+      "closed_at": null,
+      "merged_at": null,
+      "commits": 4,
+      "changed_files": 42,
+      "additions": 4930,
+      "deletions": 2,
+      "display_url": "https://github.com/zwdjoin/uim/pull/1",
+      "display_title": "记录 MAEF 边车模式 UIM 隔离试用"
+    }
+  ],
+  "workflow_runs": [
+    {
+      "workflow_runs": [
+        {
+          "id": 46237040172,
+          "name": "Bootstrap structural checks",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 14,
+          "jobs_url": "https://api.github.com/repos/zwdjoin/uim/actions/runs/46237040172/jobs",
+          "logs_url": "https://api.github.com/repos/zwdjoin/uim/actions/runs/46237040172/logs",
+          "workflow_id": 433472145
+        }
+      ]
+    }
+  ],
+  "note": "Snapshot bound to named head SHAs; later evidence commits require fresh CI. UIM strict freeze-readiness remains blocked; do not lower gate."
+}
