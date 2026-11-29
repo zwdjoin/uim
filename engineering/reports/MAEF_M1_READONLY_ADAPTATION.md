@@ -66,6 +66,8 @@ apply 前后对比确认 334 个已跟踪文件的字节、模式、mtime 均未
 
 证据索引：`engineering/reports/maef-m1-trial/evidence/`，包括初始旧profile计划和原始摘要、sidecar plan/apply/audit、前后快照、bootstrap/test/gate stdout/stderr、handover create/recover。报告、计划及检查结果留在本UIM review分支，不作为UIM正式状态批准。
 
+后续引用变更复核流程和 Codex MVP 候选见 `engineering/reports/maef-m1-trial/mvp/REFERENCE_UPDATE_REVIEW.md` 与 `UIM-MVP-CODEX-EXEC-001.yaml`。草案未注册为任务、没有激活 profile，也没有改变 M0 规则；正式引用重绑定能力当前不存在，普通外部引用漂移必须继续阻断。
+
 ## 分项结论
 
 - A. **MAEF M1 通用部署/恢复：本地验收通过，云端 CI 以 PR #5 最新 head 为准。** 细节见 MAEF 维护仓库 `quality/reports/project-sidecar/verification.json`。
