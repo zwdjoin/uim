@@ -18,8 +18,8 @@ Runtime接收Point向量，构造器已校验表；provider()固定发现能力1
 成功stdout严格沿用原稿03第6节字段顺序、紧凑JSON、LF，uint64字符串、其他整数字段，无日志；stderr空，退出0。样本输出必须来自Core结果。操作错误追加原稿固定error行（kind/operation/status），保留此前成功行，退出2并停止后续采样；operation限定init/discover/manifest/sample。内存/输出I/O/未预期宿主异常退出4，stderr诊断，不能伪装Core状态；这是新增候选宿主错误约定，待批。输出I/O失败可能有部分stdout，不承诺回滚。时间上限不加一、不用浮点或宿主时钟。
 
 ## 任务、独占路径及验收（复用既有ID）
-S1-CLI-04作者独占experiments/mvp-s1/cli/**和third_party/nlohmann/3.11.3/**；集成者独占experiments/mvp-s1/CMakeLists.txt，仅注册CLI目标，Core不链接JSON。
-S1-TEST-05后批由不同于CLI作者的测试角色独占experiments/mvp-s1/tests/cli/**、tests/fixtures/cli/**、tests/CMakeLists.txt（仅追加注册，保留旧测试）。黄金值按原稿03和本契约手写并先提交摘要，不运行被测程序生成期望。
+S1-CLI-04作者独占experiments/mvp-s1/cli/**和experiments/mvp-s1/third_party/nlohmann/3.11.3/**；集成者独占experiments/mvp-s1/CMakeLists.txt，仅注册CLI目标，Core不链接JSON。
+S1-TEST-05后批由不同于CLI作者的测试角色独占experiments/mvp-s1/tests/cli/**、experiments/mvp-s1/tests/fixtures/cli/**、experiments/mvp-s1/tests/CMakeLists.txt（仅追加注册，保留旧测试）。黄金值按原稿03和本契约手写并先提交摘要，不运行被测程序生成期望。
 S1-REVIEW-06独立Reviewer只读稳定实现和黄金提交；S1-PR-07本批仅准备交付，不自动推送/合并。主Agent独占engineering/recovery/s1-cli-20261130/**和engineering/reports/s1-cli-20261130/**。其他路径禁止；既有Core/Runtime/头/组件测试/根CMake/CI/正式源清单/基线/门禁不得修改，发现需要改先停并提变更。
 依赖顺序：明确批准本包及JSON许可→供应校验→CLI接口稳定；独立测试可先按契约写黄金，运行须等准确实现提交；集成→debug/ASan/UBSan→独立审查。没有新的正式任务状态数据库。
 验收TC01：原稿输入三行精确字节；TC11：三个独立进程对独立黄金逐字比较，同刻index顺序由既有TC17 trace组件证据验证，不能靠两个相同输出证明；TC12：每项负例独立输入/退出3/无stdout，并覆盖解码等价重复键、嵌套未知字段、缺失、BOM/无效UTF8、尾内容、float/bool/null、uint64 MAX+1、int32越界、数组1025、逆序/首点非零/深度9/1MiB+1；用可审计宿主构造计数测试钩子证明解析失败未创建Core/Provider，不扩公共ABI。TC14：空sample、重复同刻、负温、int32两端、uint64 MAX时间。另覆盖操作错误退出2和宿主错误4；合法固定Provider无法自然失败时用CLI内部可替换执行适配测试，不加生产故障注入命令。
@@ -30,3 +30,6 @@ S1-REVIEW-06独立Reviewer只读稳定实现和黄金提交；S1-PR-07本批仅�
 ## 待批准清单与执行方式
 批准A1：仅CLI后批局部例外，延续隔离uim_s1_实验语义，不放行全局M0/M1；A2：上述JSON版本/MIT/固定摘要离线vendor；A3：上述精确契约含新深度8及宿主退出4；A4：上述独占Git路径和非Git临时输出；A5：原生Codex独立worktree协作、独立测试/评审，MAEF仅文件记录，申请本批对scheduler/valid_lease要求的明确限定例外，不制造lease/fencing/ACCEPTED。
 批准须绑定本目录approval_manifest.json、基线fa3c403完整SHA、任务ID、批准来源/时间；有效期建议批准后7天或本批独立PR交付孰先，撤销立即停止。未批/失效不实现。新基线先复核，不自动沿用。此次设计授权不等上述A1–A5批准。
+
+## 独评修正
+Runtime::run不会因回调结果中止循环。CLI执行上下文保存failed标志和首个错误，首次失败输出一次error，后续callback立即返回，不再调用Core或输出；允许Runtime继续内部推进虚拟时刻，最终退出2，不改变Runtime接口。所有允许路径均以仓库根为基准，不使用隐含目录缩写。
