@@ -1,0 +1,8 @@
+execute_process(COMMAND "${NM}" -u "${CORE}" RESULT_VARIABLE result OUTPUT_VARIABLE symbols ERROR_VARIABLE errors)
+if(NOT result EQUAL 0)
+ message(FATAL_ERROR "nm failed: ${errors}")
+endif()
+if(symbols MATCHES "_?(malloc|calloc|realloc|free|aligned_alloc|clock_gettime|gettimeofday|time|pthread_create|sleep|usleep)([\r\n ]|$)")
+ message(FATAL_ERROR "Core references prohibited allocation/OS/time symbol: ${symbols}")
+endif()
+message(STATUS "Core undefined-symbol audit (structural equivalent, not runtime sandbox): ${symbols}")
