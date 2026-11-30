@@ -1,0 +1,19 @@
+{
+  "status": "PASS_DOCUMENT_AND_SCOPE_CHECK",
+  "base_commit": "dbd0f3a9b45afa790f18b69b93b5a91707c048c9",
+  "proposal_commit": "904d2435ea648fdb855441a98583a687f1b32b73",
+  "originals_exact": 4,
+  "approval_payload_files": 10,
+  "candidate_tasks": 8,
+  "first_batch": [
+    "S1-CT-01",
+    "S1-CORE-02",
+    "S1-SIM-03",
+    "S1-TEST-05",
+    "S1-COMP-REVIEW-06A"
+  ],
+  "existing_tracked_files_unchanged": 424,
+  "protected_changes": [],
+  "approval_manifest_sha256": "41bb1b1a22a694e11491180248f3ed9731add6b685372799da690ce97ce7807b",
+  "notice": "仅文档/摘要/依赖与写集核查；产品构建、17项产品场景、ASan/UBSan全部NOT_RUN，不批准开工或M0/M1。"
+}

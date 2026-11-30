@@ -1,0 +1,316 @@
+{
+  "base_commit": "dbd0f3a9b45afa790f18b69b93b5a91707c048c9",
+  "status": "PROPOSED",
+  "first_batch": [
+    "S1-CT-01",
+    "S1-CORE-02",
+    "S1-SIM-03",
+    "S1-TEST-05",
+    "S1-COMP-REVIEW-06A"
+  ],
+  "completion_rule": "TEST组件可先写，完整执行须CORE/SIM；最终验收含CLI，未批依赖不得算完成",
+  "tasks": [
+    {
+      "id": "S1-CT-01",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [],
+      "title": "候选内部ABI与独立构建",
+      "outputs": [
+        "experiments/mvp-s1/include/uim_s1.h",
+        "experiments/mvp-s1/CMakeLists.txt",
+        "experiments/mvp-s1/cmake/**"
+      ],
+      "allowed_paths": [
+        "experiments/mvp-s1/include/uim_s1.h",
+        "experiments/mvp-s1/CMakeLists.txt",
+        "experiments/mvp-s1/cmake/**"
+      ],
+      "acceptance": [
+        "C11/C++17编译探针",
+        "原稿03声明逐项一致",
+        "TC10接口参数"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "definition_input": [
+        "originals/01–04准确摘要",
+        "CANDIDATE_V0_2.md",
+        "START_CHANGE.md",
+        "EXECUTION_PLAN.md"
+      ],
+      "coding_dependencies": [],
+      "validation_dependencies": [],
+      "planned_targets": [
+        "uim_s1_core",
+        "uim_s1_sim",
+        "s1_header_c",
+        "s1_header_cpp"
+      ],
+      "planned_ctest_regex": "s1_header_.*",
+      "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-CORE-02",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [
+        "S1-CT-01"
+      ],
+      "title": "固定内存Core与原子发现采样",
+      "outputs": [
+        "experiments/mvp-s1/core/**"
+      ],
+      "allowed_paths": [
+        "experiments/mvp-s1/core/**"
+      ],
+      "acceptance": [
+        "TC02–10、13、15、16",
+        "无OS/heap/模拟器依赖",
+        "组件运行由S1-TEST-05统一执行，不自行等待TEST完成作为前置"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "definition_input": [
+        "originals/01–04准确摘要",
+        "CANDIDATE_V0_2.md",
+        "START_CHANGE.md",
+        "EXECUTION_PLAN.md"
+      ],
+      "coding_dependencies": [
+        "S1-CT-01"
+      ],
+      "validation_dependencies": [],
+      "planned_targets": [
+        "uim_s1_core"
+      ],
+      "planned_ctest_regex": "s1_core_.*",
+      "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-SIM-03",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [
+        "S1-CT-01"
+      ],
+      "title": "虚拟时钟和事件Provider",
+      "outputs": [
+        "experiments/mvp-s1/sim/**"
+      ],
+      "allowed_paths": [
+        "experiments/mvp-s1/sim/**"
+      ],
+      "acceptance": [
+        "TC07–09、17",
+        "事件顺序可观察",
+        "组件运行由S1-TEST-05统一执行，不自行等待TEST完成作为前置"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "definition_input": [
+        "originals/01–04准确摘要",
+        "CANDIDATE_V0_2.md",
+        "START_CHANGE.md",
+        "EXECUTION_PLAN.md"
+      ],
+      "coding_dependencies": [
+        "S1-CT-01"
+      ],
+      "validation_dependencies": [],
+      "planned_targets": [
+        "uim_s1_sim"
+      ],
+      "planned_ctest_regex": "s1_sim_.*",
+      "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-TEST-05",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [
+        "S1-CT-01"
+      ],
+      "title": "独立组件测试先行",
+      "outputs": [
+        "experiments/mvp-s1/tests/**"
+      ],
+      "allowed_paths": [
+        "experiments/mvp-s1/tests/**"
+      ],
+      "acceptance": [
+        "组件测试与独立黄金预期",
+        "准确实现SHA",
+        "ASan/UBSan结果或NOT_RUN阻塞结论",
+        "取得CORE/SIM实现SHA后统一执行组件测试并保存运行收据，供COMP-REVIEW使用"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "definition_input": [
+        "originals/01–04准确摘要",
+        "CANDIDATE_V0_2.md",
+        "START_CHANGE.md",
+        "EXECUTION_PLAN.md"
+      ],
+      "coding_dependencies": [
+        "S1-CT-01"
+      ],
+      "validation_dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03"
+      ],
+      "planned_targets": [
+        "s1_component_tests"
+      ],
+      "planned_ctest_regex": "s1_(core|sim)_.*",
+      "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-DEP-04",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [],
+      "title": "CLI依赖选择与许可批准",
+      "outputs": [
+        "engineering/recovery/mvp-s1-start-20261130/dependency/**"
+      ],
+      "allowed_paths": [
+        "engineering/recovery/mvp-s1-start-20261130/dependency/**"
+      ],
+      "acceptance": [
+        "固定版本/来源摘要/许可/离线方案",
+        "明确人工批准"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "definition_input": [
+        "originals/01–04准确摘要",
+        "CANDIDATE_V0_2.md",
+        "START_CHANGE.md",
+        "EXECUTION_PLAN.md"
+      ],
+      "coding_dependencies": [],
+      "validation_dependencies": [],
+      "planned_targets": [],
+      "planned_ctest_regex": "NOT_RUN",
+      "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-CLI-04",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-DEP-04"
+      ],
+      "title": "严格场景CLI",
+      "outputs": [
+        "experiments/mvp-s1/cli/**"
+      ],
+      "allowed_paths": [
+        "experiments/mvp-s1/cli/**"
+      ],
+      "acceptance": [
+        "TC01、11、12、14及严格输入补充"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "definition_input": [
+        "originals/01–04准确摘要",
+        "CANDIDATE_V0_2.md",
+        "START_CHANGE.md",
+        "EXECUTION_PLAN.md"
+      ],
+      "coding_dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-DEP-04"
+      ],
+      "validation_dependencies": [
+        "S1-TEST-05"
+      ],
+      "planned_targets": [
+        "uim-s1-cli"
+      ],
+      "planned_ctest_regex": "s1_cli_.*",
+      "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-REVIEW-06",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-TEST-05",
+        "S1-CLI-04"
+      ],
+      "title": "独立验收评审及交付",
+      "outputs": [
+        "engineering/reports/mvp-s1-start-20261130/review/**"
+      ],
+      "allowed_paths": [
+        "engineering/reports/mvp-s1-start-20261130/review/**"
+      ],
+      "acceptance": [
+        "TC01–17全覆盖",
+        "无未处理阻断",
+        "不宣称M0/M1通过"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "definition_input": [
+        "originals/01–04准确摘要",
+        "CANDIDATE_V0_2.md",
+        "START_CHANGE.md",
+        "EXECUTION_PLAN.md"
+      ],
+      "coding_dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-TEST-05",
+        "S1-CLI-04"
+      ],
+      "validation_dependencies": [],
+      "planned_targets": [],
+      "planned_ctest_regex": "s1_.*",
+      "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-COMP-REVIEW-06A",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-TEST-05"
+      ],
+      "coding_dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-TEST-05"
+      ],
+      "validation_dependencies": [],
+      "title": "首批组件独立评审及PR交付",
+      "outputs": [
+        "engineering/reports/mvp-s1-start-20261130/component-review/**"
+      ],
+      "allowed_paths": [
+        "engineering/reports/mvp-s1-start-20261130/component-review/**"
+      ],
+      "acceptance": [
+        "组件要求覆盖、独立Reviewer、无阻断、独立PR",
+        "CLI仍BLOCKED，不宣称完整S1完成"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    }
+  ],
+  "dependency_semantics": {
+    "dependencies": "任务完成依赖，只有完成后才能宣称本任务交付完成；DAG无环",
+    "coding_dependencies": "稳定接口/代码产物SHA可用收据，不要求其整个任务验收完成；可开始编码",
+    "validation_dependencies": "准确实现产物SHA可用收据，不要求其整个任务完成；由TEST统一组件执行",
+    "artifact_receipt": "task_id、产物路径、准确commit、提供者、API版本、未完成项；不是DONE或ACCEPTED"
+  }
+}

@@ -1,0 +1,5 @@
+# 文档核查记录
+
+首次辅助核查失败来自基线取样竞态：主Agent准备的“既有tracked”快照采样时，作者已提交首版候选bb8e269，因此误将后续合法修订的3个候选文件当作既有文件变化。实际错误为AssertionError，列表为CANDIDATE_V0_2.md、approval_manifest.json、tasks.json。没有产品测试，也未因此改回文档或放宽产品规则。
+
+最终核查改为直接从用户接管基线dbd0f3a的Git树读取blob和模式，比较现有文件；候选差异独立限定两个新目录。结果见STRUCTURE_AND_SCOPE.json，脚本完整文本validation-command.txt。此检查仅证明摘要/文档依赖/路径一致性，不证明产品行为或批准主体。

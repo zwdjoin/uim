@@ -1,0 +1,33 @@
+import json,hashlib,subprocess,graphlib
+from pathlib import Path
+r=Path('/private/tmp/uim-s1-start-approval-20261130');p=r/'engineering/recovery/mvp-s1-start-20261130';out=r/'engineering/reports/mvp-s1-start-20261130';out.mkdir(parents=True,exist_ok=True)
+base='dbd0f3a9b45afa790f18b69b93b5a91707c048c9'
+before={'base':base,'files':{}}
+changed=[]
+for entry in subprocess.check_output(['git','ls-tree','-r','-z',base],cwd=r).split(b'\0'):
+ if not entry:continue
+ meta,name=entry.split(b'\t',1); mode,kind,oid=meta.decode().split();name=name.decode();f=r/name
+ assert kind=='blob'
+ data=f.read_bytes();actual=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+ before['files'][name]=oid
+ if actual!=oid or bool(f.stat().st_mode&0o111)!=(mode=='100755'):changed.append(name)
+assert not changed,changed
+sources=json.loads((p/'source_manifest.json').read_text())
+assert len(sources['originals'])==4
+for item in sources['originals']:
+ data=(r/item['path']).read_bytes();assert hashlib.sha256(data).hexdigest()==item['sha256'];assert data==Path(item['source']).read_bytes()
+m=json.loads((p/'approval_manifest.json').read_text());assert m['status']=='APPROVAL_REQUIRED';assert all(v is None for v in m['decisions'].values());assert m['approved_by'] is None
+for item in m['files']:
+ assert hashlib.sha256((r/item['path']).read_bytes()).hexdigest()==item['sha256'],item['path']
+assert not any(x['path'].endswith('approval_manifest.json') for x in m['files'])
+t=json.loads((p/'tasks.json').read_text());ids={x['id'] for x in t['tasks']};assert len(ids)==len(t['tasks'])
+for field in ['dependencies','coding_dependencies','validation_dependencies']:
+ for x in t['tasks']:assert set(x[field])<=ids and x['id'] not in x[field],(x['id'],field)
+list(graphlib.TopologicalSorter({x['id']:x['dependencies'] for x in t['tasks']}).static_order())
+assert all(x['status']=='PROPOSED_BLOCKED_APPROVAL' and x['approval'] is None for x in t['tasks'])
+assert 'S1-CLI-04' not in t['first_batch']
+comp=next(x for x in t['tasks'] if x['id']=='S1-COMP-REVIEW-06A');assert 'S1-CLI-04' not in comp['dependencies']
+paths=subprocess.check_output(['git','diff','--name-only',before['base'],'HEAD'],cwd=r,text=True).splitlines()
+assert all(x.startswith(('engineering/recovery/mvp-s1-start-20261130/','engineering/reports/mvp-s1-start-20261130/')) for x in paths),paths
+res=dict(status='PASS_DOCUMENT_AND_SCOPE_CHECK',base_commit=before['base'],proposal_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=r,text=True).strip(),originals_exact=4,approval_payload_files=len(m['files']),candidate_tasks=len(ids),first_batch=t['first_batch'],existing_tracked_files_unchanged=len(before['files']),protected_changes=changed,approval_manifest_sha256=hashlib.sha256((p/'approval_manifest.json').read_bytes()).hexdigest(),notice='仅文档/摘要/依赖与写集核查；产品构建、17项产品场景、ASan/UBSan全部NOT_RUN，不批准开工或M0/M1。')
+print(json.dumps(res,ensure_ascii=False,indent=2))
