@@ -34,3 +34,7 @@ Sanitizer在RUN_ROOT/asan和RUN_ROOT/ubsan分别配置、构建、运行同一�
 独立Reviewer不得是该任务代码作者，审核稳定base/head和测试预期；发现阻断回原作者修复，再以新SHA重验。没有评审意见不等PASS，只有显式覆盖结论才可标记评审完成；不签ACCEPTED。
 
 采用现有development.yaml候选上限作为本批提案：同一问题最多5轮修复或单任务60分钟孰先，超限停止相关任务保留证据，其他无依赖工作可继续。测试超时本轮计FAIL，不伪装Core错误。批准过期、用户撤销、范围/契约/许可变化、未知外部结果、不能满足独立评审均停止，不自动扩围或降低阈值。
+
+## 依赖收据语义澄清
+
+任务dependencies是完成关系DAG；coding_dependencies只要求指定任务提供稳定接口/源码产物SHA，不等待该任务的整体验收；validation_dependencies仅要求指定实现产物SHA可用。产物收据含task_id、路径、commit、提供者、接口版本和未完成项，不授予DONE。CT无自依赖；Core/SIM不以TEST任务完成作前置；TEST先编码，拿到Core/SIM准确实现SHA后统一构建/运行组件测试。COMP-REVIEW须等待Core/SIM实现交付和TEST实际运行收据，故不存在Core→TEST→Core的任务完成等待环。所有运行结果仍绑定被测实现SHA。

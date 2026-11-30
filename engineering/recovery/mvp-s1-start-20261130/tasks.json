@@ -39,9 +39,7 @@
         "EXECUTION_PLAN.md"
       ],
       "coding_dependencies": [],
-      "validation_dependencies": [
-        "S1-CT-01"
-      ],
+      "validation_dependencies": [],
       "planned_targets": [
         "uim_s1_core",
         "uim_s1_sim",
@@ -67,7 +65,8 @@
       ],
       "acceptance": [
         "TC02–10、13、15、16",
-        "无OS/heap/模拟器依赖"
+        "无OS/heap/模拟器依赖",
+        "组件运行由S1-TEST-05统一执行，不自行等待TEST完成作为前置"
       ],
       "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
       "approval": null,
@@ -80,10 +79,7 @@
       "coding_dependencies": [
         "S1-CT-01"
       ],
-      "validation_dependencies": [
-        "S1-CT-01",
-        "S1-TEST-05"
-      ],
+      "validation_dependencies": [],
       "planned_targets": [
         "uim_s1_core"
       ],
@@ -106,7 +102,8 @@
       ],
       "acceptance": [
         "TC07–09、17",
-        "事件顺序可观察"
+        "事件顺序可观察",
+        "组件运行由S1-TEST-05统一执行，不自行等待TEST完成作为前置"
       ],
       "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
       "approval": null,
@@ -119,10 +116,7 @@
       "coding_dependencies": [
         "S1-CT-01"
       ],
-      "validation_dependencies": [
-        "S1-CT-01",
-        "S1-TEST-05"
-      ],
+      "validation_dependencies": [],
       "planned_targets": [
         "uim_s1_sim"
       ],
@@ -146,7 +140,8 @@
       "acceptance": [
         "组件测试与独立黄金预期",
         "准确实现SHA",
-        "ASan/UBSan结果或NOT_RUN阻塞结论"
+        "ASan/UBSan结果或NOT_RUN阻塞结论",
+        "取得CORE/SIM实现SHA后统一执行组件测试并保存运行收据，供COMP-REVIEW使用"
       ],
       "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
       "approval": null,
@@ -311,5 +306,11 @@
       "approval": null,
       "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
     }
-  ]
+  ],
+  "dependency_semantics": {
+    "dependencies": "任务完成依赖，只有完成后才能宣称本任务交付完成；DAG无环",
+    "coding_dependencies": "稳定接口/代码产物SHA可用收据，不要求其整个任务验收完成；可开始编码",
+    "validation_dependencies": "准确实现产物SHA可用收据，不要求其整个任务完成；由TEST统一组件执行",
+    "artifact_receipt": "task_id、产物路径、准确commit、提供者、API版本、未完成项；不是DONE或ACCEPTED"
+  }
 }

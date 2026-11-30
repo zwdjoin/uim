@@ -20,7 +20,7 @@
     },
     {
       "path": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md",
-      "sha256": "0c37a7f6a1132d830f6214ffc5e18a360014244ef9c7ffcb3b21fdf10ca9731e"
+      "sha256": "1a588b397f7b80d04652c91ed35d557ba31a0c3fb9afdc3044ee1d0c53a25ff9"
     },
     {
       "path": "engineering/recovery/mvp-s1-start-20261130/README.md",
@@ -52,7 +52,7 @@
     },
     {
       "path": "engineering/recovery/mvp-s1-start-20261130/tasks.json",
-      "sha256": "2bd24d97972f6fddc104699d2459e0f2c73317720cca005f0284018f5a23fc0c"
+      "sha256": "8de7d47397b353c1c5f1fcf42d78abe07bca58795b1988679283c3d2a81c3927"
     }
   ]
 }
