@@ -1,0 +1,89 @@
+{
+  "id": "APPROVAL-S1-20261130-001",
+  "status": "USER_AUTHORIZATION_RECORDED",
+  "cr": "CR-S1-START-001",
+  "source": "本会话用户原文：批准合入并开始G1-G5任务",
+  "source_kind": "explicit_user_message_not_cryptographic_identity",
+  "approved_by": "当前工程维护者用户（会话指令）",
+  "recorded_at": "2026-11-30T12:45:31Z",
+  "expires_at": "2026-12-07T12:45:31Z",
+  "ends_earlier_on": "首批组件独立PR交付；用户撤销即停止",
+  "decisions": {
+    "G1": "APPROVED_FOR_FIRST_COMPONENT_BATCH",
+    "G2": "APPROVED_FOR_FIRST_COMPONENT_BATCH",
+    "G3": "APPROVED_FOR_FIRST_COMPONENT_BATCH",
+    "G4": "APPROVED_FOR_FIRST_COMPONENT_BATCH",
+    "G5": "APPROVED_FOR_FIRST_COMPONENT_BATCH"
+  },
+  "proposal_commit": "904d2435ea648fdb855441a98583a687f1b32b73",
+  "reviewed_head": "575ba071903544d77c7cb4c9155050d71a7c0bf8",
+  "merge_commit": "ad2fd7c061f1aa3066adac126c83b3769320da9d",
+  "implementation_base": "ad2fd7c061f1aa3066adac126c83b3769320da9d",
+  "approval_manifest_sha256": "41bb1b1a22a694e11491180248f3ed9731add6b685372799da690ce97ce7807b",
+  "approved_payload": [
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/CANDIDATE_V0_2.md",
+      "sha256": "b504a8b7023b0643052e93126b3dd1e56c746637683f137bf9e42c0adea3fee9"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md",
+      "sha256": "1a588b397f7b80d04652c91ed35d557ba31a0c3fb9afdc3044ee1d0c53a25ff9"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/README.md",
+      "sha256": "d65014c4d55d37f8778ab584309276e0561233e540494d1cad1a51e0c002e466"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/START_CHANGE.md",
+      "sha256": "289950218c9b81de0291fa442350fedda928d58365b9dfb75bb30abcb800d373"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/01_CR_MVP_S1_Scope.md",
+      "sha256": "59626fa3cf874fd41e68d21ca8b62021e5b68af4323ba235f1f78a3d9ff8586c"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/02_SPEC002_Minimal.md",
+      "sha256": "7e7e2d2ef04fb3120658f87ad1f086e475e7c1677dafdd510a25dcab89ae1cb4"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md",
+      "sha256": "f7256e5b0ba69a87d18133ea6d6b0acc24b0481a7ed317224e177209862a8194"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/04_Acceptance_Tasks.md",
+      "sha256": "2d37ddbc8b068c62d06a7699892833bca83552406fd2a20ae578cce151f4ef70"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/source_manifest.json",
+      "sha256": "6f10395eb9b36aa7c983003cdff9ca85b3a8a7ad6b34edacfff6f3b1a9ca24df"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/tasks.json",
+      "sha256": "8de7d47397b353c1c5f1fcf42d78abe07bca58795b1988679283c3d2a81c3927"
+    }
+  ],
+  "task_ids": [
+    "S1-CT-01",
+    "S1-CORE-02",
+    "S1-SIM-03",
+    "S1-TEST-05",
+    "S1-COMP-REVIEW-06A"
+  ],
+  "allowed_git_roots": [
+    "experiments/mvp-s1/",
+    "engineering/recovery/mvp-s1-start-20261130/",
+    "engineering/reports/mvp-s1-start-20261130/"
+  ],
+  "allowed_non_git_output": "/tmp/uim-s1-<run-id>/{debug,asan,ubsan}",
+  "execution_mode": "NATIVE_CODEX_WITH_MAEF_FILE_COLLABORATION_ONLY",
+  "explicit_exception": "仅本批覆盖AGENTS原文/冻结门禁和MAEF scheduler/lease/fencing及development valid_lease要求；不伪造令牌，不更改正式任务/状态DB，不产生ACCEPTED",
+  "unapproved": [
+    "JSON依赖选择",
+    "CLI实现",
+    "完整S1验收",
+    "M0/M1通过",
+    "公共ABI冻结",
+    "后续产品PR自动合并"
+  ],
+  "note": "候选清单及原稿原样保留；本记录不认证新信任根或签名身份。"
+}
