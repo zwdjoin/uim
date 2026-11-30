@@ -16,6 +16,17 @@ int main(){
   uim_s1_cli::Hooks hooks;hooks.constructed=created;
   std::ostringstream out,err;
   require(uim_s1_cli::run_text("{}",out,err,hooks)==3);require(count==0&&out.str().empty());
+  const std::string invalids[]={
+   "null", "[]", "{\"scenario_version\":true}",
+   valid+"{}", "\xEF\xBB\xBF"+valid,
+   std::string(1048577,' '),
+   R"({"scenario_version":1,"device_id":"1","capabilities":[],"temperature_points":[],"samples_ns":[]})"
+  };
+  for(const auto& input:invalids){
+   out.str("");err.str("");
+   require(uim_s1_cli::run_text(input,out,err,hooks)==3);
+   require(count==0&&out.str().empty()&&!err.str().empty());
+  }
   hooks.sample=fail_sample;out.str("");err.str("");
   require(uim_s1_cli::run_text(valid,out,err,hooks)==2);require(count==1&&calls==1);
   require(out.str()==manifest+"{\"kind\":\"error\",\"operation\":\"sample\",\"status\":-5}\n");
