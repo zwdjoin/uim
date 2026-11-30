@@ -1,8 +1,5 @@
 """Offline candidate integrity checks; no authenticated approval or acceptance."""
-import hashlib
 import json
-import re
-import stat
 from pathlib import Path
 import yaml
 
@@ -15,7 +12,9 @@ except ImportError:
                 'limitation':'MAEF candidate evidence capability unavailable; install the pinned reviewed MAEF build.'}
     def unavailable(*args, **kwargs):
         raise ValueError('MAEF candidate evidence capability unavailable')
-    evaluate = confined = unavailable
+    def evaluate(*args, **kwargs):
+        return result(['maef_capability_unavailable'])
+    confined = unavailable
 
 class UniqueLoader(yaml.SafeLoader):
     pass
