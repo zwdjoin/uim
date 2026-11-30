@@ -1,0 +1,53 @@
+[
+  {
+    "name": "tests",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/m0",
+      "-v"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "source_commit": "01bfb60e899bae9dfb65d54fe07415496a3ea416",
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "final-tests-01bfb60.stdout",
+    "stderr": "final-tests-01bfb60.stderr"
+  },
+  {
+    "name": "gates",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tools/m0/gates.py"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "source_commit": "01bfb60e899bae9dfb65d54fe07415496a3ea416",
+    "exit_code": 2,
+    "expected_exit": 2,
+    "stdout": "final-gates-01bfb60.stdout",
+    "stderr": "final-gates-01bfb60.stderr"
+  },
+  {
+    "name": "ct002",
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-002"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "source_commit": "01bfb60e899bae9dfb65d54fe07415496a3ea416",
+    "exit_code": 2,
+    "expected_exit": 2,
+    "stdout": "final-ct002-01bfb60.stdout",
+    "stderr": "final-ct002-01bfb60.stderr"
+  }
+]

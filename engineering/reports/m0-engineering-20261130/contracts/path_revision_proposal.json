@@ -1,0 +1,133 @@
+{
+  "status": "PROPOSED_NOT_EFFECTIVE",
+  "source": "24个正式任务deliverables与m0_task_acceptance.required_artifacts并集",
+  "gaps": [
+    {
+      "task_id": "UIM-ENG-CI-001",
+      "path": "engineering/reports/m0-remediation/CI-001.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CI-001.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-001",
+      "path": "engineering/reports/m0-remediation/CT-001.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-001.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-002",
+      "path": "engineering/reports/m0-remediation/CT-002.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-002.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-003",
+      "path": "engineering/reports/m0-remediation/CT-003.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-003.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-004",
+      "path": "engineering/reports/m0-remediation/CT-004.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-004.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-005",
+      "path": "engineering/reports/m0-remediation/CT-005.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-005.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-006",
+      "path": "engineering/reports/m0-remediation/CT-006.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-006.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-007",
+      "path": "engineering/reports/m0-remediation/CT-007.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-007.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-008",
+      "path": "engineering/reports/m0-remediation/CT-008.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-008.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-009",
+      "path": "engineering/reports/m0-remediation/CT-009.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-009.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-010",
+      "path": "engineering/reports/m0-remediation/CT-010.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-010.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-011",
+      "path": "engineering/reports/m0-remediation/CT-011.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-011.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-012",
+      "path": "engineering/reports/m0-remediation/CT-012.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-012.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-013",
+      "path": "engineering/reports/m0-remediation/CT-013.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-013.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-CT-014",
+      "path": "engineering/reports/m0-remediation/CT-014.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/CT-014.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-GATE-M0",
+      "path": "engineering/reports/m0-remediation/GATE-M0.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/GATE-M0.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-TEST-001",
+      "path": "engineering/reports/m0-remediation/TEST-001.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/TEST-001.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    },
+    {
+      "task_id": "UIM-ENG-TEST-002",
+      "path": "engineering/reports/m0-remediation/TEST-002.evidence.json",
+      "reason": "现有CR-M0-002候选路径仍未覆盖声明交付物",
+      "suggested_exact_path": "engineering/reports/m0-remediation/TEST-002.evidence.json",
+      "authority": "PROPOSED_ONLY_NOT_EFFECTIVE"
+    }
+  ],
+  "notice": "仅提出逐任务精确输出路径；未修改原effective/proposed路径、正式任务或旧CR。"
+}
