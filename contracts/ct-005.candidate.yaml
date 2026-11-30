@@ -1,0 +1,32 @@
+id: CT-005-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-005
+title: HAL及Provider
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-005.yaml
+- engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md
+- engineering/recovery/mvp-s1-start-20261130/APPROVAL_RECORD.json
+- experiments/mvp-s1/include/uim_s1.h
+fields:
+- name: observed_current
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: CONTEXT.md和AGENTS.md要求Core通过HAL访问时间/硬件，不读宿主时钟或世界真值；公共HAL/Provider所有权仍未定义。
+  authority_note: 当前候选或方向定位，不是完整原文或公共契约批准。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 建议公共HAL/Provider采用每设备局部状态、回调表复制和user借用；异步buffer归属、借用期及deinit等待策略依赖CT004。表复制/user借用目前仅见已批S1局部契约与实现，不构成公共规则。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-004
+negative_validation_design: 借用释放后回调、重入、buffer越界、Provider失败、跨设备可变状态共享。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1表复制/user借用/同步接口仅获局部G1–G5批准；任何公共化均须单独批准。

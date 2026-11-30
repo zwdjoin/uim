@@ -1,0 +1,85 @@
+{
+  "status": "APPROVAL_REQUIRED",
+  "approved_by": null,
+  "approved_at": null,
+  "approval_source": null,
+  "decisions": {
+    "CT-001": null,
+    "CT-002": null,
+    "CT-003": null,
+    "CT-004": null,
+    "CT-005": null,
+    "CT-006": null,
+    "CT-007": null,
+    "CT-008": null,
+    "CT-009": null,
+    "CT-010": null,
+    "CT-011": null,
+    "CT-012": null,
+    "CT-013": null,
+    "CT-014": null
+  },
+  "files": [
+    {
+      "path": "contracts/ct-001.candidate.yaml",
+      "sha256": "717e736da66d0a77059119dc7764d2bf268bd8390d60fbb569138010b5b12c70"
+    },
+    {
+      "path": "contracts/ct-002.candidate.yaml",
+      "sha256": "73fec675723f5a38a2b42202ac5023754d6a2bf2ebd69cc824578bcb9056faf3"
+    },
+    {
+      "path": "contracts/ct-003.candidate.yaml",
+      "sha256": "e0399f5d1176eccdd89434c159cfb69d67a06862634899120e54b9add619a0ae"
+    },
+    {
+      "path": "contracts/ct-004.candidate.yaml",
+      "sha256": "e21d1fbe6706bc3e69ce667addf960e8b7a85dd89addb9a0ae53f36b732105c2"
+    },
+    {
+      "path": "contracts/ct-005.candidate.yaml",
+      "sha256": "29b6be6a3dae6bde60507c358eeec0f141b44c27fd2d637fb473720e865e220f"
+    },
+    {
+      "path": "contracts/ct-006.candidate.yaml",
+      "sha256": "10e788e00a177b669eb3ace46de22b6df2452fa952a8280fbb8d444e1b5f21d5"
+    },
+    {
+      "path": "contracts/ct-007.candidate.yaml",
+      "sha256": "38d15a8d0f2b5d660bf112023237312983b8b5b234df709f329c41b80e84876c"
+    },
+    {
+      "path": "contracts/ct-008.candidate.yaml",
+      "sha256": "90bbf6d9a2ea550298595972f8f29a13ddc69505225a8665c04d2af720e53b02"
+    },
+    {
+      "path": "contracts/ct-009.candidate.yaml",
+      "sha256": "70a636cf7c0a22221f92fef78e7dbf2771493c6f6a41301574ee3bec64e86264"
+    },
+    {
+      "path": "contracts/ct-010.candidate.yaml",
+      "sha256": "3ca40f2edae3a91b5e9ff34e5d4183c5601b44103a6092bbf6b235d850b68f3c"
+    },
+    {
+      "path": "contracts/ct-011.candidate.yaml",
+      "sha256": "b863d2c8bed70f8923f6aca9c8afef7db55cdd424bd87332d152179e4ac712cd"
+    },
+    {
+      "path": "contracts/ct-012.candidate.yaml",
+      "sha256": "5b9090d0c893fe89f1595808a35a266aa5096706d2e1c97299cec048086c8084"
+    },
+    {
+      "path": "contracts/ct-013.candidate.yaml",
+      "sha256": "a3341c3de81134acec51d0c21ee6af480d7d7f56391fa49f2bed26265d9f0554"
+    },
+    {
+      "path": "contracts/ct-014.candidate.yaml",
+      "sha256": "5531bdda35ea89be52a7bf9b53d47064e1920589858269c1c2d1dc69ddb73287"
+    },
+    {
+      "path": "engineering/candidates/m0-contract-baseline-20261130/contract_matrix.yaml",
+      "sha256": "4e58980eb6770b43da374902f9304dc692bb2ccefadafbaa6a72c9bb53533260"
+    }
+  ],
+  "notice": "仅绑定候选文件；审批主体不得由实现者自填，不替换source_manifest或正式ABI。"
+}

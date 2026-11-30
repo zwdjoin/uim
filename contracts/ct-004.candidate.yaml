@@ -1,0 +1,33 @@
+id: CT-004-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-004
+title: Runtime及异步操作
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-004.yaml
+- engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md
+- engineering/recovery/mvp-s1-start-20261130/APPROVAL_RECORD.json
+- experiments/mvp-s1/include/uim_s1.h
+fields:
+- name: observed_current
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: CONTEXT.md记录消息、请求、业务操作身份应分离，并强调超时不证明远端停止；现公共Runtime/异步接口尚无已批准定义。S1同步实现仅适用于隔离试验。
+  authority_note: 当前候选或方向定位，不是完整原文或公共契约批准。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 建议公共异步协议新增operation_id，区分请求接受和最终完成；完成恰一次，取消请求不等停止，未知效果先对账。operation_id及回调线程、重入、队列容量和取消终态全部为待批准设计，不是既有实现事实。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-002
+- UIM-ENG-CT-003
+negative_validation_design: 取消与完成竞态、迟到完成、重复完成、超时后外部效果、销毁有在途操作。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1表复制/user借用/同步接口仅获局部G1–G5批准；任何公共化均须单独批准。
