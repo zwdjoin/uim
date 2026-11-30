@@ -1,0 +1,54 @@
+{
+  "status": "APPROVAL_REQUIRED",
+  "base_commit": "dbd0f3a9b45afa790f18b69b93b5a91707c048c9",
+  "decisions": {
+    "G1": null,
+    "G2": null,
+    "G3": null,
+    "G4": null,
+    "G5": null
+  },
+  "approved_by": null,
+  "approved_at": null,
+  "approval_source": null,
+  "expiry": null,
+  "revocation": null,
+  "files": [
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/CANDIDATE_V0_2.md",
+      "sha256": "3c00ef09e0d8059207ed8c33477c88027fcb7e9ad1a4c8cdf5376b1f94150f14"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/README.md",
+      "sha256": "d65014c4d55d37f8778ab584309276e0561233e540494d1cad1a51e0c002e466"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/START_CHANGE.md",
+      "sha256": "289950218c9b81de0291fa442350fedda928d58365b9dfb75bb30abcb800d373"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/01_CR_MVP_S1_Scope.md",
+      "sha256": "59626fa3cf874fd41e68d21ca8b62021e5b68af4323ba235f1f78a3d9ff8586c"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/02_SPEC002_Minimal.md",
+      "sha256": "7e7e2d2ef04fb3120658f87ad1f086e475e7c1677dafdd510a25dcab89ae1cb4"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md",
+      "sha256": "f7256e5b0ba69a87d18133ea6d6b0acc24b0481a7ed317224e177209862a8194"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/originals/04_Acceptance_Tasks.md",
+      "sha256": "2d37ddbc8b068c62d06a7699892833bca83552406fd2a20ae578cce151f4ef70"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/source_manifest.json",
+      "sha256": "6f10395eb9b36aa7c983003cdff9ca85b3a8a7ad6b34edacfff6f3b1a9ca24df"
+    },
+    {
+      "path": "engineering/recovery/mvp-s1-start-20261130/tasks.json",
+      "sha256": "98c048480a5f54737a8461a4409a3bf03d02affbf062e122870ca764f217b49b"
+    }
+  ]
+}
