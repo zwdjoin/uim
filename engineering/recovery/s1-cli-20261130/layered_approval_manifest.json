@@ -1,0 +1,12 @@
+{
+  "status": "APPROVAL_REQUIRED",
+  "base": "1096bc58800270e741eb18f64568283af85619f0",
+  "path": "engineering/recovery/s1-cli-20261130/LAYERED_START_PROPOSAL.md",
+  "sha256": "57be337df1d1c492073f087111fef040724971672edc65f7e7750d8b104b67cf",
+  "decisions": [
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+  ]
+}

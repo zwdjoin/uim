@@ -1,0 +1,30 @@
+[
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-venv/bin/python",
+      "tools/bootstrap/validate.py"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-venv/bin/python",
+      "tools/bootstrap/validate.py",
+      "--strict"
+    ],
+    "exit_code": 2,
+    "stdout": "PASS structural checks: 171 tasks, 542 edges, 80 candidate requirements, 80 candidate test records\nBLOCKED source freeze: 15/15 originals missing or unapproved\nBLOCKED product acceptance: candidate tests not implemented, MAEF/Codex not verified\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/private/tmp/uim-bootstrap-venv/bin/python",
+      "tools/bootstrap/validate_context.py"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS context source index: 15 records, 8 excerpt assets; 80 candidate trace rows\nBLOCKED: originals not complete; no source approval or product acceptance\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,28 @@
+[  5%] Building C object CMakeFiles/s1_header_c.dir/header.c.o
+[ 10%] Linking C executable s1_header_c
+[ 10%] Built target s1_header_c
+[ 15%] Building CXX object CMakeFiles/s1_header_cpp.dir/header.cpp.o
+[ 21%] Linking CXX executable s1_header_cpp
+[ 21%] Built target s1_header_cpp
+[ 26%] Building C object CMakeFiles/uim_s1_core.dir/core/core.c.o
+[ 31%] Linking C static library libuim_s1_core.a
+[ 31%] Built target uim_s1_core
+[ 36%] Building CXX object CMakeFiles/uim_s1_sim.dir/sim/runtime.cpp.o
+[ 42%] Linking CXX static library libuim_s1_sim.a
+[ 42%] Built target uim_s1_sim
+[ 47%] Building CXX object CMakeFiles/uim_s1_cli.dir/cli/cli.cpp.o
+[ 52%] Linking CXX static library libuim_s1_cli.a
+[ 52%] Built target uim_s1_cli
+[ 57%] Building CXX object CMakeFiles/uim-s1-cli.dir/cli/main.cpp.o
+[ 63%] Linking CXX executable uim-s1-cli
+[ 63%] Built target uim-s1-cli
+[ 68%] Building CXX object tests/CMakeFiles/s1_boundary_tests.dir/boundaries.cpp.o
+[ 73%] Linking CXX executable s1_boundary_tests
+[ 73%] Built target s1_boundary_tests
+[ 78%] Building CXX object tests/CMakeFiles/s1_component_tests.dir/component.cpp.o
+[ 84%] Linking CXX executable s1_component_tests
+[ 84%] Built target s1_component_tests
+[ 89%] Building CXX object tests/CMakeFiles/s1_cli_error_tests.dir/cli/errors.cpp.o
+[ 94%] Building CXX object tests/CMakeFiles/s1_cli_error_tests.dir/__/cli/cli.cpp.o
+[100%] Linking CXX executable s1_cli_error_tests
+[100%] Built target s1_cli_error_tests

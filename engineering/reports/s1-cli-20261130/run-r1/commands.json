@@ -1,0 +1,119 @@
+[
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "debug",
+    "phase": "configure",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s1",
+      "-B",
+      "/tmp/uim-s1-cli-20261130-r1/debug",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DS1_SANITIZER="
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "debug",
+    "phase": "build",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-cli-20261130-r1/debug"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "debug",
+    "phase": "test",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-cli-20261130-r1/debug",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "asan",
+    "phase": "configure",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s1",
+      "-B",
+      "/tmp/uim-s1-cli-20261130-r1/asan",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DS1_SANITIZER=address"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "asan",
+    "phase": "build",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-cli-20261130-r1/asan"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "asan",
+    "phase": "test",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-cli-20261130-r1/asan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "ubsan",
+    "phase": "configure",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s1",
+      "-B",
+      "/tmp/uim-s1-cli-20261130-r1/ubsan",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DS1_SANITIZER=undefined"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "ubsan",
+    "phase": "build",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-cli-20261130-r1/ubsan"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "8bb6b459e14fc9243d1bd325c2264cd55cae3d17",
+    "mode": "ubsan",
+    "phase": "test",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-cli-20261130-r1/ubsan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  }
+]
