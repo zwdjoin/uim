@@ -1,0 +1,19 @@
+Test project /tmp/uim-s1-run-components-20261130/debug
+    Start 1: s1_header_c_compile
+1/7 Test #1: s1_header_c_compile ..............   Passed    0.52 sec
+    Start 2: s1_header_cpp_compile
+2/7 Test #2: s1_header_cpp_compile ............   Passed    0.36 sec
+    Start 3: s1_core_discovery
+3/7 Test #3: s1_core_discovery ................   Passed    0.75 sec
+    Start 4: s1_core_sample
+4/7 Test #4: s1_core_sample ...................   Passed    0.01 sec
+    Start 5: s1_core_lifecycle
+5/7 Test #5: s1_core_lifecycle ................   Passed    0.01 sec
+    Start 6: s1_sim_clock_provider
+6/7 Test #6: s1_sim_clock_provider ............   Passed    0.01 sec
+    Start 7: s1_sim_event_order
+7/7 Test #7: s1_sim_event_order ...............   Passed    0.00 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   1.67 sec

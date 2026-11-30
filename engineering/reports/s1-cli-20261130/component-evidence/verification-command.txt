@@ -1,0 +1,16 @@
+import os,json,subprocess
+from pathlib import Path
+root=Path('/private/tmp/uim-s1-components-20261130');run=Path('/tmp/uim-s1-run-components-20261130');report=root/'engineering/reports/mvp-s1-start-20261130/runs/components-20261130';report.mkdir(parents=True,exist_ok=True)
+assert not run.resolve().is_relative_to(root.resolve())
+sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip();results=[]
+env=dict(os.environ,ASAN_OPTIONS='detect_stack_use_after_return=1',UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=1')
+for mode,sanitizer in [('debug',''),('asan','address'),('ubsan','undefined')]:
+ build=str(run/mode)
+ cmds=[['/private/tmp/uim-bootstrap-check-20261128/bin/cmake','-S','experiments/mvp-s1','-B',build,'-DCMAKE_BUILD_TYPE=Debug','-DS1_SANITIZER='+sanitizer],['/private/tmp/uim-bootstrap-check-20261128/bin/cmake','--build',build],['/private/tmp/uim-bootstrap-check-20261128/bin/ctest','--test-dir',build,'--output-on-failure','-V']]
+ for phase,cmd in zip(['configure','build','ctest'],cmds):
+  p=subprocess.run(cmd,cwd=root,env=env,capture_output=True,text=True);prefix=mode+'-'+phase+'-'+sha[:7]
+  (report/(prefix+'.stdout')).write_text(p.stdout);(report/(prefix+'.stderr')).write_text(p.stderr)
+  results.append(dict(mode=mode,phase=phase,command=cmd,exit_code=p.returncode,implementation_commit=sha,stdout=prefix+'.stdout',stderr=prefix+'.stderr'))
+  print(mode,phase,p.returncode,flush=True)
+  if p.returncode:break
+(report/('verification-'+sha[:7]+'.json')).write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
