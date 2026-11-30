@@ -1,0 +1,18 @@
+{
+  "status": "APPROVAL_REQUIRED",
+  "base": "fa3c403cc3ccb7b87622dc3125471a1754ad98ce",
+  "files": [
+    {
+      "path": "engineering/recovery/s1-cli-20261130/CLI_REVIEW_PACKAGE.md",
+      "sha256": "6306a1a4cfd29cdc9e3a7ef61656141f27a8fdd4803694a0c662928b4cf3c5e0"
+    },
+    {
+      "path": "engineering/recovery/s1-cli-20261130/GIT_INSPECTION.json",
+      "sha256": "f28f98821c1000c0b9d31c8888499b12841a5802b7df4528e5c66ec221c344b5"
+    },
+    {
+      "path": "engineering/recovery/s1-cli-20261130/HANDOVER.md",
+      "sha256": "c1089e0b89e21098dce4e889870ad2deefc49b144b680b18f9a9d31b70a34588"
+    }
+  ]
+}

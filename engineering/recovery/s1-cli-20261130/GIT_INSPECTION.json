@@ -1,0 +1,68 @@
+{
+  "time": "2026-11-30T14:14:21.878439+00:00",
+  "remote_queried": false,
+  "remote_refs": "cached origin/main only",
+  "worktrees": [
+    {
+      "path": "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-context-integration",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-handover-20261128",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-history-20261129",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-m0-audit",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-m0-engineering-contracts-20261130",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-m0-remediation",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-maef-native-progress",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-reference-review-20261129",
+      "status": "?? .maef/deploy.lock\n"
+    },
+    {
+      "path": "/private/tmp/uim-s1-cli-design",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-s1-components-20261130",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-s1-core-20261130",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-s1-design-20261129",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-s1-start-approval-20261130",
+      "status": ""
+    },
+    {
+      "path": "/private/tmp/uim-s1-tests-20261130",
+      "status": ""
+    }
+  ],
+  "branches": "+ audit/m0-engineering                      0fba732 (/private/tmp/uim-m0-audit) Audit M0 engineering bootstrap and record readiness gaps\n+ design/s1-candidates-20261129             d614c88 (/private/tmp/uim-s1-design-20261129) 记录S1结构验证、接口冲突及独立评审，保持实现阻塞\n* design/s1-cli-20261130                    fa3c403 [origin/main] Merge pull request #5 from zwdjoin/feature/s1-components-20261130\n+ feature/m0-engineering-contracts-20261130 ca23a05 (/private/tmp/uim-m0-engineering-contracts-20261130) [origin/feature/m0-engineering-contracts-20261130] 归档M0契约工程对账、只读工具验证与独立复审\n+ feature/s1-components-20261130            cc9ebef (/private/tmp/uim-s1-components-20261130) [origin/feature/s1-components-20261130] 归档首批组件三配置验证、失败修复和独立评审交接\n+ feature/s1-core-20261130                  76a537a (/private/tmp/uim-s1-core-20261130) 实现有界C11设备核心及原子发现和时间高水位采样\n+ feature/s1-tests-20261130                 ad6b640 (/private/tmp/uim-s1-tests-20261130) 拆分组件边界用例避免CTest重复计数\n+ handover/chatgpt-codex-20261128           6e26e96 (/private/tmp/uim-handover-20261128) [origin/handover/chatgpt-codex-20261128] Verify ChatGPT Codex handover and archive SPEC-001 reconstruction candidate\n+ integrate/context-transfer-v0.1.0         a859152 (/private/tmp/uim-context-integration) Record M0 source and tooling readiness checkpoint\n+ integration/maef-native-progress-20261129 43d6b5f (/private/tmp/uim-maef-native-progress) [origin/integration/maef-native-progress-20261129] Complete UIM MAEF trial handover evidence\n+ main                                      dbd0f3a (/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0) [origin/main: behind 16] Merge pull request #3 from zwdjoin/trial/maef-reference-review-20261129\n+ recovery/history-20261129                 70bf117 (/private/tmp/uim-history-20261129) Recover historical UIM requirement and design provenance without approving baseline\n+ remediation/m0                            9266ea2 (/private/tmp/uim-m0-remediation) Bind M0 remediation test evidence to implementation commit\n+ review/s1-start-approval-20261130         575ba07 (/private/tmp/uim-s1-start-approval-20261130) [origin/review/s1-start-approval-20261130] 归档S1开工候选独立复审与批准前检查证据\n+ trial/maef-reference-review-20261129      60d1a77 (/private/tmp/uim-reference-review-20261129) [origin/trial/maef-reference-review-20261129] 隔离验证MAEF首次边车部署与显式引用复核\n"
+}
