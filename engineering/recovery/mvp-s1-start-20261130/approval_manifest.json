@@ -16,11 +16,11 @@
   "files": [
     {
       "path": "engineering/recovery/mvp-s1-start-20261130/CANDIDATE_V0_2.md",
-      "sha256": "3c00ef09e0d8059207ed8c33477c88027fcb7e9ad1a4c8cdf5376b1f94150f14"
+      "sha256": "b504a8b7023b0643052e93126b3dd1e56c746637683f137bf9e42c0adea3fee9"
     },
     {
       "path": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md",
-      "sha256": "6ee004eb1a3c3bb9c06eabfbec998815f7abaf6c5c8ed69fca3ae42442aba456"
+      "sha256": "0c37a7f6a1132d830f6214ffc5e18a360014244ef9c7ffcb3b21fdf10ca9731e"
     },
     {
       "path": "engineering/recovery/mvp-s1-start-20261130/README.md",
@@ -52,7 +52,7 @@
     },
     {
       "path": "engineering/recovery/mvp-s1-start-20261130/tasks.json",
-      "sha256": "6ea1291e8b99bc0096358faf4a2a811af08f82290c48662a8505444fe73aae77"
+      "sha256": "2bd24d97972f6fddc104699d2459e0f2c73317720cca005f0284018f5a23fc0c"
     }
   ]
 }

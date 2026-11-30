@@ -5,7 +5,8 @@
     "S1-CT-01",
     "S1-CORE-02",
     "S1-SIM-03",
-    "S1-TEST-05"
+    "S1-TEST-05",
+    "S1-COMP-REVIEW-06A"
   ],
   "completion_rule": "TEST组件可先写，完整执行须CORE/SIM；最终验收含CLI，未批依赖不得算完成",
   "tasks": [
@@ -279,6 +280,35 @@
       "planned_targets": [],
       "planned_ctest_regex": "s1_.*",
       "run_status": "NOT_RUN",
+      "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
+    },
+    {
+      "id": "S1-COMP-REVIEW-06A",
+      "status": "PROPOSED_BLOCKED_APPROVAL",
+      "dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-TEST-05"
+      ],
+      "coding_dependencies": [
+        "S1-CORE-02",
+        "S1-SIM-03",
+        "S1-TEST-05"
+      ],
+      "validation_dependencies": [],
+      "title": "首批组件独立评审及PR交付",
+      "outputs": [
+        "engineering/reports/mvp-s1-start-20261130/component-review/**"
+      ],
+      "allowed_paths": [
+        "engineering/reports/mvp-s1-start-20261130/component-review/**"
+      ],
+      "acceptance": [
+        "组件要求覆盖、独立Reviewer、无阻断、独立PR",
+        "CLI仍BLOCKED，不宣称完整S1完成"
+      ],
+      "execution_mode": "PROPOSED_NATIVE_CODEX_EXCEPTION",
+      "approval": null,
       "execution_plan": "engineering/recovery/mvp-s1-start-20261130/EXECUTION_PLAN.md"
     }
   ]

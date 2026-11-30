@@ -27,7 +27,7 @@ Sanitizer在RUN_ROOT/asan和RUN_ROOT/ubsan分别配置、构建、运行同一�
 
 ## 集成、评审、证据和停止
 
-主Agent依次集成CT稳定SHA→Core/SIM/独立组件tests→组件回归→CLI依赖许可批准→CLI与独立黄金测试→Sanitizer→独立Reviewer。首批只批准组件时，交付组件PR及剩余CLI阻塞，不称S1最终完成。
+主Agent依次集成CT稳定SHA→Core/SIM/独立组件tests→组件回归→CLI依赖许可批准→CLI与独立黄金测试→Sanitizer→独立Reviewer。首批只批准组件时，S1-COMP-REVIEW-06A仅依赖CORE/SIM/TEST，独立Reviewer评审后交付组件PR及剩余CLI阻塞，不称S1最终完成。
 
 每次测试绑定准确实现SHA及干净实现工作树；证据随后单独提交。每任务报告在engineering/reports/mvp-s1-start-20261130/runs/<run-id>/<task-id>/，角色单写自身子目录。保存base/实现SHA、输入/黄金摘要、工具链版本、命令、退出码、stdout/stderr、失败复现、变更路径、未运行项、下一步。旧失败不覆盖，复跑新run-id。
 

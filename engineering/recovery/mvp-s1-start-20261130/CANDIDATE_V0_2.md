@@ -20,7 +20,7 @@ CLI capabilities恰为[{capability_id:"11",type:1}]，拒绝空数组、多项�
 
 活实例storage重复init是调用者违约，不要求可检测；deinit后可用同一合法storage重新init，必须验证清空旧Manifest/时间高水位。回调表被复制、user借用到deinit，原稿03内存/对齐/不重叠约束保持。
 
-新增S1-TC-15：组件enumerate返回乱序4项，输出排序且恰4项；未用槽字段为0；修改查询副本后再查询内部不变。S1-TC-16：回调表离开作用域后执行仍成功；销毁重建不继承旧状态。S1-TC-17：运行时以测试专用callback记录(time,index)序列，与独立预期比较，禁止用同刻相同JSONL充当保序证明。trace仅测试接口，不扩公开JSONL。
+新增S1-TC-15：组件enumerate返回乱序4项，输出排序且恰4项；另用count=1及count=0场景验证所有未用槽字段为0；修改查询副本后再查询内部不变。S1-TC-16：回调表离开作用域后执行仍成功；销毁重建不继承旧状态。S1-TC-17：运行时以测试专用callback记录(time,index)序列，与独立预期比较，禁止用同刻相同JSONL充当保序证明。trace仅测试接口，不扩公开JSONL。
 
 TC-01至14沿用原稿且受CLI子集补充约束。TC-02/03/04/09/10/15/16为组件用例；CLI无效范围由TC-12覆盖。测试预期不得由实现生成，所有产品测试/编译/ASan/UBSan当前NOT_RUN。
 
