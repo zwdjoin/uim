@@ -11,3 +11,5 @@ freeze-readiness真实原因不是缺框架模板：15/15原文缺失或未批�
 已批S1组件不等全S1：ROOT_REVIEW绑定7b44b24及局部批准来源，实际C11 Core、C++ SIM与组件测试在experiments/mvp-s1，历史三配置各11/11。CLI TC01/11/12/14与JSON依赖尚未批准/验证。下一批优先组件证据与恢复核对、明确CLI依赖决定；公共契约优先CT001–005逐项审批，不扩大产品范围。
 
 本轮测试与准确MAEF实现SHA见verification.json；独评见REVIEW.md。交接先核对Git、该报告、PR6契约矩阵和S1 APPROVAL_RECORD，再运行原tools/m0/gates.py及strict；失败保持BLOCKED。回滚本PR工具委派可恢复PR6，不涉及数据库、锁或业务数据迁移。
+
+固定MAEF实现：971ae60dcfec44ab1e8d566213fd8b7407c386d2。兼容测试命令的PYTHONPATH仅用于隔离试用，不变更项目正式锁。可复现方式：将该提交checkout到独立目录，在独立Python>=3.11环境安装该目录及UIM现有测试依赖，再以同一环境执行tools/m0/gates.py。verification.json记录实际路径和解释器；不是产品已升级声明。MAEF后续文档提交不改变该实现文件。
