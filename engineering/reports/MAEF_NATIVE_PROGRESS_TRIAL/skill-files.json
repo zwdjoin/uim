@@ -1,0 +1,54 @@
+{
+  "source_commit": "e08744d7d82b7ac58d60ac36cff3db7cae13dd60",
+  "upstream_license": {
+    "source_path": "LICENSE",
+    "uim_path": ".agents/skills/maef-native-development/LICENSE",
+    "copyright": "Copyright (c) 2026 MAEF Contributors",
+    "sha256": "accecd20190fce767cfbad73824e72913819487a923fd09f019c8f76fd11a69e",
+    "identical": true
+  },
+  "files": [
+    {
+      "path": "SKILL.md",
+      "source_sha256": "c5a3496237f0784458f92704033ff41cc4d7968d6fc0384493dfa5739ec1414f",
+      "uim_sha256": "c5a3496237f0784458f92704033ff41cc4d7968d6fc0384493dfa5739ec1414f",
+      "identical": true
+    },
+    {
+      "path": "agents/openai.yaml",
+      "source_sha256": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
+      "uim_sha256": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
+      "identical": true
+    },
+    {
+      "path": "references/learning.md",
+      "source_sha256": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
+      "uim_sha256": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
+      "identical": true
+    },
+    {
+      "path": "references/maef-tools.md",
+      "source_sha256": "10267859e82f073b59774290cb35591fb9c62891649c21e0944307eea0f13243",
+      "uim_sha256": "10267859e82f073b59774290cb35591fb9c62891649c21e0944307eea0f13243",
+      "identical": true
+    },
+    {
+      "path": "references/progress.md",
+      "source_sha256": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
+      "uim_sha256": "bc899bc4ab6bdb65cd5e9e57baad0e11174067e91506891785fd4f601a8c8e34",
+      "identical": true
+    },
+    {
+      "path": "references/startup.md",
+      "source_sha256": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b",
+      "uim_sha256": "c8e94e7cb8ee43b3e9624c2fdf581ff0ec5f703d1d23478e018bd05cfdba6b5b",
+      "identical": true
+    },
+    {
+      "path": "sync.json",
+      "source_sha256": "aa5fff7e3aa7c444fa78a2e27f8bcaa4076a518d234038a2e25b42182808a7c0",
+      "uim_sha256": "aa5fff7e3aa7c444fa78a2e27f8bcaa4076a518d234038a2e25b42182808a7c0",
+      "identical": true
+    }
+  ]
+}

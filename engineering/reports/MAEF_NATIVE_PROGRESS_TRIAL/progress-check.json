@@ -1,0 +1,12 @@
+{
+  "status": "VALID",
+  "exit_code": 0,
+  "revision": 1,
+  "issues": [],
+  "counts": {
+    "changes": 1,
+    "tasks": 0,
+    "tests": 0
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

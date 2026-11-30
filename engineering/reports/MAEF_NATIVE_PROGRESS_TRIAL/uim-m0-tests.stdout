@@ -1,0 +1,13 @@
+test_bad_status_and_commit (test_remediation.GateChecks.test_bad_status_and_commit) ... ok
+test_complete_synthetic_evidence_is_not_accepted (test_remediation.GateChecks.test_complete_synthetic_evidence_is_not_accepted) ... ok
+test_missing_each_mandatory_gate (test_remediation.GateChecks.test_missing_each_mandatory_gate) ... ok
+test_real_repo_evidence_remains_blocked (test_remediation.GateChecks.test_real_repo_evidence_remains_blocked) ... ok
+test_same_author_or_no_artifact (test_remediation.GateChecks.test_same_author_or_no_artifact) ... ok
+test_tamper_and_path_escape (test_remediation.GateChecks.test_tamper_and_path_escape) ... ok
+test_existing_24_ids_and_effective_permissions_preserved (test_remediation.TaskDefinitions.test_existing_24_ids_and_effective_permissions_preserved) ... ok
+test_boundaries_and_format (test_remediation.TimeBounds.test_boundaries_and_format) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.054s
+
+OK
