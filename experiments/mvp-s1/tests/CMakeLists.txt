@@ -1,0 +1,8 @@
+add_executable(s1_component_tests component.cpp)
+target_link_libraries(s1_component_tests PRIVATE uim_s1_core uim_s1_sim)
+foreach(case discovery sample lifecycle)
+ add_test(NAME s1_core_${case} COMMAND s1_component_tests ${case})
+ set_tests_properties(s1_core_${case} PROPERTIES TIMEOUT 10)
+endforeach()
+add_test(NAME s1_sim_clock_provider COMMAND s1_component_tests sim)
+add_test(NAME s1_sim_event_order COMMAND s1_component_tests sim)
