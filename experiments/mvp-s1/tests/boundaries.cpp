@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <limits>
 #include <stdexcept>
+#include <string>
 #include <vector>
 #define CHECK(x)                                                               \
   do {                                                                         \
@@ -183,9 +184,16 @@ static void integrated() {
   uim_s1_deinit(d);
   std::free(storage);
 }
-int main() {
-  errors();
-  sim_boundaries();
-  integrated();
+int main(int argc, char **argv) {
+  CHECK(argc == 2);
+  std::string name = argv[1];
+  if (name == "errors")
+    errors();
+  else if (name == "sim")
+    sim_boundaries();
+  else if (name == "integrated")
+    integrated();
+  else
+    return 2;
   return 0;
 }

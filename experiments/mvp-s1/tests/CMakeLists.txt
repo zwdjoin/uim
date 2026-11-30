@@ -11,6 +11,9 @@ set_tests_properties(s1_core_no_heap s1_sim_clock_provider s1_sim_event_order PR
 add_executable(s1_boundary_tests boundaries.cpp)
 target_link_libraries(s1_boundary_tests PRIVATE uim_s1_core uim_s1_sim)
 add_dependencies(s1_component_tests s1_boundary_tests)
-add_test(NAME s1_core_boundary_outputs COMMAND s1_boundary_tests)
-add_test(NAME s1_sim_runtime_core_integration COMMAND s1_boundary_tests)
+add_test(NAME s1_core_boundary_outputs COMMAND s1_boundary_tests errors)
+add_test(NAME s1_sim_runtime_core_integration COMMAND s1_boundary_tests integrated)
 set_tests_properties(s1_core_boundary_outputs s1_sim_runtime_core_integration PROPERTIES TIMEOUT 10)
+
+add_test(NAME s1_sim_boundary_inputs COMMAND s1_boundary_tests sim)
+set_tests_properties(s1_sim_boundary_inputs PROPERTIES TIMEOUT 10)
