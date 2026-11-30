@@ -1,0 +1,19 @@
+{
+  "base": "ad2fd7c061f1aa3066adac126c83b3769320da9d",
+  "implementation": "7b44b24",
+  "changed_files": [
+    "engineering/recovery/mvp-s1-start-20261130/APPROVAL_RECORD.json",
+    "experiments/mvp-s1/CMakeLists.txt",
+    "experiments/mvp-s1/core/core.c",
+    "experiments/mvp-s1/include/uim_s1.h",
+    "experiments/mvp-s1/sim/runtime.cpp",
+    "experiments/mvp-s1/sim/runtime.hpp",
+    "experiments/mvp-s1/tests/CMakeLists.txt",
+    "experiments/mvp-s1/tests/boundaries.cpp",
+    "experiments/mvp-s1/tests/component.cpp",
+    "experiments/mvp-s1/tests/no_heap.cmake"
+  ],
+  "protected_files_changed": false,
+  "git_worktree_clean_before_tests": true,
+  "notice": "Ignored authorized reports exist; no uncommitted implementation changes."
+}

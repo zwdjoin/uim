@@ -1,0 +1,15 @@
+[ 10%] Building C object CMakeFiles/s1_header_c.dir/header.c.o
+[ 20%] Linking C executable s1_header_c
+[ 20%] Built target s1_header_c
+[ 30%] Building CXX object CMakeFiles/s1_header_cpp.dir/header.cpp.o
+[ 40%] Linking CXX executable s1_header_cpp
+[ 40%] Built target s1_header_cpp
+[ 50%] Building C object CMakeFiles/uim_s1_core.dir/core/core.c.o
+[ 60%] Linking C static library libuim_s1_core.a
+[ 60%] Built target uim_s1_core
+[ 70%] Building CXX object CMakeFiles/uim_s1_sim.dir/sim/runtime.cpp.o
+[ 80%] Linking CXX static library libuim_s1_sim.a
+[ 80%] Built target uim_s1_sim
+[ 90%] Building CXX object tests/CMakeFiles/s1_component_tests.dir/component.cpp.o
+[100%] Linking CXX executable s1_component_tests
+[100%] Built target s1_component_tests

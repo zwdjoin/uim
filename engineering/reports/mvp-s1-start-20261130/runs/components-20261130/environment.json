@@ -1,0 +1,48 @@
+{
+  "clang": {
+    "command": [
+      "clang",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+    "stderr": ""
+  },
+  "cmake": {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "cmake version 4.4.5\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n",
+    "stderr": ""
+  },
+  "ctest": {
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "ctest version 4.4.5\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n",
+    "stderr": ""
+  },
+  "system": {
+    "command": [
+      "uname",
+      "-a"
+    ],
+    "exit_code": 0,
+    "stdout": "Darwin zwddeMacBook-Air.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:16:20 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T8142 arm64\n",
+    "stderr": ""
+  },
+  "final_environment": {
+    "ASAN_OPTIONS": "detect_stack_use_after_return=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  },
+  "first_asan_failure": "显式detect_leaks=1在macOS sanitizer不支持导致启动abort；原始日志967a82c保留。最终移除该不支持选项，LeakSanitizer NOT_SUPPORTED，不声称泄漏检测通过。",
+  "build_roots": {
+    "debug": "/private/tmp/uim-s1-run-components-20261130/debug",
+    "asan": "/private/tmp/uim-s1-run-components-20261130/asan",
+    "ubsan": "/private/tmp/uim-s1-run-components-20261130/ubsan"
+  }
+}
