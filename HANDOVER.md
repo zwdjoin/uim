@@ -1,4 +1,8 @@
 # ChatGPT → Codex 正式交接（候选）
+
+## 2026-11-30 工程职责收敛
+
+本轮只提取通用候选证据校验与项目薄适配；产品契约/门禁及批准权留UIM，未更改正式任务或M0/M1状态。MAEF入口docs/research/CONVERGENCE-001.md；UIM入口engineering/reports/convergence-001/README.md。三层开工/验收条件是待批提案，strict继续失败关闭。准确SHA、测试和独评以专属报告为准；不复用旧聊天部署/通过结论。
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
 ## 2026-11-29 当前交接：MAEF 文件协作与进度试用
