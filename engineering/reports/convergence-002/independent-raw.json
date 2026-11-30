@@ -1,0 +1,114 @@
+[
+  {
+    "cwd": "/private/tmp/maef-existing-project-deployment",
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "d362f8b97f7851e3338463066c998841bc56e341\n",
+    "stderr": ""
+  },
+  {
+    "cwd": "/private/tmp/uim-convergence-20261130",
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "f5e7d7fdf21ef112600a6d639c2be4dd21684733\n",
+    "stderr": ""
+  },
+  {
+    "cwd": "/private/tmp/maef-existing-project-deployment",
+    "command": [
+      "/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_candidate_evidence.py"
+    ],
+    "exit_code": 0,
+    "stdout": "...........                                                              [100%]\n11 passed in 0.03s\n",
+    "stderr": ""
+  },
+  {
+    "cwd": "/private/tmp/uim-convergence-20261130",
+    "command": [
+      "/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/m0",
+      "-v"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_duplicate_json_and_yaml_keys_rejected (test_candidate_tools.CandidateBoundary.test_duplicate_json_and_yaml_keys_rejected) ... ok\ntest_gates_cli_missing_input_readonly (test_candidate_tools.CandidateBoundary.test_gates_cli_missing_input_readonly) ... ok\ntest_json_format_strict_and_yaml_preserved (test_candidate_tools.CandidateBoundary.test_json_format_strict_and_yaml_preserved) ... ok\ntest_links_and_special_files_rejected (test_candidate_tools.CandidateBoundary.test_links_and_special_files_rejected) ... ok\ntest_malformed_shapes_fail_closed (test_candidate_tools.CandidateBoundary.test_malformed_shapes_fail_closed) ... ok\ntest_task_cli_unknown_and_missing_argument (test_candidate_tools.CandidateBoundary.test_task_cli_unknown_and_missing_argument) ... ok\ntest_bad_and_self_report_inputs_cannot_accept (test_maef_adapter.AdapterContract.test_bad_and_self_report_inputs_cannot_accept) ... ok\ntest_delegates_without_second_engine (test_maef_adapter.AdapterContract.test_delegates_without_second_engine) ... ok\ntest_bad_status_and_commit (test_remediation.GateChecks.test_bad_status_and_commit) ... ok\ntest_complete_synthetic_evidence_is_not_accepted (test_remediation.GateChecks.test_complete_synthetic_evidence_is_not_accepted) ... ok\ntest_missing_each_mandatory_gate (test_remediation.GateChecks.test_missing_each_mandatory_gate) ... ok\ntest_real_repo_evidence_remains_blocked (test_remediation.GateChecks.test_real_repo_evidence_remains_blocked) ... ok\ntest_same_author_or_no_artifact (test_remediation.GateChecks.test_same_author_or_no_artifact) ... ok\ntest_tamper_and_path_escape (test_remediation.GateChecks.test_tamper_and_path_escape) ... ok\ntest_existing_24_ids_and_effective_permissions_preserved (test_remediation.TaskDefinitions.test_existing_24_ids_and_effective_permissions_preserved) ... ok\ntest_boundaries_and_format (test_remediation.TimeBounds.test_boundaries_and_format) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.249s\n\nOK\n"
+  },
+  {
+    "cwd": "/private/tmp/uim-convergence-20261130",
+    "command": [
+      "/tmp/maef-contracts-py311/bin/python",
+      "-I",
+      "tools/m0/gates.py"
+    ],
+    "exit_code": 2,
+    "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"input_read_error\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"MAEF candidate evidence capability unavailable; install the pinned reviewed MAEF build.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cwd": "/private/tmp/uim-convergence-20261130",
+    "command": [
+      "/tmp/maef-contracts-py311/bin/python",
+      "tools/m0/gates.py"
+    ],
+    "exit_code": 2,
+    "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"candidate_commit\",\n    \"gates:sources\",\n    \"gates:baseline\",\n    \"gates:contract_review\",\n    \"gates:task_definitions\",\n    \"gates:executable_acceptance\",\n    \"gates:maef\",\n    \"gates:runner\",\n    \"gates:framework_e2e\",\n    \"gates:independent_review\",\n    \"gates:close_M0-A01\",\n    \"gates:close_M0-A02\",\n    \"gates:close_M0-A03\",\n    \"gates:close_M0-A04\",\n    \"gates:close_M0-A05\",\n    \"gates:close_M0-A06\",\n    \"gates:close_M0-A07\",\n    \"gates:close_M0-A08\",\n    \"gates:close_M0-A09\",\n    \"gates:close_M0-A10\",\n    \"release_gates:G0\",\n    \"release_gates:G1\",\n    \"release_gates:G2\",\n    \"release_gates:G3\",\n    \"release_gates:G4\",\n    \"release_gates:G5\",\n    \"release_gates:G6\",\n    \"release_gates:G7\",\n    \"release_gates:G8\",\n    \"release_gates:G9\",\n    \"release_gates:G10\",\n    \"release_gates:G11\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cwd": "/private/tmp/uim-convergence-20261130",
+    "command": [
+      "/tmp/maef-contracts-py311/bin/python",
+      "tools/m0/check_task.py",
+      "UIM-CT-002"
+    ],
+    "exit_code": 2,
+    "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"task_input_or_evidence_error\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "independent_restart_probe": {
+      "restart_independent_process_equal": true,
+      "files_bytes_mode_mtime_unchanged": true,
+      "commands": [
+        {
+          "command": [
+            "/tmp/maef-contracts-py311/bin/python",
+            "-c",
+            "import sys,json;from pathlib import Path;from maef.candidate_evidence import evaluate;d=json.loads(Path(sys.argv[1]).read_text());print(json.dumps(evaluate(d['policy'],d['evidence'],Path(sys.argv[1]).parent,'a'*40),sort_keys=True))",
+            "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/convergence2-independent-t_86s42c/fixture.json"
+          ],
+          "exit_code": 0,
+          "stdout": "{\"blocked\": [], \"decision\": \"READY_FOR_INDEPENDENT_REVIEW\", \"formal_acceptance\": false, \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"}\n",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/tmp/maef-contracts-py311/bin/python",
+            "-c",
+            "import sys,json;from pathlib import Path;from maef.candidate_evidence import evaluate;d=json.loads(Path(sys.argv[1]).read_text());print(json.dumps(evaluate(d['policy'],d['evidence'],Path(sys.argv[1]).parent,'a'*40),sort_keys=True))",
+            "/var/folders/5m/lgwczf151zq0q770l47ptg5m0000gn/T/convergence2-independent-t_86s42c/fixture.json"
+          ],
+          "exit_code": 0,
+          "stdout": "{\"blocked\": [], \"decision\": \"READY_FOR_INDEPENDENT_REVIEW\", \"formal_acceptance\": false, \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"}\n",
+          "stderr": ""
+        }
+      ]
+    }
+  }
+]

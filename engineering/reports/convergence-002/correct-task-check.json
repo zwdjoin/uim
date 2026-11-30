@@ -1,0 +1,10 @@
+{
+  "command": [
+    "/tmp/maef-contracts-py311/bin/python",
+    "tools/m0/check_task.py",
+    "UIM-ENG-CT-002"
+  ],
+  "exit_code": 2,
+  "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"task_input_or_evidence_error\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority.\"\n}\n",
+  "stderr": ""
+}

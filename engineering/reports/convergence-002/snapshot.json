@@ -1,0 +1,71 @@
+[
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "f5e7d7fdf21ef112600a6d639c2be4dd21684733\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--branch"
+    ],
+    "exit_code": 0,
+    "stdout": "## feature/layered-gates-convergence...origin/feature/m0-engineering-contracts-20261130 [ahead 1]\n M HANDOVER.md\n M PROJECT_STATUS.md\n?? engineering/change_requests/CR-M0-006.yaml\n?? engineering/reports/convergence-002/\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "worktree",
+      "list"
+    ],
+    "exit_code": 0,
+    "stdout": "/private/tmp/uim-convergence-20261130  f5e7d7f [feature/layered-gates-convergence]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "gh",
+      "pr",
+      "list",
+      "--state",
+      "open",
+      "--json",
+      "number,headRefOid,baseRefName"
+    ],
+    "exit_code": 0,
+    "stdout": "[{\"baseRefName\":\"main\",\"headRefOid\":\"c1f65da293f5a121598394402cf3ab248ebaee78\",\"number\":6},{\"baseRefName\":\"main\",\"headRefOid\":\"e670d706d396453adf2475f8f0e5c95904686b2e\",\"number\":1}]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "gh",
+      "run",
+      "list",
+      "--branch",
+      "main",
+      "--limit",
+      "2"
+    ],
+    "exit_code": 0,
+    "stdout": "completed\tfailure\tMerge pull request #5 from zwdjoin/feature/s1-components-20261130\tBootstrap structural checks\tmain\tpush\t46425120906\t19s\t2026-11-30T13:06:54Z\ncompleted\tfailure\tMerge pull request #4 from zwdjoin/review/s1-start-approval-20261130\tBootstrap structural checks\tmain\tpush\t46421673107\t22s\t2026-11-30T12:45:24Z\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]
