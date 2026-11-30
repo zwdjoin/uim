@@ -1,0 +1,18 @@
+execute_process(COMMAND "${NM}" -u "${CORE}" RESULT_VARIABLE result OUTPUT_VARIABLE symbols ERROR_VARIABLE errors)
+if(NOT result EQUAL 0)
+ message(FATAL_ERROR "nm failed: ${errors}")
+endif()
+string(REPLACE "\n" ";" lines "${symbols}")
+foreach(line IN LISTS lines)
+ string(STRIP "${line}" symbol)
+ if(symbol STREQUAL "" OR symbol MATCHES ":$" OR symbol MATCHES "^Archive :")
+  continue()
+ endif()
+ # Darwin nm -u prints plain names; GNU nm prefixes U. Sanitizer runtime
+ # hooks are compiler instrumentation, not Core runtime dependencies.
+ string(REGEX REPLACE "^U +" "" symbol "${symbol}")
+ if(NOT symbol MATCHES "^_*(memcpy|memset|memmove|stack_chk_fail|stack_chk_guard|asan_[A-Za-z0-9_]+|ubsan_[A-Za-z0-9_]+)$")
+  message(FATAL_ERROR "Unreviewed Core dependency '${symbol}'; full undefined symbols: ${symbols}")
+ endif()
+endforeach()
+message(STATUS "Core strict dependency audit: ${symbols}")

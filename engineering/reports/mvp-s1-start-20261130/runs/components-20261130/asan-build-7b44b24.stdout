@@ -1,0 +1,12 @@
+[  8%] Building C object CMakeFiles/s1_header_c.dir/header.c.o
+[ 16%] Linking C executable s1_header_c
+[ 16%] Built target s1_header_c
+[ 25%] Building CXX object CMakeFiles/s1_header_cpp.dir/header.cpp.o
+[ 33%] Linking CXX executable s1_header_cpp
+[ 33%] Built target s1_header_cpp
+[ 50%] Built target uim_s1_core
+[ 66%] Built target uim_s1_sim
+[ 75%] Building CXX object tests/CMakeFiles/s1_boundary_tests.dir/boundaries.cpp.o
+[ 83%] Linking CXX executable s1_boundary_tests
+[ 83%] Built target s1_boundary_tests
+[100%] Built target s1_component_tests
