@@ -17,3 +17,11 @@ set_tests_properties(s1_core_boundary_outputs s1_sim_runtime_core_integration PR
 
 add_test(NAME s1_sim_boundary_inputs COMMAND s1_boundary_tests sim)
 set_tests_properties(s1_sim_boundary_inputs PROPERTIES TIMEOUT 10)
+
+if(TARGET uim-s1-cli)
+ find_package(Python3 REQUIRED COMPONENTS Interpreter)
+ foreach(case golden invalid edges)
+  add_test(NAME s1_cli_${case} COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/cli/check_cli.py $<TARGET_FILE:uim-s1-cli> ${case})
+  set_tests_properties(s1_cli_${case} PROPERTIES TIMEOUT 120)
+ endforeach()
+endif()
