@@ -1,0 +1,39 @@
+{
+  "source": "当前用户明确批准B1/B2/B4及条件B3和CR-M0-006 A/B/C；本地manifest摘要/安全路径已核对",
+  "recorded_at": "2026-12-01T00:03:02.458620+00:00",
+  "expires_at": "2026-12-08T00:03:02.458620+00:00",
+  "ends_per_batch": "各批独立PR交付或撤销即结束，不自动延期",
+  "cr_head": "14a676bc2ab26deda39a4d6cc84910f32c11ac70",
+  "cr_merge": "7732bbabb7ddee86ad837bcacca6c49d05fe49c0",
+  "cr_sha256": "4b1c741e72e88ec17ec4c90e65adce88aa3bbe21537ac95e9523f42101533bcb",
+  "query_time_utc": "2026-12-01T00:03:02.458620+00:00",
+  "retrieval": "git fetch origin exact head and merge, no branch merge",
+  "layered_manifest_sha256": "9f46131294e8b4ffec5ad27625da82192769dfd6eab3751cd1b684248e54fd4a",
+  "proposal_sha256": "57be337df1d1c492073f087111fef040724971672edc65f7e7750d8b104b67cf",
+  "approved": [
+    "B1",
+    "B2",
+    "B3_BOUNDARY_VERIFIED",
+    "B4",
+    "L-A",
+    "L-B",
+    "L-C"
+  ],
+  "write_roots": [
+    "experiments/mvp-s2/",
+    "experiments/mvp-s3/",
+    "experiments/mvp-s4/",
+    "engineering/recovery/product-mvp/",
+    "engineering/reports/product-mvp/"
+  ],
+  "outputs": "/tmp/uim-product-<run-id>/{debug,asan,ubsan}",
+  "maef_commit": "e08744d7d82b7ac58d60ac36cff3db7cae13dd60",
+  "mode": "native Codex; file collaboration only",
+  "remaining_preconditions": "每批精确文件/任务/直接依赖/内部契约须产品独立评审；S1独评通过后推进",
+  "not_authorized": [
+    "main自动合并",
+    "正式发布",
+    "DB迁移",
+    "门禁降低"
+  ]
+}
