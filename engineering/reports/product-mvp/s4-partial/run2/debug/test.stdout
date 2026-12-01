@@ -1,0 +1,9 @@
+Test project /tmp/uim-product-s4-20261201-r2/debug
+    Start 1: s4_partial_contract
+1/2 Test #1: s4_partial_contract ..............   Passed    0.38 sec
+    Start 2: s4_partial_demo_contract
+2/2 Test #2: s4_partial_demo_contract .........   Passed    1.47 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.85 sec
