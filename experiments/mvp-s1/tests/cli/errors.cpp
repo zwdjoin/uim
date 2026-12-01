@@ -3,6 +3,15 @@
 #include <stdexcept>
 #include <iostream>
 namespace {
+class FlushFailureBuffer final : public std::streambuf {
+public:
+ std::streamsize written=0;
+ int sync_calls=0;
+protected:
+ std::streamsize xsputn(const char*,std::streamsize n) override { written+=n;return n; }
+ int_type overflow(int_type ch) override { return traits_type::not_eof(ch); }
+ int sync() override { ++sync_calls;return -1; }
+};
 int count=0,calls=0;
 void created(void*){++count;}
 void fail_host(void*){throw std::runtime_error("fixture host failure");}
@@ -34,5 +43,9 @@ int main(){
   require(uim_s1_cli::run_text(valid,out,err,hooks)==4);require(out.str().empty()&&!err.str().empty());
   std::ostringstream broken;broken.setstate(std::ios::badbit);err.str("");hooks={};
   require(uim_s1_cli::run_text(valid,broken,err,hooks)==4);
+  FlushFailureBuffer buffer;
+  std::ostream buffered(&buffer);err.str("");
+  require(uim_s1_cli::run_text(valid,buffered,err,hooks)==4);
+  require(buffer.written>0&&buffer.sync_calls>0&&!err.str().empty());
  }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}return 0;
 }
