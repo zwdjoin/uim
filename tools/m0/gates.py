@@ -1,58 +1,68 @@
-"""Offline candidate evidence checks. Never grants execution or acceptance."""
-import hashlib
+"""Offline candidate integrity checks; no authenticated approval or acceptance."""
 import json
-import re
 from pathlib import Path
 import yaml
 
-VALID_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+# Policy, loading and CLI stay project-owned; generic integrity is maintained by MAEF.
+try:
+    from maef.candidate_evidence import evaluate, result, confined, text
+except ImportError:
+    def result(blocked):
+        return {'decision':'BLOCKED','blocked':blocked,'formal_acceptance':False,
+                'limitation':'MAEF candidate evidence capability unavailable; install the pinned reviewed MAEF build.'}
+    def unavailable(*args, **kwargs):
+        raise ValueError('MAEF candidate evidence capability unavailable')
+    def evaluate(*args, **kwargs):
+        return result(['maef_capability_unavailable'])
+    confined = unavailable
 
-def evaluate(policy, evidence, root, commit):
-    root = Path(root).resolve()
-    blocked = []
-    if not VALID_COMMIT.fullmatch(commit or "") or evidence.get("candidate_commit") != commit:
-        blocked.append("candidate_commit")
-    required = [("gates", name) for name in policy["required_gates"]]
-    required += [("release_gates", name) for name in policy["release_gates"]]
-    for group, name in required:
-        entry = evidence.get(group, {}).get(name, {})
-        if not isinstance(entry, dict):
-            blocked.append(group + ":" + name)
-            continue
-        artifacts = entry.get("artifacts", [])
-        ok = (entry.get("status") == "PASS"
-              and entry.get("commit") == commit
-              and bool(evidence.get("implementer"))
-              and bool(entry.get("reviewer"))
-              and entry.get("reviewer") != evidence.get("implementer")
-              and isinstance(entry.get("artifacts"), list)
-              and bool(entry["artifacts"]))
-        for artifact in artifacts if isinstance(artifacts, list) else []:
-            try:
-                path = (root / artifact["path"]).resolve()
-                ok = ok and path.is_relative_to(root) and path.is_file()
-                ok = ok and hashlib.sha256(path.read_bytes()).hexdigest() == artifact["sha256"]
-            except (KeyError, OSError, TypeError):
-                ok = False
-        if not ok:
-            blocked.append(group + ":" + name)
-    return {"decision": "BLOCKED" if blocked else "READY_FOR_INDEPENDENT_REVIEW",
-            "blocked": blocked, "formal_acceptance": False,
-            "limitation": "Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority."}
+class UniqueLoader(yaml.SafeLoader):
+    pass
+
+def unique_mapping(loader, node):
+    pairs = loader.construct_pairs(node, deep=True)
+    obj = {}
+    for key, value in pairs:
+        if key in obj: raise ValueError('duplicate key')
+        obj[key] = value
+    return obj
+UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
+
+def unique_json(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj: raise ValueError('duplicate key')
+        obj[key] = value
+    return obj
+
+def invalid_constant(value):
+    raise ValueError('non-JSON constant: ' + value)
+
+def load(path):
+    path = Path(path)
+    content = path.read_text(encoding='utf-8')
+    if path.suffix.lower() == '.json':
+        return json.loads(content, object_pairs_hook=unique_json, parse_constant=invalid_constant)
+    return yaml.load(content, Loader=UniqueLoader)
 
 def main():
     import argparse
     import subprocess
-    p = argparse.ArgumentParser()
-    p.add_argument("--policy", default="engineering/remediation/gate_policy.yaml")
-    p.add_argument("--evidence", default="engineering/remediation/gate_evidence.yaml")
-    args = p.parse_args()
+    class Parser(argparse.ArgumentParser):
+        def error(self, message):
+            raise ValueError(message)
+    p = Parser()
+    p.add_argument('--policy', default='engineering/remediation/gate_policy.yaml')
+    p.add_argument('--evidence', default='engineering/remediation/gate_evidence.yaml')
     root = Path(__file__).resolve().parents[2]
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    result = evaluate(yaml.safe_load((root/args.policy).read_text()),
-                      yaml.safe_load((root/args.evidence).read_text()), root, commit)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 2 if result["blocked"] else 0
+    try:
+        args = p.parse_args()
+        commit = subprocess.check_output(['git', '-c', 'core.fsmonitor=false', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+        answer = evaluate(load(confined(root,args.policy)), load(confined(root,args.evidence)), root, commit)
+    except (OSError, ValueError, TypeError, yaml.YAMLError, subprocess.SubprocessError):
+        answer = result(['input_read_error'])
+    print(json.dumps(answer, ensure_ascii=False, indent=2))
+    return 2 if answer['blocked'] else 0
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

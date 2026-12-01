@@ -1,0 +1,31 @@
+id: CT-011-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-011
+title: 任务执行权
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-011.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 执行权与资源租约不能互换；本地安全保护独立。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 任务ID、epoch、有效期、撤销和分区终止策略需原文/批准；MAEF开发任务lease不等产品执行权。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-006
+- UIM-ENG-CT-007
+- UIM-ENG-CT-009
+- UIM-ENG-CT-010
+negative_validation_design: 旧epoch、双执行、过期/撤销、未知结果不能重放。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

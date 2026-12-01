@@ -1,0 +1,11 @@
+import json,yaml,hashlib,subprocess
+from pathlib import Path
+r=Path('/private/tmp/uim-m0-engineering-contracts-20261130');p=r/'engineering/candidates/m0-contract-baseline-20261130';matrix=yaml.safe_load((p/'contract_matrix.yaml').read_text())['contracts'];assert len(matrix)==14
+for x in matrix:
+ c=yaml.safe_load((r/x['contract']).read_text());assert c['approval'] is None and c['status']=='UNFROZEN';assert c['fields']==x['fields'];assert c['task_id']==x['task_id'];assert all((r/s).is_file() for s in c['sources'])
+a=json.loads((p/'approval_template.json').read_text());assert all(v is None for v in a['decisions'].values());assert len(a['files'])==15
+for x in a['files']:assert hashlib.sha256((r/x['path']).read_bytes()).hexdigest()==x['sha256']
+rows=json.loads((r/'engineering/reports/m0-engineering-20261130/contracts/task_engineering_audit.json').read_text());assert len(rows)==24 and len({x['task_id'] for x in rows})==24
+protected=['experiments','schemas','include','registry','specifications','.github','AGENTS.md','.codex','engineering/tasks','engineering/source_manifest.yaml','engineering/baseline.lock.yaml','engineering/framework.lock.yaml','engineering/maef_adapter.yaml','engineering/remediation/gate_policy.yaml','engineering/remediation/m0_task_acceptance.yaml','contracts/candidate.yaml','tools/bootstrap','tests/m0/test_remediation.py']
+p1=subprocess.run(['git','diff','--exit-code','fa3c403','HEAD','--',*protected],cwd=r,capture_output=True);assert p1.returncode==0
+print(json.dumps(dict(status='PASS_CANDIDATE_STRUCTURE_SCOPE',source_commit='01bfb60e899bae9dfb65d54fe07415496a3ea416',contracts=14,task_audits=24,approval_hashes=15,protected_unchanged=True,formal_acceptance=False),ensure_ascii=False,indent=2))

@@ -1,0 +1,1403 @@
+[
+  {
+    "task_id": "UIM-ENG-BOOT-001",
+    "deliverables": [
+      "engineering/source_manifest.yaml",
+      "engineering/context_sources.yaml",
+      "engineering/reports/m0-remediation/BOOT-001.evidence.json"
+    ],
+    "required_artifacts": [
+      "engineering/source_manifest.yaml",
+      "engineering/context_sources.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "engineering/context_sources.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/BOOT-001.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/source_manifest.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "engineering/**"
+    ],
+    "proposed_paths": [
+      "engineering/**",
+      "engineering/source_manifest.yaml",
+      "engineering/context_sources.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-BOOT-001"
+    ],
+    "dependencies": [],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-BOOT-002",
+    "deliverables": [
+      "registry/requirements.yaml",
+      "engineering/traceability/source_traceability.csv",
+      "engineering/reports/m0-remediation/BOOT-002.evidence.json"
+    ],
+    "required_artifacts": [
+      "registry/requirements.yaml",
+      "engineering/traceability/source_traceability.csv"
+    ],
+    "all_outputs": [
+      {
+        "path": "engineering/reports/m0-remediation/BOOT-002.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/traceability/source_traceability.csv",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "registry/requirements.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "engineering/**"
+    ],
+    "proposed_paths": [
+      "engineering/**",
+      "registry/requirements.yaml",
+      "engineering/traceability/source_traceability.csv"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-BOOT-002"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-001"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-BOOT-003",
+    "deliverables": [
+      "engineering/reports/M0_REMEDIATION_STATUS.md",
+      "engineering/reports/m0-remediation/BOOT-003.evidence.json"
+    ],
+    "required_artifacts": [
+      "engineering/reports/M0_REMEDIATION_STATUS.md"
+    ],
+    "all_outputs": [
+      {
+        "path": "engineering/reports/M0_REMEDIATION_STATUS.md",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/BOOT-003.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": true,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "engineering/**"
+    ],
+    "proposed_paths": [
+      "engineering/**",
+      "engineering/reports/M0_REMEDIATION_STATUS.md"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-BOOT-003"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-001"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-BOOT-004",
+    "deliverables": [
+      "CMakeLists.txt",
+      "CMakePresets.json",
+      "engineering/reports/m0-remediation/BOOT-004.evidence.json"
+    ],
+    "required_artifacts": [
+      "CMakeLists.txt",
+      "CMakePresets.json"
+    ],
+    "all_outputs": [
+      {
+        "path": "CMakeLists.txt",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "CMakePresets.json",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/BOOT-004.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": true,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "engineering/**"
+    ],
+    "proposed_paths": [
+      "engineering/**",
+      "CMakeLists.txt",
+      "CMakePresets.json"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-BOOT-004"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-003"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-BOOT-005",
+    "deliverables": [
+      "engineering/framework.lock.yaml",
+      "engineering/maef_adapter.yaml",
+      "engineering/reports/m0-remediation/BOOT-005.evidence.json"
+    ],
+    "required_artifacts": [
+      "engineering/framework.lock.yaml",
+      "engineering/maef_adapter.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "engineering/framework.lock.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/maef_adapter.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/BOOT-005.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": true,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "engineering/**"
+    ],
+    "proposed_paths": [
+      "engineering/**",
+      "engineering/framework.lock.yaml",
+      "engineering/maef_adapter.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-BOOT-005"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-003"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-BOOT-006",
+    "deliverables": [
+      "AGENTS.md",
+      ".codex/config.toml",
+      "engineering/reports/m0-remediation/BOOT-006.evidence.json"
+    ],
+    "required_artifacts": [
+      "AGENTS.md",
+      ".codex/config.toml"
+    ],
+    "all_outputs": [
+      {
+        "path": ".codex/config.toml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "AGENTS.md",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/BOOT-006.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": true,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "engineering/**"
+    ],
+    "proposed_paths": [
+      "engineering/**",
+      "AGENTS.md",
+      ".codex/config.toml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-BOOT-006"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-002",
+      "UIM-ENG-BOOT-005"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CI-001",
+    "deliverables": [
+      ".github/workflows/bootstrap.yml",
+      "engineering/reports/m0-remediation/CI-001.evidence.json"
+    ],
+    "required_artifacts": [
+      ".github/workflows/bootstrap.yml"
+    ],
+    "all_outputs": [
+      {
+        "path": ".github/workflows/bootstrap.yml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CI-001.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "ci/**"
+    ],
+    "proposed_paths": [
+      "ci/**",
+      ".github/workflows/bootstrap.yml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CI-001"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-004",
+      "UIM-ENG-TEST-001"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-001",
+    "deliverables": [
+      "contracts/ct-001.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-001.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-001.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-001.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-001.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-001.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-001"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-002",
+      "UIM-ENG-BOOT-004"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-002",
+    "deliverables": [
+      "contracts/ct-002.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-002.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-002.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-002.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-002.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-002.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-002"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-001"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-003",
+    "deliverables": [
+      "contracts/ct-003.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-003.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-003.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-003.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-003.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-003.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-003"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-001"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-004",
+    "deliverables": [
+      "contracts/ct-004.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-004.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-004.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-004.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-004.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-004.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-004"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-002",
+      "UIM-ENG-CT-003"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-005",
+    "deliverables": [
+      "contracts/ct-005.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-005.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-005.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-005.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-005.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-005.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-005"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-004"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-006",
+    "deliverables": [
+      "contracts/ct-006.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-006.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-006.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-006.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-006.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-006.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-006"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-001",
+      "UIM-ENG-CT-004"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-007",
+    "deliverables": [
+      "contracts/ct-007.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-007.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-007.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-007.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-007.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-007.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-007"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-002",
+      "UIM-ENG-CT-004"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-008",
+    "deliverables": [
+      "contracts/ct-008.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-008.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-008.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-008.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-008.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-008.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-008"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-001",
+      "UIM-ENG-CT-002"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-009",
+    "deliverables": [
+      "contracts/ct-009.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-009.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-009.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-009.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-009.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-009.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-009"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-002",
+      "UIM-ENG-CT-004"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-010",
+    "deliverables": [
+      "contracts/ct-010.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-010.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-010.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-010.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-010.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-010.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-010"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-009"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-011",
+    "deliverables": [
+      "contracts/ct-011.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-011.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-011.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-011.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-011.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-011.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-011"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-006",
+      "UIM-ENG-CT-007",
+      "UIM-ENG-CT-009",
+      "UIM-ENG-CT-010"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-012",
+    "deliverables": [
+      "contracts/ct-012.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-012.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-012.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-012.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-012.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-012.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-012"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-004",
+      "UIM-ENG-CT-005"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-013",
+    "deliverables": [
+      "contracts/ct-013.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-013.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-013.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-013.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-013.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-013.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-013"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-004",
+      "UIM-ENG-CT-006",
+      "UIM-ENG-CT-007",
+      "UIM-ENG-CT-008",
+      "UIM-ENG-CT-009",
+      "UIM-ENG-CT-010",
+      "UIM-ENG-CT-011",
+      "UIM-ENG-CT-012"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-CT-014",
+    "deliverables": [
+      "contracts/ct-014.candidate.yaml",
+      "engineering/reports/m0-remediation/CT-014.evidence.json"
+    ],
+    "required_artifacts": [
+      "contracts/ct-014.candidate.yaml"
+    ],
+    "all_outputs": [
+      {
+        "path": "contracts/ct-014.candidate.yaml",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": true,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/CT-014.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [
+      "contracts/**"
+    ],
+    "proposed_paths": [
+      "contracts/**",
+      "contracts/ct-014.candidate.yaml"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-CT-014"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-013"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-GATE-M0",
+    "deliverables": [
+      "engineering/reports/M0_ACCEPTANCE.json",
+      "engineering/reports/m0-remediation/GATE-M0.evidence.json"
+    ],
+    "required_artifacts": [
+      "engineering/reports/M0_ACCEPTANCE.json"
+    ],
+    "all_outputs": [
+      {
+        "path": "engineering/reports/M0_ACCEPTANCE.json",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "engineering/reports/m0-remediation/GATE-M0.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      }
+    ],
+    "effective_paths": [],
+    "proposed_paths": [
+      "engineering/reports/M0_ACCEPTANCE.json"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-GATE-M0"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-001",
+      "UIM-ENG-BOOT-002",
+      "UIM-ENG-BOOT-003",
+      "UIM-ENG-BOOT-004",
+      "UIM-ENG-BOOT-005",
+      "UIM-ENG-BOOT-006",
+      "UIM-ENG-CT-001",
+      "UIM-ENG-CT-002",
+      "UIM-ENG-CT-003",
+      "UIM-ENG-CT-004",
+      "UIM-ENG-CT-005",
+      "UIM-ENG-CT-006",
+      "UIM-ENG-CT-007",
+      "UIM-ENG-CT-008",
+      "UIM-ENG-CT-009",
+      "UIM-ENG-CT-010",
+      "UIM-ENG-CT-011",
+      "UIM-ENG-CT-012",
+      "UIM-ENG-CT-013",
+      "UIM-ENG-CT-014",
+      "UIM-ENG-TEST-001",
+      "UIM-ENG-TEST-002",
+      "UIM-ENG-CI-001"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-TEST-001",
+    "deliverables": [
+      "schemas/task.schema.json",
+      "engineering/traceability/matrix.csv",
+      "engineering/reports/m0-remediation/TEST-001.evidence.json"
+    ],
+    "required_artifacts": [
+      "schemas/task.schema.json",
+      "engineering/traceability/matrix.csv"
+    ],
+    "all_outputs": [
+      {
+        "path": "engineering/reports/m0-remediation/TEST-001.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      },
+      {
+        "path": "engineering/traceability/matrix.csv",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "schemas/task.schema.json",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "tests/**"
+    ],
+    "proposed_paths": [
+      "tests/**",
+      "schemas/task.schema.json",
+      "engineering/traceability/matrix.csv"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-TEST-001"
+    ],
+    "dependencies": [
+      "UIM-ENG-BOOT-002",
+      "UIM-ENG-BOOT-004"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  },
+  {
+    "task_id": "UIM-ENG-TEST-002",
+    "deliverables": [
+      "test_vectors/pcg32.json",
+      "test_vectors/energy.json",
+      "engineering/reports/m0-remediation/TEST-002.evidence.json"
+    ],
+    "required_artifacts": [
+      "test_vectors/pcg32.json",
+      "test_vectors/energy.json"
+    ],
+    "all_outputs": [
+      {
+        "path": "engineering/reports/m0-remediation/TEST-002.evidence.json",
+        "origins": [
+          "deliverables"
+        ],
+        "exists": false,
+        "effective_covered": false,
+        "proposed_covered": false
+      },
+      {
+        "path": "test_vectors/energy.json",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      },
+      {
+        "path": "test_vectors/pcg32.json",
+        "origins": [
+          "deliverables",
+          "required_artifacts"
+        ],
+        "exists": true,
+        "effective_covered": false,
+        "proposed_covered": true
+      }
+    ],
+    "effective_paths": [
+      "tests/**"
+    ],
+    "proposed_paths": [
+      "tests/**",
+      "test_vectors/pcg32.json",
+      "test_vectors/energy.json"
+    ],
+    "acceptance_command": [
+      "python3",
+      "tools/m0/check_task.py",
+      "UIM-ENG-TEST-002"
+    ],
+    "dependencies": [
+      "UIM-ENG-CT-014",
+      "UIM-ENG-TEST-001"
+    ],
+    "definition_unchanged": true,
+    "approval_dependencies": [
+      "CR-M0-002路径修正未批准且需补证据输出路径",
+      "完整原文/局部重建与基线批准",
+      "独立真实证据及评审"
+    ],
+    "formal_status": "BLOCKED_PENDING_DEFINITION"
+  }
+]

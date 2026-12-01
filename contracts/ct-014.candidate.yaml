@@ -1,0 +1,28 @@
+id: CT-014-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-014
+title: Registry及编码
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-014.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 现registry编号是候选追踪，不自动代表批准。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 编码字节序、未知字段策略、ID注册冲突及版本演进待原文；不要以宿主结构体memcmp代替协议。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-013
+negative_validation_design: 重复ID、未知版本、非规范编码、字段范围越界。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

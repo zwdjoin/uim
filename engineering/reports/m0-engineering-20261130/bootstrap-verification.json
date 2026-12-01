@@ -1,0 +1,33 @@
+[
+  {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tools/bootstrap/validate.py"
+    ],
+    "exit_code": 0,
+    "source_commit": "01bfb60e899bae9dfb65d54fe07415496a3ea416",
+    "stdout": "bootstrap.stdout",
+    "stderr": "bootstrap.stderr"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tools/bootstrap/validate_context.py"
+    ],
+    "exit_code": 0,
+    "source_commit": "01bfb60e899bae9dfb65d54fe07415496a3ea416",
+    "stdout": "context.stdout",
+    "stderr": "context.stderr"
+  },
+  {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tools/bootstrap/validate.py",
+      "--strict"
+    ],
+    "exit_code": 2,
+    "source_commit": "01bfb60e899bae9dfb65d54fe07415496a3ea416",
+    "stdout": "strict.stdout",
+    "stderr": "strict.stderr"
+  }
+]

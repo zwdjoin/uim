@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--branch"
+    ],
+    "exit_code": 0,
+    "stdout": "## feature/m0-engineering-contracts-20261130...origin/main\n M tools/m0/check_task.py\n M tools/m0/gates.py\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "stdout": "fa3c403cc3ccb7b87622dc3125471a1754ad98ce\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "log",
+      "-4",
+      "--oneline"
+    ],
+    "exit_code": 0,
+    "stdout": "fa3c403 Merge pull request #5 from zwdjoin/feature/s1-components-20261130\ncc9ebef 归档首批组件三配置验证、失败修复和独立评审交接\n7b44b24 拆分组件边界用例避免CTest重复计数\n967a82c 强化组件错误输出隔离、运行时集成与严格依赖白名单测试\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "worktree",
+      "list"
+    ],
+    "exit_code": 0,
+    "stdout": "/Users/zwd/work/project/uim/uim-bootstrap-v0.1.0    dbd0f3a [main]\n/private/tmp/uim-context-integration                a859152 [integrate/context-transfer-v0.1.0]\n/private/tmp/uim-handover-20261128                  6e26e96 [handover/chatgpt-codex-20261128]\n/private/tmp/uim-history-20261129                   70bf117 [recovery/history-20261129]\n/private/tmp/uim-m0-audit                           0fba732 [audit/m0-engineering]\n/private/tmp/uim-m0-engineering-contracts-20261130  fa3c403 [feature/m0-engineering-contracts-20261130]\n/private/tmp/uim-m0-remediation                     9266ea2 [remediation/m0]\n/private/tmp/uim-maef-native-progress               43d6b5f [integration/maef-native-progress-20261129]\n/private/tmp/uim-reference-review-20261129          60d1a77 [trial/maef-reference-review-20261129]\n/private/tmp/uim-s1-components-20261130             cc9ebef [feature/s1-components-20261130]\n/private/tmp/uim-s1-core-20261130                   76a537a [feature/s1-core-20261130]\n/private/tmp/uim-s1-design-20261129                 d614c88 [design/s1-candidates-20261129]\n/private/tmp/uim-s1-start-approval-20261130         575ba07 [review/s1-start-approval-20261130]\n/private/tmp/uim-s1-tests-20261130                  ad6b640 [feature/s1-tests-20261130]\n",
+    "stderr": ""
+  }
+]

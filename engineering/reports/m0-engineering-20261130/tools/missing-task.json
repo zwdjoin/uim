@@ -1,0 +1,8 @@
+{
+  "decision": "BLOCKED",
+  "blocked": [
+    "task_input_or_evidence_error"
+  ],
+  "formal_acceptance": false,
+  "limitation": "Artifact integrity and reviewer metadata only; no authentication or formal acceptance authority."
+}

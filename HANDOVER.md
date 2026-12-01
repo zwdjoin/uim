@@ -1,4 +1,12 @@
 # ChatGPT → Codex 正式交接（候选）
+
+## 2026-11-30 收敛第二轮与分层门禁提案
+
+已核实MAEF PR12进入main，UIM PR7进入仍开放的PR6分支（c1f65da）；本轮建立独立后续分支，不重做旧提取。通用接口补资源预算/根目录拒绝和只读重算测试，薄适配补缺能力BLOCKED与接口回归；批准、strict及正式任务状态不变。精确实现与实际测试见本仓库convergence-002报告；分层CR保持PROPOSED，用户批准前不生效。
+
+## 2026-11-30 工程职责收敛
+
+本轮只提取通用候选证据校验与项目薄适配；产品契约/门禁及批准权留UIM，未更改正式任务或M0/M1状态。MAEF入口docs/research/CONVERGENCE-001.md；UIM入口engineering/reports/convergence-001/README.md。三层开工/验收条件是待批提案，strict继续失败关闭。准确SHA、测试和独评以专属报告为准；不复用旧聊天部署/通过结论。
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
 ## 2026-11-29 当前交接：MAEF 文件协作与进度试用

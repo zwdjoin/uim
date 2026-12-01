@@ -1,0 +1,29 @@
+id: CT-007-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-007
+title: 资源能源契约
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-007.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 唯一物理能源账本；现aggregate候选单位uJ/uW，不重复扣任务归因。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 资源数量边界、预留提交补偿、溢出和统计归因规则待原文；整数积分可作为候选设计，不能套用S1无能耗。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-002
+- UIM-ENG-CT-004
+negative_validation_design: 重复计费、预留不足、补偿重复、uint64溢出。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

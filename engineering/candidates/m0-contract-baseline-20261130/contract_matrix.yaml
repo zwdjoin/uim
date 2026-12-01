@@ -1,0 +1,340 @@
+status: PROPOSED_NOT_ACCEPTED
+base_commit: fa3c403cc3ccb7b87622dc3125471a1754ad98ce
+contracts:
+- task_id: UIM-ENG-CT-001
+  contract: contracts/ct-001.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 保留公共128-bit字节身份；S1 uint64仅测试域，不进行截断或自动零扩展。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 身份编码规范/零值/字节序待批准；显式映射表可另批，禁止隐式互转。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-001.yaml
+  dependencies:
+  - UIM-ENG-BOOT-002
+  - UIM-ENG-BOOT-004
+  validation_design: 128位高位非零、相同低64位、全零及跨设备冲突。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-002
+  contract: contracts/ct-002.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: JSON time_ns/uncertainty_ns使用规范十进制uint64字符串，采用已有time.uint64候选；C标量仅数值，不携带域或epoch。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 建议显式转换输入携带clock_id/domain/epoch，只有与调用上下文一致才取C标量；不匹配拒绝，不猜转换。错误按参数/容量/状态/不存在/时钟/提供者/不支持分类，公共数值待批，不照搬S1。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-002.yaml
+  dependencies:
+  - UIM-ENG-CT-001
+  validation_design: 0、MAX、MAX+1、前导零、非ASCII数字、浮点、域/epoch不匹配及失败输出保持。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-003
+  contract: contracts/ct-003.candidate.yaml
+  fields:
+  - name: observed_current
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 当前include/uim/candidate.h只声明不透明uim_device_t及基础类型；contracts/candidate.yaml的ownership仍pending。没有生效的公共存储/生命周期API。
+    authority_note: 当前候选或方向定位，不是完整原文或公共契约批准。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 建议公共ABI采用不透明每设备句柄、调用者所有相容对齐存储、size/align查询、回调表复制与user借用、输出复制。此为新增待批设计；S1已使用相似局部方案但不能直接提升。公共兼容策略及在途操作销毁依赖CT004。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-003.yaml
+  - engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md
+  - engineering/recovery/mvp-s1-start-20261130/APPROVAL_RECORD.json
+  - experiments/mvp-s1/include/uim_s1.h
+  dependencies:
+  - UIM-ENG-CT-001
+  validation_design: 错版本/空表/不足/未对齐/别名、表离开作用域、双实例及销毁重建。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-004
+  contract: contracts/ct-004.candidate.yaml
+  fields:
+  - name: observed_current
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: CONTEXT.md记录消息、请求、业务操作身份应分离，并强调超时不证明远端停止；现公共Runtime/异步接口尚无已批准定义。S1同步实现仅适用于隔离试验。
+    authority_note: 当前候选或方向定位，不是完整原文或公共契约批准。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 建议公共异步协议新增operation_id，区分请求接受和最终完成；完成恰一次，取消请求不等停止，未知效果先对账。operation_id及回调线程、重入、队列容量和取消终态全部为待批准设计，不是既有实现事实。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-004.yaml
+  - engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md
+  - engineering/recovery/mvp-s1-start-20261130/APPROVAL_RECORD.json
+  - experiments/mvp-s1/include/uim_s1.h
+  dependencies:
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-003
+  validation_design: 取消与完成竞态、迟到完成、重复完成、超时后外部效果、销毁有在途操作。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-005
+  contract: contracts/ct-005.candidate.yaml
+  fields:
+  - name: observed_current
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: CONTEXT.md和AGENTS.md要求Core通过HAL访问时间/硬件，不读宿主时钟或世界真值；公共HAL/Provider所有权仍未定义。
+    authority_note: 当前候选或方向定位，不是完整原文或公共契约批准。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 建议公共HAL/Provider采用每设备局部状态、回调表复制和user借用；异步buffer归属、借用期及deinit等待策略依赖CT004。表复制/user借用目前仅见已批S1局部契约与实现，不构成公共规则。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-005.yaml
+  - engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md
+  - engineering/recovery/mvp-s1-start-20261130/APPROVAL_RECORD.json
+  - experiments/mvp-s1/include/uim_s1.h
+  dependencies:
+  - UIM-ENG-CT-004
+  validation_design: 借用释放后回调、重入、buffer越界、Provider失败、跨设备可变状态共享。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-006
+  contract: contracts/ct-006.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: Core经Provider发现事实；预期配置不直接产生Manifest。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 六维Supported/Present/Available/Desired/Active/DataQuality字段类型、状态转移及版本/热插拔需原文或重建批准；不能以S1精简清单补齐。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-006.yaml
+  dependencies:
+  - UIM-ENG-CT-001
+  - UIM-ENG-CT-004
+  validation_design: 预期与实际不符、部分发现失败、版本变化和跨设备能力ID。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-007
+  contract: contracts/ct-007.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 唯一物理能源账本；现aggregate候选单位uJ/uW，不重复扣任务归因。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 资源数量边界、预留提交补偿、溢出和统计归因规则待原文；整数积分可作为候选设计，不能套用S1无能耗。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-007.yaml
+  dependencies:
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-004
+  validation_design: 重复计费、预留不足、补偿重复、uint64溢出。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-008
+  contract: contracts/ct-008.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: Core只接收局部观测，不得访问世界真值。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 坐标单位m候选；位置/噪声/时效/观测置信度和传感器覆盖映射UNKNOWN。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-008.yaml
+  dependencies:
+  - UIM-ENG-CT-001
+  - UIM-ENG-CT-002
+  validation_design: 世界真值泄露、过期观测、设备间观测串扰。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-009
+  contract: contracts/ct-009.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 消息、请求、业务操作身份应分离；超时不证明对端停止。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: ACK/托管/投递/业务接受/结果的具体Schema、重试和缓存边界UNKNOWN。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-009.yaml
+  dependencies:
+  - UIM-ENG-CT-002
+  - UIM-ENG-CT-004
+  validation_design: 重复投递、乱序、分区、缓存耗尽、迟到响应。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-010
+  contract: contracts/ct-010.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 身份、授权、执行权、资源租约分别检查，测试域不代表生产安全。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 信任根、认证套件、密钥轮换及撤销UNKNOWN，不自行选算法或生成信任根。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-010.yaml
+  dependencies:
+  - UIM-ENG-CT-009
+  validation_design: 伪造主体、重放、撤销后继续、跨域令牌。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-011
+  contract: contracts/ct-011.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 执行权与资源租约不能互换；本地安全保护独立。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 任务ID、epoch、有效期、撤销和分区终止策略需原文/批准；MAEF开发任务lease不等产品执行权。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-011.yaml
+  dependencies:
+  - UIM-ENG-CT-006
+  - UIM-ENG-CT-007
+  - UIM-ENG-CT-009
+  - UIM-ENG-CT-010
+  validation_design: 旧epoch、双执行、过期/撤销、未知结果不能重放。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-012
+  contract: contracts/ct-012.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 每实例独立RNG和稳定事件序；现参考PCG32向量不是产品快照实现。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: RNG算法/seed分流/快照字段/恢复版本待批；不得只保存当前时间而遗漏未来事件。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-012.yaml
+  dependencies:
+  - UIM-ENG-CT-004
+  - UIM-ENG-CT-005
+  validation_design: 相同seed重放、跨实例串扰、快照遗漏未来事件。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-013
+  contract: contracts/ct-013.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 显式序列化未来相关状态，不持久化指针/padding。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 公共wire版本、字段迁移、兼容/完整性和恢复副作用规则UNKNOWN。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-013.yaml
+  dependencies:
+  - UIM-ENG-CT-004
+  - UIM-ENG-CT-006
+  - UIM-ENG-CT-007
+  - UIM-ENG-CT-008
+  - UIM-ENG-CT-009
+  - UIM-ENG-CT-010
+  - UIM-ENG-CT-011
+  - UIM-ENG-CT-012
+  validation_design: 截断、错版本、重复字段、恢复触发真实外部效果。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED
+- task_id: UIM-ENG-CT-014
+  contract: contracts/ct-014.candidate.yaml
+  fields:
+  - name: existing_constraints
+    state: EXISTING_CANDIDATE_OR_DIRECTION
+    text: 现registry编号是候选追踪，不自动代表批准。
+  - name: proposed_decisions
+    state: PROPOSED_PENDING_APPROVAL
+    text: 编码字节序、未知字段策略、ID注册冲突及版本演进待原文；不要以宿主结构体memcmp代替协议。
+  - name: normative_original
+    state: UNKNOWN
+    text: 15份source_manifest缺失/未批准；不得推断完整规范。
+  sources:
+  - CONTEXT.md
+  - AGENTS.md
+  - contracts/candidate.yaml
+  - include/uim/candidate.h
+  - engineering/tasks/M0/UIM-ENG-CT-014.yaml
+  dependencies:
+  - UIM-ENG-CT-013
+  validation_design: 重复ID、未知版本、非规范编码、字段范围越界。
+  status: CANDIDATE_WRITTEN_NOT_APPROVED

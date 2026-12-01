@@ -1,0 +1,105 @@
+[
+  {
+    "command": [
+      "git",
+      "status",
+      "--short",
+      "--branch"
+    ],
+    "exit_code": 0,
+    "stdout": "## feature/maef-engineering-convergence\n?? engineering/reports/convergence-001/verification.json\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "log",
+      "-4",
+      "--oneline"
+    ],
+    "exit_code": 0,
+    "stdout": "d0e493b 委派通用证据完整性到MAEF并保留UIM门禁语义\nca23a05 归档M0契约工程对账、只读工具验证与独立复审\n01bfb60 补齐14项M0候选契约并强化只读工程证据检查\nfa3c403 Merge pull request #5 from zwdjoin/feature/s1-components-20261130\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "worktree",
+      "list"
+    ],
+    "exit_code": 0,
+    "stdout": "/private/tmp/uim-convergence-20261130  d0e493b [feature/maef-engineering-convergence]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "gh",
+      "pr",
+      "list",
+      "--state",
+      "open",
+      "--json",
+      "number,title,headRefOid,baseRefName"
+    ],
+    "exit_code": 0,
+    "stdout": "[{\"baseRefName\":\"main\",\"headRefOid\":\"ca23a05ad64f5ed77f922bb5590cb77311715f76\",\"number\":6,\"title\":\"完善M0候选工程与14项契约，强化只读证据检查\"},{\"baseRefName\":\"main\",\"headRefOid\":\"e670d706d396453adf2475f8f0e5c95904686b2e\",\"number\":1,\"title\":\"记录 MAEF 边车模式 UIM 隔离试用\"}]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "gh",
+      "run",
+      "list",
+      "--branch",
+      "main",
+      "--limit",
+      "2"
+    ],
+    "exit_code": 0,
+    "stdout": "completed\tfailure\tMerge pull request #5 from zwdjoin/feature/s1-components-20261130\tBootstrap structural checks\tmain\tpush\t46425120906\t19s\t2026-11-30T13:06:54Z\ncompleted\tfailure\tMerge pull request #4 from zwdjoin/review/s1-start-approval-20261130\tBootstrap structural checks\tmain\tpush\t46421673107\t22s\t2026-11-30T12:45:24Z\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "gh",
+      "pr",
+      "view",
+      "6",
+      "--json",
+      "state,headRefOid,statusCheckRollup"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"headRefOid\":\"ca23a05ad64f5ed77f922bb5590cb77311715f76\",\"state\":\"OPEN\",\"statusCheckRollup\":[{\"__typename\":\"CheckRun\",\"completedAt\":\"2026-11-30T13:29:25Z\",\"conclusion\":\"SUCCESS\",\"detailsUrl\":\"https://github.com/zwdjoin/uim/actions/runs/46428867069/job/141882937292\",\"name\":\"bootstrap (ubuntu-latest)\",\"startedAt\":\"2026-11-30T13:29:14Z\",\"status\":\"COMPLETED\",\"workflowName\":\"Bootstrap structural checks\"},{\"__typename\":\"CheckRun\",\"completedAt\":\"2026-11-30T13:29:00Z\",\"conclusion\":\"SUCCESS\",\"detailsUrl\":\"https://github.com/zwdjoin/uim/actions/runs/46428794779/job/141882667559\",\"name\":\"bootstrap (ubuntu-latest)\",\"startedAt\":\"2026-11-30T13:28:47Z\",\"status\":\"COMPLETED\",\"workflowName\":\"Bootstrap structural checks\"},{\"__typename\":\"CheckRun\",\"completedAt\":\"2026-11-30T13:29:27Z\",\"conclusion\":\"SUCCESS\",\"detailsUrl\":\"https://github.com/zwdjoin/uim/actions/runs/46428867069/job/141882937261\",\"name\":\"bootstrap (macos-latest)\",\"startedAt\":\"2026-11-30T13:29:15Z\",\"status\":\"COMPLETED\",\"workflowName\":\"Bootstrap structural checks\"},{\"__typename\":\"CheckRun\",\"completedAt\":\"2026-11-30T13:28:57Z\",\"conclusion\":\"SUCCESS\",\"detailsUrl\":\"https://github.com/zwdjoin/uim/actions/runs/46428794779/job/141882667262\",\"name\":\"bootstrap (macos-latest)\",\"startedAt\":\"2026-11-30T13:28:47Z\",\"status\":\"COMPLETED\",\"workflowName\":\"Bootstrap structural checks\"},{\"__typename\":\"CheckRun\",\"completedAt\":\"2026-11-30T13:29:25Z\",\"conclusion\":\"FAILURE\",\"detailsUrl\":\"https://github.com/zwdjoin/uim/actions/runs/46428867069/job/141882936895\",\"name\":\"freeze-readiness\",\"startedAt\":\"2026-11-30T13:29:14Z\",\"status\":\"COMPLETED\",\"workflowName\":\"Bootstrap structural checks\"},{\"__typename\":\"CheckRun\",\"completedAt\":\"2026-11-30T13:28:59Z\",\"conclusion\":\"FAILURE\",\"detailsUrl\":\"https://github.com/zwdjoin/uim/actions/runs/46428794779/job/141882667003\",\"name\":\"freeze-readiness\",\"startedAt\":\"2026-11-30T13:28:47Z\",\"status\":\"COMPLETED\",\"workflowName\":\"Bootstrap structural checks\"}]}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "ca23a05",
+      "--",
+      "AGENTS.md",
+      ".codex",
+      "engineering/tasks",
+      "engineering/framework.lock.yaml",
+      "engineering/maef_adapter.yaml",
+      "engineering/source_manifest.yaml",
+      "experiments",
+      "schemas",
+      "include"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

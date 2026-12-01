@@ -1,0 +1,29 @@
+id: CT-009-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-009
+title: 消息网络契约
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-009.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 消息、请求、业务操作身份应分离；超时不证明对端停止。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: ACK/托管/投递/业务接受/结果的具体Schema、重试和缓存边界UNKNOWN。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-002
+- UIM-ENG-CT-004
+negative_validation_design: 重复投递、乱序、分区、缓存耗尽、迟到响应。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

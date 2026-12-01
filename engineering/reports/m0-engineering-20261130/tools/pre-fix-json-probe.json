@@ -1,0 +1,14 @@
+[
+  {
+    "input": "{status: PASS}",
+    "accepted": true
+  },
+  {
+    "input": "{\"status\":\"PASS\",}",
+    "accepted": true
+  },
+  {
+    "input": "{\"value\":NaN}",
+    "accepted": true
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "status": "PASS_CANDIDATE_STRUCTURE_ONLY",
+  "contract_count": 14,
+  "task_count": 24,
+  "approval_payloads": 15,
+  "product_tests": "NOT_RUN",
+  "formal_acceptance": false,
+  "review_fix": "CT003/004/005拆分当前事实与新增建议，S1来源仅局部有效"
+}

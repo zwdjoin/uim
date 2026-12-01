@@ -1,0 +1,29 @@
+id: CT-008-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-008
+title: 环境观测契约
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-008.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: Core只接收局部观测，不得访问世界真值。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 坐标单位m候选；位置/噪声/时效/观测置信度和传感器覆盖映射UNKNOWN。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-001
+- UIM-ENG-CT-002
+negative_validation_design: 世界真值泄露、过期观测、设备间观测串扰。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

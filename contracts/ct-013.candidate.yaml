@@ -1,0 +1,35 @@
+id: CT-013-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-013
+title: Core状态序列化
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-013.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 显式序列化未来相关状态，不持久化指针/padding。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 公共wire版本、字段迁移、兼容/完整性和恢复副作用规则UNKNOWN。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-004
+- UIM-ENG-CT-006
+- UIM-ENG-CT-007
+- UIM-ENG-CT-008
+- UIM-ENG-CT-009
+- UIM-ENG-CT-010
+- UIM-ENG-CT-011
+- UIM-ENG-CT-012
+negative_validation_design: 截断、错版本、重复字段、恢复触发真实外部效果。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

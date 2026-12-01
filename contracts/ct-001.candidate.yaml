@@ -1,0 +1,29 @@
+id: CT-001-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-001
+title: 公共类型
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-001.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 保留公共128-bit字节身份；S1 uint64仅测试域，不进行截断或自动零扩展。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 身份编码规范/零值/字节序待批准；显式映射表可另批，禁止隐式互转。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-BOOT-002
+- UIM-ENG-BOOT-004
+negative_validation_design: 128位高位非零、相同低64位、全零及跨设备冲突。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

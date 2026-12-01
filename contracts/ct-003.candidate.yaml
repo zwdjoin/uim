@@ -1,0 +1,32 @@
+id: CT-003-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-003
+title: ABI及内存
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-003.yaml
+- engineering/recovery/mvp-s1-start-20261130/originals/03_C_ABI_HAL_Provider.md
+- engineering/recovery/mvp-s1-start-20261130/APPROVAL_RECORD.json
+- experiments/mvp-s1/include/uim_s1.h
+fields:
+- name: observed_current
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 当前include/uim/candidate.h只声明不透明uim_device_t及基础类型；contracts/candidate.yaml的ownership仍pending。没有生效的公共存储/生命周期API。
+  authority_note: 当前候选或方向定位，不是完整原文或公共契约批准。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 建议公共ABI采用不透明每设备句柄、调用者所有相容对齐存储、size/align查询、回调表复制与user借用、输出复制。此为新增待批设计；S1已使用相似局部方案但不能直接提升。公共兼容策略及在途操作销毁依赖CT004。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-001
+negative_validation_design: 错版本/空表/不足/未对齐/别名、表离开作用域、双实例及销毁重建。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1表复制/user借用/同步接口仅获局部G1–G5批准；任何公共化均须单独批准。

@@ -1,0 +1,29 @@
+id: CT-012-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-012
+title: 仿真随机数快照
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-012.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: 每实例独立RNG和稳定事件序；现参考PCG32向量不是产品快照实现。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: RNG算法/seed分流/快照字段/恢复版本待批；不得只保存当前时间而遗漏未来事件。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-004
+- UIM-ENG-CT-005
+negative_validation_design: 相同seed重放、跨实例串扰、快照遗漏未来事件。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

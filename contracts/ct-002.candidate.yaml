@@ -1,0 +1,28 @@
+id: CT-002-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-002
+title: 时间及错误码
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-002.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: JSON time_ns/uncertainty_ns使用规范十进制uint64字符串，采用已有time.uint64候选；C标量仅数值，不携带域或epoch。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 建议显式转换输入携带clock_id/domain/epoch，只有与调用上下文一致才取C标量；不匹配拒绝，不猜转换。错误按参数/容量/状态/不存在/时钟/提供者/不支持分类，公共数值待批，不照搬S1。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-001
+negative_validation_design: 0、MAX、MAX+1、前导零、非ASCII数字、浮点、域/epoch不匹配及失败输出保持。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

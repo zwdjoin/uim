@@ -1,0 +1,29 @@
+id: CT-006-CANDIDATE
+status: UNFROZEN
+approval: null
+task_id: UIM-ENG-CT-006
+title: 设备能力Schema
+source_status: RECONSTRUCTED_PROPOSAL_NOT_FULL_ORIGINAL
+sources:
+- CONTEXT.md
+- AGENTS.md
+- contracts/candidate.yaml
+- include/uim/candidate.h
+- engineering/tasks/M0/UIM-ENG-CT-006.yaml
+fields:
+- name: existing_constraints
+  state: EXISTING_CANDIDATE_OR_DIRECTION
+  text: Core经Provider发现事实；预期配置不直接产生Manifest。
+- name: proposed_decisions
+  state: PROPOSED_PENDING_APPROVAL
+  text: 六维Supported/Present/Available/Desired/Active/DataQuality字段类型、状态转移及版本/热插拔需原文或重建批准；不能以S1精简清单补齐。
+- name: normative_original
+  state: UNKNOWN
+  text: 15份source_manifest缺失/未批准；不得推断完整规范。
+dependencies:
+- UIM-ENG-CT-001
+- UIM-ENG-CT-004
+negative_validation_design: 预期与实际不符、部分发现失败、版本变化和跨设备能力ID。
+validation_status: NOT_RUN_PRODUCT_CONTRACT_TESTS
+required_approval: 原文核对或CR-M0-003局部重建批准、逐条契约评审、维护者批准；不自动冻结。
+s1_boundary: S1批准仅局部实验，不提升本公共契约。

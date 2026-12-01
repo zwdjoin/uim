@@ -1,0 +1,10 @@
+{
+  "command": [
+    "/tmp/maef-contracts-py311/bin/python",
+    "-I",
+    "tools/m0/gates.py"
+  ],
+  "exit_code": 2,
+  "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"blocked\": [\n    \"input_read_error\"\n  ],\n  \"formal_acceptance\": false,\n  \"limitation\": \"MAEF candidate evidence capability unavailable; install the pinned reviewed MAEF build.\"\n}\n",
+  "stderr": ""
+}
