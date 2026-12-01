@@ -1,0 +1,18 @@
+{
+  "source": "用户明确指令：批准A1-A5",
+  "status": "USER_AUTHORIZATION_RECORDED",
+  "recorded_at": "2026-11-30T14:22:12.001753+00:00",
+  "approved": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5"
+  ],
+  "manifest_sha256": "e44ff1c5930909fe5aaf645e14d16458656ed4c1d0c74655109e596ebadfbb71",
+  "implementation_base": "94bd784415bd8f7246ad9a92a0e6d139b306e5b9",
+  "component_base": "fa3c403cc3ccb7b87622dc3125471a1754ad98ce",
+  "ends": "批准后七天或本批独立PR交付孰先；撤销立即停止",
+  "execution": "native Codex worktrees; MAEF file collaboration only; no lease/fencing/ACCEPTED",
+  "push_merge_authorized": false
+}

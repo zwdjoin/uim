@@ -1,0 +1,28 @@
+[
+  {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tools/bootstrap/validate.py"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "tools/bootstrap/validate_context.py"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/private/tmp/maef-contracts-py311/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/m0",
+      "-v"
+    ],
+    "exit_code": 0
+  }
+]

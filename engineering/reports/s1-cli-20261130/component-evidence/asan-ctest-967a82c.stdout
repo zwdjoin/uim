@@ -1,0 +1,139 @@
+UpdateCTestConfiguration  from :/tmp/uim-s1-run-components-20261130/asan/DartConfiguration.tcl
+Parse Config file:/tmp/uim-s1-run-components-20261130/asan/DartConfiguration.tcl
+Test project /tmp/uim-s1-run-components-20261130/asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: s1_header_c_compile
+
+1: Test command: /tmp/uim-s1-run-components-20261130/asan/s1_header_c
+1: Working Directory: /tmp/uim-s1-run-components-20261130/asan
+1: Test timeout computed to be: 1500
+1: ==24635==AddressSanitizer: detect_leaks is not supported on this platform.
+ 1/10 Test  #1: s1_header_c_compile ...............Subprocess aborted***Exception:   1.45 sec
+==24635==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 2
+      Start  2: s1_header_cpp_compile
+
+2: Test command: /tmp/uim-s1-run-components-20261130/asan/s1_header_cpp
+2: Working Directory: /tmp/uim-s1-run-components-20261130/asan
+2: Test timeout computed to be: 1500
+2: ==24638==AddressSanitizer: detect_leaks is not supported on this platform.
+ 2/10 Test  #2: s1_header_cpp_compile .............Subprocess aborted***Exception:   0.39 sec
+==24638==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 3
+      Start  3: s1_core_discovery
+
+3: Test command: /tmp/uim-s1-run-components-20261130/asan/tests/s1_component_tests "discovery"
+3: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+3: Test timeout computed to be: 10
+3: ==24641==AddressSanitizer: detect_leaks is not supported on this platform.
+ 3/10 Test  #3: s1_core_discovery .................Subprocess aborted***Exception:   0.78 sec
+==24641==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 4
+      Start  4: s1_core_sample
+
+4: Test command: /tmp/uim-s1-run-components-20261130/asan/tests/s1_component_tests "sample"
+4: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+4: Test timeout computed to be: 10
+4: ==24644==AddressSanitizer: detect_leaks is not supported on this platform.
+ 4/10 Test  #4: s1_core_sample ....................Subprocess aborted***Exception:   0.03 sec
+==24644==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 5
+      Start  5: s1_core_lifecycle
+
+5: Test command: /tmp/uim-s1-run-components-20261130/asan/tests/s1_component_tests "lifecycle"
+5: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+5: Test timeout computed to be: 10
+5: ==24645==AddressSanitizer: detect_leaks is not supported on this platform.
+ 5/10 Test  #5: s1_core_lifecycle .................Subprocess aborted***Exception:   0.02 sec
+==24645==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 6
+      Start  6: s1_sim_clock_provider
+
+6: Test command: /tmp/uim-s1-run-components-20261130/asan/tests/s1_component_tests "sim_clock"
+6: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+6: Test timeout computed to be: 10
+6: ==24646==AddressSanitizer: detect_leaks is not supported on this platform.
+ 6/10 Test  #6: s1_sim_clock_provider .............Subprocess aborted***Exception:   0.02 sec
+==24646==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 7
+      Start  7: s1_sim_event_order
+
+7: Test command: /tmp/uim-s1-run-components-20261130/asan/tests/s1_component_tests "sim_order"
+7: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+7: Test timeout computed to be: 10
+7: ==24647==AddressSanitizer: detect_leaks is not supported on this platform.
+ 7/10 Test  #7: s1_sim_event_order ................Subprocess aborted***Exception:   0.02 sec
+==24647==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 8
+      Start  8: s1_core_no_heap
+
+8: Test command: /private/tmp/uim-bootstrap-check-20261128/lib/python3.9/site-packages/cmake/data/bin/cmake "-DNM=/usr/bin/nm" "-DCORE=/tmp/uim-s1-run-components-20261130/asan/libuim_s1_core.a" "-P" "/private/tmp/uim-s1-components-20261130/experiments/mvp-s1/tests/no_heap.cmake"
+8: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+8: Test timeout computed to be: 10
+8: -- Core strict dependency audit: 
+8: core.c.o:
+8: ___asan_init
+8: ___asan_memcpy
+8: ___asan_memset
+8: ___asan_option_detect_stack_use_after_return
+8: ___asan_report_load4
+8: ___asan_report_load8
+8: ___asan_report_store4
+8: ___asan_report_store8
+8: ___asan_set_shadow_f5
+8: ___asan_shadow_memory_dynamic_address
+8: ___asan_stack_malloc_1
+8: ___asan_stack_malloc_3
+8: ___asan_version_mismatch_check_apple_clang_2100
+8: ___stack_chk_fail
+8: ___stack_chk_guard
+8: 
+ 8/10 Test  #8: s1_core_no_heap ...................   Passed    0.03 sec
+test 9
+      Start  9: s1_core_boundary_outputs
+
+9: Test command: /tmp/uim-s1-run-components-20261130/asan/tests/s1_boundary_tests
+9: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+9: Test timeout computed to be: 10
+9: ==24650==AddressSanitizer: detect_leaks is not supported on this platform.
+ 9/10 Test  #9: s1_core_boundary_outputs ..........Subprocess aborted***Exception:   0.41 sec
+==24650==AddressSanitizer: detect_leaks is not supported on this platform.
+
+test 10
+      Start 10: s1_sim_runtime_core_integration
+
+10: Test command: /tmp/uim-s1-run-components-20261130/asan/tests/s1_boundary_tests
+10: Working Directory: /tmp/uim-s1-run-components-20261130/asan/tests
+10: Test timeout computed to be: 10
+10: ==24651==AddressSanitizer: detect_leaks is not supported on this platform.
+10/10 Test #10: s1_sim_runtime_core_integration ...Subprocess aborted***Exception:   0.03 sec
+==24651==AddressSanitizer: detect_leaks is not supported on this platform.
+
+
+10% tests passed, 9 tests failed out of 10
+
+Total Test time (real) =   3.18 sec
+
+The following tests FAILED:
+	  1 - s1_header_c_compile (Subprocess aborted)
+	  2 - s1_header_cpp_compile (Subprocess aborted)
+	  3 - s1_core_discovery (Subprocess aborted)
+	  4 - s1_core_sample (Subprocess aborted)
+	  5 - s1_core_lifecycle (Subprocess aborted)
+	  6 - s1_sim_clock_provider (Subprocess aborted)
+	  7 - s1_sim_event_order (Subprocess aborted)
+	  9 - s1_core_boundary_outputs (Subprocess aborted)
+	 10 - s1_sim_runtime_core_integration (Subprocess aborted)

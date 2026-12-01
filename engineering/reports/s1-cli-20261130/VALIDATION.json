@@ -1,0 +1,9 @@
+{
+  "candidate": "66534e865f1263c95235ef1b4e5e74be1aecc078",
+  "checks": {
+    "json_and_hashes": "PASS",
+    "design_only_scope": "PASS",
+    "product_tests": "NOT_RUN_DESIGN_ONLY"
+  },
+  "manifest_sha256": "e44ff1c5930909fe5aaf645e14d16458656ed4c1d0c74655109e596ebadfbb71"
+}

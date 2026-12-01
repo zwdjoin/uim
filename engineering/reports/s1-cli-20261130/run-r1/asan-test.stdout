@@ -1,0 +1,137 @@
+UpdateCTestConfiguration  from :/tmp/uim-s1-cli-20261130-r1/asan/DartConfiguration.tcl
+Parse Config file:/tmp/uim-s1-cli-20261130-r1/asan/DartConfiguration.tcl
+Test project /tmp/uim-s1-cli-20261130-r1/asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: s1_header_c_compile
+
+1: Test command: /tmp/uim-s1-cli-20261130-r1/asan/s1_header_c
+1: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan
+1: Test timeout computed to be: 1500
+ 1/15 Test  #1: s1_header_c_compile ...............   Passed    0.61 sec
+test 2
+      Start  2: s1_header_cpp_compile
+
+2: Test command: /tmp/uim-s1-cli-20261130-r1/asan/s1_header_cpp
+2: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan
+2: Test timeout computed to be: 1500
+ 2/15 Test  #2: s1_header_cpp_compile .............   Passed    0.83 sec
+test 3
+      Start  3: s1_core_discovery
+
+3: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_component_tests "discovery"
+3: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+3: Test timeout computed to be: 10
+ 3/15 Test  #3: s1_core_discovery .................   Passed    0.44 sec
+test 4
+      Start  4: s1_core_sample
+
+4: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_component_tests "sample"
+4: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+4: Test timeout computed to be: 10
+ 4/15 Test  #4: s1_core_sample ....................   Passed    0.05 sec
+test 5
+      Start  5: s1_core_lifecycle
+
+5: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_component_tests "lifecycle"
+5: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+5: Test timeout computed to be: 10
+ 5/15 Test  #5: s1_core_lifecycle .................   Passed    0.05 sec
+test 6
+      Start  6: s1_sim_clock_provider
+
+6: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_component_tests "sim_clock"
+6: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+6: Test timeout computed to be: 10
+ 6/15 Test  #6: s1_sim_clock_provider .............   Passed    0.05 sec
+test 7
+      Start  7: s1_sim_event_order
+
+7: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_component_tests "sim_order"
+7: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+7: Test timeout computed to be: 10
+ 7/15 Test  #7: s1_sim_event_order ................   Passed    0.05 sec
+test 8
+      Start  8: s1_core_no_heap
+
+8: Test command: /private/tmp/uim-bootstrap-check-20261128/lib/python3.9/site-packages/cmake/data/bin/cmake "-DNM=/usr/bin/nm" "-DCORE=/tmp/uim-s1-cli-20261130-r1/asan/libuim_s1_core.a" "-P" "/private/tmp/uim-s1-cli-impl/experiments/mvp-s1/tests/no_heap.cmake"
+8: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+8: Test timeout computed to be: 10
+8: -- Core strict dependency audit: 
+8: core.c.o:
+8: ___asan_init
+8: ___asan_memcpy
+8: ___asan_memset
+8: ___asan_option_detect_stack_use_after_return
+8: ___asan_report_load4
+8: ___asan_report_load8
+8: ___asan_report_store4
+8: ___asan_report_store8
+8: ___asan_set_shadow_f5
+8: ___asan_shadow_memory_dynamic_address
+8: ___asan_stack_malloc_1
+8: ___asan_stack_malloc_3
+8: ___asan_version_mismatch_check_apple_clang_2100
+8: ___stack_chk_fail
+8: ___stack_chk_guard
+8: 
+ 8/15 Test  #8: s1_core_no_heap ...................   Passed    0.02 sec
+test 9
+      Start  9: s1_core_boundary_outputs
+
+9: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_boundary_tests "errors"
+9: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+9: Test timeout computed to be: 10
+ 9/15 Test  #9: s1_core_boundary_outputs ..........   Passed    0.46 sec
+test 10
+      Start 10: s1_sim_runtime_core_integration
+
+10: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_boundary_tests "integrated"
+10: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+10: Test timeout computed to be: 10
+10/15 Test #10: s1_sim_runtime_core_integration ...   Passed    0.06 sec
+test 11
+      Start 11: s1_sim_boundary_inputs
+
+11: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_boundary_tests "sim"
+11: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+11: Test timeout computed to be: 10
+11/15 Test #11: s1_sim_boundary_inputs ............   Passed    0.06 sec
+test 12
+      Start 12: s1_cli_golden
+
+12: Test command: /opt/homebrew/Frameworks/Python.framework/Versions/3.11/bin/python3.11 "/private/tmp/uim-s1-cli-impl/experiments/mvp-s1/tests/cli/check_cli.py" "/tmp/uim-s1-cli-20261130-r1/asan/uim-s1-cli" "golden"
+12: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+12: Test timeout computed to be: 120
+12/15 Test #12: s1_cli_golden .....................   Passed    0.66 sec
+test 13
+      Start 13: s1_cli_invalid
+
+13: Test command: /opt/homebrew/Frameworks/Python.framework/Versions/3.11/bin/python3.11 "/private/tmp/uim-s1-cli-impl/experiments/mvp-s1/tests/cli/check_cli.py" "/tmp/uim-s1-cli-20261130-r1/asan/uim-s1-cli" "invalid"
+13: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+13: Test timeout computed to be: 120
+13: invalid cases: 69
+13/15 Test #13: s1_cli_invalid ....................   Passed    4.25 sec
+test 14
+      Start 14: s1_cli_edges
+
+14: Test command: /opt/homebrew/Frameworks/Python.framework/Versions/3.11/bin/python3.11 "/private/tmp/uim-s1-cli-impl/experiments/mvp-s1/tests/cli/check_cli.py" "/tmp/uim-s1-cli-20261130-r1/asan/uim-s1-cli" "edges"
+14: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+14: Test timeout computed to be: 120
+14/15 Test #14: s1_cli_edges ......................   Passed    0.31 sec
+test 15
+      Start 15: s1_cli_error
+
+15: Test command: /tmp/uim-s1-cli-20261130-r1/asan/tests/s1_cli_error_tests
+15: Working Directory: /tmp/uim-s1-cli-20261130-r1/asan/tests
+15: Test timeout computed to be: 10
+15/15 Test #15: s1_cli_error ......................   Passed    0.48 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =   8.40 sec

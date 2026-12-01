@@ -1,0 +1,1 @@
+{"scenario_version":1,"device_id":"1","capabilities":[{"capability_id":"11","type":1}],"temperature_points":[{"time_ns":"0","temperature_mdegc":25000},{"time_ns":"1000000000","temperature_mdegc":25100}],"samples_ns":["0","1000000000"]}

@@ -1,0 +1,137 @@
+[
+  {
+    "mode": "debug",
+    "phase": "configure",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s1",
+      "-B",
+      "/tmp/uim-s1-run-components-20261130/debug",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DS1_SANITIZER="
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "debug-configure-7b44b24.stdout",
+    "stderr": "debug-configure-7b44b24.stderr"
+  },
+  {
+    "mode": "debug",
+    "phase": "build",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-run-components-20261130/debug"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "debug-build-7b44b24.stdout",
+    "stderr": "debug-build-7b44b24.stderr"
+  },
+  {
+    "mode": "debug",
+    "phase": "ctest",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-run-components-20261130/debug",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "debug-ctest-7b44b24.stdout",
+    "stderr": "debug-ctest-7b44b24.stderr"
+  },
+  {
+    "mode": "asan",
+    "phase": "configure",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s1",
+      "-B",
+      "/tmp/uim-s1-run-components-20261130/asan",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DS1_SANITIZER=address"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "asan-configure-7b44b24.stdout",
+    "stderr": "asan-configure-7b44b24.stderr"
+  },
+  {
+    "mode": "asan",
+    "phase": "build",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-run-components-20261130/asan"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "asan-build-7b44b24.stdout",
+    "stderr": "asan-build-7b44b24.stderr"
+  },
+  {
+    "mode": "asan",
+    "phase": "ctest",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-run-components-20261130/asan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "asan-ctest-7b44b24.stdout",
+    "stderr": "asan-ctest-7b44b24.stderr"
+  },
+  {
+    "mode": "ubsan",
+    "phase": "configure",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s1",
+      "-B",
+      "/tmp/uim-s1-run-components-20261130/ubsan",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DS1_SANITIZER=undefined"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "ubsan-configure-7b44b24.stdout",
+    "stderr": "ubsan-configure-7b44b24.stderr"
+  },
+  {
+    "mode": "ubsan",
+    "phase": "build",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-run-components-20261130/ubsan"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "ubsan-build-7b44b24.stdout",
+    "stderr": "ubsan-build-7b44b24.stderr"
+  },
+  {
+    "mode": "ubsan",
+    "phase": "ctest",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-run-components-20261130/ubsan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0,
+    "implementation_commit": "7b44b24792d755e838dd2e6ce07bde19fec4f697",
+    "stdout": "ubsan-ctest-7b44b24.stdout",
+    "stderr": "ubsan-ctest-7b44b24.stderr"
+  }
+]

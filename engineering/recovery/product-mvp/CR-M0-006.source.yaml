@@ -1,0 +1,274 @@
+id: CR-M0-006
+state: APPROVAL_REQUIRED
+proposal_status: PROPOSED
+base_commit: f5e7d7fdf21ef112600a6d639c2be4dd21684733
+title: CR-M0-004/005补充：A工程开工、B直接批次契约、C完整阶段门禁分层
+source_document: engineering/reports/M0_AUDIT_REPORT.md
+source_revision: f5e7d7fdf21ef112600a6d639c2be4dd21684733
+source_clause:
+- M0-A01
+- M0-A02
+- M0-A03
+- M0-A04
+- M0-A05
+- M0-A06
+- M0-A07
+- M0-A08
+- M0-A09
+- M0-A10
+old_text: 准确原规则见source_rules；现行strict与required/release清单不变。原CR-M0-001～005仍未批准，本提案只补具体分层及限定执行授权申请，不能替代其技术批准。
+source_rules:
+- path: AGENTS.md
+  line: 3
+  sha256: 014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9
+  current_text: 先读 engineering/project.yaml、baseline.lock.yaml、source_manifest.yaml、framework.lock.yaml、policies、任务及关联规范。原文缺失或契约未冻结时不得正式开发受影响领域。M0
+    只允许归档、核对、工具验证和明确标记的候选契约实验。
+- path: AGENTS.md
+  line: 4
+  sha256: 014c9d7653a9841d43583aab85206f91678d82d7d75e5c8087695265d2bd74b9
+  current_text: '- MUST：正式任务由 MAEF 调度；每次执行验证 revision、lease、fencing token、独立 Worktree 和允许路径。禁止直接改 main、其他工作区或状态数据库。'
+- path: engineering/policies/development.yaml
+  line: 3
+  sha256: fb5e55eb24645a3941a7ede1c8dedad4f84b04ed11ca06417332cc8670ac2d5f
+  current_text: '- valid_lease'
+- path: engineering/policies/quality_gates.yaml
+  line: 8
+  sha256: 10b24d4a5038175878a774d3d31f07f59942554b4047651a52768141f1c46237
+  current_text: 'release:'
+- path: engineering/remediation/gate_policy.yaml
+  line: 2
+  sha256: d332817b8f317a764aeeb51deae419c8c627e1cc92a70774d916837a840bdc2a
+  current_text: 'required_gates:'
+- path: tools/bootstrap/validate.py
+  line: 32
+  sha256: db81f1bbfad36d32af02a9374649d053346dad6788eac8c0a83d53e7c9c2b98f
+  current_text: '    if args.strict: return 2  # strict remains blocked until M0 implements full acceptance policy'
+- path: engineering/change_requests/CR-M0-004.yaml
+  line: 11
+  sha256: a7430d7140cb6b80e7d9fe3facc70c33c9fe35a88ad83009800edfb040bb7227
+  current_text: 'proposed_text: 新增离线候选门禁验证器，不改当前strict、CI或正式Schema。静态任务/执行尝试/工程状态/租约/验收分开；仅核对强制证据，不领取任务、不签发租约、不输出ACCEPTED。正式接入MAEF需评审批准。'
+- path: engineering/change_requests/CR-M0-005.yaml
+  line: 7
+  sha256: 25870eaab7f76f8e1d0a65deb1fae0da9f677e31251e42f8269dbf9e691a8cf0
+  current_text: 'proposed_text: 已定位本地maef-core 0.2.5；先核对可信release provenance，再审批engine/framework锁定。使用薄导出/适配保持UIM任务ID追踪，不重建状态数据库。正式任务须独立签名需求、基线、任务定义及验收；不接受开发夹具framework-build.json作为可信版本。'
+proposed_text: 以下拟替换条款只有经明确授权的具体批次方可生效；本CR文件存在、候选检查通过或本轮工具收敛均不产生批准。A/B通过仅允许该授权批次开工，C保持原完整验收要求。未获批准继续执行现行规则。
+replacement_clauses:
+- id: L-A
+  applies_to: 未来单独指定的M0工程或局部产品批次，不向所有M1任务授权
+  replace_scope: 仅对批准记录明确列出的批次，在AGENTS首段全量原文/冻结前置与development.must.valid_lease及正式调度条款之间建立限定例外；不直接编辑这些文件。
+  text: 开工前必须绑定批准记录、准确输入SHA、任务ID、依赖、逐文件允许路径、独立worktree及构建目录、测试入口、证据格式、独立Reviewer和交接恢复。若正式MAEF执行链未验收，只能在维护者明确批准的原生Codex单批例外内执行，不伪造revision/lease/fencing；其余正式任务仍要求现行MAEF调度。工程工具验证与文档核对在现有manual_m0_only权限内开展，不授予产品实现权。
+- id: L-B
+  applies_to: 该批准批次直接依赖的需求、接口和验收依据
+  replace_scope: 只把该批次产品开工的全局冻结前置收敛为精确依赖闭包；不改变source_manifest完整性、公共基线或其他领域状态。
+  text: 每个直接依赖必须有明确版本、原文或另获批准重建来源、内容摘要、适用边界、批准来源和可执行验收。批次依赖闭包由产品评审确认，不能由实现者删除依赖。未知/冲突/未批准的直接依赖阻断；无关领域维持原阻塞。S1局部uint64身份与同步回调不得冒充公共128位身份、异步生命周期或冻结ABI。
+- id: L-C
+  applies_to: M0/M1及后续阶段/发布的正式验收
+  replace_scope: 不替换或删除任何required/release门禁；仅澄清其与A/B关系。
+  text: 完整阶段验收继续要求有效批准基线、完整产品交付、真实独立证据及原门禁G0～G11；局部A/B通过、READY_FOR_INDEPENDENT_REVIEW、原生会话完成或组件CTest通过均不等M0/M1通过或ACCEPTED。现行strict仍exit2，未来数据驱动验收引擎须按CR-M0-004另行实现、独评和批准后切换，不以本提案更改退出码。
+dependencies:
+- CR-M0-001负责时间边界与跨表示技术批准
+- CR-M0-002及PR6的18路径建议负责逐任务有效写范围，不能用engineering/**一揽子授权
+- CR-M0-003负责缺失原文重建/替代批准
+- CR-M0-004负责正式门禁/验收权威与状态边界
+- CR-M0-005负责真实MAEF版本及正式适配批准
+- 具体批次需求/契约及任务清单经独立产品评审
+approval_subject:
+  required_actor: UIM工程维护者用户；契约/架构变更同时完成规定专项评审
+  approval: null
+  record_must_bind:
+  - 本CR commit及SHA256
+  - 逐项L-A/L-B/L-C决定
+  - 批次任务ID及依赖闭包
+  - 准确契约/输入版本及摘要
+  - 逐文件写路径与外部构建目录
+  - 执行方式及例外原条款
+  - 授权生效/截止时间
+  - 撤销渠道及验收责任人
+  identity_notice: actor/reviewer/approved字符串只为元数据，不认证身份；现有有效授权来源才有权限。
+scope:
+  current_document_only:
+  - engineering/change_requests/CR-M0-006.yaml
+  future_allowed_paths: 必须逐任务引用CR-M0-002审核后的精确列表；此处无默认产品写集。S1旧批准不继承到CLI或新任务。
+  future_non_git_outputs: 批准时明确独立临时构建根，禁止未经批准复用他人worktree或数据库。
+  excluded:
+  - AGENTS.md
+  - .codex/config.toml
+  - engineering/tasks/**正式状态
+  - engineering/source_manifest.yaml
+  - engineering/baseline.lock.yaml
+  - engineering/framework.lock.yaml
+  - engineering/maef_adapter.yaml
+  - 公共ABI/Schema冻结
+  - 产品扩围
+  - 数据库迁移
+  - 发布/自动合并
+validity:
+  current: 未批准，不生效
+  proposed_duration: 仅批准后7个自然日或该批次独立PR交付孰先；批准人可缩短，不自动续期。批准时填写绝对起止时间。
+  previous_S1: APPROVAL_RECORD.json只授权S1-CT-01/CORE-02/SIM-03/TEST-05/COMP-REVIEW-06A，已有首批组件PR交付会提前终止；不借用其未来日期扩权。
+m0_mapping:
+- id: M0-A01
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A01
+  current: 完整规范缺失
+  layer: B/C
+  disposition: KEEP/ADJUST_PROPOSED
+  proposed_requirement: 直接依赖来源开工前；全量来源最终C，替代走CR003
+  closure: NOT_CLOSED
+- id: M0-A02
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A02
+  current: 任务定义不足
+  layer: A
+  disposition: KEEP
+  proposed_requirement: 准确输入输出/依赖/路径/测试开工前
+  closure: NOT_CLOSED
+- id: M0-A03
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A03
+  current: 产品验收不可执行
+  layer: B/C
+  disposition: KEEP
+  proposed_requirement: 本批可执行行为验收前置，完整产品验收最终C
+  closure: NOT_CLOSED
+- id: M0-A04
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A04
+  current: 时间Schema ABI溢出
+  layer: B
+  disposition: KEEP
+  proposed_requirement: 时间依赖批次先获CR001批准；公共Schema不静默改
+  closure: NOT_CLOSED
+- id: M0-A05
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A05
+  current: 跨表示语义缺口
+  layer: B/C
+  disposition: KEEP/DEFER_UNRELATED
+  proposed_requirement: 本批转换/生命周期先批准，无关领域继续阻塞
+  closure: NOT_CLOSED
+- id: M0-A06
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A06
+  current: 写范围不覆盖目标
+  layer: A
+  disposition: KEEP/ADJUST_PROPOSED
+  proposed_requirement: 18路径建议逐项批准后才可写
+  closure: NOT_CLOSED
+- id: M0-A07
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A07
+  current: MAEF兼容性不可核验
+  layer: A/C
+  disposition: KEEP
+  proposed_requirement: 本批固定工具链与模式前置，正式框架兼容最终C
+  closure: NOT_CLOSED
+- id: M0-A08
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A08
+  current: 门禁固定阻塞脚手架
+  layer: C
+  disposition: DECISION_REQUIRED
+  proposed_requirement: CR004另行批准实现，strict仍exit2
+  closure: NOT_CLOSED
+- id: M0-A09
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A09
+  current: 状态模型边界未冻结
+  layer: B/C
+  disposition: KEEP/DECISION_REQUIRED
+  proposed_requirement: 业务执行权与开发任务执行权不互认；Schema变更另批
+  closure: NOT_CLOSED
+- id: M0-A10
+  source: engineering/reports/M0_AUDIT_REPORT.md#M0-A10
+  current: 工具不等于执行兼容
+  layer: A/C
+  disposition: KEEP/DEFER_FORMAL_RUNTIME
+  proposed_requirement: 本批真实模式/恢复/独评；全调度链不得假称完成
+  closure: NOT_CLOSED
+gate_mapping:
+  required_gates: sources/baseline/contract_review按B直接依赖及C完整基线；task_definitions按A；executable_acceptance按A测试入口+B本批行为+C完整集成；maef/runner/framework_e2e按A真实模式或明确例外及C正式兼容；independent_review按A每批及C阶段；所有close_M0-A项仍保留，不能凭分层关闭。
+  release_gates:
+    G0:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G1:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G2:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G3:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G4:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G5:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G6:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G7:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G8:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G9:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G10:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+    G11:
+      layer: C
+      disposition: KEEP
+      condition: 沿用engineering/policies/quality_gates.yaml release.required及原阶段验收依据；本提案不定义替代阈值、不判PASS，未满足保持BLOCKED。
+impact:
+  requirements: []
+  contracts:
+  - 候选分层门禁规则，非产品契约
+  tasks:
+  - 原24项M0任务仅映射，状态不变
+  tests:
+  - tests/m0/test_remediation.py
+  - MAEF tests/test_candidate_evidence.py
+  - 未来CR-M0-004正式验收引擎测试（未实施）
+validation_plan:
+- id: LG-01
+  scenario: A完整、B直接依赖缺失/未批/冲突
+  expected: 该批次BLOCKED；无关领域不自动放行。
+- id: LG-02
+  scenario: A/B通过而C缺来源/产品测试/正式兼容
+  expected: 只允许有效授权批次；M0/M1仍BLOCKED，strict exit2。
+- id: LG-03
+  scenario: 旧SHA、篡改、重复记录、缺证据、畸形对象、逃逸/链接
+  expected: 完整性BLOCKED；不修改保护文件/任务状态。
+- id: LG-04
+  scenario: reviewer/actor/approved自述或实现者修改依赖闭包
+  expected: 不构成批准；依旧有效政策与批准记录阻断。
+- id: LG-05
+  scenario: 撤销/过期/范围扩大/执行未知或重启恢复
+  expected: 停止新写入，保存检查点；显式核对输入/授权/外部结果，不续租或自动重放。
+- id: LG-06
+  scenario: 正式切换门禁提案将来获批
+  expected: 旧失败原件保留；准确实现SHA独评、强制负向回归及阶段完整验收；不能只改strict固定返回值。
+evidence:
+- engineering/reports/convergence-001/
+- engineering/reports/m0-engineering-20261130/
+- engineering/reports/mvp-s1-start-20261130/component-review/ROOT_REVIEW.md
+risks:
+- 依赖闭包误删会造成未冻结领域泄漏；须独立评审确认并绑定版本。
+- 候选证据工具不认证身份/沙箱/正式验收；不能将模块导入成功当可信版本锁。
+- A/B与C混称会制造虚假阶段通过；结论须分别记录。
+stop_and_revoke:
+- 直接依赖缺失/篡改、越界路径、未解决阻断评审、批准撤销或过期、预算/执行方式需扩权时停止相关执行。
+- 保存worktree/Git状态、输入及命令证据、失败与恢复检查点；其他独立获授权工作可继续。
+- 撤销不删除历史证据、不把已发生外部效果当未执行；未知效果先协调查询。
+migration: 本轮仅提案，不改strict、策略、配置或AGENTS。若获批，先按精确批次记录授权；正式门禁实现另按CR-M0-004评审，不用本CR自动部署。
+rollback: 未生效可撤回本提案而保留Git历史。获批批次暂停/撤销后停止新执行；只回滚本批拥有且摘要匹配的工具变更，不覆盖项目外部修改，不回滚正式批准/验收记录或数据库。
+approval: null
