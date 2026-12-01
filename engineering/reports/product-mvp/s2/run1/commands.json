@@ -1,0 +1,34 @@
+[
+  {
+    "commit": "264a55a854e13be4ee9c8695afb453aa8e83b819",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s2",
+      "-B",
+      "/tmp/uim-product-s2-20261201/debug",
+      "-DS2_SANITIZER="
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "264a55a854e13be4ee9c8695afb453aa8e83b819",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-product-s2-20261201/debug"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "264a55a854e13be4ee9c8695afb453aa8e83b819",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-product-s2-20261201/debug",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 8
+  }
+]

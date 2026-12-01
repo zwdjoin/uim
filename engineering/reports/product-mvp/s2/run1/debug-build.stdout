@@ -1,0 +1,7 @@
+[ 20%] Built target s2_core
+[ 40%] Built target s2_runtime
+[ 60%] Built target s2_mesh
+[ 80%] Built target uim-s2-demo
+[ 90%] Building CXX object tests/CMakeFiles/s2_mesh_tests.dir/test_mesh.cpp.o
+[100%] Linking CXX executable s2_mesh_tests
+[100%] Built target s2_mesh_tests

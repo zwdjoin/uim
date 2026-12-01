@@ -1,0 +1,6 @@
+initial neighbors 0 0
+hello neighbors 2 1
+sample 1 2 25000
+sample 2 1 -5000
+link down delivery 0
+link restored delivery 1

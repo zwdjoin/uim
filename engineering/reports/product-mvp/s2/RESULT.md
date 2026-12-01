@@ -1,0 +1,1 @@
+S2局部实验通过：准确c4d0ce3ddfa4642a97d10fdd01baae34b1ccc7eb，run2 debug/ASan/UBSan构建、独立契约测试和Demo均exit0。Demo两个真实Core输出-5000与25000，邻居由实际hello接收建立。独立Reviewer/root/s1_final_review原断链发射问题已修复复审关闭；去重/序号负例补齐。run1失败保留，未降低断言。邻居容量4在两节点不可达是覆盖限制。S1源只读且未变；正式M0/M1仍阻塞。未推送/合main。
