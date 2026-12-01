@@ -1,0 +1,53 @@
+name: Formal product acceptance
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "*"
+jobs:
+  formal-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-bootstrap.txt
+      - run: python tools/bootstrap/validate.py
+      - run: python tools/bootstrap/check_vectors.py
+      - run: cmake --preset bootstrap
+      - run: cmake --build --preset bootstrap
+      - run: ctest --preset bootstrap
+      - run: cmake -S experiments/mvp-s2 -B "${{ runner.temp }}/uim-s2" -DCMAKE_BUILD_TYPE=Debug
+      - run: cmake --build "${{ runner.temp }}/uim-s2" --parallel 2
+      - run: ctest --test-dir "${{ runner.temp }}/uim-s2" --output-on-failure
+      - name: Check for S3 experiment
+        id: s3
+        run: |
+          if [ -f experiments/mvp-s3/CMakeLists.txt ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check for S4 experiment
+        id: s4
+        run: |
+          if [ -f experiments/mvp-s4/CMakeLists.txt ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.s3.outputs.available == 'true'
+        run: cmake -S experiments/mvp-s3 -B "${{ runner.temp }}/uim-s3" -DCMAKE_BUILD_TYPE=Debug
+      - if: steps.s3.outputs.available == 'true'
+        run: cmake --build "${{ runner.temp }}/uim-s3" --parallel 2
+      - if: steps.s3.outputs.available == 'true'
+        run: ctest --test-dir "${{ runner.temp }}/uim-s3" --output-on-failure
+      - if: steps.s4.outputs.available == 'true'
+        run: cmake -S experiments/mvp-s4 -B "${{ runner.temp }}/uim-s4" -DCMAKE_BUILD_TYPE=Debug
+      - if: steps.s4.outputs.available == 'true'
+        run: cmake --build "${{ runner.temp }}/uim-s4" --parallel 2
+      - if: steps.s4.outputs.available == 'true'
+        run: ctest --test-dir "${{ runner.temp }}/uim-s4" --output-on-failure
+      # This remains the strict formal gate; its failure is intentionally preserved.
+      - run: python tools/bootstrap/validate.py --strict
