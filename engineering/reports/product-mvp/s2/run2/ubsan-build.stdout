@@ -1,0 +1,15 @@
+[ 10%] Building C object CMakeFiles/s2_core.dir/private/tmp/uim-product-s2/experiments/mvp-s1/core/core.c.o
+[ 20%] Linking C static library libs2_core.a
+[ 20%] Built target s2_core
+[ 30%] Building CXX object CMakeFiles/s2_runtime.dir/private/tmp/uim-product-s2/experiments/mvp-s1/sim/runtime.cpp.o
+[ 40%] Linking CXX static library libs2_runtime.a
+[ 40%] Built target s2_runtime
+[ 50%] Building CXX object CMakeFiles/s2_mesh.dir/mesh.cpp.o
+[ 60%] Linking CXX static library libs2_mesh.a
+[ 60%] Built target s2_mesh
+[ 70%] Building CXX object CMakeFiles/uim-s2-demo.dir/demo.cpp.o
+[ 80%] Linking CXX executable uim-s2-demo
+[ 80%] Built target uim-s2-demo
+[ 90%] Building CXX object tests/CMakeFiles/s2_mesh_tests.dir/test_mesh.cpp.o
+[100%] Linking CXX executable s2_mesh_tests
+[100%] Built target s2_mesh_tests

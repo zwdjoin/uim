@@ -1,0 +1,26 @@
+UpdateCTestConfiguration  from :/tmp/uim-product-s2-20261201/debug/DartConfiguration.tcl
+Parse Config file:/tmp/uim-product-s2-20261201/debug/DartConfiguration.tcl
+Test project /tmp/uim-product-s2-20261201/debug
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: s2_mesh_contract
+
+1: Test command: /tmp/uim-product-s2-20261201/debug/tests/s2_mesh_tests "/private/tmp/uim-product-s2/experiments/mvp-s2/tests/expected.txt"
+1: Working Directory: /tmp/uim-product-s2-20261201/debug/tests
+1: Test timeout computed to be: 10
+1: S2 independent contract assertion
+1/1 Test #1: s2_mesh_contract .................***Failed    0.88 sec
+S2 independent contract assertion
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.88 sec
+
+The following tests FAILED:
+	  1 - s2_mesh_contract (Failed)
