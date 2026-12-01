@@ -1,9 +1,9 @@
 {
-  "S1": "LOCAL_EXPERIMENT_PASSED",
-  "S2": "LOCAL_EXPERIMENT_PASSED",
-  "S3": "LOCAL_EXPERIMENT_PASSED",
-  "S4": "PARTIAL_100_CORE_SAMPLING_VERIFIED; FULL_NETWORK_ENERGY_BLOCKED",
+  "S1": "MERGED_MAIN_PR9; CLI, capability discovery, and temperature sampling verified",
+  "S2": "MERGED_MAIN_PR10; two-core discovery and communication verified",
+  "S3": "TEN_CORE_MESH_VERIFIED; PR11 merged into feature/product-s2, not main",
+  "S4": "EXPERIMENTAL_100_CORE_MESH_NETWORK_VERIFIED; ENERGY_BUDGET_DEFERRED",
   "formal_M0_M1": "BLOCKED_UNCHANGED",
-  "maef": "fixed e08744d file collaboration only",
-  "next": "review partial S4 PR; full 100-node network and energy require a separately approved capacity/budget reuse path, no automatic scope expansion"
+  "maef": "UIM Skill snapshot matches MAEF main 3e404f7613907db9b980e35a84310825c25609f6; PR13 open",
+  "next": "Update the existing S4 experiment PR with the 100-core network result and submit the independent CI change; confirm required check settings before merge"
 }

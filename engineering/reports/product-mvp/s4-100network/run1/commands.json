@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-01",
+  "tested_commit": "d6a8108e905d39fcded8f123a05f018c16fed3e2",
+  "platform": "Linux x86_64",
+  "compiler": "GCC 14.2.0",
+  "cmake": "4.5.1",
+  "asan_leak_detection": "default enabled",
+  "configurations": [
+    {
+      "name": "s2-debug",
+      "source": "experiments/mvp-s2",
+      "configure": "cmake -S experiments/mvp-s2 -B BUILD -DCMAKE_BUILD_TYPE=Debug",
+      "build": "cmake --build BUILD -j2",
+      "test": "ctest --test-dir BUILD --output-on-failure",
+      "result": "1/1 passed",
+      "output": "s2-debug.log"
+    },
+    {
+      "name": "s2-asan",
+      "source": "experiments/mvp-s2",
+      "configure": "cmake -S experiments/mvp-s2 -B BUILD -DCMAKE_BUILD_TYPE=Debug -DS2_SANITIZER=address",
+      "build": "cmake --build BUILD -j2",
+      "test": "ctest --test-dir BUILD --output-on-failure",
+      "result": "1/1 passed",
+      "output": "s2-asan.log"
+    },
+    {
+      "name": "s2-ubsan",
+      "source": "experiments/mvp-s2",
+      "configure": "cmake -S experiments/mvp-s2 -B BUILD -DCMAKE_BUILD_TYPE=Debug -DS2_SANITIZER=undefined",
+      "build": "cmake --build BUILD -j2",
+      "test": "ctest --test-dir BUILD --output-on-failure",
+      "result": "1/1 passed",
+      "output": "s2-ubsan.log"
+    },
+    {
+      "name": "s3-debug-asan-ubsan",
+      "source": "experiments/mvp-s3",
+      "configure": "cmake -S experiments/mvp-s3 -B BUILD -DCMAKE_BUILD_TYPE=Debug [-DS3_SANITIZER=address|undefined]",
+      "build": "cmake --build BUILD -j2",
+      "test": "ctest --test-dir BUILD --output-on-failure",
+      "result": "2/2 passed in each configuration",
+      "outputs": ["s3-debug.log", "s3-asan.log", "s3-ubsan.log"]
+    },
+    {
+      "name": "s4-debug-asan-ubsan",
+      "source": "experiments/mvp-s4",
+      "configure": "cmake -S experiments/mvp-s4 -B BUILD -DCMAKE_BUILD_TYPE=Debug [-DS4_SANITIZER=address|undefined]",
+      "build": "cmake --build BUILD -j2",
+      "test": "ctest --test-dir BUILD --output-on-failure",
+      "result": "2/2 passed in each configuration",
+      "outputs": ["s4-debug.log", "s4-asan.log", "s4-ubsan.log"],
+      "demo_output": "100-node-demo.txt"
+    }
+  ]
+}

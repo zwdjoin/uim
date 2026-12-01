@@ -1,0 +1,17 @@
+-- Configuring done (0.1s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/uim-s4-100-asan
+[ 18%] Built target s4_core
+[ 36%] Built target s4_runtime
+[ 63%] Built target s4_engine
+[ 81%] Built target uim-s4-partial-demo
+[100%] Built target s4_partial_tests
+Test project /tmp/uim-s4-100-asan
+    Start 1: s4_partial_contract
+1/2 Test #1: s4_partial_contract ..............   Passed    1.88 sec
+    Start 2: s4_partial_demo_contract
+2/2 Test #2: s4_partial_demo_contract .........   Passed    0.54 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   2.43 sec
