@@ -24,5 +24,5 @@ int main(int argc,char**argv){try{
  check(m.add_node(11,{{0,0}})==Status::CAPACITY);check(m.run_until(119)==Status::INVALID);check(m.send_sample(1,10,0,120)==Status::INVALID);check(m.hello(1,std::numeric_limits<std::uint64_t>::max())==Status::OVERFLOW_ERROR);
  {Mesh edge;nodes(edge,2);check(edge.test_set_sequence(1,std::numeric_limits<std::uint64_t>::max())==Status::OK);check(edge.send_sample(1,2,1,0)==Status::OVERFLOW_ERROR);check(edge.stats().tx==0);}
  {Mesh queue;nodes(queue,2);for(unsigned i=0;i<65536;++i)check(queue.hello(1,0)==Status::OK);check(queue.hello(1,0)==Status::CAPACITY);check(queue.stats().tx==0);}
- std::ifstream f(argv[1]);std::string expected((std::istreambuf_iterator<char>(f)),{});check(actual.str()==expected);std::cout<<actual.str();return 0;
+ std::ifstream f(argv[1]);std::string expected((std::istreambuf_iterator<char>(f)),{});expected=expected.substr(0,expected.find("---DEMO---\n"));check(actual.str()==expected);std::cout<<actual.str();return 0;
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

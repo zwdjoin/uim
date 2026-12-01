@@ -6,3 +6,8 @@ offline 5 destination deliveries 0
 restored 5 new message deliveries 1
 cycle destination deliveries 1
 isolated node local behavior unchanged
+---DEMO---
+neighbors=chain
+delivered=1
+offline_delivered=1
+recovered_delivered=2
