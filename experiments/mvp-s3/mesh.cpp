@@ -10,14 +10,14 @@ struct Mesh::Impl {
  static constexpr std::size_t max_configured_nodes=100;
  static constexpr std::size_t max_configured_neighbors=99;
  Config config;
- struct Node {uim_s1::Runtime runtime;uim_energy::Ledger energy;void* storage=nullptr;uim_s1_device_t* core=nullptr;std::uint64_t next=1;bool online=true;std::map<std::uint64_t,std::uint64_t> neighbors;std::set<std::pair<std::uint64_t,std::uint64_t>> seen;std::vector<Delivery> inbox;
+ struct Node {uim_s1::Runtime runtime;uim_energy::Ledger energy;void* storage=nullptr;uim_s1_device_t* core=nullptr;std::uint64_t next=1;bool online=true,sleeping=false;std::map<std::uint64_t,std::uint64_t> neighbors;std::set<std::pair<std::uint64_t,std::uint64_t>> seen;std::vector<Delivery> inbox;
  Node(std::uint64_t id,std::vector<uim_s1::Point> pts,uim_energy::Config energy_config):runtime(std::move(pts)),energy(energy_config){auto a=std::max(uim_s1_storage_alignment(),sizeof(void*));if(posix_memalign(&storage,a,uim_s1_storage_size()))throw std::bad_alloc();auto h=runtime.hal();auto pr=runtime.provider();if(uim_s1_init(storage,uim_s1_storage_size(),id,&h,&pr,&core)||uim_s1_discover(core)){if(core)uim_s1_deinit(core);std::free(storage);throw std::runtime_error("core initialization");}}
  ~Node(){uim_s1_deinit(core);std::free(storage);}};
- struct Event {std::uint64_t time,order,source,destination;int kind;bool up;Delivery data{};std::uint32_t hops=0;bool hello=false;};
+ struct Event {std::uint64_t time,order,source,destination;int kind;bool up;Delivery data{};std::uint32_t hops=0;bool hello=false,sleep_state=false;};
  std::map<std::uint64_t,std::unique_ptr<Node>> nodes;std::vector<Event> events;std::uint64_t time=0,order=0;std::set<std::pair<std::uint64_t,std::uint64_t>> links;Stats totals;Event last{};bool has_last=false;
  explicit Impl(Config value):config(value){if(!config.max_nodes||config.max_nodes>max_configured_nodes||config.max_neighbors>max_configured_neighbors)throw std::invalid_argument("mesh capacity configuration");}
  static bool can_add(std::uint64_t value,std::uint64_t amount=1){return value<=UINT64_MAX-amount;}
- bool advance_energy(std::uint64_t at){for(auto& n:nodes)if(!n.second->energy.advance_to(at))return false;return true;}
+ bool advance_energy(std::uint64_t at){for(auto& n:nodes)if(!n.second->energy.advance_to(at,n.second->sleeping))return false;return true;}
  Status enqueue(Event e){if(e.time<time)return Status::INVALID;if(events.size()>=65536)return Status::CAPACITY;if(order==UINT64_MAX)return Status::OVERFLOW_ERROR;e.order=order++;events.push_back(e);return Status::OK;}
  void expire(){for(auto& n:nodes)for(auto it=n.second->neighbors.begin();it!=n.second->neighbors.end();)if(time>=it->second)it=n.second->neighbors.erase(it);else ++it;}
 };
@@ -26,15 +26,17 @@ Status Mesh::add_node(std::uint64_t id,std::vector<uim_s1::Point> pts){return ad
 Status Mesh::add_node(std::uint64_t id,std::vector<uim_s1::Point> pts,uim_energy::Config energy){if(!id||p->nodes.count(id)||pts.empty()||pts.size()>1024||pts[0].time_ns!=0)return Status::INVALID;for(std::size_t i=1;i<pts.size();++i)if(pts[i].time_ns<=pts[i-1].time_ns)return Status::INVALID;if(p->nodes.size()>=p->config.max_nodes)return Status::CAPACITY;std::uint64_t initial=energy.initial_uj;for(const auto& node:p->nodes){if(initial>UINT64_MAX-node.second->energy.snapshot().initial_uj)return Status::CAPACITY;initial+=node.second->energy.snapshot().initial_uj;}try{p->nodes.emplace(id,std::make_unique<Impl::Node>(id,std::move(pts),energy));}catch(const std::invalid_argument&){return Status::INVALID;}return Status::OK;}
 Status Mesh::set_link(std::uint64_t a,std::uint64_t b,bool up,std::uint64_t at){if(a==b||!p->nodes.count(a)||!p->nodes.count(b))return Status::INVALID;return p->enqueue({at,0,a,b,0,up,{}});}
 Status Mesh::set_online(std::uint64_t id,bool online,std::uint64_t at){if(!p->nodes.count(id))return Status::INVALID;return p->enqueue({at,0,id,0,0,online,{}});}
+Status Mesh::set_sleeping(std::uint64_t id,bool sleeping,std::uint64_t at){if(!p->nodes.count(id)||at<p->time)return Status::INVALID;Impl::Event e{at,0,id,0,0,sleeping,{}};e.sleep_state=true;return p->enqueue(e);}
 Status Mesh::hello(std::uint64_t src,std::uint64_t at){if(!p->nodes.count(src)||at<p->time)return Status::INVALID;if(at>UINT64_MAX-101||p->nodes.at(src)->next==UINT64_MAX)return Status::OVERFLOW_ERROR;Impl::Event e{at,0,src,0,1,false,{}};e.hello=true;return p->enqueue(e);}
 Status Mesh::send_sample(std::uint64_t src,std::uint64_t dst,std::uint32_t hops,std::uint64_t at){if(!p->nodes.count(src)||!p->nodes.count(dst)||src==dst||at<p->time||!hops)return Status::INVALID;if(at==UINT64_MAX||p->nodes.at(src)->next==UINT64_MAX)return Status::OVERFLOW_ERROR;Impl::Event e{at,0,src,dst,1,false,{}};e.hops=hops;return p->enqueue(e);}
 Status Mesh::run_until(std::uint64_t end){if(end<p->time)return Status::INVALID;
  while(!p->events.empty()){
  auto it=std::min_element(p->events.begin(),p->events.end(),[](const auto&a,const auto&b){return std::tie(a.time,a.kind,a.source,a.order)<std::tie(b.time,b.kind,b.source,b.order);});if(it->time>end)break;auto e=*it;
  p->events.erase(it);if(!p->advance_energy(e.time))return Status::OVERFLOW_ERROR;p->time=e.time;p->expire();
- if(e.kind==0){if(!e.destination){auto& n=*p->nodes.at(e.source);n.online=e.up;if(!e.up)n.neighbors.clear();}else {auto pair=std::minmax(e.source,e.destination);if(e.up)p->links.insert(pair);else p->links.erase(pair);}continue;}
+ if(e.kind==0){if(e.sleep_state){p->nodes.at(e.source)->sleeping=e.up;}else if(!e.destination){auto& n=*p->nodes.at(e.source);n.online=e.up;if(!e.up)n.neighbors.clear();}else {auto pair=std::minmax(e.source,e.destination);if(e.up)p->links.insert(pair);else p->links.erase(pair);}continue;}
  auto& node=*p->nodes.at(e.kind==3?e.destination:e.source);
  if(!node.online){if(!Impl::can_add(p->totals.drop_offline))return Status::OVERFLOW_ERROR;++p->totals.drop_offline;continue;}
+ if(node.sleeping){if(!Impl::can_add(p->totals.drop_sleep))return Status::OVERFLOW_ERROR;++p->totals.drop_sleep;continue;}
  auto deny_energy=[&](){if(!Impl::can_add(p->totals.drop_energy))return false;++p->totals.drop_energy;return true;};
  if(e.kind==1||e.kind==2){
  if(e.time==UINT64_MAX)return Status::OVERFLOW_ERROR;

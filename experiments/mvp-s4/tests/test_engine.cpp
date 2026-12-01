@@ -16,6 +16,7 @@ int main() {
         !a.network_stats.forwarded || !a.network_stats.drop_link ||
         !a.network_stats.drop_offline || a.network_stats.drop_ttl ||
         a.network_stats.drop_energy ||
+        a.network_stats.drop_sleep ||
         a.network_energy.initial_uj != 100000000 ||
         a.network_energy.remaining_uj != 99909925 ||
         a.network_energy.tx_uj != a.network_stats.tx * 100 ||
