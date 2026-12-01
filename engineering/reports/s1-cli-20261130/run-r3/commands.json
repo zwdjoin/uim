@@ -1,0 +1,62 @@
+[
+  {
+    "commit": "4081a406a6d8c3dadb9ca0de431333119b63a582",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-cli-20261201-r2/debug"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "4081a406a6d8c3dadb9ca0de431333119b63a582",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-cli-20261201-r2/debug",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "4081a406a6d8c3dadb9ca0de431333119b63a582",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-cli-20261201-r2/asan"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "4081a406a6d8c3dadb9ca0de431333119b63a582",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-cli-20261201-r2/asan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "4081a406a6d8c3dadb9ca0de431333119b63a582",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-s1-cli-20261201-r2/ubsan"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "4081a406a6d8c3dadb9ca0de431333119b63a582",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-s1-cli-20261201-r2/ubsan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  }
+]
