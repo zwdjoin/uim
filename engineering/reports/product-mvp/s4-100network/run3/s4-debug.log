@@ -1,0 +1,13 @@
+Test project /tmp/uim-sleep-wake-s4-debug
+    Start 1: s4_partial_contract
+1/4 Test #1: s4_partial_contract ..............   Passed    0.16 sec
+    Start 2: s4_energy_accounting
+2/4 Test #2: s4_energy_accounting .............   Passed    0.00 sec
+    Start 3: s4_device_sleep_wake
+3/4 Test #3: s4_device_sleep_wake .............   Passed    0.00 sec
+    Start 4: s4_partial_demo_contract
+4/4 Test #4: s4_partial_demo_contract .........   Passed    0.08 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.25 sec
