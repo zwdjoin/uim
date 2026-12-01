@@ -1,0 +1,28 @@
+UpdateCTestConfiguration  from :/tmp/uim-product-s3-20261201/asan/DartConfiguration.tcl
+Parse Config file:/tmp/uim-product-s3-20261201/asan/DartConfiguration.tcl
+Test project /tmp/uim-product-s3-20261201/asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: s3_mesh_contract
+
+1: Test command: /tmp/uim-product-s3-20261201/asan/tests/s3_mesh_tests "/private/tmp/uim-product-s3/experiments/mvp-s3/tests/expected.txt"
+1: Working Directory: /tmp/uim-product-s3-20261201/asan/tests
+1: Test timeout computed to be: 10
+1: core instances 10
+1: chain local neighbors verified
+1: hop 9 destination deliveries 1
+1: hop 8 destination deliveries 0
+1: offline 5 destination deliveries 0
+1: restored 5 new message deliveries 1
+1: cycle destination deliveries 1
+1: isolated node local behavior unchanged
+1/1 Test #1: s3_mesh_contract .................   Passed    0.62 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.62 sec

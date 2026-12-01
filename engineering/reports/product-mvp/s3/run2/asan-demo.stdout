@@ -1,0 +1,4 @@
+neighbors=chain
+delivered=1
+offline_delivered=1
+recovered_delivered=2

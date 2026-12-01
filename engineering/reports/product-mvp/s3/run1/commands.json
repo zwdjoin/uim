@@ -1,0 +1,119 @@
+[
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s3",
+      "-B",
+      "/tmp/uim-product-s3-20261201/debug",
+      "-DS3_SANITIZER="
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-product-s3-20261201/debug"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-product-s3-20261201/debug",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/tmp/uim-product-s3-20261201/debug/uim-s3-demo"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s3",
+      "-B",
+      "/tmp/uim-product-s3-20261201/asan",
+      "-DS3_SANITIZER=address"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-product-s3-20261201/asan"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-product-s3-20261201/asan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/tmp/uim-product-s3-20261201/asan/uim-s3-demo"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "-S",
+      "experiments/mvp-s3",
+      "-B",
+      "/tmp/uim-product-s3-20261201/ubsan",
+      "-DS3_SANITIZER=undefined"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/cmake",
+      "--build",
+      "/tmp/uim-product-s3-20261201/ubsan"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/private/tmp/uim-bootstrap-check-20261128/bin/ctest",
+      "--test-dir",
+      "/tmp/uim-product-s3-20261201/ubsan",
+      "--output-on-failure",
+      "-V"
+    ],
+    "exit_code": 0
+  },
+  {
+    "commit": "2ada5c05faaf8852b558c8bcdf3864b70c803b69",
+    "command": [
+      "/tmp/uim-product-s3-20261201/ubsan/uim-s3-demo"
+    ],
+    "exit_code": 0
+  }
+]

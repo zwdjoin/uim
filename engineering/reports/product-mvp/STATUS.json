@@ -1,0 +1,9 @@
+{
+  "S1": "LOCAL_EXPERIMENT_PASSED",
+  "S2": "LOCAL_EXPERIMENT_PASSED",
+  "S3": "LOCAL_EXPERIMENT_PASSED",
+  "S4": "NOT_IMPLEMENTED_BOUNDARY_BLOCKED_ENERGY_DEFERRED_BY_USER",
+  "formal_M0_M1": "BLOCKED_UNCHANGED",
+  "maef": "fixed e08744d file collaboration only",
+  "next": "resolve S4 permitted capacity/budget reuse boundary; no automatic scope expansion"
+}
