@@ -15,7 +15,7 @@
 
 验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；S3 Debug/ASan/UBSan 各 2/2；S4 能耗 Debug/ASan/UBSan 各 3/3。测试均为本机 Linux/GCC/CMake 运行。详细结果及后续检查点在 `engineering/reports/product-mvp/s4-100network/RESULT.md` 和 `engineering/recovery/product-mvp/RESUME.md`。
 
-本分支尚未提交、推送或创建 PR。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。下一步复核最终差异和验证记录，完成独立评审后提交并推送现有功能分支；CI 若补入 S1 CLI 日常覆盖，应另行独立交付。没有用户需要决定的事项。
+本分支已提交为 `e2e8a0d`，尚未推送或创建 PR。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；下一步推送此功能分支并提交审核。S1 CLI 日常 CI 覆盖已在独立分支完成评审，尚未推送；不与能耗产品代码混合。没有用户需要决定的事项。
 
 ---
 

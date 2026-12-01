@@ -8,6 +8,7 @@
   "latest_main": "7e121940ea6638999e59b11eb6285adf1f6e71f9; PR15 integrated S3/S4 network experiments",
   "active_worktree": "/workspace/uim-energy-experiment",
   "active_branch": "feature/s4-energy-experiment",
-  "energy_experiment": "100-node per-device and aggregate deterministic accounting implemented locally; S4 Debug/ASan/UBSan each 3/3; no push or PR yet",
-  "next": "Independent final diff review, preserve run2 evidence, then deliver the energy experiment as a PR; keep formal M0/M1 acceptance blocked"
+  "energy_experiment": "100-node per-device and aggregate deterministic accounting committed locally as e2e8a0d; S4 Debug/ASan/UBSan each 3/3; not pushed",
+  "s1_cli_daily_ci": "Separate branch ci/s1-cli-daily-checks; workflow YAML validated, S1 CLI Debug 15/15, independent review passed; not pushed",
+  "next": "Push and open separate review PRs for the energy experiment and S1 daily CI coverage; keep formal M0/M1 acceptance blocked"
 }

@@ -2,6 +2,7 @@
   "date": "2026-12-01",
   "source_branch": "feature/s4-energy-experiment",
   "base_commit": "7e121940ea6638999e59b11eb6285adf1f6e71f9",
+  "tested_commit": "e2e8a0d0d05995ffa446c59b03d3dfd5401d8064",
   "toolchain": {
     "cmake": "/tmp/uim-cmake/cmake/data/bin/cmake",
     "ctest": "/tmp/uim-cmake/cmake/data/bin/ctest",

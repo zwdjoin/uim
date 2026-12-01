@@ -2,6 +2,7 @@
   "status": "PASS",
   "date": "2026-12-01",
   "base_commit": "7e121940ea6638999e59b11eb6285adf1f6e71f9",
+  "tested_commit": "e2e8a0d0d05995ffa446c59b03d3dfd5401d8064",
   "branch": "feature/s4-energy-experiment",
   "host": "Linux x86_64",
   "compiler": "GCC 14.2.0",
