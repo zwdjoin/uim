@@ -30,5 +30,17 @@ int main(int argc,char**argv){try{
  check(m.core_handle(1)!=nullptr);check(m.deliveries(2).size()==2);
  {Mesh full;setup(full);for(unsigned i=0;i<4096;++i)check(full.hello(1,0)==Status::OK);check(full.hello(1,0)==Status::CAPACITY);}
  {Mesh edge;setup(edge);check(edge.hello(1,std::numeric_limits<std::uint64_t>::max())==Status::OVERFLOW_ERROR);}
+ {Mesh dedup;setup(dedup);check(dedup.set_link(true,0)==Status::OK);
+  check(dedup.send_sample(1,2,0)==Status::OK);check(dedup.run_until(1)==Status::OK);
+  check(dedup.test_replay_last(2)==Status::OK);check(dedup.run_until(2)==Status::OK);
+  check(dedup.deliveries(2).size()==1&&dedup.stats().duplicate==1);
+  for(unsigned i=1;i<1025;++i){check(dedup.send_sample(1,2,2*i+1)==Status::OK);check(dedup.run_until(2*i+2)==Status::OK);}
+  check(dedup.deliveries(2).size()==1024&&dedup.stats().drop_capacity==1);
+ }
+ {Mesh seq;setup(seq);check(seq.set_link(true,0)==Status::OK);
+  check(seq.test_set_sequence(1,std::numeric_limits<std::uint64_t>::max())==Status::OK);
+  check(seq.send_sample(1,2,0)==Status::OVERFLOW_ERROR);
+  check(seq.stats().tx==0&&seq.deliveries(2).empty());
+ }
  std::cout<<actual.str();return 0;
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}
