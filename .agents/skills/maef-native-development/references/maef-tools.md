@@ -11,6 +11,14 @@
 
 源码与精确版本以本次MAEF交付为准。Skill同目录sync.json绑定框架版本、维护文件与技能文件摘要，只证明同步快照，不认证身份或证明语义正确。CI发现漂移后应审查相关说明、测试和边界，再显式刷新记录；不得在CI中自动刷新来掩盖变化。
 
-本Skill随MAEF wheel交付到安装环境的share/maef/skills/maef-native-development；不会自动写全局Codex配置或覆盖已安装的用户Skill。若曾把Skill复制到其他位置，需要按新版本差异显式更新那份副本，不能把包内更新称为外部副本已加载。
+本Skill随MAEF wheel交付到安装环境的share/maef/skills/maef-native-development；不会自动写全局Codex配置或覆盖已安装的用户Skill。分别确认Skill文件已安装、宿主已发现、当前会话已加载；前一项不能证明后两项。不同Codex宿主和版本的发现方式可能不同，以目标环境实际支持的方式为准。若曾把Skill复制到其他位置，需要按新版本差异显式更新那份副本，不能把包内更新称为外部副本已加载。
+
+新项目和已有项目都可先用自然语言开始产品研发。Python CLI、项目初始化记录、集成提案及协作资料部署均按需使用，不是加载Skill或开始编码的前提。`simple`、`standard`、`strict`当前是`project init`保存的标签，不会切换CLI行为或质量门禁；实际约束以消费项目规则为准。
 
 - 原生进度关联：`maef progress init/record/check/recover`显式启用项目自有账本，保留变更/任务/测试/实现提交与修订检查点。check/recover只读，不启动SQLite、不执行测试命令或自动接管任务；它的描述性阶段不替代现有正式Task状态。
+
+已有project-sidecar引用正常变化时，使用`maef project reference-review --path ROOT --reference PATH --evidence REVIEW`只读复核计划；显式`--apply --plan-file PLAN`只更新已登记项目引用摘要，恢复使用`reference-review-recover`。首次部署无锁仍重新deploy plan，不伪造已部署。复核证据摘要不认证审批，未列变化或旧部署未完成先阻断；旧handover双写风险未关闭，独立试用可用单独规划的项目报告交接。不得编辑锁来消除漂移。
+
+候选证据完整性可复用maef.candidate_evidence.evaluate纯函数；项目提供门禁清单与当前commit。READY_FOR_INDEPENDENT_REVIEW不是批准/ACCEPTED。产品契约和业务执行权留项目；开发任务证据不授予设备业务租约。不要复制候选检查器或新建第二任务库；正式门禁变化先提案。详见CANDIDATE_EVIDENCE契约。
+
+候选证据检查设门禁/条目/文件预算，超限与根级链接必须BLOCKED；不能拆分或删减项目必需门禁绕预算。无状态重算不等恢复正式任务，approved/actor/reviewer均不认证身份。
