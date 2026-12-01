@@ -42,5 +42,22 @@ int main(int argc,char**argv){try{
   check(seq.send_sample(1,2,0)==Status::OVERFLOW_ERROR);
   check(seq.stats().tx==0&&seq.deliveries(2).empty());
  }
+ {Mesh down_tx;setup(down_tx);
+  check(down_tx.hello(1,0)==Status::OK);
+  check(down_tx.send_sample(1,2,0)==Status::OK);
+  check(down_tx.set_link(true,1)==Status::OK);
+  check(down_tx.run_until(1)==Status::OK);
+  check(down_tx.deliveries(2).empty());
+  check(down_tx.neighbors(1).empty()&&down_tx.neighbors(2).empty());
+ }
+ {Mesh down_rx;setup(down_rx);
+  check(down_rx.set_link(true,0)==Status::OK);
+  check(down_rx.hello(1,0)==Status::OK);
+  check(down_rx.send_sample(1,2,0)==Status::OK);
+  check(down_rx.set_link(false,1)==Status::OK);
+  check(down_rx.run_until(1)==Status::OK);
+  check(down_rx.deliveries(2).empty());
+  check(down_rx.neighbors(1).empty()&&down_rx.neighbors(2).empty());
+ }
  std::cout<<actual.str();return 0;
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}
