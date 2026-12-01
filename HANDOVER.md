@@ -5,7 +5,7 @@
 
 ### 当前 Git 与已交付功能
 
-当前本地工作树：`/workspace/uim-sleep-wake`；分支：`feature/s4-sleep-wake-experiment`，以 PR #16 head 为基线。main 基线为 PR #15 合入后的 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已在 GitHub 合并；S1、S2、S3 与 100 节点网络都已进入主线。PR #16 的 Linux product-batch 和 sanitizer 检查通过，macOS bootstrap 排队；PR #17 的 GitHub Actions 全部通过。休眠/唤醒待作为叠加 PR #18 单独提交。PR #1、#6 是较早的 M0 工程 PR，不包含当前产品实现。
+当前本地工作树：`/workspace/uim-sleep-wake`；分支：`feature/s4-sleep-wake-experiment`，以 PR #16 head 为基线。main 基线为 PR #15 合入后的 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已在 GitHub 合并；S1、S2、S3 与 100 节点网络都已进入主线。PR #16 的 Linux product-batch 和 sanitizer 检查通过，macOS bootstrap 排队；PR #17 的 GitHub Actions 全部通过。休眠/唤醒已推送为叠加 PR #18，CI 排队中，须待 PR #16 合并后才可并入 main。PR #1、#6 是较早的 M0 工程 PR，不包含当前产品实现。
 
 ### 本轮能耗实验
 
@@ -15,7 +15,7 @@
 
 验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；能耗 PR 的 S3 Debug/ASan/UBSan 各 2/2、S4 各 3/3；叠加休眠分支 S3 各 2/2、S4 各 4/4。双设备睡眠期间拒收两次，唤醒后重新发现邻居并收取消息，休眠记账 10 μJ。测试均为本机 Linux/GCC/CMake 运行；详情见 S4 结果报告的 run2/run3。
 
-本分支已提交并推送，PR #16 已创建；当前等待 GitHub Actions 检查。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；下一步查看 GitHub Actions 结果并跟进 PR 审核；PR #17 独立承载 S1 CLI 日常 CI 覆盖，没有与能耗产品代码混合。没有用户需要决定的事项。
+能耗分支 PR #16 与休眠/唤醒叠加 PR #18 均已推送；#16 等待 macOS 检查，#18 的 CI 正在排队。PR #17 的 GitHub Actions 全部通过。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗及后续休眠唤醒实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；不在 PR #16 先合入前合并 #18，也未擅自合入 main。当前没有需要用户决定的事项。
 
 ---
 

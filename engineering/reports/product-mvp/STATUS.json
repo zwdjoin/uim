@@ -9,7 +9,7 @@
   "active_worktree": "/workspace/uim-sleep-wake",
   "active_branch": "feature/s4-sleep-wake-experiment",
   "energy_experiment": "100-node deterministic per-device and aggregate accounting in PR #16; Linux product and sanitizer jobs pass, macOS bootstrap queued",
-  "sleep_wake_experiment": "Local stacked branch: sleep drops counted, neighbor lease expiry, rediscovery/message recovery, sleep ledger; S3 2/2 and S4 4/4 in Debug/ASan/UBSan; independent review passed",
+  "sleep_wake_experiment": "Stacked PR #18: sleep drops counted, neighbor lease expiry, rediscovery/message recovery, sleep ledger; S3 2/2 and S4 4/4 in Debug/ASan/UBSan; independent review passed; GitHub Actions queued",
   "s1_cli_daily_ci": "PR #17; S1 CLI Debug 15/15; all GitHub Actions pass; not merged",
-  "next": "Deliver sleep/wake as PR #18 stacked on #16; then continue low-power neighbor discovery; keep formal M0/M1 acceptance blocked"
+  "next": "Follow PR #16 and #18 CI/reviews; merge #18 only after #16 is integrated; then continue low-power neighbor discovery; keep formal M0/M1 acceptance blocked"
 }

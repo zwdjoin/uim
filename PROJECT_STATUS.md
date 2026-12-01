@@ -4,7 +4,7 @@
 
 UIM 已进入单设备能力验证之后的多设备网络实验阶段，产品研发不是“未开始”。当前 `main` 位于 S4 100 节点 Mesh 网络实验集成之后；S1 CLI、S2 双设备通信、S3 10 节点多跳及 S4 100 节点网络均已进入主线。PR #9–#15 已合并；PR #15 后的日常 CI 结果在此前交付中已全部通过。
 
-本地能耗实验分支 `feature/s4-energy-experiment` 基于当前 `main`，已推送为 PR #16；Linux product-batch 和 ASan/UBSan 检查通过，macOS bootstrap 仍排队。本地 `feature/s4-sleep-wake-experiment` 从 PR #16 分支继续，已实现并测试双设备虚拟休眠/唤醒，尚未推送。独立 CI PR #17 的 GitHub Actions 全部通过，尚未合入 main。
+本地能耗实验分支 `feature/s4-energy-experiment` 基于当前 `main`，已推送为 PR #16；Linux product-batch 和 ASan/UBSan 检查通过，macOS bootstrap 仍排队。本地 `feature/s4-sleep-wake-experiment` 从 PR #16 分支继续，已实现并测试双设备虚拟休眠/唤醒，作为堆叠 PR #18 推送，等待 CI。独立 CI PR #17 的 GitHub Actions 全部通过，尚未合入 main。
 
 | 阶段 | 当前结果 |
 |---|---|
@@ -15,7 +15,7 @@ UIM 已进入单设备能力验证之后的多设备网络实验阶段，产品�
 
 本轮能耗结果使用实验配置值，不代表真实无线芯片测量或能源预算模型。叠加开发分支已提供双设备休眠/唤醒运行验证，S4 Debug、ASan、UBSan 各 4/4；尚未验证 100 节点同时休眠/唤醒。正式 M0/M1 和完整 S4 验收仍未通过；strict、正式 Schema/ABI 和验收状态均未改。
 
-下一项：推送并审核休眠/唤醒增量；随后在有效授权内推进低功耗邻居发现。恢复入口：`engineering/recovery/product-mvp/RESUME.md`。
+下一项：等待 PR #16、#18 的 CI 与审核；随后在有效授权内推进低功耗邻居发现。PR #18 需待 PR #16 合并后再合入 main。恢复入口：`engineering/recovery/product-mvp/RESUME.md`。
 
 ---
 
