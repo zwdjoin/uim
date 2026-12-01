@@ -2,7 +2,7 @@
 
 最新已核对主线是 PR #15 集成后的 `main`，提交 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已合并。S1 单设备 CLI、S2 双设备通信、S3 十节点组网、S4 百节点共网和路由恢复均已进入 main；不应按下方历史交接重复判断为未实现。
 
-当前本地 worktree：`/workspace/uim-energy-experiment`，分支 `feature/s4-energy-experiment`，基于上述 main。能耗实验已提交到该分支（`e2e8a0d`），尚未推送或创建 PR。
+当前本地 worktree：`/workspace/uim-energy-experiment`，分支 `feature/s4-energy-experiment`，基于上述 main。能耗实验已提交并推送，PR #16 已创建；GitHub Actions 正在运行。
 
 本轮在 Simulator Mesh/S4 实验层添加每设备独立能源账本及可配置的初始能量、TX/RX/采样费用、idle/sleep 功率；使用虚拟纳秒作确定性积分，分别保留 idle/sleep 的余数。Mesh 实际采样、Hello/数据发送、转发和接收事件会记账。余额不足时拒绝本次动作，不扣未完成动作费用，增加 `drop_energy` 和账本拒绝计数；设备不会自动休眠或离线。功率上限为 1 W，所有值是实验参数，不是硬件标定值。Core ABI、冻结 Schema、strict 和正式验收文件均未改。
 

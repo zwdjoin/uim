@@ -5,7 +5,7 @@
 
 ### 当前 Git 与已交付功能
 
-当前本地工作树：`/workspace/uim-energy-experiment`；分支：`feature/s4-energy-experiment`；基线：PR #15 合入后的 `main`（`7e121940ea6638999e59b11eb6285adf1f6e71f9`）。PR #9–#15 已在 GitHub 合并。单设备 CLI、双设备通信、10 节点 Mesh、100 节点共网/99 跳通信/节点恢复均已进入主线。PR #1、#6 是较早的 M0 工程 PR，仍开放但不包含当前产品实现；本轮没有产品 PR。
+当前本地工作树：`/workspace/uim-energy-experiment`；分支：`feature/s4-energy-experiment`；基线：PR #15 合入后的 `main`（`7e121940ea6638999e59b11eb6285adf1f6e71f9`）。PR #9–#15 已在 GitHub 合并。单设备 CLI、双设备通信、10 节点 Mesh、100 节点共网/99 跳通信/节点恢复均已进入主线。能耗 PR #16 与 S1 CLI 日常 CI PR #17 已分别创建并等待 GitHub Actions 检查；PR #1、#6 是较早的 M0 工程 PR，仍开放但不包含当前产品实现。
 
 ### 本轮能耗实验
 
@@ -15,7 +15,7 @@
 
 验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；S3 Debug/ASan/UBSan 各 2/2；S4 能耗 Debug/ASan/UBSan 各 3/3。测试均为本机 Linux/GCC/CMake 运行。详细结果及后续检查点在 `engineering/reports/product-mvp/s4-100network/RESULT.md` 和 `engineering/recovery/product-mvp/RESUME.md`。
 
-本分支已提交为 `e2e8a0d`，尚未推送或创建 PR。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；下一步推送此功能分支并提交审核。S1 CLI 日常 CI 覆盖已在独立分支完成评审，尚未推送；不与能耗产品代码混合。没有用户需要决定的事项。
+本分支已提交并推送，PR #16 已创建；当前等待 GitHub Actions 检查。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；下一步查看 GitHub Actions 结果并跟进 PR 审核；PR #17 独立承载 S1 CLI 日常 CI 覆盖，没有与能耗产品代码混合。没有用户需要决定的事项。
 
 ---
 
