@@ -1,0 +1,37 @@
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (1.8s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/uim-s2-100-commit-ubsan
+[ 10%] Building C object CMakeFiles/s2_core.dir/workspace/uim-s4-100network/experiments/mvp-s1/core/core.c.o
+[ 20%] Building CXX object CMakeFiles/s2_runtime.dir/workspace/uim-s4-100network/experiments/mvp-s1/sim/runtime.cpp.o
+[ 30%] Linking C static library libs2_core.a
+[ 30%] Built target s2_core
+[ 40%] Linking CXX static library libs2_runtime.a
+[ 40%] Built target s2_runtime
+[ 50%] Building CXX object CMakeFiles/s2_mesh.dir/mesh.cpp.o
+[ 60%] Linking CXX static library libs2_mesh.a
+[ 60%] Built target s2_mesh
+[ 70%] Building CXX object CMakeFiles/uim-s2-demo.dir/demo.cpp.o
+[ 80%] Building CXX object tests/CMakeFiles/s2_mesh_tests.dir/test_mesh.cpp.o
+[ 90%] Linking CXX executable uim-s2-demo
+[ 90%] Built target uim-s2-demo
+[100%] Linking CXX executable s2_mesh_tests
+[100%] Built target s2_mesh_tests
+Test project /tmp/uim-s2-100-commit-ubsan
+    Start 1: s2_mesh_contract
+1/1 Test #1: s2_mesh_contract .................   Passed    0.01 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.01 sec

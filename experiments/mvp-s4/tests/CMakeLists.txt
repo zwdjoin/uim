@@ -1,0 +1,13 @@
+add_executable(s4_partial_tests test_engine.cpp)
+target_link_libraries(s4_partial_tests PRIVATE s4_engine)
+add_test(NAME s4_partial_contract COMMAND s4_partial_tests)
+set_tests_properties(s4_partial_contract PROPERTIES TIMEOUT 15)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/check_demo.cmake" [=[
+file(READ "${EXPECTED}" expected_output)
+execute_process(COMMAND "${DEMO}" RESULT_VARIABLE result OUTPUT_VARIABLE actual ERROR_VARIABLE diagnostics TIMEOUT 15)
+if(NOT result EQUAL 0 OR NOT actual STREQUAL expected_output OR NOT diagnostics STREQUAL "")
+ message(FATAL_ERROR "S4 partial demo mismatch: result=${result}; stdout=${actual}; stderr=${diagnostics}")
+endif()
+]=])
+add_test(NAME s4_partial_demo_contract COMMAND ${CMAKE_COMMAND} -DDEMO=$<TARGET_FILE:uim-s4-partial-demo> -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/expected.txt -P ${CMAKE_CURRENT_BINARY_DIR}/check_demo.cmake)
+set_tests_properties(s4_partial_demo_contract PROPERTIES TIMEOUT 15)

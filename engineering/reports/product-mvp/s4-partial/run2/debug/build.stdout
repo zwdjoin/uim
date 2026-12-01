@@ -1,0 +1,15 @@
+[ 10%] Building C object CMakeFiles/s4_core.dir/private/tmp/uim-product-s4/experiments/mvp-s1/core/core.c.o
+[ 20%] Linking C static library libs4_core.a
+[ 20%] Built target s4_core
+[ 30%] Building CXX object CMakeFiles/s4_runtime.dir/private/tmp/uim-product-s4/experiments/mvp-s1/sim/runtime.cpp.o
+[ 40%] Linking CXX static library libs4_runtime.a
+[ 40%] Built target s4_runtime
+[ 50%] Building CXX object CMakeFiles/s4_engine.dir/engine.cpp.o
+[ 60%] Linking CXX static library libs4_engine.a
+[ 60%] Built target s4_engine
+[ 70%] Building CXX object CMakeFiles/uim-s4-partial-demo.dir/demo.cpp.o
+[ 80%] Linking CXX executable uim-s4-partial-demo
+[ 80%] Built target uim-s4-partial-demo
+[ 90%] Building CXX object tests/CMakeFiles/s4_partial_tests.dir/test_engine.cpp.o
+[100%] Linking CXX executable s4_partial_tests
+[100%] Built target s4_partial_tests
