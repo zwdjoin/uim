@@ -10,7 +10,11 @@ int main() {
         b.cores != a.cores || b.baseline_samples != a.baseline_samples ||
         b.offline_samples != a.offline_samples || !b.replay_equal ||
         a.baseline.size() != 100 || a.offline.size() != 99 ||
-        b.baseline.size() != 100 || b.offline.size() != 99) return 1;
+        b.baseline.size() != 100 || b.offline.size() != 99 ||
+        a.network_nodes != 100 || a.network_deliveries.size() != 2 ||
+        !a.network_recovered || !a.network_stats.tx || !a.network_stats.rx ||
+        !a.network_stats.forwarded || !a.network_stats.drop_link ||
+        !a.network_stats.drop_offline || a.network_stats.drop_ttl) return 1;
     std::set<std::uint64_t> ids;
     for (std::size_t i = 0; i < a.baseline.size(); ++i) {
       const auto& s = a.baseline[i];
