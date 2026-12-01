@@ -29,6 +29,6 @@ int main(int argc,char**argv){try{
  {Mesh other;setup(other);check(other.neighbors(1).empty());check(other.deliveries(1).empty());}
  check(m.core_handle(1)!=nullptr);check(m.deliveries(2).size()==2);
  {Mesh full;setup(full);for(unsigned i=0;i<4096;++i)check(full.hello(1,0)==Status::OK);check(full.hello(1,0)==Status::CAPACITY);}
- {Mesh edge;setup(edge);check(edge.hello(1,std::numeric_limits<std::uint64_t>::max())==Status::OVERFLOW);}
+ {Mesh edge;setup(edge);check(edge.hello(1,std::numeric_limits<std::uint64_t>::max())==Status::OVERFLOW_ERROR);}
  std::cout<<actual.str();return 0;
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}
