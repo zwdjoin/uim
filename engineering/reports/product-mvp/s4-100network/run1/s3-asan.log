@@ -1,0 +1,17 @@
+-- Configuring done (0.1s)
+-- Generating done (0.4s)
+-- Build files have been written to: /tmp/uim-s3-100-asan
+[ 20%] Built target s3_runtime
+[ 40%] Built target s3_core
+[ 60%] Built target s3_mesh
+[ 80%] Built target uim-s3-demo
+[100%] Built target s3_mesh_tests
+Test project /tmp/uim-s3-100-asan
+    Start 1: s3_mesh_contract
+1/2 Test #1: s3_mesh_contract .................   Passed    0.50 sec
+    Start 2: s3_demo_contract
+2/2 Test #2: s3_demo_contract .................   Passed    0.08 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.58 sec

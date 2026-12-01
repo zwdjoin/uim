@@ -1,0 +1,15 @@
+[ 10%] Building C object CMakeFiles/s3_core.dir/private/tmp/uim-product-s3/experiments/mvp-s1/core/core.c.o
+[ 20%] Linking C static library libs3_core.a
+[ 20%] Built target s3_core
+[ 30%] Building CXX object CMakeFiles/s3_runtime.dir/private/tmp/uim-product-s3/experiments/mvp-s1/sim/runtime.cpp.o
+[ 40%] Linking CXX static library libs3_runtime.a
+[ 40%] Built target s3_runtime
+[ 50%] Building CXX object CMakeFiles/s3_mesh.dir/mesh.cpp.o
+[ 60%] Linking CXX static library libs3_mesh.a
+[ 60%] Built target s3_mesh
+[ 70%] Building CXX object CMakeFiles/uim-s3-demo.dir/demo.cpp.o
+[ 80%] Linking CXX executable uim-s3-demo
+[ 80%] Built target uim-s3-demo
+[ 90%] Building CXX object tests/CMakeFiles/s3_mesh_tests.dir/test_mesh.cpp.o
+[100%] Linking CXX executable s3_mesh_tests
+[100%] Built target s3_mesh_tests

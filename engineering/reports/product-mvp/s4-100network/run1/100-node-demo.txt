@@ -1,0 +1,12 @@
+cores=100
+baseline_samples=100
+offline_samples=99
+network_nodes=100
+network_deliveries=2
+recovered=yes
+tx=447
+rx=886
+forwarded=244
+non_adjacent_drop_targets=43366
+offline_drop_targets=1
+replay=match
