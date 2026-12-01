@@ -6,4 +6,6 @@ S4 网络实验实现提交：`d6a8108e905d39fcded8f123a05f018c16fed3e2`，分�
 
 该提交的 S2 Debug/ASan/UBSan 各 1/1；S3 和 S4 在 Debug/ASan/UBSan 各 2/2，ASan 默认泄漏检测启用。原始输出和 Demo 结果在 `engineering/reports/product-mvp/s4-100network/run1/`，摘要在 `engineering/reports/product-mvp/s4-100network/RESULT.md`。S4 能耗模型及预算仍暂缓；100 节点网络实验不代表完整 S4 或正式 M0/M1 验收。
 
-下一步：将实现和本轮结果推送到既有 `feature/product-s4-partial` / PR #12；在独立 `ci/daily-formal-gates` 分支提交 CI 分层，PR #13 不自动合并。GitHub classic branch protection 查询返回权限不足，required checks 仍未知；在核实和取得必要的仓库级设置确认前不得绕过旧的 strict 检查或合并 main。
+产品实现和本轮证据已推送到既有 `feature/product-s4-partial`；PR #12 已更新并转为 ready for review，未合并。CI 分层已单独推送到 `ci/daily-formal-gates` 并创建 PR #14；Ubuntu bootstrap、S2 Debug、S2 ASan/UBSan 检查通过，macOS bootstrap 仍排队。PR #12 与 PR #13 旧版工作流的 Ubuntu 检查通过、macOS 检查排队；两者的 strict freeze-readiness 按当前正式验收状态失败。PR #14 评审要求管理员核对实际 required checks。
+
+GitHub classic branch protection 查询返回权限不足，ruleset 列表为空但不能据此确认实际 required checks。在仓库管理员确认普通 PR 的 required checks 与正式发布门禁前，不绕过旧的 strict 检查，也不合并到 main。能耗预算和正式 M0/M1 验收仍保持原状态。
