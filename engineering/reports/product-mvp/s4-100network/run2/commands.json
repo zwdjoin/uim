@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-01",
+  "source_branch": "feature/s4-energy-experiment",
+  "base_commit": "7e121940ea6638999e59b11eb6285adf1f6e71f9",
+  "tested_commit": "e2e8a0d0d05995ffa446c59b03d3dfd5401d8064",
+  "toolchain": {
+    "cmake": "/tmp/uim-cmake/cmake/data/bin/cmake",
+    "ctest": "/tmp/uim-cmake/cmake/data/bin/ctest",
+    "compiler": "GCC 14.2.0"
+  },
+  "commands": [
+    "cmake -S experiments/mvp-s1 -B /tmp/uim-energy-s1 -DCMAKE_BUILD_TYPE=Debug && cmake --build /tmp/uim-energy-s1 --parallel 2 && ctest --test-dir /tmp/uim-energy-s1 --output-on-failure",
+    "cmake -S experiments/mvp-s2 -B /tmp/uim-energy-s2 -DCMAKE_BUILD_TYPE=Debug && cmake --build /tmp/uim-energy-s2 --parallel 2 && ctest --test-dir /tmp/uim-energy-s2 --output-on-failure",
+    "cmake -S experiments/mvp-s3 -B /tmp/uim-energy-final-s3-debug -DCMAKE_BUILD_TYPE=Debug && cmake --build /tmp/uim-energy-final-s3-debug --parallel 2 && ctest --test-dir /tmp/uim-energy-final-s3-debug --output-on-failure",
+    "cmake -S experiments/mvp-s3 -B /tmp/uim-energy-final-s3-address -DCMAKE_BUILD_TYPE=Debug -DS3_SANITIZER=address && cmake --build /tmp/uim-energy-final-s3-address --parallel 2 && ctest --test-dir /tmp/uim-energy-final-s3-address --output-on-failure",
+    "cmake -S experiments/mvp-s3 -B /tmp/uim-energy-final-s3-undefined -DCMAKE_BUILD_TYPE=Debug -DS3_SANITIZER=undefined && cmake --build /tmp/uim-energy-final-s3-undefined --parallel 2 && ctest --test-dir /tmp/uim-energy-final-s3-undefined --output-on-failure",
+    "cmake -S experiments/mvp-s4 -B /tmp/uim-energy-final-s4-debug -DCMAKE_BUILD_TYPE=Debug && cmake --build /tmp/uim-energy-final-s4-debug --parallel 2 && ctest --test-dir /tmp/uim-energy-final-s4-debug --output-on-failure",
+    "cmake -S experiments/mvp-s4 -B /tmp/uim-energy-final-s4-address -DCMAKE_BUILD_TYPE=Debug -DS4_SANITIZER=address && cmake --build /tmp/uim-energy-final-s4-address --parallel 2 && ctest --test-dir /tmp/uim-energy-final-s4-address --output-on-failure",
+    "cmake -S experiments/mvp-s4 -B /tmp/uim-energy-final-s4-undefined -DCMAKE_BUILD_TYPE=Debug -DS4_SANITIZER=undefined && cmake --build /tmp/uim-energy-final-s4-undefined --parallel 2 && ctest --test-dir /tmp/uim-energy-final-s4-undefined --output-on-failure",
+    "/tmp/uim-energy-final-s4-debug/uim-s4-partial-demo"
+  ],
+  "results": {
+    "s1_cli_debug": "15/15",
+    "s2_debug": "1/1",
+    "s3_debug_address_undefined": "2/2 each",
+    "s4_debug_address_undefined": "3/3 each"
+  }
+}

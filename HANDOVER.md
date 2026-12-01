@@ -1,6 +1,26 @@
 # ChatGPT → Codex 正式交接（候选）
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
+## 2026-12-01 当前交接
+
+### 当前 Git 与已交付功能
+
+当前本地工作树：`/workspace/uim-energy-experiment`；分支：`feature/s4-energy-experiment`；基线：PR #15 合入后的 `main`（`7e121940ea6638999e59b11eb6285adf1f6e71f9`）。PR #9–#15 已在 GitHub 合并。单设备 CLI、双设备通信、10 节点 Mesh、100 节点共网/99 跳通信/节点恢复均已进入主线。能耗 PR #16 与 S1 CLI 日常 CI PR #17 已分别创建并等待 GitHub Actions 检查；PR #1、#6 是较早的 M0 工程 PR，仍开放但不包含当前产品实现。
+
+### 本轮能耗实验
+
+已在 S3/S4 实验层增加每个 Device Core 对应的能源账本；发送、接收、温度采样和转发事件按配置扣费；空闲和休眠用虚拟时间积分。默认能耗参数仅为仿真配置，不是硬件测量值。电量不足会拒绝该动作、保留未扣余额并增加 `drop_energy`/拒绝计数；设备不会因此自动进入休眠或离网。C Core ABI、冻结 Schema、strict 与正式验收状态没有修改。
+
+100 节点 Demo 本轮实测：99 跳消息投递和节点离线恢复保持成功；发送 447、接收 886、转发 244；能源合计初始 100,000,000 μJ、剩余 99,909,925 μJ，其中发送 44,700 μJ、接收 44,300 μJ、采样 75 μJ、空闲 1,000 μJ、低电量拒绝 0。节点 1 剩余 999,165 μJ。重放比较包含全部 100 个节点的账本。
+
+验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；S3 Debug/ASan/UBSan 各 2/2；S4 能耗 Debug/ASan/UBSan 各 3/3。测试均为本机 Linux/GCC/CMake 运行。详细结果及后续检查点在 `engineering/reports/product-mvp/s4-100network/RESULT.md` 和 `engineering/recovery/product-mvp/RESUME.md`。
+
+本分支已提交并推送，PR #16 已创建；当前等待 GitHub Actions 检查。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；下一步查看 GitHub Actions 结果并跟进 PR 审核；PR #17 独立承载 S1 CLI 日常 CI 覆盖，没有与能耗产品代码混合。没有用户需要决定的事项。
+
+---
+
+以下为 2026-11-29 的历史交接；其中“产品研发未开始”“没有获批产品任务”等描述只反映当时时点，已被上方当前状态替代。
+
 ## 2026-11-29 当前交接：MAEF 文件协作与进度试用
 
 上方“当前真实状态”保留其原记录时点，不覆盖为本轮审计事实。本轮从 UIM `main` 基线 `9266ea2805f37d75dccfd68f1e870183aa98f356` 创建独立分支 `integration/maef-native-progress-20261129`。MAEF 最新远端主线实测为 `e08744d7d82b7ac58d60ac36cff3db7cae13dd60`，已包含项目级进度账本 CLI、结构校验和只读 `recover`；版本 `0.1.0`，要求 Python `>=3.11`。
@@ -15,10 +35,10 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 
 没有获批可执行的既有 UIM 任务：现有 M0 任务仍为候选/阻塞状态。没有执行业务任务，也没有修改 M0/M1 状态、SPEC、业务代码或验收结论。下一步由维护者指定/批准一项现有 M0 任务及有效路径；之后才按原任务ID记录需求、依赖、路径、真实测试、证据和实现提交。project-sidecar 还须等待受控引用更新机制。接手后先核对 Git，再读取本节、试用报告和 `.maef/progress.json`，运行只读 `maef progress check` / `recover`；不得因本地账本恢复而认领任务。
 
-## 当前真实状态
+## 历史真实状态（当时快照，已由后续产品交付更新）
 原Bootstrap已存在；本包保留原工程任务、候选契约、测试向量及CI。没有新增UIM业务实现。完整原文0/15，正式冻结0/15；产品测试、MAEF及Codex本机能力尚未验证。历史原文片段独立保存，不能作为完整规范。
 
-## M0执行顺序
+## 历史 M0 执行顺序（保留记录，不是当前产品任务）
 1. 检查 FILE_MANIFEST.sha256 和本次迁移报告；阅读原文索引及阻塞清单。
 2. 从原始对话导出或人工复制15份完整规范（包括版本和全部章节），保存独立历史版本，记录来源。使用 tools/bootstrap/stage_original.py 暂存并计算摘要；维护者核对完整性后通过正式变更审批导入规范路径，更新 source_manifest.yaml（FULL_ORIGINAL、批准、摘要），绝不自动批准。
 3. 对照原文逐条核对需求、AC、INV、TC、任务及契约，补齐 source_traceability.csv 的条款定位和独立可执行测试。关闭冲突清单；任何缺失均阻塞对应冻结。
@@ -26,5 +46,5 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 5. 编译候选ABI、完善Schema、参考协议、状态机及黄金向量。维护者审批冻结，再启用正式任务调度。
 6. M1–M5逐阶段验收；不得跳过M0或将参考向量通过视为产品通过。
 
-## 接管提示词
+## 历史接管提示词（保留原文，不是当前产品任务）
 读取 CONTEXT.md、HANDOVER.md、AGENTS.md、START_CODEX.md、engineering/CONTEXT_OPEN_ISSUES.md 和真实Git状态。从最早可安全执行的M0任务开始，保留缺失标记；仅依实际代码及证据判定完成，不补造原文，不扩大业务，不绕过门禁。每阶段保存检查点，普通任务完成后由已验证的协调器继续调度。

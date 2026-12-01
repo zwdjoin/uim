@@ -40,7 +40,7 @@ std::vector<SampleRecord> pass(bool offline) {
  }
  return values;
 }
-struct NetworkRun { std::vector<uim_s3::Delivery> deliveries; uim_s3::Stats stats; bool recovered=false; };
+struct NetworkRun { std::vector<uim_s3::Delivery> deliveries; uim_s3::Stats stats; uim_s3::EnergyTotals energy; std::vector<uim_s3::EnergyTotals> device_energy; bool recovered=false; };
 void checked(uim_s3::Status status){if(status!=uim_s3::Status::OK)throw std::runtime_error("mesh operation");}
 enum class NetworkOperation { LINK, HELLO, SEND, SET_ONLINE, RUN_UNTIL };
 struct NetworkCommand { NetworkOperation operation; std::uint64_t a=0,b=0,time=0; std::uint32_t hops=0; bool value=false; };
@@ -59,6 +59,9 @@ std::vector<NetworkCommand> network_scenario(){
  input.push_back({NetworkOperation::RUN_UNTIL,0,0,602});
  input.push_back({NetworkOperation::SEND,1,100,603,99});
  input.push_back({NetworkOperation::RUN_UNTIL,0,0,900});
+ // Let the completed network idle for one virtual second so the configured
+ // power integral is observable in whole microjoules without changing routes.
+ input.push_back({NetworkOperation::RUN_UNTIL,0,0,1000000000ULL});
  return input;
 }
 NetworkRun run_network(const std::vector<NetworkCommand>& input){
@@ -84,10 +87,15 @@ NetworkRun run_network(const std::vector<NetworkCommand>& input){
  if(delivered.back().sequence!=5)throw std::runtime_error("route recovery sequence="+std::to_string(delivered.back().sequence));
  auto stats=mesh.stats();
  if(!stats.tx||!stats.rx||!stats.drop_link||!stats.drop_offline||stats.drop_ttl)throw std::runtime_error("network statistics");
- return {delivered,stats,true};
+ std::vector<uim_s3::EnergyTotals> per_device;
+ per_device.reserve(100);
+ for(std::uint64_t id=1;id<=100;++id)per_device.push_back(mesh.energy(id));
+ return {delivered,stats,mesh.energy_totals(),std::move(per_device),true};
 }
-bool same_stats(const uim_s3::Stats&a,const uim_s3::Stats&b){return a.tx==b.tx&&a.rx==b.rx&&a.forwarded==b.forwarded&&a.drop_link==b.drop_link&&a.drop_capacity==b.drop_capacity&&a.duplicate==b.duplicate&&a.drop_offline==b.drop_offline&&a.drop_ttl==b.drop_ttl;}
+bool same_stats(const uim_s3::Stats&a,const uim_s3::Stats&b){return a.tx==b.tx&&a.rx==b.rx&&a.forwarded==b.forwarded&&a.drop_link==b.drop_link&&a.drop_capacity==b.drop_capacity&&a.duplicate==b.duplicate&&a.drop_offline==b.drop_offline&&a.drop_ttl==b.drop_ttl&&a.drop_energy==b.drop_energy;}
+bool same_energy(const uim_s3::EnergyTotals&a,const uim_s3::EnergyTotals&b){return a.initial_uj==b.initial_uj&&a.remaining_uj==b.remaining_uj&&a.tx_uj==b.tx_uj&&a.rx_uj==b.rx_uj&&a.sample_uj==b.sample_uj&&a.idle_uj==b.idle_uj&&a.sleep_uj==b.sleep_uj&&a.denied==b.denied;}
+bool same_device_energy(const std::vector<uim_s3::EnergyTotals>&a,const std::vector<uim_s3::EnergyTotals>&b){if(a.size()!=b.size())return false;for(std::size_t i=0;i<a.size();++i)if(!same_energy(a[i],b[i]))return false;return true;}
 bool same_deliveries(const std::vector<uim_s3::Delivery>&a,const std::vector<uim_s3::Delivery>&b){if(a.size()!=b.size())return false;for(std::size_t i=0;i<a.size();++i)if(a[i].origin!=b[i].origin||a[i].destination!=b[i].destination||a[i].sequence!=b[i].sequence||a[i].time_ns!=b[i].time_ns||a[i].temperature_mdegc!=b[i].temperature_mdegc)return false;return true;}
 }
-Result run(){auto baseline=pass(false);auto replay=pass(false);auto offline=pass(true);bool same=baseline.size()==replay.size();for(std::size_t i=0;same&&i<baseline.size();++i) same=baseline[i].device_id==replay[i].device_id&&baseline[i].time_ns==replay[i].time_ns&&baseline[i].temperature_mdegc==replay[i].temperature_mdegc;const auto input=network_scenario();auto network=run_network(input);auto network_replay=run_network(input);same=same&&same_deliveries(network.deliveries,network_replay.deliveries)&&same_stats(network.stats,network_replay.stats)&&network.recovered==network_replay.recovered;return {100u,static_cast<unsigned>(baseline.size()),static_cast<unsigned>(offline.size()),same,std::move(baseline),std::move(offline),100u,std::move(network.deliveries),network.stats,network.recovered};}
+Result run(){auto baseline=pass(false);auto replay=pass(false);auto offline=pass(true);bool same=baseline.size()==replay.size();for(std::size_t i=0;same&&i<baseline.size();++i) same=baseline[i].device_id==replay[i].device_id&&baseline[i].time_ns==replay[i].time_ns&&baseline[i].temperature_mdegc==replay[i].temperature_mdegc;const auto input=network_scenario();auto network=run_network(input);auto network_replay=run_network(input);same=same&&same_deliveries(network.deliveries,network_replay.deliveries)&&same_stats(network.stats,network_replay.stats)&&same_energy(network.energy,network_replay.energy)&&same_device_energy(network.device_energy,network_replay.device_energy)&&network.recovered==network_replay.recovered;auto first_energy=network.device_energy.front();return {100u,static_cast<unsigned>(baseline.size()),static_cast<unsigned>(offline.size()),same,std::move(baseline),std::move(offline),100u,std::move(network.deliveries),network.stats,network.energy,std::move(network.device_energy),first_energy,network.recovered};}
 }
