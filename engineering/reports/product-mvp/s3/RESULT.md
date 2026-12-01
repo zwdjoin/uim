@@ -1,0 +1,1 @@
+S3局部实验验收通过：准确dd06ec46009ce65581ac19eddfa7babde5e7d20a，run2三配置12命令exit0，包含真实独立Core网络测试和独立Demo黄金，两CTest各通过。实际输出neighbors=chain/delivered=1/offline_delivered=1/recovered_delivered=2。独立Reviewer/root/s1_final_review复审关闭Demo发现缺口；统计溢出先前误报已由Reviewer确认每事件前guard充分并撤回，不修改或降低契约。保留run1及run2时点。S1/S2原代码和证据未变，公共ABI/strict/正式源清单未变。没有main合并或发布。

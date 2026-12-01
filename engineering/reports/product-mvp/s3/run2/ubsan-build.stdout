@@ -1,0 +1,9 @@
+[ 20%] Built target s3_core
+[ 40%] Built target s3_runtime
+[ 60%] Built target s3_mesh
+[ 70%] Building CXX object CMakeFiles/uim-s3-demo.dir/demo.cpp.o
+[ 80%] Linking CXX executable uim-s3-demo
+[ 80%] Built target uim-s3-demo
+[ 90%] Building CXX object tests/CMakeFiles/s3_mesh_tests.dir/test_mesh.cpp.o
+[100%] Linking CXX executable s3_mesh_tests
+[100%] Built target s3_mesh_tests
