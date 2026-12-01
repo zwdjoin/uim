@@ -1,9 +1,13 @@
 {
   "S1": "MERGED_MAIN_PR9; CLI, capability discovery, and temperature sampling verified",
   "S2": "MERGED_MAIN_PR10; two-core discovery and communication verified",
-  "S3": "TEN_CORE_MESH_VERIFIED; PR11 merged into feature/product-s2, not main",
-  "S4": "EXPERIMENTAL_100_CORE_MESH_NETWORK_VERIFIED; ENERGY_BUDGET_DEFERRED",
+  "S3": "TEN_CORE_MESH_VERIFIED; PR11 merged and included in main via PR15",
+  "S4": "EXPERIMENTAL_100_CORE_MESH_NETWORK_VERIFIED; ENERGY_EXPERIMENT_LOCAL_VALIDATION_COMPLETE_NOT_PUSHED",
   "formal_M0_M1": "BLOCKED_UNCHANGED",
-  "maef": "UIM Skill snapshot matches MAEF main 3e404f7613907db9b980e35a84310825c25609f6; PR13 open",
-  "next": "PR #12 is ready for review with the 100-core network result; CI split PR #14 is under review; confirm required check settings before any main integration"
+  "maef": "PR13 merged; current session explicitly loaded maef-native-development Skill",
+  "latest_main": "7e121940ea6638999e59b11eb6285adf1f6e71f9; PR15 integrated S3/S4 network experiments",
+  "active_worktree": "/workspace/uim-energy-experiment",
+  "active_branch": "feature/s4-energy-experiment",
+  "energy_experiment": "100-node per-device and aggregate deterministic accounting implemented locally; S4 Debug/ASan/UBSan each 3/3; no push or PR yet",
+  "next": "Independent final diff review, preserve run2 evidence, then deliver the energy experiment as a PR; keep formal M0/M1 acceptance blocked"
 }

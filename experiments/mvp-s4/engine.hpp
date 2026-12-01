@@ -8,7 +8,9 @@ struct Result {
  unsigned cores; unsigned baseline_samples; unsigned offline_samples; bool replay_equal;
  std::vector<SampleRecord> baseline, offline;
  unsigned network_nodes; std::vector<uim_s3::Delivery> network_deliveries;
- uim_s3::Stats network_stats; bool network_recovered;
+ uim_s3::Stats network_stats; uim_s3::EnergyTotals network_energy;
+ std::vector<uim_s3::EnergyTotals> network_device_energy;
+ uim_s3::EnergyTotals first_device_energy; bool network_recovered;
 };
 Result run();
 }

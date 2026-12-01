@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "date": "2026-12-01",
+  "base_commit": "7e121940ea6638999e59b11eb6285adf1f6e71f9",
+  "branch": "feature/s4-energy-experiment",
+  "host": "Linux x86_64",
+  "compiler": "GCC 14.2.0",
+  "test_results": {
+    "s1_cli_debug": {"passed": 15, "total": 15},
+    "s2_debug": {"passed": 1, "total": 1},
+    "s3_debug": {"passed": 2, "total": 2},
+    "s3_address_sanitizer": {"passed": 2, "total": 2},
+    "s3_undefined_behavior_sanitizer": {"passed": 2, "total": 2},
+    "s4_debug": {"passed": 3, "total": 3},
+    "s4_address_sanitizer": {"passed": 3, "total": 3},
+    "s4_undefined_behavior_sanitizer": {"passed": 3, "total": 3}
+  },
+  "demo": "100 nodes; 99-hop delivery and offline recovery passed; energy replay matched all 100 per-device ledgers and network totals",
+  "formal_acceptance": "UNCHANGED_NOT_ACCEPTED"
+}

@@ -1,0 +1,9 @@
+Test project /tmp/uim-energy-final-s3-address
+    Start 1: s3_mesh_contract
+1/2 Test #1: s3_mesh_contract .................   Passed    0.07 sec
+    Start 2: s3_demo_contract
+2/2 Test #2: s3_demo_contract .................   Passed    0.01 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.09 sec

@@ -1,0 +1,35 @@
+Test project /tmp/uim-energy-s1
+      Start  1: s1_header_c_compile
+ 1/15 Test  #1: s1_header_c_compile ...............   Passed    0.00 sec
+      Start  2: s1_header_cpp_compile
+ 2/15 Test  #2: s1_header_cpp_compile .............   Passed    0.00 sec
+      Start  3: s1_core_discovery
+ 3/15 Test  #3: s1_core_discovery .................   Passed    0.00 sec
+      Start  4: s1_core_sample
+ 4/15 Test  #4: s1_core_sample ....................   Passed    0.00 sec
+      Start  5: s1_core_lifecycle
+ 5/15 Test  #5: s1_core_lifecycle .................   Passed    0.00 sec
+      Start  6: s1_sim_clock_provider
+ 6/15 Test  #6: s1_sim_clock_provider .............   Passed    0.00 sec
+      Start  7: s1_sim_event_order
+ 7/15 Test  #7: s1_sim_event_order ................   Passed    0.00 sec
+      Start  8: s1_core_no_heap
+ 8/15 Test  #8: s1_core_no_heap ...................   Passed    0.01 sec
+      Start  9: s1_core_boundary_outputs
+ 9/15 Test  #9: s1_core_boundary_outputs ..........   Passed    0.00 sec
+      Start 10: s1_sim_runtime_core_integration
+10/15 Test #10: s1_sim_runtime_core_integration ...   Passed    0.00 sec
+      Start 11: s1_sim_boundary_inputs
+11/15 Test #11: s1_sim_boundary_inputs ............   Passed    0.00 sec
+      Start 12: s1_cli_golden
+12/15 Test #12: s1_cli_golden .....................   Passed    0.04 sec
+      Start 13: s1_cli_invalid
+13/15 Test #13: s1_cli_invalid ....................   Passed    0.42 sec
+      Start 14: s1_cli_edges
+14/15 Test #14: s1_cli_edges ......................   Passed    0.05 sec
+      Start 15: s1_cli_error
+15/15 Test #15: s1_cli_error ......................   Passed    0.00 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =   0.55 sec
