@@ -22,19 +22,19 @@ struct Device {
  ~Device(){if(core)uim_s1_deinit(core);}
  Device(const Device&)=delete; Device& operator=(const Device&)=delete;
 };
-std::vector<std::int32_t> pass(bool offline) {
+std::vector<SampleRecord> pass(bool offline) {
  std::vector<std::unique_ptr<Device>> devices; devices.reserve(100);
  for(std::uint64_t id=1;id<=100;++id) devices.emplace_back(new Device(id));
- std::vector<std::int32_t> values; values.reserve(100);
+ std::vector<SampleRecord> values; values.reserve(100);
  for(auto& d:devices){
   if(offline && d->id==50) continue;
   d->runtime.set_time(offline?1:0);
   uim_s1_sample_t sample{};
   if(uim_s1_sample(d->core,11,&sample)!=S1_OK || sample.device_id!=d->id || sample.time_ns!=(offline?1u:0u)) throw std::runtime_error("sample");
-  values.push_back(sample.temperature_mdegc);
+  values.push_back({sample.device_id,sample.time_ns,sample.temperature_mdegc});
  }
  return values;
 }
 }
-Result run(){auto baseline=pass(false);auto replay=pass(false);auto offline=pass(true);return {100u,static_cast<unsigned>(baseline.size()),static_cast<unsigned>(offline.size()),baseline==replay};}
+Result run(){auto baseline=pass(false);auto replay=pass(false);auto offline=pass(true);bool same=baseline.size()==replay.size();for(std::size_t i=0;same&&i<baseline.size();++i) same=baseline[i].device_id==replay[i].device_id&&baseline[i].time_ns==replay[i].time_ns&&baseline[i].temperature_mdegc==replay[i].temperature_mdegc;return {100u,static_cast<unsigned>(baseline.size()),static_cast<unsigned>(offline.size()),same,std::move(baseline),std::move(offline)};}
 }
