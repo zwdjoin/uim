@@ -22,6 +22,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build S1 Core, simulator and CLI
+        run: cmake -S experiments/mvp-s1 -B "${{ runner.temp }}/uim-s1" -DCMAKE_BUILD_TYPE=Debug
+      - name: Run S1 component and CLI tests
+        run: |
+          cmake --build "${{ runner.temp }}/uim-s1" --parallel 2
+          ctest --test-dir "${{ runner.temp }}/uim-s1" --output-on-failure
       - run: cmake -S experiments/mvp-s2 -B "${{ runner.temp }}/uim-s2" -DCMAKE_BUILD_TYPE=Debug
       - run: cmake --build "${{ runner.temp }}/uim-s2" --parallel 2
       - run: ctest --test-dir "${{ runner.temp }}/uim-s2" --output-on-failure
