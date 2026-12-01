@@ -48,3 +48,13 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 
 ## 历史接管提示词（保留原文，不是当前产品任务）
 读取 CONTEXT.md、HANDOVER.md、AGENTS.md、START_CODEX.md、engineering/CONTEXT_OPEN_ISSUES.md 和真实Git状态。从最早可安全执行的M0任务开始，保留缺失标记；仅依实际代码及证据判定完成，不补造原文，不扩大业务，不绕过门禁。每阶段保存检查点，普通任务完成后由已验证的协调器继续调度。
+
+## 2026-12-01 能量路由实验恢复点
+
+当前开发工作树 `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16 能耗和 PR #17 CI 已合入 main；PR #18 睡眠/唤醒仍 open，macOS workflow 曾取消，最近一次重跑结果需从 GitHub Actions 确认。仓库分支保护 API 返回无权限，不能据此判断 required checks；合并前必须取得实际检查要求，当前未合并 PR #18。
+
+路由实验实现位于 `experiments/mvp-s4/energy_router.{hpp,cpp}`，Mesh 本地广告与逐跳路径发送增量位于 `experiments/mvp-s3/mesh.{hpp,cpp}`。Demo/测试为 `energy_routing_demo.cpp`、`energy_routing_100_demo.cpp` 和 `tests/test_energy_routing.cpp`。本轮 Linux Debug/ASan/UBSan：S3 各2/2，S4 各6/6；S1 CLI Debug 15/15 和 S2 Debug 1/1 的既有验证未受此分支影响。重放及数值见 `engineering/reports/product-mvp/s4-100network/RESULT.md` 与 `run4/`。
+
+重要限制：广告和完整路径由实验夹具预配，尚无自主分布式路由发现或中继节点按本地状态逐跳重选；100节点对照为固定环拓扑、每策略100条消息的短期实验，不是长时间多拓扑寿命研究。能量方案总能耗较高，因为成功交付的消息更多；每投递能耗在本场景约低11%。网络级休眠协调未实现，PR #18 仅承载设备休眠/唤醒基础实现且未合入。未修改冻结 ABI/Schema/strict；正式 S4/M0/M1 未验收。
+
+下一步：确认 PR #18 macOS 重跑和保护规则；将路由实验保存到远端功能分支。随后实现自动分布式路由发现及网络休眠协调，再扩展链/环/网格/随机种子长期对照实验。

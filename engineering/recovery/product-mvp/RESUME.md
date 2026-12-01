@@ -27,3 +27,13 @@ S4 网络实验实现提交：`d6a8108e905d39fcded8f123a05f018c16fed3e2`，分�
 产品实现和本轮证据已推送到既有 `feature/product-s4-partial`；PR #12 已更新并转为 ready for review，未合并。CI 分层已单独推送到 `ci/daily-formal-gates` 并创建 PR #14；Ubuntu bootstrap、S2 Debug、S2 ASan/UBSan 检查通过，macOS bootstrap 仍排队。PR #12 与 PR #13 旧版工作流的 Ubuntu 检查通过、macOS 检查排队；两者的 strict freeze-readiness 按当前正式验收状态失败。PR #14 评审要求管理员核对实际 required checks。
 
 GitHub classic branch protection 查询返回权限不足，ruleset 列表为空但不能据此确认实际 required checks。在仓库管理员确认普通 PR 的 required checks 与正式发布门禁前，不绕过旧的 strict 检查，也不合并到 main。能耗预算和正式 M0/M1 验收仍保持原状态。
+
+## 2026-12-01 能量路由恢复点
+
+最新产品主线已包含 PR #16 基础能耗及 PR #17 CI 分层；PR #18 设备休眠/唤醒等待集成，macOS job 需要确认最终重跑状态。分支保护状态无法通过当前 GitHub 权限读取，故未合并 PR #18。
+
+活动工作树 `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。能量感知实验选择本机已收到的路径广告，按跳数、预计转发能耗、剩余能源、链路质量、在线/休眠/过期状态和滞回打分；Mesh 通过真实虚拟链路逐跳传送。4节点与100节点环 Demo 结果及测试日志见 `engineering/reports/product-mvp/s4-100network/RESULT.md`、`run4/`。最后一次运行：S3 Debug/ASan/UBSan 各2/2；S4 Debug/ASan/UBSan 各6/6；100节点实验重复运行一致。
+
+100节点固定环、100条消息：基线交付12/100、能量拒绝88、能耗101,800 μJ；能量策略交付100/100、能耗752,900 μJ。按成功投递能耗约8,483 对7,529 μJ（约低11%），总能耗更高源于交付更多消息；不推断长期生存期。路径广告/向量由场景配置，未实现自主分布式发现或逐跳重新决策。休眠协调和多拓扑长期实验未完成。正式验收保持未通过。
+
+首要工作：查询 PR #18 最新 macOS CI 和仓库必需检查；随后提交并推送当前实验分支。继续路线为分布式路由发现、网络级休眠协调、链/环/网格/随机固定种子长期实验。
