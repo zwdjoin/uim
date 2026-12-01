@@ -17,7 +17,11 @@ struct Device {
   storage.reset(raw);
   auto hal=runtime.hal(); auto provider=runtime.provider();
   if(uim_s1_init(raw,uim_s1_storage_size(),id,&hal,&provider,&core)!=S1_OK) throw std::runtime_error("init");
-  if(uim_s1_discover(core)!=S1_OK) throw std::runtime_error("discover");
+  if(uim_s1_discover(core)!=S1_OK) {
+   uim_s1_deinit(core);
+   core=nullptr;
+   throw std::runtime_error("discover");
+  }
  }
  ~Device(){if(core)uim_s1_deinit(core);}
  Device(const Device&)=delete; Device& operator=(const Device&)=delete;
