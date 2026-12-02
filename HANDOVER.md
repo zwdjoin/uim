@@ -1,6 +1,10 @@
 # ChatGPT → Codex 正式交接（候选）
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
+## 当前交接（2026-12-02，PR #19 已合入）
+
+PR #18、#19 已合入 main；PR #19 合并提交 `03dac3506c80f75f221089e36b769bf1538c4b94`。当前工作树 `/workspace/uim-network-sleep` 的 PR #20 分支已本地合入最新自主路由基线，包含休眠事务与路由缓存/重放的联合实现。S3 Debug/ASan/UBSan 各 2/2，S4 各 11/11 通过。独立复核发现的待发路由消息与休眠竞态已修复，新增确定性测试；修复复核仍在进行。PR #20 整合提交尚未推送，远程 CI 未运行；PR #21/#22 仍依赖 #20。PR #1/#6 保留开放；正式 S4、M0/M1 未验收。
+
 ## 2026-12-02 当前交接：自主路由实验
 
 当前 worktree：`/workspace/uim-energy-experiment`；分支 `feature/s4-energy-aware-routing`。PR #16、#17 已合入；PR #18 当前头提交的 Ubuntu、产品批次、ASan、UBSan、macOS 检查均绿，但仍 open、无评审且 GitHub 标为合并状态不稳定。当前账号不能读取分支保护要求，未合并 PR #18。自主路由 PR #19 的 Linux/macOS 检查均通过，合并状态 clean，仍 open 且未评审/未合并。

@@ -55,3 +55,7 @@ GitHub classic branch protection 查询返回权限不足，ruleset 列表为空
 同一个开发周期另有 `/workspace/uim-routing-lifetime-experiment` 的 A/C 寿命实验分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，未推送。其报告位于 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现计算和实验设计阻断；正在补充发现完成时逐设备余额对照和等量投递比较，避免过度解读约1%的单位消息能耗差异。它不能被当成 B/D、网格/随机拓扑或休眠寿命结果。
 
 PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无已提交评审，但账号无法读取 main 分支保护规则。不要绕过 required checks 或自行合入 main。路由、睡眠和寿命实验均在 C++ Mesh 实验层，未进入 C11 Core/HAL；正式 S4/M0/M1 状态不变。当前下一步为处理最终复核、提交隔离功能 PR，并开发100节点休眠协调和四种策略长期对照。
+
+## 2026-12-02 最新恢复点：PR #19 合入，PR #20 联合修复
+
+主线已合入 PR #18 与 PR #19；PR #19 merge SHA 为 `03dac3506c80f75f221089e36b769bf1538c4b94`。活动工作树 `/workspace/uim-network-sleep`，分支 `feature/s4-network-sleep-coordination`。本地候选已把 PR #20 网络休眠协调与 PR #19 路由缓冲/重放合并，处理 Mesh 同文件状态、容量、事件与统计字段的冲突。独立复核发现待路由消息可以与协调休眠竞争；现在排空缓存前会拒绝或取消休眠协商，并以确定性用例验证消息投递。S3 Debug、ASan、UBSan 各 2/2；S4 三种配置各 11/11。修复后的独立复核仍待完成。当前候选尚未提交/推送，PR #20 仍以旧 PR #19 基线为目标；完成复核后提交推送、将 PR #20 更新到 main 并检查 GitHub CI/合并条件，再按依赖处理 PR #21、#22。PR #1/#6 保留开放，MAEF 阶段尚未开始；正式 S4/M0/M1 状态未变。
