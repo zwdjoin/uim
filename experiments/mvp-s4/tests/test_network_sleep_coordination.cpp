@@ -8,6 +8,19 @@ using uim_s3::Mesh; using uim_s3::Status;
 static std::unique_ptr<Mesh> net(bool ring){Mesh::Config config{4,3};config.energy.initial_uj=20000000ULL;config.energy.sleep_uw=1000000ULL;auto m=std::make_unique<Mesh>(config);for(unsigned i=1;i<=4;i++)if(m->add_node(i,{{0,25000}})!=Status::OK)return {};for(unsigned i=1;i<4;i++)m->set_link(i,i+1,true,0);if(ring)m->set_link(1,4,true,0);return m;}
 static bool converge(Mesh& m,bool ring){for(unsigned i=1;i<=4;i++)m.hello(i,0);if(m.run_until(1)!=Status::OK)return false;for(unsigned i=1;i<=4;i++)for(unsigned j=1;j<=4;j++)if(i!=j)m.discover_route(i,j,4,2);return m.run_until(ring?40:30)==Status::OK;}
 struct Observation {std::vector<std::uint64_t> values;};
+static bool hundred_node_ring_sleep_uses_backup_route(){
+  Mesh::Config config{100,99};
+  auto mesh=std::make_unique<Mesh>(config);
+  for(std::uint64_t id=1;id<=100;++id)if(mesh->add_node(id,{{0,25000}})!=Status::OK)return false;
+  for(std::uint64_t id=1;id<100;++id)if(mesh->set_link(id,id+1,true,0)!=Status::OK)return false;
+  if(mesh->set_link(1,100,true,0)!=Status::OK)return false;
+  for(std::uint64_t id=1;id<=100;++id)if(mesh->hello(id,0)!=Status::OK)return false;
+  if(mesh->run_until(1)!=Status::OK||mesh->discover_route(1,51,100,2)!=Status::OK||mesh->discover_route(3,1,100,2)!=Status::OK||mesh->run_until(500)!=Status::OK)return false;
+  if(mesh->routes(1,51,500).size()!=2)return false;
+  if(mesh->request_coordinated_sleep(2,501,20)!=Status::OK||mesh->run_until(510)!=Status::OK||!mesh->is_sleeping(2))return false;
+  if(mesh->send_autonomous_sample(1,51,100,511)!=Status::OK||mesh->run_until(800)!=Status::OK)return false;
+  return !mesh->deliveries(51).empty()&&mesh->selected_next_hop(1,51)==100&&mesh->stats().sleep_commits==1;
+}
 static bool isolated_sleep_wakes(){
   Mesh mesh(Mesh::Config{1,0});
   if(mesh.add_node(1,{{0,25000}})!=Status::OK||mesh.request_coordinated_sleep(1,0,20)!=Status::OK)return false;
@@ -83,5 +96,6 @@ int main() {
   R(isolated_sleep_wakes());
   R(interrupted_commit_does_not_extend_reservation());
   R(offline_during_sleep_recovers_after_wake_deadline());
+  R(hundred_node_ring_sleep_uses_backup_route());
   return 0;
 }

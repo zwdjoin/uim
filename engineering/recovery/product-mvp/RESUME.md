@@ -50,7 +50,7 @@ GitHub classic branch protection 查询返回权限不足，ruleset 列表为空
 
 ## 2026-12-02 休眠协调恢复点
 
-从 `/workspace/uim-network-sleep` 的 `feature/s4-network-sleep-coordination` 继续。该分支基于 PR #19 自主路由功能，带入 PR #18 设备休眠/唤醒基础代码；协调休眠已提交并推送，PR #20 已创建，当前等待 CI 与正式评审。新增代码评审通过，最新 Linux S4 Debug/ASan/UBSan 各11/11，S3 Debug 2/2。详细场景/限制见 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`。
+从 `/workspace/uim-network-sleep` 的 `feature/s4-network-sleep-coordination` 继续。该分支基于 PR #19 自主路由功能，带入 PR #18 设备休眠/唤醒基础代码；协调休眠已提交并推送，PR #20 已创建，当前等待 CI 与正式评审。新增代码评审通过，最新 Linux S4 Debug/ASan/UBSan 各11/11，S3 Debug 2/2。100节点环单节点休眠/备用路由接管测试已加入，需在三种构建上重跑回归。详细场景/限制见 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`。
 
 同一个开发周期另有 `/workspace/uim-routing-lifetime-experiment` 的 A/C 寿命实验分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，未推送。其报告位于 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现计算和实验设计阻断；正在补充发现完成时逐设备余额对照和等量投递比较，避免过度解读约1%的单位消息能耗差异。它不能被当成 B/D、网格/随机拓扑或休眠寿命结果。
 
