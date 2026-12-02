@@ -2,22 +2,22 @@
 
 ## 当前产品与集成状态（2026-12-02）
 
-S1 单设备、S2 双设备、S3 十节点网络、100节点共网及基础能耗已完成。PR #18 设备休眠、PR #19 自主路由和 PR #20 网络休眠协调已合入 main；PR #20 merge SHA 为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。正式 S4/M0/M1 验收状态不变。
+S1 单设备、S2 双设备、S3 十节点网络、100节点共网及基础能耗已完成。PR #18 设备休眠、PR #19 自主路由、PR #20 网络休眠协调及 PR #21 低功耗矩阵已合入 main。PR #21 merge SHA 为 `63929fe4993530b5dee926ed8d239435eceab114`。正式 S4/M0/M1 验收状态不变。
 
 | 阶段 | 当前结果 |
 |---|---|
 | 单设备与双设备 | CLI 温度采样、能力发现、双设备自动发现及通信已在 main。 |
 | 10 节点 | Mesh、多跳和离线恢复已在 main。 |
-| 100 节点路由与能耗 | 自主路由、基础能耗及多拓扑仿真实验已实现；长期网络整体失效和分区仍未验收。 |
-| 网络休眠协调 | PR #20 已合入。Linux、macOS、产品批次、ASan、UBSan 均通过；100节点场景覆盖单中继短时备用路由接管，不代表长期或并发休眠。 |
-| 低功耗矩阵 | PR #21 以 main 为基线，最新提交 `df6d556`。矩阵覆盖5种拓扑、20组路由/休眠配置和100/250/500消息负载；最新集成提交 GitHub 产品批次、Ubuntu、macOS、ASan、UBSan 全部通过。独立复核完成，无阻断。 |
-| 100 节点顺序休眠 | PR #22 仍以 PR #21 为基线，待 #21 合入后更新目标、复核并验证。 |
+| 100 节点路由与能耗 | 自主路由、基础能耗和多拓扑仿真实验已实现；长期网络整体失效和分区仍未验收。 |
+| 网络休眠协调 | PR #20 已合入。CI 产品批次、Linux、macOS、ASan、UBSan 全通过；短时备用路由场景不代表长期或并发休眠。 |
+| 低功耗矩阵 | PR #21 已合入。覆盖链、环、网格、固定种子随机连通图和弦环，比较两种路由与休眠开关；100/250/500消息窗口可重复。矩阵不宣称普遍节能或整体网络寿命提升。 |
+| 100 节点顺序休眠 | PR #22 目标已更新为 main；现有顺序休眠工作树已合入 PR #21 后的最新 main；独立复核确认休眠竞态逻辑保留，并补上节点2/75唤醒后的路径恢复断言。候选待提交推送及新基线 CI。旧头 CI 通过不代替新候选验证。 |
 
-当前低功耗矩阵工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`，代码已推送至 PR #21。修复了首个整合提交的严格编译告警后，最新 CI 全绿。当前环境缺少 CMake；最终构建证据来自 GitHub Actions。PR #1/#6 保留开放，不纳入产品实验合并链。
+当前 PR #22 工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`。本地候选保留节点2和75先后休眠/唤醒及备用路径通信测试，已合并最新 main；独立复核无阻断，并增加唤醒后路由恢复断言。候选尚未提交、推送或构建。当前环境缺少 CMake，需以新提交的 GitHub CI 验证。PR #1/#6 保留开放，不纳入产品实验合并链。
 
-矩阵数据显示在固定负载下能量策略不一定降低总能耗，不能据此宣称一般节能或全网寿命延长。结果及统计口径见 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`、`engineering/reports/product-mvp/s4-network-sleep/RESULT.md` 和 `engineering/reports/product-mvp/s4-100network/`。
+主要未完成项为多节点并发/长期休眠、网络整体失效与分区统计、Core/HAL 内设备自治协议，以及正式 S4/M0/M1 验收。实验结果和口径见 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`、`engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 和 `engineering/reports/product-mvp/s4-100network/`。
 
-下一步：在已通过检查的基础上合入 PR #21；之后更新 PR #22 的目标基线并执行其新基线 CI 和评审。PR #18–#22 处理完成或有明确暂缓原因后，再开始 MAEF 只读接入准备。
+下一步：完成 PR #22 主线集成候选的独立评审，修复必要问题并推送现有分支，待新基线 CI 通过后按授权合入。随后确认 #18–#22 处理结果，再开展 MAEF 只读接入准备。
 
 ---
 

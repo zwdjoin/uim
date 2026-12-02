@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/uim-sleep-rotation-debug
+Test project /tmp/uim-sleep-rotation-debug
+    Start 12: s4_network_sleep_coordination
+1/1 Test #12: s4_network_sleep_coordination ....   Passed    2.48 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   2.49 sec

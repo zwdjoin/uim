@@ -5,14 +5,14 @@
   "S4": "100-core network and energy-accounting experiments verified; PR18 sleep/wake merged; autonomous routing and low-power experiments remain in dependent PRs; formal acceptance pending",
   "formal_M0_M1": "BLOCKED_UNCHANGED",
   "maef": "PR13 merged; maef-native-development Skill used",
-  "integration": "PR16-20 merged (PR20 merge SHA f4947bb9d3d1bdaf69a74902830d986e8b2dec52); PR21 head df6d556119f8ae20618c4b1048f0ae9b97761c95 targets main, integration review clear and latest GitHub product-batch/Ubuntu/macOS/ASan/UBSan all passed; PR22 remains dependent on PR21; PR1/6 retained open",
-  "active_worktree": "/workspace/uim-low-power-matrix",
-  "active_branch": "feature/s4-low-power-experiment-matrix",
+  "integration": "PR16-21 merged (PR21 merge SHA 63929fe4993530b5dee926ed8d239435eceab114); PR22 targets main and latest main merged locally in existing sleep-rotation worktree, PROJECT_STATUS conflict resolved; candidate uncommitted/unpushed/unbuilt, pending independent review and updated CI; PR1/6 retained open",
+  "active_worktree": "/workspace/uim-sleep-rotation",
+  "active_branch": "feature/s4-100node-sleep-rotation",
   "autonomous_routing": "100-node chain, ring, and 10x10 grid discover routes without preloaded full paths; 100-node ring discovers 1-hop and 99-hop routes and recovers via alternate path; routing is C++ Mesh per-node state, not implemented inside C11 Core/HAL",
   "energy_routing": "Shortest, energy-aware, link-quality, and combined strategies; same-load ring comparison with matched high-energy control; energy strategy total energy was higher when it delivered more messages",
   "sleep_coordination": "PR20 merged; simulator-level coordinated sleep and pending-route-buffer race guard included; long-run/concurrent 100-node sleep remains unverified",
   "long_run_experiments": "100-node chain/ring/grid short scenarios and ring comparison; random topology and long-run lifetime experiments remain",
-  "latest_validation": "PR21 latest integrated head CI: product-batch, Ubuntu, macOS, ASan, UBSan all passed; one earlier run failed -Werror=misleading-indentation and was fixed before this green run",
-  "next": "Merge PR21 under authorization; then retarget PR22 to main and run fresh CI/review before merging in dependency order",
-  "latest_main": "f4947bb9d3d1bdaf69a74902830d986e8b2dec52 (PR20 merge; includes PR18-19)"
+  "latest_validation": "PR21 latest integrated head all GitHub checks passed; PR22 old head c335b13 had Debug/ASan/UBSan pass; new main-integrated candidate independently reviewed including post-wake path recovery assertions but not rebuilt because CMake is unavailable",
+  "next": "Commit and push reviewed PR22 main integration in existing branch; run updated CI and merge under authorization when all checks pass",
+  "latest_main": "63929fe4993530b5dee926ed8d239435eceab114 (PR21 merge; includes PR18-20)"
 }

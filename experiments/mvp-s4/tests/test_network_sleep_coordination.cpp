@@ -1,4 +1,5 @@
 #include "../../mvp-s3/mesh.hpp"
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -20,6 +21,100 @@ static bool hundred_node_ring_sleep_uses_backup_route(){
   if(mesh->request_coordinated_sleep(2,501,20)!=Status::OK||mesh->run_until(510)!=Status::OK||!mesh->is_sleeping(2))return false;
   if(mesh->send_autonomous_sample(1,51,100,511)!=Status::OK||mesh->run_until(800)!=Status::OK)return false;
   return !mesh->deliveries(51).empty()&&mesh->selected_next_hop(1,51)==100&&mesh->stats().sleep_commits==1;
+}
+static bool hundred_node_ring_rotates_sleep_between_relays(Observation& observation){
+#define ROTATE_CHECK(x) do { if(!(x)){std::cerr<<"rotation assert line "<<__LINE__<<": "<<#x<<"\n";return false;} } while(0)
+  Mesh::Config config{100,99};
+  config.energy.initial_uj=20000;
+  config.energy.sleep_uw=1000000;
+  config.routing.route_lease_ns=1000000000ULL;
+  Mesh mesh(config);
+  for(std::uint64_t id=1;id<=100;++id)
+    ROTATE_CHECK(mesh.add_node(id,{{0,25000}})==Status::OK);
+  for(std::uint64_t id=1;id<100;++id)
+    ROTATE_CHECK(mesh.set_link(id,id+1,true,0)==Status::OK);
+  ROTATE_CHECK(mesh.set_link(1,100,true,0)==Status::OK);
+  for(std::uint64_t id=1;id<=100;++id)
+    ROTATE_CHECK(mesh.hello(id,0)==Status::OK);
+  ROTATE_CHECK(mesh.run_until(1)==Status::OK);
+  for(const auto& route:std::vector<std::pair<std::uint64_t,std::uint64_t>>{
+        {1,51},{3,1},{74,51},{76,51}})
+    ROTATE_CHECK(mesh.discover_route(route.first,route.second,100,2)==Status::OK);
+  ROTATE_CHECK(mesh.run_until(500)==Status::OK&&mesh.routes(1,51,500).size()==2);
+
+  ROTATE_CHECK(mesh.request_coordinated_sleep(2,501,20000)==Status::OK&&
+     mesh.run_until(510)==Status::OK&&mesh.is_sleeping(2));
+  ROTATE_CHECK(mesh.send_autonomous_sample(1,51,100,511)==Status::OK&&
+     mesh.run_until(800)==Status::OK&&mesh.deliveries(51).size()==1&&
+     mesh.selected_next_hop(1,51)==100);
+  ROTATE_CHECK(mesh.run_until(20550)==Status::OK&&!mesh.is_sleeping(2)&&
+     mesh.stats().sleep_wakeups==1);
+
+  ROTATE_CHECK(mesh.discover_route(1,51,100,20551)==Status::OK&&
+     mesh.discover_route(3,1,100,20551)==Status::OK&&
+     mesh.discover_route(74,51,100,20551)==Status::OK&&
+     mesh.discover_route(74,1,100,20551)==Status::OK&&
+     mesh.discover_route(76,51,100,20551)==Status::OK&&
+     mesh.discover_route(76,1,100,20551)==Status::OK&&
+     mesh.run_until(21000)==Status::OK);
+  bool route_through_2=false;
+  for(const auto& route:mesh.routes(1,51,21000))
+    route_through_2=route_through_2||
+      std::find(route.path.begin(),route.path.end(),2)!=route.path.end();
+  ROTATE_CHECK(route_through_2);
+  bool route_through_75=false,route_around_75=false;
+  for(const auto& route:mesh.routes(74,1,21000)){
+    const bool uses_75=std::find(route.path.begin(),route.path.end(),75)!=route.path.end();
+    route_through_75=route_through_75||uses_75;
+    route_around_75=route_around_75||!uses_75;
+  }
+  ROTATE_CHECK(route_through_75&&route_around_75);
+  ROTATE_CHECK(mesh.request_coordinated_sleep(75,21001,20000)==Status::OK);
+  ROTATE_CHECK(mesh.run_until(21020)==Status::OK);
+  if(!mesh.is_sleeping(75))
+    std::cerr<<"rotation sleep75 commits="<<mesh.stats().sleep_commits
+      <<" approvals="<<mesh.stats().sleep_approvals
+      <<" vetoes="<<mesh.stats().sleep_vetoes
+      <<" sleeping2="<<mesh.is_sleeping(2)<<"\n";
+  ROTATE_CHECK(mesh.is_sleeping(75)&&!mesh.is_sleeping(2)&&
+     mesh.stats().sleep_commits==2);
+  // A second area of the ring can still deliver while relay 75 sleeps.
+  ROTATE_CHECK(mesh.send_autonomous_sample(74,1,100,21021)==Status::OK&&
+     mesh.run_until(21300)==Status::OK&&mesh.deliveries(1).size()==1);
+  const auto after_sleep_routes=mesh.routes(74,1,21300);
+  ROTATE_CHECK(!after_sleep_routes.empty());
+  for(const auto& route:after_sleep_routes)
+    ROTATE_CHECK(std::find(route.path.begin(),route.path.end(),75)==route.path.end());
+  ROTATE_CHECK(mesh.run_until(41050)==Status::OK&&!mesh.is_sleeping(75)&&
+     mesh.stats().sleep_wakeups==2);
+  ROTATE_CHECK(mesh.discover_route(74,1,100,41051)==Status::OK&&
+     mesh.run_until(41350)==Status::OK);
+  bool recovered_through_75=false;
+  for(const auto& route:mesh.routes(74,1,41350))
+    recovered_through_75=recovered_through_75||
+      std::find(route.path.begin(),route.path.end(),75)!=route.path.end();
+  ROTATE_CHECK(recovered_through_75&&
+     mesh.send_autonomous_sample(74,1,100,41351)==Status::OK&&
+     mesh.run_until(41650)==Status::OK&&mesh.deliveries(1).size()==2&&
+     mesh.selected_next_hop(74,1)==75);
+  const auto stats=mesh.stats();
+  const auto energy=mesh.energy_totals();
+  observation.values={stats.sleep_requests,stats.sleep_approvals,stats.sleep_vetoes,
+    stats.sleep_commits,stats.sleep_wakeups,stats.drop_sleep,stats.drop_energy,
+    stats.route_switches,stats.delivered_hop_count,energy.initial_uj,
+    energy.remaining_uj,energy.sleep_uj,mesh.energy(2).remaining_uj,
+    mesh.energy(75).remaining_uj,mesh.selected_next_hop(74,1)};
+  for(const auto& delivery:mesh.deliveries(51)){
+    observation.values.push_back(delivery.sequence);
+    observation.values.push_back(delivery.time_ns);
+  }
+  for(const auto& delivery:mesh.deliveries(1)){
+    observation.values.push_back(delivery.sequence);
+    observation.values.push_back(delivery.time_ns);
+  }
+  ROTATE_CHECK(stats.sleep_commits==2&&stats.sleep_wakeups==2);
+#undef ROTATE_CHECK
+  return true;
 }
 static bool isolated_sleep_wakes(){
   Mesh mesh(Mesh::Config{1,0});
@@ -124,5 +219,9 @@ int main() {
   R(interrupted_commit_does_not_extend_reservation());
   R(offline_during_sleep_recovers_after_wake_deadline());
   R(hundred_node_ring_sleep_uses_backup_route());
+  Observation rotation_first,rotation_replay;
+  R(hundred_node_ring_rotates_sleep_between_relays(rotation_first));
+  R(hundred_node_ring_rotates_sleep_between_relays(rotation_replay));
+  R(rotation_first.values==rotation_replay.values);
   return 0;
 }

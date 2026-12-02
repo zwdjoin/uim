@@ -2,6 +2,13 @@
 
 ## 最新集成检查点（2026-12-02）
 
+PR #18–#21 已合入 main；PR #21 merge SHA `63929fe4993530b5dee926ed8d239435eceab114`。PR #22 目标已改为 main。现有 worktree `/workspace/uim-sleep-rotation`、分支 `feature/s4-100node-sleep-rotation` 干净起始并已合入最新 `origin/main`；当前自动合并只在 `PROJECT_STATUS.md` 产生冲突，已保留 PR #22 顺序休眠状态与主线最新基线信息。代码和相关日志已自动合入。独立复核确认主线休眠竞态逻辑与顺序轮休测试保留，并补充节点2/75唤醒后的路径恢复断言；候选尚未提交/推送/构建，当前环境无 CMake。PR #22 旧头 `c335b13` 的绿色检查不能替代新基线验证。
+
+下一步：提交并推送 PR #22 原分支，等待产品批次、macOS、ASan、UBSan 等新 CI；通过后按用户授权合入。PR #1/#6 保留开放；正式 S4/M0/M1 未验收；MAEF 阶段尚未开始。
+
+
+## 最新集成检查点（2026-12-02）
+
 PR #18、#19、#20 已合入 main；PR #20 merge SHA 为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。PR #21 已基于 main，当前提交 `df6d556119f8ae20618c4b1048f0ae9b97761c95` 已推送至原分支。首次主线整合 CI 报告 `-Werror=misleading-indentation`，已修复并推送；随后产品批次、Ubuntu、macOS、ASan、UBSan 全部通过。独立复核无合并阻断，另补全重放比较对自主路由 hop 数和休眠统计的覆盖。
 
 PR #21 的 5 种拓扑/20 组策略矩阵和 100/250/500 消息数据已保留。PR #22 仍依赖 #21，头 `c335b131`，尚未对齐新基线。PR #1/#6 保留开放。正式 S4/M0/M1 未验收。当前可按用户授权合入 #21；之后再更新并验证 #22。MAEF 阶段尚未开始。
@@ -15,6 +22,12 @@ GitHub 最新状态：PR #18 (`233d56e`) Ubuntu/macOS/product-batch/ASan/UBSan �
 下一步应继续产品工作：调查路由策略为何在多拓扑下无差异，补充具有相同初始路由状态的公平路径选择实验；再设计可测量网络分区和存活比例的长时场景。不得将当前固定500消息窗口称为整体网络寿命或完整长期验收。正式 S4、M0/M1 状态不变。
 
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
+
+## 2026-12-02 后续：100节点中继轮换休眠
+
+当前工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`，基于 PR #21 头。新增100节点冗余环测试：节点2、75先后协调休眠和唤醒；节点2休眠时1→51经节点100投递，节点75休眠期间74→1仍成功，活动路由均绕开75，唤醒后重发现及后续投递成功。双跑确定性一致；Debug、ASan（泄漏检测开启）、UBSan 各1/1通过。独立复核确认无预置路由或全局拓扑判断；详细日志见 `engineering/reports/product-mvp/s4-low-power-matrix/relay-rotation/`。
+
+测试和结果记录已提交并推送为 [PR #22](https://github.com/zwdjoin/uim/pull/22)，base 为 PR #21 的功能分支。PR #22 的 Ubuntu/macOS、产品批次、ASan、UBSan 检查全绿，尚无评审；PR #21 CI 全绿，仍 open。PR #18–#20 未合并；读取 main 分支保护接口返回403，没有合并 main。
 
 ## 2026-12-02 当前交接：100 节点低功耗矩阵
 
