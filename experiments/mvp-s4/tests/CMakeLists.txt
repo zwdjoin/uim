@@ -22,6 +22,8 @@ add_executable(s4_sleep_wake_tests test_sleep_wake.cpp)
 target_link_libraries(s4_sleep_wake_tests PRIVATE s4_engine)
 add_test(NAME s4_device_sleep_wake COMMAND s4_sleep_wake_tests)
 set_tests_properties(s4_device_sleep_wake PROPERTIES TIMEOUT 15)
+add_test(NAME s4_routing_lifetime_experiment COMMAND $<TARGET_FILE:uim-s4-routing-lifetime-experiment>)
+set_tests_properties(s4_routing_lifetime_experiment PROPERTIES TIMEOUT 180)
 add_test(NAME s4_energy_routing_demo_replay COMMAND $<TARGET_FILE:uim-s4-energy-routing-demo>)
 add_test(NAME s4_energy_routing_100_demo_replay COMMAND $<TARGET_FILE:uim-s4-energy-routing-100-demo>)
 set_tests_properties(s4_energy_routing_demo_replay s4_energy_routing_100_demo_replay PROPERTIES TIMEOUT 60)
@@ -38,3 +40,20 @@ add_executable(s4_network_sleep_coordination_tests test_network_sleep_coordinati
 target_link_libraries(s4_network_sleep_coordination_tests PRIVATE s4_engine)
 add_test(NAME s4_network_sleep_coordination COMMAND s4_network_sleep_coordination_tests)
 set_tests_properties(s4_network_sleep_coordination PROPERTIES TIMEOUT 60)
+
+add_test(NAME s4_low_power_matrix COMMAND $<TARGET_FILE:uim-s4-low-power-matrix>)
+set_tests_properties(s4_low_power_matrix PROPERTIES TIMEOUT 300)
+add_test(NAME s4_low_power_matrix_rejects_zero
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 0)
+add_test(NAME s4_low_power_matrix_rejects_over_limit
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 10001)
+add_test(NAME s4_low_power_matrix_rejects_suffix
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 250x)
+add_test(NAME s4_low_power_matrix_rejects_overflow
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 18446744073709551616)
+set_tests_properties(
+  s4_low_power_matrix_rejects_zero
+  s4_low_power_matrix_rejects_over_limit
+  s4_low_power_matrix_rejects_suffix
+  s4_low_power_matrix_rejects_overflow
+  PROPERTIES WILL_FAIL TRUE)

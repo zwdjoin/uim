@@ -55,7 +55,26 @@ GitHub classic branch protection 查询返回权限不足，ruleset 列表为空
 同一个开发周期另有 `/workspace/uim-routing-lifetime-experiment` 的 A/C 寿命实验分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，未推送。其报告位于 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现计算和实验设计阻断；正在补充发现完成时逐设备余额对照和等量投递比较，避免过度解读约1%的单位消息能耗差异。它不能被当成 B/D、网格/随机拓扑或休眠寿命结果。
 
 PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无已提交评审，但账号无法读取 main 分支保护规则。不要绕过 required checks 或自行合入 main。路由、睡眠和寿命实验均在 C++ Mesh 实验层，未进入 C11 Core/HAL；正式 S4/M0/M1 状态不变。当前下一步为处理最终复核、提交隔离功能 PR，并开发100节点休眠协调和四种策略长期对照。
+## 2026-12-02 当前低功耗实验检查点
 
-## 2026-12-02 最新恢复点：PR #19 合入，PR #20 联合修复
+活动 worktree `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。该分支基于 `/workspace/uim-network-sleep` 的 PR #20，并包含 `/workspace/uim-routing-lifetime-experiment` 的 A/C 寿命对照。不要把 PR #18/#19/#20 当作已合入；CI 全绿但仍待评审，分支保护不可见且没有合并 main。
 
-主线已合入 PR #18 与 PR #19；PR #19 merge SHA 为 `03dac3506c80f75f221089e36b769bf1538c4b94`。活动工作树 `/workspace/uim-network-sleep`，分支 `feature/s4-network-sleep-coordination`。本地候选已把 PR #20 网络休眠协调与 PR #19 路由缓冲/重放合并，处理 Mesh 同文件状态、容量、事件与统计字段的冲突。独立复核发现待路由消息可以与协调休眠竞争；现在排空缓存前会拒绝或取消休眠协商，并以确定性用例验证消息投递。S3 Debug、ASan、UBSan 各 2/2；S4 三种配置各 11/11。修复后的独立复核仍待完成。当前候选尚未提交/推送，PR #20 仍以旧 PR #19 基线为目标；完成复核后提交推送、将 PR #20 更新到 main 并检查 GitHub CI/合并条件，再按依赖处理 PR #21、#22。PR #1/#6 保留开放，MAEF 阶段尚未开始；正式 S4/M0/M1 状态未变。
+新增 100 节点矩阵程序覆盖链、环、10×10 网格、固定种子随机连通和冗余弦环；最短/能量感知策略与休眠开关形成20组，每组确定性重放。CLI 默认100条，支持 `--messages N`。路由准备、休眠协调、负载及故障恢复的能耗/控制统计口径分开，记录容量丢弃；只在仍有电且未休眠的已学习路由中继上注入离线。另完成250条固定负载延长实验。
+
+结果和口径：`engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`；结构化数据：同目录 `low_power_matrix.json` 与 `long_run_250.json`。环形250条对照中，能量感知比最短路径多交付33条，首节点耗尽观测延后约33%，但总能耗更高（1,068,700 对824,600 μJ），不能称为节能。仍未完成整体网络失效、多节点轮换休眠和全局分区测量；正式 S4/M0/M1 状态不变。
+
+最终状态：默认100条矩阵及4项参数拒绝测试，Debug、ASan（detect_leaks=1）、UBSan（halt_on_error=1）各5/5通过；三种构建的20组 payload 逐字一致。分布式路由测试 Debug 2/2、ASan/UBSan 各1/1通过。250条扩展矩阵在 Release 完成，逐组重放一致。独立复核无剩余阻断，`git diff --check` 清洁。功能已推送为 PR #21，以 PR #20 分支为基线；最新提交的 GitHub CI 运行中，暂无评审，未合并。产品路由和休眠仍在 C++ Mesh 仿真层，没有修改冻结 C ABI/Schema。
+
+
+## 2026-12-02 500 条负载及 PR 更新
+
+Release 500 条/拓扑矩阵证据保存在 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`。逐场景内部双跑及 CLI 独立整包重跑均一致；20组没有容量丢弃。结果表和限制已加到 `RESULT.md`。这只是固定消息负载，不含全网分区/整体失效测量。
+
+PR #18、#19、#21、#22 检查均通过；PR #18 macOS 已通过。PR #21 与 #22 仍 OPEN，#22 以 #21 为基线。均未见正式评审结论。分支保护仍不可读取，未合并。PR #20 也仍未合入。
+
+
+## 2026-12-02 PR #20 已合入；PR #21 已通过新基线验证
+
+PR #18、#19、#20 已合入 main；PR #20 merge SHA `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。PR #21 目标为 main，当前提交 `df6d556119f8ae20618c4b1048f0ae9b97761c95` 已推送，GitHub 产品批次、Ubuntu、macOS、ASan、UBSan 全部通过；独立复核无阻断。首次集成 CI 抓到的严格缩进告警已修复。矩阵重放比较已包含 `delivered_hop_count` 和休眠计数；该 hop 指标只统计自主路由投递。
+
+当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。PR #22 仍依赖 #21，头为 `c335b13197f76de8d8800696047f5a24770eb514`，需在 #21 合入后更新目标并执行新基线评审和 CI。PR #1/#6 保持开放候选，正式 S4/M0/M1 与 MAEF 状态不变。

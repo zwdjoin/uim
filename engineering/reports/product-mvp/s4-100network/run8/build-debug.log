@@ -1,0 +1,7 @@
+[ 16%] Built target s4_energy_router
+[ 33%] Built target s4_core
+[ 50%] Built target s4_runtime
+[ 83%] Built target s4_engine
+[ 91%] Building CXX object CMakeFiles/uim-s4-routing-lifetime-experiment.dir/lifetime_experiment.cpp.o
+[100%] Linking CXX executable uim-s4-routing-lifetime-experiment
+[100%] Built target uim-s4-routing-lifetime-experiment

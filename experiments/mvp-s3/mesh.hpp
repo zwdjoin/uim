@@ -8,7 +8,7 @@
 namespace uim_s3 {
 enum class Status { OK, INVALID, CAPACITY, OVERFLOW_ERROR };
 struct Delivery { std::uint64_t origin,destination,sequence,time_ns;std::int32_t temperature_mdegc; };
-struct Stats {std::uint64_t tx=0,rx=0,forwarded=0,drop_link=0,drop_capacity=0,duplicate=0,drop_offline=0,drop_ttl=0,drop_energy=0,drop_sleep=0,sleep_requests=0,sleep_approvals=0,sleep_vetoes=0,sleep_commits=0,sleep_wakeups=0,control_tx=0,control_rx=0,route_updates=0,drop_route=0,route_switches=0,route_buffered=0,route_buffer_expired=0,route_buffer_overflow=0;};
+struct Stats {std::uint64_t tx=0,rx=0,forwarded=0,drop_link=0,drop_capacity=0,duplicate=0,drop_offline=0,drop_ttl=0,drop_energy=0,drop_sleep=0,sleep_requests=0,sleep_approvals=0,sleep_vetoes=0,sleep_commits=0,sleep_wakeups=0,control_tx=0,control_rx=0,route_updates=0,drop_route=0,route_switches=0,route_buffered=0,route_buffer_expired=0,route_buffer_overflow=0,delivered_hop_count=0;};
 struct EnergyTotals {std::uint64_t initial_uj=0,remaining_uj=0,tx_uj=0,rx_uj=0,sample_uj=0,idle_uj=0,sleep_uj=0,denied=0;std::uint64_t consumed_uj()const{return initial_uj-remaining_uj;}};
 struct RouteAdvertisement {std::uint64_t neighbor_id=0,remaining_energy_uj=0,expected_forward_energy_uj=0,expires_at_ns=0;std::uint16_t link_quality_per_mille=1000;std::vector<std::uint64_t> path;};
 struct LearnedRoute {std::uint64_t destination=0,next_hop=0,sequence=0,expires_at_ns=0,remaining_energy_uj=0,expected_forward_energy_uj=0;std::uint16_t link_quality_per_mille=1000;std::uint32_t hops=0;std::vector<std::uint64_t> path;};

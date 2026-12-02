@@ -154,6 +154,12 @@ void sleeping_next_hop_is_invalidated_and_replayed_deterministically() {
   REQUIRE(first.stats.route_buffered == replay.stats.route_buffered);
   REQUIRE(first.stats.route_buffer_expired == replay.stats.route_buffer_expired);
   REQUIRE(first.stats.route_buffer_overflow == replay.stats.route_buffer_overflow);
+  REQUIRE(first.stats.delivered_hop_count == replay.stats.delivered_hop_count);
+  REQUIRE(first.stats.sleep_requests == replay.stats.sleep_requests);
+  REQUIRE(first.stats.sleep_approvals == replay.stats.sleep_approvals);
+  REQUIRE(first.stats.sleep_vetoes == replay.stats.sleep_vetoes);
+  REQUIRE(first.stats.sleep_commits == replay.stats.sleep_commits);
+  REQUIRE(first.stats.sleep_wakeups == replay.stats.sleep_wakeups);
   REQUIRE(first.energy.initial_uj == replay.energy.initial_uj);
   REQUIRE(first.energy.remaining_uj == replay.energy.remaining_uj);
   REQUIRE(first.energy.tx_uj == replay.energy.tx_uj);
@@ -268,6 +274,7 @@ void grid_discovery() {
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 601) == Status::OK);
   REQUIRE(mesh.run_until(650) == Status::OK);
   REQUIRE(mesh.deliveries(node_count).size() == 1);
+  REQUIRE(mesh.stats().delivered_hop_count == 18);
 }
 
 void autonomous_100_node_ring_discovers_and_fails_over() {
@@ -294,6 +301,7 @@ void autonomous_100_node_ring_discovers_and_fails_over() {
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 601) == Status::OK);
   REQUIRE(mesh.run_until(610) == Status::OK);
   REQUIRE(mesh.deliveries(node_count).size() == 1);
+  REQUIRE(mesh.stats().delivered_hop_count == 1);
 
   REQUIRE(mesh.set_link(1, node_count, false, 620) == Status::OK);
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 621) == Status::OK);
@@ -305,6 +313,7 @@ void autonomous_100_node_ring_discovers_and_fails_over() {
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 901) == Status::OK);
   REQUIRE(mesh.run_until(1200) == Status::OK);
   REQUIRE(mesh.deliveries(node_count).size() == 2);
+  REQUIRE(mesh.stats().delivered_hop_count == 100);
 }
 
 void alternate_after_link_failure() {
