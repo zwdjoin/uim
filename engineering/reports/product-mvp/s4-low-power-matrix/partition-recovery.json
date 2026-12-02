@@ -1,0 +1,120 @@
+{
+    "nodes": 100,
+    "cut_ns": 350,
+    "heal_ns": 2800,
+    "connected": {
+        "attempted": 4,
+        "deliveries": [
+            {
+                "source": 1,
+                "destination": 25,
+                "sequence": 2,
+                "sample_ns": 107,
+                "temperature_mdegc": 25000
+            },
+            {
+                "source": 100,
+                "destination": 75,
+                "sequence": 2,
+                "sample_ns": 111,
+                "temperature_mdegc": 25000
+            },
+            {
+                "source": 1,
+                "destination": 100,
+                "sequence": 1,
+                "sample_ns": 23,
+                "temperature_mdegc": 25000
+            },
+            {
+                "source": 100,
+                "destination": 1,
+                "sequence": 1,
+                "sample_ns": 23,
+                "temperature_mdegc": 25000
+            }
+        ],
+        "route_control_tx": 898,
+        "route_control_rx": 906,
+        "route_updates": 206,
+        "capacity_drops": 4,
+        "link_drops": 0,
+        "expired_samples": 0,
+        "energy_uj": {
+            "total": 143450,
+            "tx": 95300,
+            "rx": 48050,
+            "sample": 100,
+            "idle": 0,
+            "sleep": 0
+        }
+    },
+    "partitioned": {
+        "attempted": 6,
+        "deliveries": [
+            {
+                "source": 1,
+                "destination": 25,
+                "sequence": 4,
+                "sample_ns": 1497,
+                "temperature_mdegc": 25000
+            },
+            {
+                "source": 100,
+                "destination": 75,
+                "sequence": 4,
+                "sample_ns": 1501,
+                "temperature_mdegc": 25000
+            }
+        ],
+        "route_control_tx": 493,
+        "route_control_rx": 490,
+        "route_updates": 74,
+        "capacity_drops": 0,
+        "link_drops": 2,
+        "expired_samples": 2,
+        "energy_uj": {
+            "total": 81751,
+            "tx": 54600,
+            "rx": 27050,
+            "sample": 100,
+            "idle": 0,
+            "sleep": 1
+        }
+    },
+    "recovered": {
+        "attempted": 2,
+        "deliveries": [
+            {
+                "source": 1,
+                "destination": 100,
+                "sequence": 5,
+                "sample_ns": 2813,
+                "temperature_mdegc": 25000
+            },
+            {
+                "source": 100,
+                "destination": 1,
+                "sequence": 5,
+                "sample_ns": 2813,
+                "temperature_mdegc": 25000
+            }
+        ],
+        "left_to_right_recovery_ns": 18,
+        "right_to_left_recovery_ns": 18,
+        "route_control_tx": 502,
+        "route_control_rx": 508,
+        "route_updates": 106,
+        "capacity_drops": 4,
+        "link_drops": 0,
+        "expired_samples": 0,
+        "energy_uj": {
+            "total": 76550,
+            "tx": 50800,
+            "rx": 25700,
+            "sample": 50,
+            "idle": 0,
+            "sleep": 0
+        }
+    }
+}

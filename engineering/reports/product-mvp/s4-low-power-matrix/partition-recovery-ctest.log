@@ -1,0 +1,73 @@
+Debug: full S4 CTest
+Internal ctest changing into directory: /tmp/uim-product-partition/debug
+Test project /tmp/uim-product-partition/debug
+      Start  1: s4_partial_contract
+      Start  2: s4_energy_accounting
+      Start  3: s4_energy_routing
+ 1/18 Test  #2: s4_energy_accounting .........................   Passed    0.01 sec
+ 2/18 Test  #3: s4_energy_routing ............................   Passed    0.00 sec
+      Start  4: s4_distributed_routing
+      Start  5: s4_autonomous_routing_demo_replay
+ 3/18 Test  #5: s4_autonomous_routing_demo_replay ............   Passed    0.17 sec
+      Start  6: s4_distributed_routing_strategy_comparison
+ 4/18 Test  #4: s4_distributed_routing .......................   Passed    0.39 sec
+      Start  7: s4_device_sleep_wake
+ 5/18 Test  #7: s4_device_sleep_wake .........................   Passed    0.01 sec
+      Start  8: s4_routing_lifetime_experiment
+ 6/18 Test  #1: s4_partial_contract ..........................   Passed    0.70 sec
+      Start  9: s4_energy_routing_demo_replay
+ 7/18 Test  #9: s4_energy_routing_demo_replay ................   Passed    0.01 sec
+      Start 10: s4_energy_routing_100_demo_replay
+ 8/18 Test #10: s4_energy_routing_100_demo_replay ............   Passed    1.32 sec
+      Start 11: s4_partial_demo_contract
+ 9/18 Test #11: s4_partial_demo_contract .....................   Passed    0.38 sec
+      Start 12: s4_network_sleep_coordination
+10/18 Test #12: s4_network_sleep_coordination ................   Passed    1.93 sec
+      Start 13: s4_low_power_matrix
+11/18 Test  #6: s4_distributed_routing_strategy_comparison ...   Passed    5.43 sec
+      Start 14: s4_low_power_matrix_rejects_zero
+12/18 Test #14: s4_low_power_matrix_rejects_zero .............   Passed    0.00 sec
+      Start 15: s4_low_power_matrix_rejects_over_limit
+13/18 Test #15: s4_low_power_matrix_rejects_over_limit .......   Passed    0.00 sec
+      Start 16: s4_low_power_matrix_rejects_suffix
+14/18 Test #16: s4_low_power_matrix_rejects_suffix ...........   Passed    0.00 sec
+      Start 17: s4_low_power_matrix_rejects_overflow
+15/18 Test #17: s4_low_power_matrix_rejects_overflow .........   Passed    0.00 sec
+      Start 18: s4_partition_recovery
+16/18 Test #18: s4_partition_recovery ........................   Passed    0.67 sec
+17/18 Test  #8: s4_routing_lifetime_experiment ...............   Passed    8.53 sec
+18/18 Test #13: s4_low_power_matrix ..........................   Passed   30.02 sec
+
+100% tests passed, 0 tests failed out of 18
+
+Total Test time (real) =  34.35 sec
+
+ASan: partition case (detect_leaks=1)
+Internal ctest changing into directory: /tmp/uim-product-partition/asan
+Test project /tmp/uim-product-partition/asan
+    Start 18: s4_partition_recovery
+1/1 Test #18: s4_partition_recovery ............   Passed    1.52 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.52 sec
+
+UBSan: partition case (halt_on_error=1)
+Internal ctest changing into directory: /tmp/uim-product-partition/ubsan
+Test project /tmp/uim-product-partition/ubsan
+    Start 18: s4_partition_recovery
+1/1 Test #18: s4_partition_recovery ............   Passed    1.80 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.81 sec
+
+CLI output hashes (byte-identical)
+5a0a31091aec6f35091f7e20bcd41c21ce715ae38534d4535dae959f6a09eb4a  /tmp/uim-product-partition/debug-result.json
+5a0a31091aec6f35091f7e20bcd41c21ce715ae38534d4535dae959f6a09eb4a  /tmp/uim-product-partition/asan-result.json
+5a0a31091aec6f35091f7e20bcd41c21ce715ae38534d4535dae959f6a09eb4a  /tmp/uim-product-partition/ubsan-result.json
+
+Independently reviewed and tested code hashes
+71c78cd4c37595b5ee0f3669d5b9d2cc77c62c45254b3615a8971962f06b568c  experiments/mvp-s4/partition_recovery.cpp
+79336131822e53de36468bf1224f29e5d7035ff02ad5286d298c4eb130287473  experiments/mvp-s4/CMakeLists.txt
+7f58fd12dfd0a4ff82037b30c273bf424d2c973012a5268f0ef1e92692881692  experiments/mvp-s4/tests/CMakeLists.txt
