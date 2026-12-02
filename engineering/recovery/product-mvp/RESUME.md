@@ -1,3 +1,11 @@
+## 2026-12-02 接管检查点（Asia/Shanghai）
+
+- 仓库 `zwdjoin/uim`，远端 main / PR #24 合并提交 `87b654a1ec80b97fecd9fd326d698b9fc73454d0`。原工作树 `/workspace/uim` 的 `work` 停在 `6172760be43d577cd8d7d1545d89020cb97b3dd2`，干净且已在 main 历史中。验证工作树 `/workspace/uim-pr24-verify` 从 PR #24 精确提交检出，随后建本地恢复分支。
+- 宿主目录已发现云端 MAEF Skill，本会话实际读取并应用。另行读取 UIM 项目副本，核对同步记录中的 6 个 Skill 文件和固定上游 `b792abf3ea9776a1f538bf44931ba81af47775e2` 的 56 个运行时文件，全部匹配各自摘要。项目副本是否由宿主自动加载未获证实。
+- 固定版本运行 `python -m maef progress recover --project <worktree> --remote`。旧账本 revision 2 返回 `NEEDS_REVALIDATION`，未登记任务与测试。Git 和实时 PR 查询确认 S1–S4 已交付实验在 main，未见待集成的产品 PR。旧 A/C 寿命实验已随矩阵进入主线，无需重做。PR #1、#6 仍开放，沿用既有 M0 阻塞记录；当前保护接口 HTTP 403，合并要求无法完整核实。
+- PR #24 精确提交的本地 S4 Debug 完整 CTest 17/17 通过，覆盖 100 节点路由、寿命对照、轮换休眠和低功耗矩阵。原始结果见 [CTest 日志](../../reports/product-mvp/s4-low-power-matrix/pr24-s4-debug-ctest.log)。复跑命令为 `cmake -S experiments/mvp-s4 -B /tmp/uim-product-pr24/debug -DCMAKE_BUILD_TYPE=Debug`、`cmake --build /tmp/uim-product-pr24/debug -j 4`、`ctest --test-dir /tmp/uim-product-pr24/debug --output-on-failure -j 3`。
+- 下一就绪候选为百节点分区恢复实验。仅复用 `Mesh` 现有链路事件与自治路由接口，在 S4 实验目录新建场景入口并接入 CTest。固定等规模两区及单跨区边，分别检查断链前跨区成功、断链期间区内仍可投递且跨区无投递、恢复后自主发现并成功投递、同一输入重放一致。按实际投递记录验收，保持公共契约与正式任务状态。开工前需明确批准这一批次，再按 CR-M0-006 L-A/L-B 绑定精确输入、写路径、测试和独立评审。此前批次交付已结束其授权，旧账本不能用于认领。没有正式调度令牌或阶段验收变更。
+
 ## 2026-12-02 100节点轮换休眠检查点
 
 最新工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`，基于 PR #21。只新增 `test_network_sleep_coordination.cpp` 中的100节点冗余环轮换休眠验证，及 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 和 `relay-rotation/` 证据。节点2、75先后休眠/唤醒，路径绕行后消息投递成功，重放一致；Debug、ASan（泄漏检查开启）、UBSan 各1/1。独立评审无阻断。已推送为 PR #22，CI 全绿，尚无评审；PR #21 基础分支开放且 CI 全绿，未合并 main。

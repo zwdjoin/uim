@@ -1,0 +1,40 @@
+Internal ctest changing into directory: /tmp/uim-product-pr24/debug
+Test project /tmp/uim-product-pr24/debug
+      Start  1: s4_partial_contract
+      Start  2: s4_energy_accounting
+      Start  3: s4_energy_routing
+ 1/17 Test  #2: s4_energy_accounting .........................   Passed    0.00 sec
+ 2/17 Test  #3: s4_energy_routing ............................   Passed    0.00 sec
+      Start  4: s4_distributed_routing
+      Start  5: s4_autonomous_routing_demo_replay
+ 3/17 Test  #5: s4_autonomous_routing_demo_replay ............   Passed    0.07 sec
+      Start  6: s4_distributed_routing_strategy_comparison
+ 4/17 Test  #4: s4_distributed_routing .......................   Passed    0.18 sec
+      Start  7: s4_device_sleep_wake
+ 5/17 Test  #7: s4_device_sleep_wake .........................   Passed    0.00 sec
+      Start  8: s4_routing_lifetime_experiment
+ 6/17 Test  #1: s4_partial_contract ..........................   Passed    0.31 sec
+      Start  9: s4_energy_routing_demo_replay
+ 7/17 Test  #9: s4_energy_routing_demo_replay ................   Passed    0.00 sec
+      Start 10: s4_energy_routing_100_demo_replay
+ 8/17 Test #10: s4_energy_routing_100_demo_replay ............   Passed    0.90 sec
+      Start 11: s4_partial_demo_contract
+ 9/17 Test #11: s4_partial_demo_contract .....................   Passed    0.19 sec
+      Start 12: s4_network_sleep_coordination
+10/17 Test #12: s4_network_sleep_coordination ................   Passed    1.31 sec
+      Start 13: s4_low_power_matrix
+11/17 Test  #6: s4_distributed_routing_strategy_comparison ...   Passed    3.03 sec
+      Start 14: s4_low_power_matrix_rejects_zero
+12/17 Test #14: s4_low_power_matrix_rejects_zero .............   Passed    0.00 sec
+      Start 15: s4_low_power_matrix_rejects_over_limit
+13/17 Test #15: s4_low_power_matrix_rejects_over_limit .......   Passed    0.00 sec
+      Start 16: s4_low_power_matrix_rejects_suffix
+14/17 Test #16: s4_low_power_matrix_rejects_suffix ...........   Passed    0.00 sec
+      Start 17: s4_low_power_matrix_rejects_overflow
+15/17 Test #17: s4_low_power_matrix_rejects_overflow .........   Passed    0.00 sec
+16/17 Test  #8: s4_routing_lifetime_experiment ...............   Passed    7.11 sec
+17/17 Test #13: s4_low_power_matrix ..........................   Passed   29.29 sec
+
+100% tests passed, 0 tests failed out of 17
+
+Total Test time (real) =  32.00 sec
