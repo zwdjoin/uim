@@ -1,6 +1,6 @@
 ## 2026-12-02 自主分布式路由检查点
 
-活动 worktree `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16/#17 已合入；PR #18 CI 全绿但 open、未评审。当前无法读取 GitHub 分支保护要求，未合并 PR #18。
+活动 worktree `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16/#17 已合入；PR #18 当前头提交 CI 全绿但 open、未评审、合并状态不稳定。当前无法读取 GitHub 分支保护要求，未合并 PR #18。自主路由实验已提交、推送并创建 PR #19，CI 尚在运行。
 
 新增实验在 `experiments/mvp-s3/mesh.{hpp,cpp}`，100 节点演示/策略对照在 `experiments/mvp-s4/{autonomous_routing_demo.cpp,distributed_routing_comparison_demo.cpp}`，测试在 `experiments/mvp-s4/tests/test_distributed_routing.cpp`。路由使用按需路径向量 RREQ/RREP，无预置完整路径；每个模拟节点在 C++ Mesh 持有局部表。100 节点链形 99 跳成功，发现更新99条、路由控制 TX/RX 各198、确定性重放一致。四节点冗余环自动重新发现；首个故障业务包丢弃，后续成功。
 

@@ -3,7 +3,7 @@
 
 ## 2026-12-02 当前交接：自主路由实验
 
-当前 worktree：`/workspace/uim-energy-experiment`；分支 `feature/s4-energy-aware-routing`。PR #16、#17 已合入；PR #18 的 Ubuntu、产品批次、ASan、UBSan、macOS 检查均绿，但仍 open 且无评审。当前账号不能读取分支保护要求，未合并 PR #18。
+当前 worktree：`/workspace/uim-energy-experiment`；分支 `feature/s4-energy-aware-routing`。PR #16、#17 已合入；PR #18 当前头提交的 Ubuntu、产品批次、ASan、UBSan、macOS 检查均绿，但仍 open、无评审且 GitHub 标为合并状态不稳定。当前账号不能读取分支保护要求，未合并 PR #18。自主路由实验已推送并创建 PR #19；其 CI 正在运行，未合并。
 
 在 C++ Mesh 实验层实现按需 RREQ/RREP 路径向量发现、本地逐节点路由表、序列号/期限/跳数限制/重复抑制/双路径候选/切换滞回、失败后的自动发现和 50 ns 无路由请求退避；新增最短、能量、链路质量及组合策略。100 节点链形 Demo 无预置完整路径，发现到 99 跳并成功投递，重放一致。低能量中继对照投递：最短 11/100、能量策略 100/100；能量策略总能耗更高（782,400 对 123,850 μJ），每次成功消息能耗更低（7,824 对 11,259 μJ）。匹配高能量场景两策略投递与能耗一致，显示基线路由正常。精确结果见 `engineering/reports/product-mvp/s4-100network/RESULT.md` 与 `run7/`。
 
