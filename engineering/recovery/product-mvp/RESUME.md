@@ -1,6 +1,6 @@
 ## 2026-12-02 100节点轮换休眠检查点
 
-最新工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`，基于 PR #21。只新增 `test_network_sleep_coordination.cpp` 中的100节点冗余环轮换休眠验证，及 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 和 `relay-rotation/` 证据。节点2、75先后休眠/唤醒，路径绕行后消息投递成功，重放一致；Debug、ASan（泄漏检查开启）、UBSan 各1/1。独立评审无阻断。当前工作树修改尚未提交/推送；完成后提交为 PR #21 的后续 PR，不合并 main。
+最新工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`，基于 PR #21。只新增 `test_network_sleep_coordination.cpp` 中的100节点冗余环轮换休眠验证，及 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 和 `relay-rotation/` 证据。节点2、75先后休眠/唤醒，路径绕行后消息投递成功，重放一致；Debug、ASan（泄漏检查开启）、UBSan 各1/1。独立评审无阻断。已推送为 PR #22，CI 全绿，尚无评审；PR #21 基础分支开放且 CI 全绿，未合并 main。
 
 ## 2026-12-02 自主分布式路由检查点
 

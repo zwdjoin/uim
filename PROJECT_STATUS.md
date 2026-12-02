@@ -18,7 +18,7 @@ UIM 已完成单设备、双设备通信、10 节点组网、100 节点网络/99
 
 本矩阵不是完整长期寿命实验：固定负载时长约 50.7 μs，原矩阵每场景仅一次节点2休眠请求；现另有100节点环中两个中继先后轮换休眠的短时测试，但没有多节点并发调度、网络整体失效时间、网络分区全局统计或睡眠中断统计。仿真层职责边界和正式验收状态不变。结果已提交独立复核，暂未合并主线。
 
-低功耗矩阵已推送并提交为 [PR #21](https://github.com/zwdjoin/uim/pull/21)，以 PR #20 的休眠协调分支为基线；最新头的 CI 全绿，无评审且未合并。现有后续分支 `feature/s4-100node-sleep-rotation` 增加100节点环两个中继先后休眠测试，Debug/ASan/UBSan 各1/1通过，独立复核通过，准备作为 PR #21 的后续提交推送。PR #18、#19、#20 仍 open，现有 CI 为绿，未合入 main。
+低功耗矩阵已推送并提交为 [PR #21](https://github.com/zwdjoin/uim/pull/21)，以 PR #20 的休眠协调分支为基线；最新头的 CI 全绿，无评审且未合并。100节点环两个中继先后休眠测试已提交为 [PR #22](https://github.com/zwdjoin/uim/pull/22)，以 PR #21 为基线；Ubuntu/macOS、产品批次、ASan、UBSan 检查均通过，无评审，未合并。PR #18、#19、#20 仍 open，现有 CI 为绿，未合入 main。
 
 最新休眠协调分支本机验证：S3 Debug 2/2；S4 Debug、ASan（泄漏检测开启）、UBSan 各 11/11。对应场景和限制记录于 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`。另有 A/C 路由寿命实验，固定100节点环上最短路径首节点耗尽为48,503 ns、能量感知策略为65,502 ns；每成功消息能耗分别7,836与7,754 μJ。总能耗更高的一方也成功投递更多，不能据此称为总能耗下降。该结果和口径记录在独立分支 `feature/s4-routing-lifetime-experiment` 的 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`。
 

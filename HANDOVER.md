@@ -5,7 +5,7 @@
 
 当前工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`，基于 PR #21 头。新增100节点冗余环测试：节点2、75先后协调休眠和唤醒；节点2休眠时1→51经节点100投递，节点75休眠期间74→1仍成功，活动路由均绕开75，唤醒后重发现及后续投递成功。双跑确定性一致；Debug、ASan（泄漏检测开启）、UBSan 各1/1通过。独立复核确认无预置路由或全局拓扑判断；详细日志见 `engineering/reports/product-mvp/s4-low-power-matrix/relay-rotation/`。
 
-本分支当前仅有该测试和结果记录的未提交修改；完成提交后应推送并以 PR #21 为 base 创建后续审查 PR。PR #21 最近头的 CI 全绿、仍 open 且无评审；PR #18–#20 仍未合并。账号无法读取仓库分支保护要求，没有合并 main。
+测试和结果记录已提交并推送为 [PR #22](https://github.com/zwdjoin/uim/pull/22)，base 为 PR #21 的功能分支。PR #22 的 Ubuntu/macOS、产品批次、ASan、UBSan 检查全绿，尚无评审；PR #21 CI 全绿，仍 open。PR #18–#20 未合并；读取 main 分支保护接口返回403，没有合并 main。
 
 ## 2026-12-02 当前交接：100 节点低功耗矩阵
 
