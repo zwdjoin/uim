@@ -59,8 +59,8 @@ PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无�
 
 活动 worktree `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。该分支基于 `/workspace/uim-network-sleep` 的 PR #20，并包含 `/workspace/uim-routing-lifetime-experiment` 的 A/C 寿命对照。不要把 PR #18/#19/#20 当作已合入；CI 全绿但仍待评审，分支保护不可见且没有合并 main。
 
-新增 100 节点矩阵程序覆盖链、环、10×10 网格、固定种子随机连通和冗余弦环；最短/能量感知策略与休眠开关形成20组，每组确定性重放。设备1向51发送100条固定负载。路由准备、休眠协调、负载及故障恢复的能耗/控制统计口径分开；只在仍有电且未休眠的已学习路由中继上注入离线。
+新增 100 节点矩阵程序覆盖链、环、10×10 网格、固定种子随机连通和冗余弦环；最短/能量感知策略与休眠开关形成20组，每组确定性重放。CLI 默认100条，支持 `--messages N`。路由准备、休眠协调、负载及故障恢复的能耗/控制统计口径分开，记录容量丢弃；只在仍有电且未休眠的已学习路由中继上注入离线。另完成250条固定负载延长实验。
 
-结果和口径：`engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`；结构化数据：同目录 `low_power_matrix.json`。环形最短无休眠91/100、能量感知100/100，但能量感知总能耗更高（752,500 对 686,000 μJ），不能称为节能。矩阵约50.7 μs，尚未覆盖完整网络寿命、全局分区检测、多节点轮换休眠及睡眠期间通信中断；正式 S4/M0/M1 状态不变。
+结果和口径：`engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`；结构化数据：同目录 `low_power_matrix.json` 与 `long_run_250.json`。环形250条对照中，能量感知比最短路径多交付33条，首节点耗尽观测延后约33%，但总能耗更高（1,068,700 对824,600 μJ），不能称为节能。仍未完成整体网络失效、多节点轮换休眠和全局分区测量；正式 S4/M0/M1 状态不变。
 
-最终状态：Debug、ASan（detect_leaks=1）、UBSan（halt_on_error=1）矩阵测试各1/1通过，分布式路由测试 Debug 2/2、ASan/UBSan 各1/1通过；20组输出的三种构建 payload 逐字一致。报告及结构化 JSON 已保存，独立复核无剩余阻断，`git diff --check` 清洁。功能已提交并推送为 PR #21，以 PR #20 分支为基线；CI 运行中，等待正式评审，未合并。产品路由和休眠仍在 C++ Mesh 仿真层，没有修改冻结 C ABI/Schema。
+最终状态：默认100条矩阵及4项参数拒绝测试，Debug、ASan（detect_leaks=1）、UBSan（halt_on_error=1）各5/5通过；三种构建的20组 payload 逐字一致。分布式路由测试 Debug 2/2、ASan/UBSan 各1/1通过。250条扩展矩阵在 Release 完成，逐组重放一致。独立复核无剩余阻断，`git diff --check` 清洁。功能已推送为 PR #21，以 PR #20 分支为基线；新提交尚待推送和 CI 更新，随后等待正式评审。产品路由和休眠仍在 C++ Mesh 仿真层，没有修改冻结 C ABI/Schema。

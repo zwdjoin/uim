@@ -7,9 +7,11 @@
 
 新增实验程序 `experiments/mvp-s4/low_power_matrix.cpp` 和 CTest `s4_low_power_matrix`。固定 100 节点、5 种拓扑、2 种路由策略、休眠开/关，共20场景；每组重复运行并比较完整 JSON。能耗按路由准备、休眠协调、负载阶段分别记账，负载数据按 TX/RX/采样/空闲/休眠拆分；节点负载前能量非零、能耗阶段闭合和无休眠计数为零均由断言检查。离线注入选择仍有电且不休眠的已学习路由中继，不把能源耗尽当离线故障。
 
+CLI 默认100条消息，另支持 `--messages N`。额外以 Release 跑了250条负载的20组延长实验，输出在 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_250.json`。环形网络中能量感知路由比最短路径多投递33条，首节点耗尽观测由47,220 ns延后到62,720 ns；总能耗增加（1,068,700 对824,600 μJ），不称为节能。
+
 主要结果：环形网络中最短路径无休眠91/100、能量感知100/100；两者固定负载能耗分别686,000/752,500 μJ，能量策略未节省总能耗。休眠协调保护链形关键中继，并允许环形节点2单次休眠后唤醒。完整矩阵、指标口径和限制见 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 及同目录 JSON。此结果是约50.7 μs固定负载实验，不是完整长期寿命或网络分区验收；尚未覆盖多节点轮换休眠和睡眠期间可靠性。
 
-最终 Linux/GCC 验证：Debug、ASan（泄漏检测开启）、UBSan 的矩阵测试各1/1通过；交付 JSON 三种构建完全一致。分布式路由 Debug 2/2、ASan/UBSan 各1/1通过。ASan/UBSan 矩阵的并行试跑曾因资源争用达到时间上限；最终顺序运行均通过，CTest 上限已设为300秒。独立复核确认数据口径断言；`git diff --check` 清洁。
+最终 Linux/GCC 验证：默认100条矩阵及4项 CLI 非法参数检查，Debug、ASan（泄漏检测开启）、UBSan 各5/5通过；三种构建的20条结果逐字一致。分布式路由 Debug 2/2、ASan/UBSan 各1/1通过。另以 Release 运行250条消息延长矩阵，20个场景逐组双跑重放一致；完整结果在 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_250.json`。矩阵 CTest 上限为300秒。独立复核确认计量与容量指标口径；`git diff --check` 清洁。
 
 恢复步骤：先查当前 worktree/status 和本交接；矩阵结果位于 `engineering/reports/product-mvp/s4-low-power-matrix/low_power_matrix.json`，GitHub review 和 CI 见 PR #21。不要覆盖 `/workspace/uim-network-sleep`（PR #20）或 `/workspace/uim-energy-experiment`（PR #19）上的其他成果。正式 S4/M0/M1 状态不变。
 

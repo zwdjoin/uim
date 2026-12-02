@@ -43,3 +43,17 @@ set_tests_properties(s4_network_sleep_coordination PROPERTIES TIMEOUT 60)
 
 add_test(NAME s4_low_power_matrix COMMAND $<TARGET_FILE:uim-s4-low-power-matrix>)
 set_tests_properties(s4_low_power_matrix PROPERTIES TIMEOUT 300)
+add_test(NAME s4_low_power_matrix_rejects_zero
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 0)
+add_test(NAME s4_low_power_matrix_rejects_over_limit
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 10001)
+add_test(NAME s4_low_power_matrix_rejects_suffix
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 250x)
+add_test(NAME s4_low_power_matrix_rejects_overflow
+         COMMAND $<TARGET_FILE:uim-s4-low-power-matrix> --messages 18446744073709551616)
+set_tests_properties(
+  s4_low_power_matrix_rejects_zero
+  s4_low_power_matrix_rejects_over_limit
+  s4_low_power_matrix_rejects_suffix
+  s4_low_power_matrix_rejects_overflow
+  PROPERTIES WILL_FAIL TRUE)

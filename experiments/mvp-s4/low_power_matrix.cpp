@@ -1,6 +1,7 @@
 #include "../mvp-s3/mesh.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cstdint>
 #include <iostream>
 #include <map>
@@ -22,7 +23,8 @@ constexpr std::uint64_t kFailureDestination = 51;
 constexpr std::uint64_t kInitialDiscoveryEndNs = 1000;
 constexpr std::uint64_t kLoadStartNs = 1020;
 constexpr std::uint64_t kLoadIntervalNs = 500;
-constexpr std::uint64_t kMessageCount = 100;
+constexpr std::uint64_t kDefaultMessageCount = 100;
+constexpr std::uint64_t kMaximumMessageCount = 10000;
 constexpr std::uint64_t kCompletionWindowNs = 200;
 constexpr std::uint64_t kSleepDurationNs = 20000;
 constexpr std::uint64_t kRecoveryProbes = 5;
@@ -67,6 +69,11 @@ struct Result {
   std::uint64_t delivered_hop_count = 0;
   std::uint64_t control_tx = 0;
   std::uint64_t control_rx = 0;
+  std::uint64_t drop_link = 0;
+  std::uint64_t drop_capacity = 0;
+  std::uint64_t duplicate = 0;
+  std::uint64_t drop_offline = 0;
+  std::uint64_t drop_ttl = 0;
   std::uint64_t sleep_control_tx = 0;
   std::uint64_t sleep_control_rx = 0;
   std::uint64_t drop_energy = 0;
@@ -221,7 +228,8 @@ std::uint64_t choose_healthy_relay(const uim_s3::Mesh& mesh,
   return 0;
 }
 
-Result run(Topology topology, uim_s3::RoutePolicy policy, bool sleep) {
+Result run(Topology topology, uim_s3::RoutePolicy policy, bool sleep,
+           std::uint64_t message_count) {
   uim_s3::Mesh::Config config;
   make_config(config, policy);
   uim_s3::Mesh mesh(config);
@@ -290,8 +298,8 @@ Result run(Topology topology, uim_s3::RoutePolicy policy, bool sleep) {
   const auto initial_energy = mesh.energy_totals().initial_uj;
   result.initial_energy_uj = initial_energy;
   const auto load_end = kLoadStartNs +
-      (kMessageCount - 1) * kLoadIntervalNs + kCompletionWindowNs;
-  for (std::uint64_t index = 0; index < kMessageCount; ++index) {
+      (message_count - 1) * kLoadIntervalNs + kCompletionWindowNs;
+  for (std::uint64_t index = 0; index < message_count; ++index) {
     const auto at = kLoadStartNs + index * kLoadIntervalNs;
     if (mesh.send_autonomous_sample(kSource, kDestination, 100, at) !=
         uim_s3::Status::OK)
@@ -349,6 +357,11 @@ Result run(Topology topology, uim_s3::RoutePolicy policy, bool sleep) {
                                before_load_stats.delivered_hop_count;
   result.control_tx = load_stats.control_tx - before_load_stats.control_tx;
   result.control_rx = load_stats.control_rx - before_load_stats.control_rx;
+  result.drop_link = load_stats.drop_link - before_load_stats.drop_link;
+  result.drop_capacity = load_stats.drop_capacity - before_load_stats.drop_capacity;
+  result.duplicate = load_stats.duplicate - before_load_stats.duplicate;
+  result.drop_offline = load_stats.drop_offline - before_load_stats.drop_offline;
+  result.drop_ttl = load_stats.drop_ttl - before_load_stats.drop_ttl;
   result.drop_energy = load_stats.drop_energy - before_load_stats.drop_energy;
   result.drop_route = load_stats.drop_route - before_load_stats.drop_route;
   result.drop_sleep = load_stats.drop_sleep - before_load_stats.drop_sleep;
@@ -381,7 +394,7 @@ Result run(Topology topology, uim_s3::RoutePolicy policy, bool sleep) {
                                              balance);
   }
   result.distribution = summarize(std::move(balances));
-  if (result.attempted != kMessageCount || result.delivered > result.attempted ||
+  if (result.attempted != message_count || result.delivered > result.attempted ||
       result.delivered_hop_count > result.delivered * (kNodeCount - 1))
     throw std::runtime_error("load metric invariant failed");
   if (!result.first_depletion_observed_ns && result.distribution.zero_nodes)
@@ -444,6 +457,11 @@ std::string serialize(const Result& r) {
       << (r.delivered ? r.delivered_hop_count * 1000 / r.delivered : 0)
       << ",\"control_tx\":" << r.control_tx
       << ",\"control_rx\":" << r.control_rx
+      << ",\"drop_link\":" << r.drop_link
+      << ",\"drop_capacity\":" << r.drop_capacity
+      << ",\"duplicate\":" << r.duplicate
+      << ",\"drop_offline\":" << r.drop_offline
+      << ",\"drop_ttl\":" << r.drop_ttl
       << ",\"sleep_control_tx\":" << r.sleep_control_tx
       << ",\"sleep_control_rx\":" << r.sleep_control_rx
       << ",\"drop_energy\":" << r.drop_energy
@@ -481,8 +499,20 @@ std::string serialize(const Result& r) {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
   try {
+    std::uint64_t message_count = kDefaultMessageCount;
+    if (argc == 3 && std::string(argv[1]) == "--messages") {
+      const std::string value(argv[2]);
+      const auto parsed = std::from_chars(value.data(), value.data() + value.size(),
+                                          message_count);
+      if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size())
+        throw std::runtime_error("--messages must be a positive integer");
+      if (!message_count || message_count > kMaximumMessageCount)
+        throw std::runtime_error("--messages must be between 1 and 10000");
+    } else if (argc != 1) {
+      throw std::runtime_error("usage: uim-s4-low-power-matrix [--messages N]");
+    }
     const std::vector<Topology> topologies={Topology::CHAIN,Topology::RING,
       Topology::GRID,Topology::RANDOM_CONNECTED,Topology::REDUNDANT};
     const std::vector<uim_s3::RoutePolicy> policies={
@@ -491,8 +521,8 @@ int main() {
     for(const auto topology:topologies){
       for(const auto policy:policies){
         for(const bool sleep:{false,true}){
-          const auto first=run(topology,policy,sleep);
-          const auto replay=run(topology,policy,sleep);
+          const auto first=run(topology,policy,sleep,message_count);
+          const auto replay=run(topology,policy,sleep,message_count);
           if(serialize(first)!=serialize(replay))
             throw std::runtime_error("matrix replay mismatch");
           if(topology==Topology::RING&&sleep&&first.sleep_commits!=1)
@@ -509,10 +539,10 @@ int main() {
              <<",\"rx_uj\":50,\"sample_uj\":25,\"sleep_uw\":1000000}"
              <<",\"load\":{\"start_ns\":"<<kLoadStartNs
              <<",\"source\":"<<kSource<<",\"destination\":"
-             <<kDestination<<",\"messages\":"<<kMessageCount
+             <<kDestination<<",\"messages\":"<<message_count
              <<",\"interval_ns\":"<<kLoadIntervalNs
              <<",\"ttl_hops\":100"
-             <<",\"horizon_end_ns\":"<<kLoadStartNs+(kMessageCount-1)*kLoadIntervalNs+kCompletionWindowNs
+             <<",\"horizon_end_ns\":"<<kLoadStartNs+(message_count-1)*kLoadIntervalNs+kCompletionWindowNs
              <<"},\"results\":[";
     for(std::size_t i=0;i<output.size();++i){if(i)std::cout<<',';std::cout<<output[i];}
     std::cout<<"]}\n";
