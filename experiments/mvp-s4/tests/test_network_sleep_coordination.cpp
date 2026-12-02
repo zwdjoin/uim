@@ -1,0 +1,87 @@
+#include "../../mvp-s3/mesh.hpp"
+#include <cstdlib>
+#include <iostream>
+#include <memory>
+#include <vector>
+using uim_s3::Mesh; using uim_s3::Status;
+#define R(x) do { if(!(x)){std::cerr<<"assert line "<<__LINE__<<": "<<#x<<"\n";return 1;} } while(0)
+static std::unique_ptr<Mesh> net(bool ring){Mesh::Config config{4,3};config.energy.initial_uj=20000000ULL;config.energy.sleep_uw=1000000ULL;auto m=std::make_unique<Mesh>(config);for(unsigned i=1;i<=4;i++)if(m->add_node(i,{{0,25000}})!=Status::OK)return {};for(unsigned i=1;i<4;i++)m->set_link(i,i+1,true,0);if(ring)m->set_link(1,4,true,0);return m;}
+static bool converge(Mesh& m,bool ring){for(unsigned i=1;i<=4;i++)m.hello(i,0);if(m.run_until(1)!=Status::OK)return false;for(unsigned i=1;i<=4;i++)for(unsigned j=1;j<=4;j++)if(i!=j)m.discover_route(i,j,4,2);return m.run_until(ring?40:30)==Status::OK;}
+struct Observation {std::vector<std::uint64_t> values;};
+static bool isolated_sleep_wakes(){
+  Mesh mesh(Mesh::Config{1,0});
+  if(mesh.add_node(1,{{0,25000}})!=Status::OK||mesh.request_coordinated_sleep(1,0,20)!=Status::OK)return false;
+  if(mesh.run_until(1)!=Status::OK||!mesh.is_sleeping(1))return false;
+  if(mesh.run_until(21)!=Status::OK||mesh.is_sleeping(1))return false;
+  return mesh.stats().sleep_commits==1&&mesh.stats().sleep_wakeups==1;
+}
+
+static bool offline_during_sleep_recovers_after_wake_deadline(){
+  auto ring=net(true);if(!ring||!converge(*ring,true))return false;
+  if(ring->discover_route(1,3,4,41)!=Status::OK||ring->discover_route(3,1,4,41)!=Status::OK||ring->run_until(55)!=Status::OK)return false;
+  if(ring->request_coordinated_sleep(2,56,1000000000ULL)!=Status::OK||ring->run_until(63)!=Status::OK||!ring->is_sleeping(2))return false;
+  if(ring->set_online(2,false,64)!=Status::OK||ring->run_until(64)!=Status::OK||ring->is_sleeping(2))return false;
+  if(ring->run_until(1000000100ULL)!=Status::OK||ring->is_sleeping(2))return false;
+  if(ring->set_online(2,true,1000000101ULL)!=Status::OK)return false;
+  for(std::uint64_t id=1;id<=4;++id)if(ring->hello(id,1000000101ULL)!=Status::OK)return false;
+  if(ring->run_until(1000000104ULL)!=Status::OK||ring->discover_route(1,3,4,1000000105ULL)!=Status::OK||ring->run_until(1000000120ULL)!=Status::OK)return false;
+  if(ring->send_autonomous_sample(1,3,4,1000000121ULL)!=Status::OK||ring->run_until(1000000140ULL)!=Status::OK)return false;
+  return !ring->deliveries(3).empty();
+}
+static bool interrupted_commit_does_not_extend_reservation(){
+  auto ring=net(true);if(!ring||!converge(*ring,true))return false;
+  if(ring->discover_route(1,3,4,41)!=Status::OK||ring->discover_route(3,1,4,41)!=Status::OK||ring->run_until(55)!=Status::OK)return false;
+  if(ring->request_coordinated_sleep(2,56,1000000000ULL)!=Status::OK||ring->run_until(60)!=Status::OK)return false;
+  if(ring->stats().sleep_approvals!=2||ring->is_sleeping(2))return false;
+  if(ring->set_online(2,false,61)!=Status::OK||ring->run_until(61)!=Status::OK||ring->is_sleeping(2))return false;
+  if(ring->run_until(77)!=Status::OK)return false;
+  for(const auto& route:ring->routes(1,4,77))if(route.path.size()>1&&route.path[1]==2)return true;
+  return false;
+}
+static bool offline_recovery(bool during_prepare){
+  auto chain=net(false);if(!chain||!converge(*chain,false))return false;
+  if(chain->request_coordinated_sleep(2,31,20)!=Status::OK)return false;
+  if(during_prepare){if(chain->run_until(32)!=Status::OK||chain->set_online(2,false,33)!=Status::OK||chain->run_until(34)!=Status::OK)return false;}
+  else if(chain->set_online(2,false,31)!=Status::OK||chain->run_until(34)!=Status::OK)return false;
+  if(chain->set_online(2,true,35)!=Status::OK)return false;
+  for(std::uint64_t id=1;id<=4;++id)if(chain->hello(id,35)!=Status::OK)return false;
+  if(chain->run_until(38)!=Status::OK)return false;
+  const std::uint64_t retry_at=during_prepare?52:40;
+  if(chain->request_coordinated_sleep(2,retry_at,20)!=Status::OK||chain->run_until(retry_at+12)!=Status::OK)return false;
+  return !chain->is_sleeping(2)&&chain->stats().sleep_vetoes>0;
+}
+
+static bool run_ring(Observation& observation){
+#define CHECK(x) do { if(!(x)){std::cerr<<"ring assert line "<<__LINE__<<": "<<#x<<"\n";return false;} } while(0)
+  auto ring=net(true);CHECK(ring&&converge(*ring,true));
+  // Refresh both directions so each affected neighbor has a locally learned backup path.
+  CHECK(ring->discover_route(1,3,4,41)==Status::OK&&ring->discover_route(3,1,4,41)==Status::OK&&ring->run_until(55)==Status::OK);
+  CHECK(ring->request_coordinated_sleep(2,56,1000000000ULL)==Status::OK&&ring->run_until(63)==Status::OK&&ring->is_sleeping(2));
+  CHECK(ring->send_autonomous_sample(1,3,4,64)==Status::OK&&ring->run_until(70)==Status::OK&&!ring->deliveries(3).empty());
+  CHECK(ring->run_until(1000000100ULL)==Status::OK&&!ring->is_sleeping(2)&&ring->energy(2).sleep_uj>0);
+  CHECK(ring->discover_route(1,3,4,1000000101ULL)==Status::OK&&ring->discover_route(3,1,4,1000000101ULL)==Status::OK&&ring->run_until(1000000120ULL)==Status::OK&&ring->send_autonomous_sample(1,3,4,1000000121ULL)==Status::OK&&ring->run_until(1000000140ULL)==Status::OK&&ring->deliveries(3).size()>=2);
+  const auto s=ring->stats();const auto e=ring->energy_totals();
+  observation.values={s.tx,s.rx,s.forwarded,s.drop_route,s.drop_sleep,s.control_tx,s.control_rx,s.sleep_requests,s.sleep_approvals,s.sleep_vetoes,s.sleep_commits,s.sleep_wakeups,e.initial_uj,e.remaining_uj,e.tx_uj,e.rx_uj,e.sample_uj,e.idle_uj,e.sleep_uj,e.denied};
+  for(const auto& delivery:ring->deliveries(3)){observation.values.push_back(delivery.sequence);observation.values.push_back(delivery.time_ns);}
+  return true;
+#undef CHECK
+}
+int main() {
+  Observation first, replay;
+  R(run_ring(first));
+  R(run_ring(replay));
+  R(first.values==replay.values);
+
+  auto chain=net(false);
+  R(chain&&converge(*chain,false));
+  R(chain->request_coordinated_sleep(2,31,20)==Status::OK);
+  R(chain->run_until(40)==Status::OK);
+  R(!chain->is_sleeping(2));
+  R(chain->stats().sleep_vetoes>0);
+  R(offline_recovery(false));
+  R(offline_recovery(true));
+  R(isolated_sleep_wakes());
+  R(interrupted_commit_does_not_extend_reservation());
+  R(offline_during_sleep_recovers_after_wake_deadline());
+  return 0;
+}

@@ -47,3 +47,11 @@ GitHub classic branch protection 查询返回权限不足，ruleset 列表为空
 100节点固定环、100条消息：基线交付12/100、能量拒绝88、能耗101,800 μJ；能量策略交付100/100、能耗752,900 μJ。按成功投递能耗约8,483 对7,529 μJ（约低11%），总能耗更高源于交付更多消息；不推断长期生存期。路径广告/向量由场景配置，未实现自主分布式发现或逐跳重新决策。休眠协调和多拓扑长期实验未完成。正式验收保持未通过。
 
 首要工作：查询 PR #18 最新 macOS CI 和仓库必需检查；随后提交并推送当前实验分支。继续路线为分布式路由发现、网络级休眠协调、链/环/网格/随机固定种子长期实验。
+
+## 2026-12-02 休眠协调恢复点
+
+从 `/workspace/uim-network-sleep` 的 `feature/s4-network-sleep-coordination` 继续。该分支基于 PR #19 自主路由功能，带入 PR #18 设备休眠/唤醒基础代码；协调休眠修改目前在工作区，需先 `git status` 保护并确认提交。新增代码评审通过，最新 Linux S4 Debug/ASan/UBSan 各11/11，S3 Debug 2/2。详细场景/限制见 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`。
+
+同一个开发周期另有 `/workspace/uim-routing-lifetime-experiment` 的 A/C 寿命实验分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，未推送。其报告位于 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现计算和实验设计阻断；正在补充发现完成时逐设备余额对照和等量投递比较，避免过度解读约1%的单位消息能耗差异。它不能被当成 B/D、网格/随机拓扑或休眠寿命结果。
+
+PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无已提交评审，但账号无法读取 main 分支保护规则。不要绕过 required checks 或自行合入 main。路由、睡眠和寿命实验均在 C++ Mesh 实验层，未进入 C11 Core/HAL；正式 S4/M0/M1 状态不变。当前下一步为处理最终复核、提交隔离功能 PR，并开发100节点休眠协调和四种策略长期对照。
