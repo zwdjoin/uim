@@ -1,0 +1,72 @@
+{
+  "batch_id": "UIM-ENG-MAEF-SKILL-SYNC-001",
+  "is_formal_dag_task": false,
+  "authorization_mode": "CR-M0-006 L-A manual single-batch exception",
+  "approval_source": "Explicit user instruction in this conversation; parent authorization record authorizes L-A.",
+  "approved_by": "UIM project maintainer (conversation approval; not a cryptographic identity assertion)",
+  "authorized_at_utc": "2026-12-02T09:31:37.148376+00:00",
+  "expires_at_utc": "2026-12-08T00:03:02.458620+00:00",
+  "ends_at": "PR delivery or revocation, whichever occurs first; no renewal; never later than parent expiration.",
+  "parent_authorization": {
+    "path": "engineering/recovery/product-mvp/AUTHORIZATION.json",
+    "sha256": "b24b1756dc159a193be63865cb2a096048e26728a6edf60ecb893c2f3a120e05",
+    "expires_at": "2026-12-08T00:03:02.458620+00:00",
+    "approved_items": [
+      "B1",
+      "B2",
+      "B3_BOUNDARY_VERIFIED",
+      "B4",
+      "L-A",
+      "L-B",
+      "L-C"
+    ],
+    "write_roots": [
+      "experiments/mvp-s2/",
+      "experiments/mvp-s3/",
+      "experiments/mvp-s4/",
+      "engineering/recovery/product-mvp/",
+      "engineering/reports/product-mvp/"
+    ]
+  },
+  "cr_m0_006": {
+    "source_path": "engineering/recovery/product-mvp/CR-M0-006.source.yaml",
+    "sha256": "4b1c741e72e88ec17ec4c90e65adce88aa3bbe21537ac95e9523f42101533bcb",
+    "parent_record_cr_sha256": "4b1c741e72e88ec17ec4c90e65adce88aa3bbe21537ac95e9523f42101533bcb",
+    "recorded_state_preserved": "APPROVAL_REQUIRED / PROPOSED in source; this batch does not change it"
+  },
+  "inputs": {
+    "uim_repository": "https://github.com/zwdjoin/uim",
+    "uim_commit": "6172760be43d577cd8d7d1545d89020cb97b3dd2",
+    "maef_repository": "https://github.com/zwdjoin/maef",
+    "maef_commit": "b792abf3ea9776a1f538bf44931ba81af47775e2",
+    "maef_version": "0.1.0"
+  },
+  "approved_skill_paths": [
+    ".agents/skills/maef-native-development/SKILL.md",
+    ".agents/skills/maef-native-development/references/startup.md",
+    ".agents/skills/maef-native-development/references/progress.md",
+    ".agents/skills/maef-native-development/sync.json"
+  ],
+  "other_write_scopes": {
+    "authorization_record": "engineering/recovery/product-mvp/UIM-ENG-MAEF-SKILL-SYNC-001.authorization.json",
+    "external_evidence_directory": "/tmp/uim-maef-skill-sync-20261202"
+  },
+  "execution": {
+    "branch": "feature/maef-skill-sync-20261202",
+    "worktree": "/workspace/uim-maef-skill-sync-20261202",
+    "actual_worktree_head": "6172760be43d577cd8d7d1545d89020cb97b3dd2",
+    "worktree_clean": true,
+    "build_and_evidence_directory": "/tmp/uim-maef-skill-sync-20261202",
+    "formal_revision": "NOT_USED",
+    "lease": "NOT_USED",
+    "fencing_token": "NOT_USED",
+    "no_formal_token_claimed": true
+  },
+  "prohibited": [
+    "modify UIM formal task state/DAG",
+    "modify AGENTS.md, framework.lock, maef_adapter, other skills, product code, schemas, acceptance gates",
+    "merge PR",
+    "extend authorization"
+  ],
+  "review": "Independent read-only Codex Agent required; reviewer and result recorded only after actual review."
+}
