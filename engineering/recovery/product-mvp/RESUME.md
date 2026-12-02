@@ -89,3 +89,12 @@ PR #18、#19、#20 已合入 main；PR #20 merge SHA `f4947bb9d3d1bdaf69a7490283
 PR #18–#21 已合入 main；PR #21 merge SHA `63929fe4993530b5dee926ed8d239435eceab114`。PR #22（`feature/s4-100node-sleep-rotation`，旧头 `c335b13197f76de8d8800696047f5a24770eb514`）已改为以 main 为目标。现有 worktree `/workspace/uim-sleep-rotation` 已合并最新 `origin/main`；自动合并唯一文本冲突在 `PROJECT_STATUS.md`，已重写当前状态并保留主线历史区。独立复核确认 PR #20/#21 交互保持，且节点2/75唤醒后的路由恢复断言正确。新基线候选尚未提交/推送/构建；本环境缺少 CMake，旧头的 Debug/ASan/UBSan 通过证据不能替代新 CI。
 
 下一步提交并推送原分支，待新 CI 通过后按用户授权合入。PR #1/#6 保留开放；正式 S4/M0/M1 不变；MAEF 更新尚未开始。
+
+
+## 2026-12-02 PR #18–#22 产品集成完成
+
+远程 main 当前为 `1f8970807d5c360904b317e2a553bc3bb5b312aa`。PR #18–#22 已按依赖顺序全部合入，最后的 #22 在100节点环验证节点2/75依次休眠、替代路由送达及唤醒后的路径恢复。PR #20–#22 最终基线 GitHub 产品批次、Ubuntu、macOS、ASan、UBSan 全通过；所有本地 worktree 均干净。
+
+PR #1/#6 仍开放，原因是与当前 main 冲突、freeze-readiness 失败、无独立评审；#1 的 M0/BOOT-001 仍未完成，#6 是未冻结候选契约。不得记为批准或关闭。正式 S4/M0/M1 验收状态不变。
+
+下一项按授权为新版 MAEF 的只读兼容性接入；不得替代 UIM 正式任务、授权和验收体系。
