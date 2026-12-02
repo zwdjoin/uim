@@ -71,3 +71,10 @@ PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无�
 Release 500 条/拓扑矩阵证据保存在 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`。逐场景内部双跑及 CLI 独立整包重跑均一致；20组没有容量丢弃。结果表和限制已加到 `RESULT.md`。这只是固定消息负载，不含全网分区/整体失效测量。
 
 PR #18、#19、#21、#22 检查均通过；PR #18 macOS 已通过。PR #21 与 #22 仍 OPEN，#22 以 #21 为基线。均未见正式评审结论。分支保护仍不可读取，未合并。PR #20 也仍未合入。
+
+
+## 2026-12-02 PR #20 已合入；PR #21 基线整合中
+
+PR #18、#19、#20 已合入 main；PR #20 merge SHA `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。其最终头的 GitHub Ubuntu/macOS、产品批次、ASan、UBSan 检查全通过。PR #21 的目标已改为 main；现有 worktree `/workspace/uim-low-power-matrix`、分支 `feature/s4-low-power-experiment-matrix` 已合入最新 `origin/main`，并合并 Mesh Stats 中休眠/路由缓冲字段与矩阵 hop 计数。该本地候选尚未提交、推送或构建；当前环境没有 CMake。PR #21 旧头 `890f32f4b311d1270e378f0280c1871f0ef82afa` 的历史 CI 通过不能替代新基线候选验证。独立复核待完成。
+
+PR #22 仍依赖 PR #21，头为 `c335b13197f76de8d8800696047f5a24770eb514`，不要越过依赖合并。PR #1/#6 保持开放候选；正式 S4/M0/M1 和 MAEF 接入状态不变。复核后先推送 #21 原分支并等待新 CI；通过后按授权合入，再重设和验证 #22 基线。

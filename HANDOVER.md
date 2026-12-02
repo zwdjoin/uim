@@ -1,5 +1,12 @@
 # ChatGPT → Codex 正式交接（候选）
 
+## 最新集成检查点（2026-12-02）
+
+PR #18、#19、#20 已合入 main；PR #20 merge SHA 为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`，其 GitHub Linux、macOS、产品批次、ASan、UBSan 检查均通过。PR #21 已以 main 为目标；在原 worktree `/workspace/uim-low-power-matrix` 合并了最新 `origin/main`。代码冲突仅涉及 `Stats` 字段，已合并休眠/路由缓冲统计及矩阵的 `delivered_hop_count`；HANDOVER 与恢复文件冲突保留矩阵交接并另建当前状态记录。候选尚未提交、推送或构建；当前云环境无 CMake。PR #21 原头 `890f32f` 的历史 CI 通过，但不替代新集成候选的验证。PR #22 仍基于 #21，暂不处理。PR #1/#6 保留开放；正式 S4/M0/M1 未验收。
+
+当前下一步：等待针对 PR #21 集成候选的独立评审；处理建议后推送现有分支、查看新 CI；通过后合入 #21，再更新并验证 #22。MAEF 阶段尚未开始。
+
+
 ## 2026-12-02 最新检查点：500 条负载及 PR 状态
 
 活动矩阵分支 `/workspace/uim-low-power-matrix`，`feature/s4-low-power-experiment-matrix`，本轮结果提交 `2484621`。Release 500条消息矩阵位于 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，20组内部重放一致，整份 CLI 输出独立运行两次字节一致，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`；全组 `drop_capacity=0`。环、网格、随机及弦环多数对照中两路由结果相同，不能宣称节能；未测网络整体失效/分区统计。摘要已补入同目录 `RESULT.md` 和 `PROJECT_STATUS.md`。

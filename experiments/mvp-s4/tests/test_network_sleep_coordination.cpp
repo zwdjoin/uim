@@ -29,6 +29,32 @@ static bool isolated_sleep_wakes(){
   return mesh.stats().sleep_commits==1&&mesh.stats().sleep_wakeups==1;
 }
 
+static bool route_discovery_buffer_vetoes_sleep_race(){
+  auto mesh=net(false);if(!mesh)return false;
+  for(std::uint64_t id=1;id<=4;++id)if(mesh->hello(id,0)!=Status::OK)return false;
+  if(mesh->run_until(1)!=Status::OK)return false;
+  // The route request and sleep request are queued for the same virtual time.
+  // The first cold-start sample must cancel the pending sleep request and drain
+  // through route discovery before the node can sleep.
+  if(mesh->send_autonomous_sample(1,4,4,2)!=Status::OK||
+     mesh->request_coordinated_sleep(1,2,100)!=Status::OK||
+     mesh->run_until(40)!=Status::OK)return false;
+  const auto stats=mesh->stats();
+  if(mesh->is_sleeping(1)||stats.sleep_commits!=0||stats.sleep_vetoes==0||
+     stats.route_buffered!=1||mesh->deliveries(4).size()!=1)return false;
+
+  // Once the sample is already buffered, a new coordinated sleep request is
+  // rejected until route discovery delivers or expires that sample.
+  auto pending=net(false);if(!pending)return false;
+  for(std::uint64_t id=1;id<=4;++id)if(pending->hello(id,0)!=Status::OK)return false;
+  if(pending->run_until(1)!=Status::OK||
+     pending->send_autonomous_sample(1,4,4,2)!=Status::OK||
+     pending->run_until(2)!=Status::OK||
+     pending->request_coordinated_sleep(1,2,100)!=Status::INVALID||
+     pending->run_until(40)!=Status::OK)return false;
+  return !pending->is_sleeping(1)&&pending->deliveries(4).size()==1;
+}
+
 static bool offline_during_sleep_recovers_after_wake_deadline(){
   auto ring=net(true);if(!ring||!converge(*ring,true))return false;
   if(ring->discover_route(1,3,4,41)!=Status::OK||ring->discover_route(3,1,4,41)!=Status::OK||ring->run_until(55)!=Status::OK)return false;
@@ -94,6 +120,7 @@ int main() {
   R(offline_recovery(false));
   R(offline_recovery(true));
   R(isolated_sleep_wakes());
+  R(route_discovery_buffer_vetoes_sleep_race());
   R(interrupted_commit_does_not_extend_reservation());
   R(offline_during_sleep_recovers_after_wake_deadline());
   R(hundred_node_ring_sleep_uses_backup_route());
