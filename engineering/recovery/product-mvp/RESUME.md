@@ -1,3 +1,24 @@
+## 2026-12-02 百节点分区与恢复实验（Asia/Shanghai）
+
+- 本批次经维护者在接管会话明确批准，可开发、测试、独评、提交、推送功能分支并创建 PR。基线为 `origin/main@87b654a1ec80b97fecd9fd326d698b9fc73454d0`；`feature/s4-network-partition-recovery` 在 `/workspace/uim-pr24-verify` 复用恢复检查点 `8e37ed8`。MAEF 固定上游为 `b792abf3ea9776a1f538bf44931ba81af47775e2`。
+- 本批直接依赖为基线中的 `experiments/mvp-s3/mesh.{hpp,cpp}`、S1 Device Core/Runtime、`simulator/models/energy/ledger.{hpp,cpp}` 及 S4 CMake/CTest。独立开工评审确认单桥双环、路由租期、收件箱计时和物理账本口径可用。写路径仅为 `experiments/mvp-s4/{partition_recovery.cpp,CMakeLists.txt,tests/CMakeLists.txt}`、本恢复文件及既有低功耗报告目录内的 `partition-recovery.json` 和 `partition-recovery-ctest.log`。构建输出在 `/tmp/uim-product-partition/{debug,asan,ubsan}`。实验批次使用原生 Codex 协作，无正式 revision、lease、fencing 或阶段验收结论。
+- 100 个独立 Core 分布在两个 50 节点环，50–51 是唯一跨区边。断链前 4/4 送达。断链后两次既有跨区路由均遇到链路丢弃，后续新发的两个跨区样本均等到过期，两个区内探针均送达。分区期间显式安排冗余节点 49 休眠和唤醒，账本记录 1 μJ 休眠能耗。链路恢复后两个新样本均触发自治路由重新发现并在 18 ns 后送达。恢复时间从物理边恢复事件计至收件箱首次出现对应消息，以 1 ns 步长观测。记录分阶段实际投递、路由控制收发、容量与链路丢弃，以及能源账本各项差额。路由容量累计在连通和恢复阶段各有 4 次丢弃，实验中的待路由样本无容量溢出。结果限于本固定拓扑与探针时序。
+
+- Linux/GCC Debug 全量 18/18，ASan（含泄漏检查）及 UBSan 新场景各 1/1。三种构建输出的 JSON 字节一致，每次运行内部也比较两次独立场景。开发后由独立 Codex Agent 复核代码并运行 Debug 实验，无阻断。证据见 [实验结果](../../reports/product-mvp/s4-low-power-matrix/partition-recovery.json) 和 [CTest 日志及代码摘要](../../reports/product-mvp/s4-low-power-matrix/partition-recovery-ctest.log)。
+- 恢复时以功能分支最新提交和对应 PR 为准，查询 `gh pr view feature/s4-network-partition-recovery -R zwdjoin/uim`。本分支包含 PR #24 原未推送恢复检查点。后续可扩展多桥冗余和多次分区，但需有效授权后开工。
+
+### 阶段授权调整提案（待维护者决定）
+
+仅补充 CR-M0-006 L-A 的授权来源及有效期条款，并在现有 `AUTHORIZATION.json` 记录维护者的阶段决定。拟允许维护者明确批准一次 S4 实验阶段，覆盖 `experiments/mvp-s4/**`、`experiments/mvp-s3/mesh.{hpp,cpp}` 中已有仿真实验接口内的普通功能、回归修复及必要测试，以及现有 `engineering/recovery/product-mvp/**`、`engineering/reports/product-mvp/**` 内直接相关记录。建议授权至 2026-12-08 00:03:02 UTC，或维护者撤销、S4 实验转入正式验收，以先到者为准。各批继续绑定基线 SHA、明确逐文件范围、直接依赖、验收、独立评审和隔离分支，再按阶段授权本地提交、推送功能分支、发起 PR。PR 交付结束该批次，阶段授权可用于后续范围内批次。L-B、L-C、正式凭据、冻结接口、公共 Schema、发布和合并规则继续按现行条款执行。超出列举范围的变更仍需单独批准。本提案未生效。
+
+## 2026-12-02 接管检查点（Asia/Shanghai）
+
+- 仓库 `zwdjoin/uim`，远端 main / PR #24 合并提交 `87b654a1ec80b97fecd9fd326d698b9fc73454d0`。原工作树 `/workspace/uim` 的 `work` 停在 `6172760be43d577cd8d7d1545d89020cb97b3dd2`，干净且已在 main 历史中。验证工作树 `/workspace/uim-pr24-verify` 从 PR #24 精确提交检出，随后建本地恢复分支。
+- 宿主目录已发现云端 MAEF Skill，本会话实际读取并应用。另行读取 UIM 项目副本，核对同步记录中的 6 个 Skill 文件和固定上游 `b792abf3ea9776a1f538bf44931ba81af47775e2` 的 56 个运行时文件，全部匹配各自摘要。项目副本是否由宿主自动加载未获证实。
+- 固定版本运行 `python -m maef progress recover --project <worktree> --remote`。旧账本 revision 2 返回 `NEEDS_REVALIDATION`，未登记任务与测试。Git 和实时 PR 查询确认 S1–S4 已交付实验在 main，未见待集成的产品 PR。旧 A/C 寿命实验已随矩阵进入主线，无需重做。PR #1、#6 仍开放，沿用既有 M0 阻塞记录；当前保护接口 HTTP 403，合并要求无法完整核实。
+- PR #24 精确提交的本地 S4 Debug 完整 CTest 17/17 通过，覆盖 100 节点路由、寿命对照、轮换休眠和低功耗矩阵。原始结果见 [CTest 日志](../../reports/product-mvp/s4-low-power-matrix/pr24-s4-debug-ctest.log)。复跑命令为 `cmake -S experiments/mvp-s4 -B /tmp/uim-product-pr24/debug -DCMAKE_BUILD_TYPE=Debug`、`cmake --build /tmp/uim-product-pr24/debug -j 4`、`ctest --test-dir /tmp/uim-product-pr24/debug --output-on-failure -j 3`。
+- 下一就绪候选为百节点分区恢复实验。仅复用 `Mesh` 现有链路事件与自治路由接口，在 S4 实验目录新建场景入口并接入 CTest。固定等规模两区及单跨区边，分别检查断链前跨区成功、断链期间区内仍可投递且跨区无投递、恢复后自主发现并成功投递、同一输入重放一致。按实际投递记录验收，保持公共契约与正式任务状态。开工前需明确批准这一批次，再按 CR-M0-006 L-A/L-B 绑定精确输入、写路径、测试和独立评审。此前批次交付已结束其授权，旧账本不能用于认领。没有正式调度令牌或阶段验收变更。
+
 ## 2026-12-02 100节点轮换休眠检查点
 
 最新工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`，基于 PR #21。只新增 `test_network_sleep_coordination.cpp` 中的100节点冗余环轮换休眠验证，及 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 和 `relay-rotation/` 证据。节点2、75先后休眠/唤醒，路径绕行后消息投递成功，重放一致；Debug、ASan（泄漏检查开启）、UBSan 各1/1。独立评审无阻断。已推送为 PR #22，CI 全绿，尚无评审；PR #21 基础分支开放且 CI 全绿，未合并 main。

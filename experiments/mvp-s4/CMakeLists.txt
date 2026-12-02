@@ -37,3 +37,6 @@ add_subdirectory(tests)
 
 add_executable(uim-s4-low-power-matrix low_power_matrix.cpp)
 target_link_libraries(uim-s4-low-power-matrix PRIVATE s4_engine)
+
+add_executable(uim-s4-partition-recovery partition_recovery.cpp)
+target_link_libraries(uim-s4-partition-recovery PRIVATE s4_engine)

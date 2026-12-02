@@ -57,3 +57,6 @@ set_tests_properties(
   s4_low_power_matrix_rejects_suffix
   s4_low_power_matrix_rejects_overflow
   PROPERTIES WILL_FAIL TRUE)
+
+add_test(NAME s4_partition_recovery COMMAND $<TARGET_FILE:uim-s4-partition-recovery>)
+set_tests_properties(s4_partition_recovery PROPERTIES TIMEOUT 60)
