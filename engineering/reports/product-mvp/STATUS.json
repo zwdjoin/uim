@@ -8,10 +8,10 @@
   "integration": "PR16 and PR17 merged; PR18 latest-head CI green and open, no reviews, merge state unstable; branch-protection requirements could not be queried and it was not merged; PR19 open with CI running",
   "active_worktree": "/workspace/uim-energy-experiment",
   "active_branch": "feature/s4-energy-aware-routing",
-  "autonomous_routing": "100-node chain discovered 99-hop route on demand without a preloaded full path; C++ Mesh per-node state, not implemented inside C11 Core/HAL",
+  "autonomous_routing": "100-node chain, ring, and 10x10 grid discover routes without preloaded full paths; 100-node ring discovers 1-hop and 99-hop routes and recovers via alternate path; routing is C++ Mesh per-node state, not implemented inside C11 Core/HAL",
   "energy_routing": "Shortest, energy-aware, link-quality, and combined strategies; same-load ring comparison with matched high-energy control; energy strategy total energy was higher when it delivered more messages",
   "sleep_coordination": "Network-level sleep coordination not implemented",
-  "long_run_experiments": "100-node ring short-load comparison only; mesh/random and long-run lifetime experiments remain",
+  "long_run_experiments": "100-node chain/ring/grid short scenarios and ring comparison; random topology and long-run lifetime experiments remain",
   "latest_validation": "Linux GCC: S3 Debug/ASan/UBSan 2/2 each; S4 Debug/ASan/UBSan 9/9 each; ASan leak detection enabled; run7",
   "next": "Submit and review the autonomous-routing experiment; continue toward Core/HAL-local route autonomy, network-level sleep coordination, and repeatable multi-topology lifetime experiments"
 }

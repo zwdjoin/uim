@@ -110,6 +110,70 @@ void chain_discovery(std::uint64_t node_count) {
   }
 }
 
+void grid_discovery() {
+  constexpr std::uint64_t side = 10;
+  constexpr std::uint64_t node_count = side * side;
+  Mesh mesh(Mesh::Config{static_cast<std::size_t>(node_count), 4});
+  for (std::uint64_t id = 1; id <= node_count; ++id)
+    REQUIRE(mesh.add_node(id, {{0, 25000}, {1000, 25100}}) == Status::OK);
+  for (std::uint64_t row = 0; row < side; ++row) {
+    for (std::uint64_t column = 0; column < side; ++column) {
+      const auto id = row * side + column + 1;
+      if (column + 1 < side)
+        REQUIRE(mesh.set_link(id, id + 1, true, 0) == Status::OK);
+      if (row + 1 < side)
+        REQUIRE(mesh.set_link(id, id + side, true, 0) == Status::OK);
+    }
+  }
+  REQUIRE(mesh.discover_route(1, node_count, 100, 1) == Status::OK);
+  REQUIRE(mesh.run_until(600) == Status::OK);
+  const auto routes = mesh.routes(1, node_count, 600);
+  REQUIRE(!routes.empty());
+  REQUIRE(std::any_of(routes.begin(), routes.end(), [](const auto& route) {
+    return route.hops == 18;
+  }));
+  REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 601) == Status::OK);
+  REQUIRE(mesh.run_until(650) == Status::OK);
+  REQUIRE(mesh.deliveries(node_count).size() == 1);
+}
+
+void autonomous_100_node_ring_discovers_and_fails_over() {
+  constexpr std::uint64_t node_count = 100;
+  Mesh::Config config{static_cast<std::size_t>(node_count), 2};
+  config.routing.route_lease_ns = 10000;
+  Mesh mesh(config);
+  for (std::uint64_t id = 1; id <= node_count; ++id)
+    REQUIRE(mesh.add_node(id, {{0, 25000}, {1000, 25100}}) == Status::OK);
+  for (std::uint64_t id = 1; id < node_count; ++id)
+    REQUIRE(mesh.set_link(id, id + 1, true, 0) == Status::OK);
+  REQUIRE(mesh.set_link(1, node_count, true, 0) == Status::OK);
+
+  REQUIRE(mesh.discover_route(1, node_count, 100, 1) == Status::OK);
+  REQUIRE(mesh.run_until(600) == Status::OK);
+  const auto initial = mesh.routes(1, node_count, 600);
+  REQUIRE(initial.size() == 2);
+  REQUIRE(std::any_of(initial.begin(), initial.end(), [](const auto& route) {
+    return route.path == std::vector<std::uint64_t>({1, 100});
+  }));
+  REQUIRE(std::any_of(initial.begin(), initial.end(), [](const auto& route) {
+    return route.hops == 99;
+  }));
+  REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 601) == Status::OK);
+  REQUIRE(mesh.run_until(610) == Status::OK);
+  REQUIRE(mesh.deliveries(node_count).size() == 1);
+
+  REQUIRE(mesh.set_link(1, node_count, false, 620) == Status::OK);
+  REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 621) == Status::OK);
+  REQUIRE(mesh.run_until(900) == Status::OK);
+  const auto recovered = mesh.routes(1, node_count, 900);
+  REQUIRE(std::any_of(recovered.begin(), recovered.end(), [](const auto& route) {
+    return route.next_hop == 2 && route.hops == 99;
+  }));
+  REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 901) == Status::OK);
+  REQUIRE(mesh.run_until(1200) == Status::OK);
+  REQUIRE(mesh.deliveries(node_count).size() == 2);
+}
+
 void alternate_after_link_failure() {
   auto mesh = make_network(4, true);
   announce_neighbors(*mesh, 4);
@@ -376,6 +440,8 @@ int main() {
     discovery_establishes_neighbors_without_hello();
     chain_discovery(10);
     chain_discovery(100);
+    grid_discovery();
+    autonomous_100_node_ring_discovers_and_fails_over();
     alternate_after_link_failure();
     automatic_failover_after_neighbor_offline();
     energy_and_quality_policies_use_discovered_routes();
