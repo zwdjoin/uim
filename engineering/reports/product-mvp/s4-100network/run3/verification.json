@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "base_commit": "0b330739bcd70de219dec4f64f05f8acc281a4e9",
+  "tested_commit": "2a94ea4fd165f392363e60c1e1ee1a176d0c5727",
+  "test_results": {
+    "s3_debug": "2/2",
+    "s3_address_sanitizer": "2/2",
+    "s3_undefined_behavior_sanitizer": "2/2",
+    "s4_debug": "4/4",
+    "s4_address_sanitizer": "4/4",
+    "s4_undefined_behavior_sanitizer": "4/4"
+  },
+  "sleep_wake_demo": {
+    "sleep_drops": 2,
+    "neighbor_lease_expired_during_sleep": true,
+    "neighbor_discovery_after_wake": true,
+    "message_after_wake": true,
+    "sleep_energy_uj": 10
+  },
+  "formal_acceptance": "UNCHANGED_NOT_ACCEPTED"
+}

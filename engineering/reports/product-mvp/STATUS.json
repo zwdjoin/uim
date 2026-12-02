@@ -2,13 +2,14 @@
   "S1": "MERGED_MAIN_PR9; CLI, capability discovery, and temperature sampling verified",
   "S2": "MERGED_MAIN_PR10; two-core discovery and communication verified",
   "S3": "TEN_CORE_MESH_VERIFIED; PR11 merged and included in main via PR15",
-  "S4": "EXPERIMENTAL_100_CORE_MESH_NETWORK_VERIFIED; ENERGY_EXPERIMENT_LOCAL_VALIDATION_COMPLETE_NOT_PUSHED",
+  "S4": "100_CORE_NETWORK_AND_ENERGY_EXPERIMENT_IN_PR16; SLEEP_WAKE_STACKED_BRANCH_LOCAL_VALIDATION_PASS",
   "formal_M0_M1": "BLOCKED_UNCHANGED",
   "maef": "PR13 merged; current session explicitly loaded maef-native-development Skill",
   "latest_main": "7e121940ea6638999e59b11eb6285adf1f6e71f9; PR15 integrated S3/S4 network experiments",
-  "active_worktree": "/workspace/uim-energy-experiment",
-  "active_branch": "feature/s4-energy-experiment",
-  "energy_experiment": "100-node deterministic per-device and aggregate accounting pushed in PR #16; local S3/S4 Debug/ASan/UBSan pass",
-  "s1_cli_daily_ci": "PR #17; workflow YAML validated, S1 CLI Debug 15/15, independent review passed",
-  "next": "Check GitHub Actions and PR reviews for #16 and #17; do not merge main without authorization; keep formal M0/M1 acceptance blocked"
+  "active_worktree": "/workspace/uim-sleep-wake",
+  "active_branch": "feature/s4-sleep-wake-experiment",
+  "energy_experiment": "100-node deterministic per-device and aggregate accounting in PR #16; Linux product and sanitizer jobs pass, macOS bootstrap queued",
+  "sleep_wake_experiment": "Stacked PR #18: sleep drops counted, neighbor lease expiry, rediscovery/message recovery, sleep ledger; S3 2/2 and S4 4/4 in Debug/ASan/UBSan; independent review passed; GitHub Actions queued",
+  "s1_cli_daily_ci": "PR #17; S1 CLI Debug 15/15; all GitHub Actions pass; not merged",
+  "next": "Follow PR #16 and #18 CI/reviews; merge #18 only after #16 is integrated; then continue low-power neighbor discovery; keep formal M0/M1 acceptance blocked"
 }

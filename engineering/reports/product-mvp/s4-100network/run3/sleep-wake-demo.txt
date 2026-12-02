@@ -1,0 +1,4 @@
+sleep_drops=2
+wake_discovery=passed
+message_after_wake=passed
+node2_sleep_energy_uj=10

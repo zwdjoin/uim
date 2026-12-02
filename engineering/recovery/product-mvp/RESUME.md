@@ -2,15 +2,15 @@
 
 最新已核对主线是 PR #15 集成后的 `main`，提交 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已合并。S1 单设备 CLI、S2 双设备通信、S3 十节点组网、S4 百节点共网和路由恢复均已进入 main；不应按下方历史交接重复判断为未实现。
 
-当前本地 worktree：`/workspace/uim-energy-experiment`，分支 `feature/s4-energy-experiment`，基于上述 main。能耗实验已提交并推送，PR #16 已创建；GitHub Actions 正在运行。
+能耗基础实验 worktree：`/workspace/uim-energy-experiment`，分支 `feature/s4-energy-experiment`，PR #16。当前休眠/唤醒 worktree：`/workspace/uim-sleep-wake`，分支 `feature/s4-sleep-wake-experiment`，基于 PR #16 head，并已推送为叠加 PR #18。PR #16 的 Linux product-batch 和 sanitizer 已通过，macOS bootstrap 排队；PR #17 的 GitHub Actions 全部通过；PR #18 的 Actions 已排队。PR #18 应在 PR #16 合入后再进入 main。
 
-本轮在 Simulator Mesh/S4 实验层添加每设备独立能源账本及可配置的初始能量、TX/RX/采样费用、idle/sleep 功率；使用虚拟纳秒作确定性积分，分别保留 idle/sleep 的余数。Mesh 实际采样、Hello/数据发送、转发和接收事件会记账。余额不足时拒绝本次动作，不扣未完成动作费用，增加 `drop_energy` 和账本拒绝计数；设备不会自动休眠或离线。功率上限为 1 W，所有值是实验参数，不是硬件标定值。Core ABI、冻结 Schema、strict 和正式验收文件均未改。
+本轮在 Simulator Mesh/S4 实验层添加每设备独立能源账本及可配置的初始能量、TX/RX/采样费用、idle/sleep 功率；使用虚拟纳秒作确定性积分，分别保留 idle/sleep 的余数。Mesh 实际采样、Hello/数据发送、转发和接收事件会记账。余额不足时拒绝本次动作，不扣未完成动作费用，增加 `drop_energy` 和账本拒绝计数；低电量本身不自动切换休眠状态。功率上限为 1 W，所有值是实验参数，不是硬件标定值。Core ABI、冻结 Schema、strict 和正式验收文件均未改。
 
 本轮运行结果：100 个真实 Device Core 同一 Mesh，99 跳消息成功，节点离线后恢复并重新送达；通信统计 tx=447、rx=886、forwarded=244。全网初始/剩余能量为 100,000,000/99,909,925 μJ，TX/RX/sample/idle 分别消耗 44,700/44,300/75/1,000 μJ，sleep=0、能量拒绝=0；节点 1 剩余 999,165 μJ。重复运行比较全部 100 个节点的账本及全网总计，结果一致。
 
 本机 Linux/GCC 测试：S1 CLI Debug 15/15；S2 Debug 1/1；S3 Debug、ASan、UBSan 各 2/2；S4 Debug、ASan、UBSan 各 3/3。报告补充及演示输出在 `engineering/reports/product-mvp/s4-100network/RESULT.md` 和 `run2/`。独立代码审查没有发现阻断项；已补多节点初始电量总和溢出测试。
 
-正式 M0/M1 和完整 S4 仍未验收。能耗实现只有本地产品实验授权，不表示正式能源任务状态或验收结论改变。下一步检查最终差异、重跑最终验证并交付能耗 PR；S1 CLI 日常 CI 覆盖如实施则单独建分支/PR，避免与产品实现混合。之后优先推进休眠/唤醒和低功耗邻居发现。
+正式 M0/M1 和完整 S4 仍未验收。能耗与休眠实现仍属实验，不表示正式能源任务状态或验收结论改变。下一步跟进 PR #16 与 #18 的检查/审核；PR #17 独立增加 S1 CLI 日常 CI 覆盖。随后优先推进低功耗邻居发现。
 
 ---
 
