@@ -1,12 +1,12 @@
 ## 2026-12-02 自主分布式路由检查点
 
-活动 worktree `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16/#17 已合入；PR #18 当前头提交 CI 全绿但 open、未评审、合并状态不稳定。当前无法读取 GitHub 分支保护要求，未合并 PR #18。自主路由 PR #19 最新提交的 Linux/macOS CI 均通过，合并状态 clean，但仍无评审、未合并。
+活动 worktree `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16/#17 已合入；PR #18 的 Ubuntu、macOS、产品批次、ASan、UBSan 检查均通过，PR 无评审，GitHub 当前报告可合并；分支保护规则不可读，未合并。PR #19 远程旧头 CI 通过，当前本地冷启动增量尚未提交/推送；完成独立评审后推送并等待新头检查。PR #20/#21 开放，最近查询 CI 通过。
 
-新增实验在 `experiments/mvp-s3/mesh.{hpp,cpp}`，100 节点演示/策略对照在 `experiments/mvp-s4/{autonomous_routing_demo.cpp,distributed_routing_comparison_demo.cpp}`，测试在 `experiments/mvp-s4/tests/test_distributed_routing.cpp`。路由使用按需路径向量 RREQ/RREP，无预置完整路径；每个模拟节点在 C++ Mesh 持有局部表。100 节点链形 99 跳成功，发现更新99条、路由控制 TX/RX 各198、确定性重放一致；100 节点环发现1跳和99跳路径，关闭直连后经99跳路径恢复；10×10网格发现并投递18跳路由。四节点冗余环故障恢复测试也通过；首个故障业务包丢弃，后续成功。
+新增实验在 `experiments/mvp-s3/mesh.{hpp,cpp}`，100 节点演示/策略对照在 `experiments/mvp-s4/{autonomous_routing_demo.cpp,distributed_routing_comparison_demo.cpp}`，测试在 `experiments/mvp-s4/tests/test_distributed_routing.cpp`。路由使用按需路径向量 RREQ/RREP，无预置完整路径；每个模拟节点在 C++ Mesh 持有局部表。100 节点链形 99 跳成功，发现更新99条、路由控制 TX/RX 各198、确定性重放一致；100 节点环发现1跳和99跳路径，关闭直连后经99跳路径恢复；10×10网格发现并投递18跳路由。冷启动时首条未知路由业务包在每设备有界缓存中等待发现并自动投递：默认每节点最多16条，使用路由租期，到期及满队列有显式统计。100节点链 Demo 不发 Hello、不预先调用发现，冷启动消息仍完成99跳投递且双跑一致。输出与三种构建日志见 `engineering/reports/product-mvp/s4-100network/run8/`。
 
 策略包含最短、能量、链路质量和能量+质量。低电量中继环形对照：最短投递11/100、能耗123,850 μJ、单位成功11,259 μJ；能量感知投递100/100、能耗782,400 μJ、单位成功7,824 μJ。更高总能耗来自更多成功消息；匹配高能量条件下策略相同（两者100/100、782,400 μJ）。详见 `engineering/reports/product-mvp/s4-100network/RESULT.md`、`run7/`。
 
-最终本机 Linux/GCC Debug/ASan（泄漏检查开启）/UBSan：S3 各2/2，S4 各9/9；`git diff --check` 清洁。评审没有发现路由逻辑阻断，边界建议已补测。路由仍不在 C11 Core/HAL 中；随机拓扑长期耗尽和网络级休眠协调尚未完成；正式 S4/M0/M1 未验收。PR #19 已更新并通过 CI；下一步跟进评审，继续不改变冻结 ABI 的 Core/HAL 本地协议方案，再实现随机多拓扑长期实验和休眠协调。
+最终本机 Linux/GCC Debug/ASan（泄漏检查开启）/UBSan：S3 Debug 2/2；S4 冷启动路由、100节点 Demo、公平策略对照各3/3，路由逻辑独立复审无阻断；`git diff --check` 清洁。C11 ABI v1 的 HAL/Provider 没有网络收发接口，因此当前发现与路由表仍仅在 C++ Mesh 模拟代理，不是硬件 Core 能力。随机拓扑长期耗尽和正式验收尚未完成。当前功能改动仍待提交/推送；PR #18 未合并，PR #19 远程旧头 CI 通过且待评审，PR #20/#21 最近检查通过。后续真实 Core/HAL 路由需另行授权版本化传输接口。
 
 ## 当前检查点（2026-12-01）
 

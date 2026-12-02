@@ -90,6 +90,44 @@ void discovery_establishes_neighbors_without_hello() {
   REQUIRE(mesh->deliveries(3).size() == 1);
 }
 
+void first_packet_waits_for_autonomous_route_discovery() {
+  auto mesh = make_network(3);
+  REQUIRE(mesh->neighbors(1).empty());
+  REQUIRE(mesh->routes(1, 3, 0).empty());
+  REQUIRE(mesh->send_autonomous_sample(1, 3, 2, 0) == Status::OK);
+  REQUIRE(mesh->run_until(40) == Status::OK);
+  REQUIRE(mesh->deliveries(3).size() == 1);
+  REQUIRE(mesh->deliveries(3).front().sequence == 1);
+  REQUIRE(mesh->stats().route_buffered == 1);
+  REQUIRE(mesh->stats().route_buffer_expired == 0);
+  REQUIRE(mesh->stats().route_buffer_overflow == 0);
+  REQUIRE(mesh->stats().control_tx > 0 && mesh->stats().control_rx > 0);
+  check_route_vectors(*mesh, 1, 3, 40);
+}
+
+void pending_route_samples_expire_and_capacity_is_bounded() {
+  Mesh::Config config{2, 2};
+  config.max_pending_route_samples_per_node = 2;
+  auto mesh = std::make_unique<Mesh>(config);
+  REQUIRE(mesh->add_node(1, {{0, 25000}, {1000, 25100}}) == Status::OK);
+  REQUIRE(mesh->add_node(2, {{0, 25000}, {1000, 25100}}) == Status::OK);
+  for (std::uint64_t at = 0; at < 3; ++at)
+    REQUIRE(mesh->send_autonomous_sample(1, 2, 2, at) == Status::OK);
+  REQUIRE(mesh->run_until(1001) == Status::OK);
+  REQUIRE(mesh->stats().route_buffered == 2);
+  REQUIRE(mesh->stats().route_buffer_overflow == 1);
+  REQUIRE(mesh->stats().drop_capacity == 1);
+  REQUIRE(mesh->stats().route_buffer_expired == 2);
+  REQUIRE(mesh->deliveries(2).empty());
+
+  REQUIRE(mesh->set_link(1, 2, true, 1002) == Status::OK);
+  REQUIRE(mesh->send_autonomous_sample(1, 2, 2, 1003) == Status::OK);
+  REQUIRE(mesh->run_until(1040) == Status::OK);
+  REQUIRE(mesh->deliveries(2).size() == 1);
+  REQUIRE(mesh->stats().route_buffered == 3);
+  REQUIRE(mesh->stats().route_buffer_expired == 2);
+}
+
 void chain_discovery(std::uint64_t node_count) {
   auto mesh = make_network(node_count);
   announce_neighbors(*mesh, node_count);
@@ -377,7 +415,7 @@ void partition_and_remerge() {
   REQUIRE(has_route(*mesh, 1, 4, 220));
   REQUIRE(mesh->send_autonomous_sample(1, 4, 4, 221) == Status::OK);
   REQUIRE(mesh->run_until(240) == Status::OK);
-  REQUIRE(mesh->deliveries(4).size() == 1);
+  REQUIRE(mesh->deliveries(4).size() == 2);
 }
 
 struct ReplayResult {
@@ -438,6 +476,8 @@ int main() {
   try {
     two_node_discovery();
     discovery_establishes_neighbors_without_hello();
+    first_packet_waits_for_autonomous_route_discovery();
+    pending_route_samples_expire_and_capacity_is_bounded();
     chain_discovery(10);
     chain_discovery(100);
     grid_discovery();
