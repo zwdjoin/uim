@@ -1,3 +1,13 @@
+## 2026-12-02 自主分布式路由检查点
+
+活动 worktree `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16/#17 已合入；PR #18 CI 全绿但 open、未评审。当前无法读取 GitHub 分支保护要求，未合并 PR #18。
+
+新增实验在 `experiments/mvp-s3/mesh.{hpp,cpp}`，100 节点演示/策略对照在 `experiments/mvp-s4/{autonomous_routing_demo.cpp,distributed_routing_comparison_demo.cpp}`，测试在 `experiments/mvp-s4/tests/test_distributed_routing.cpp`。路由使用按需路径向量 RREQ/RREP，无预置完整路径；每个模拟节点在 C++ Mesh 持有局部表。100 节点链形 99 跳成功，发现更新99条、路由控制 TX/RX 各198、确定性重放一致。四节点冗余环自动重新发现；首个故障业务包丢弃，后续成功。
+
+策略包含最短、能量、链路质量和能量+质量。低电量中继环形对照：最短投递11/100、能耗123,850 μJ、单位成功11,259 μJ；能量感知投递100/100、能耗782,400 μJ、单位成功7,824 μJ。更高总能耗来自更多成功消息；匹配高能量条件下策略相同（两者100/100、782,400 μJ）。详见 `engineering/reports/product-mvp/s4-100network/RESULT.md`、`run7/`。
+
+最终本机 Linux/GCC Debug/ASan（泄漏检查开启）/UBSan：S3 各2/2，S4 各9/9；`git diff --check` 清洁。评审没有发现路由逻辑阻断，边界建议已补测。路由仍不在 C11 Core/HAL 中；网格/随机拓扑长期耗尽、网络级休眠协调尚未完成；正式 S4/M0/M1 未验收。下一步：提交推送既有功能分支并请求评审；继续不改变冻结 ABI 的 Core/HAL 本地协议方案，再实现多拓扑故障和休眠协调实验。
+
 ## 当前检查点（2026-12-01）
 
 最新已核对主线是 PR #15 集成后的 `main`，提交 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已合并。S1 单设备 CLI、S2 双设备通信、S3 十节点组网、S4 百节点共网和路由恢复均已进入 main；不应按下方历史交接重复判断为未实现。

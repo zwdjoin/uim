@@ -1,0 +1,9 @@
+Test project /tmp/uim-energy-routing-final/s3-asan
+    Start 1: s3_mesh_contract
+1/2 Test #1: s3_mesh_contract .................   Passed    1.03 sec
+    Start 2: s3_demo_contract
+2/2 Test #2: s3_demo_contract .................   Passed    0.09 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.12 sec

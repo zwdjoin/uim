@@ -1,0 +1,23 @@
+Test project /tmp/uim-energy-routing-final/s4-debug
+    Start 1: s4_partial_contract
+1/9 Test #1: s4_partial_contract ..........................   Passed    1.21 sec
+    Start 2: s4_energy_accounting
+2/9 Test #2: s4_energy_accounting .........................   Passed    0.01 sec
+    Start 3: s4_energy_routing
+3/9 Test #3: s4_energy_routing ............................   Passed    0.01 sec
+    Start 4: s4_distributed_routing
+4/9 Test #4: s4_distributed_routing .......................   Passed    0.19 sec
+    Start 5: s4_autonomous_routing_demo_replay
+5/9 Test #5: s4_autonomous_routing_demo_replay ............   Passed    0.26 sec
+    Start 6: s4_distributed_routing_strategy_comparison
+6/9 Test #6: s4_distributed_routing_strategy_comparison ...   Passed    5.69 sec
+    Start 7: s4_energy_routing_demo_replay
+7/9 Test #7: s4_energy_routing_demo_replay ................   Passed    0.01 sec
+    Start 8: s4_energy_routing_100_demo_replay
+8/9 Test #8: s4_energy_routing_100_demo_replay ............   Passed    0.82 sec
+    Start 9: s4_partial_demo_contract
+9/9 Test #9: s4_partial_demo_contract .....................   Passed    0.30 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   8.49 sec

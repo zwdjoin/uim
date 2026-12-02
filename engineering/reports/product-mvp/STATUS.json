@@ -1,16 +1,17 @@
 {
-  "S1": "MERGED_MAIN_PR9; CLI, capability discovery, and temperature sampling verified",
+  "S1": "MERGED_MAIN_PR9; single-core CLI and temperature sampling verified",
   "S2": "MERGED_MAIN_PR10; two-core discovery and communication verified",
-  "S3": "TEN_CORE_MESH_VERIFIED; PR11 merged and included in main via PR15",
-  "S4": "ENERGY_AWARE_ROUTE_EXPERIMENT_VERIFIED_100_NODE_RING; full S4 and formal M0/M1 remain unaccepted",
+  "S3": "MERGED_MAIN_PR11; ten-core Mesh and multi-hop verified",
+  "S4": "100-core network and energy-accounting experiments verified; autonomous path-vector discovery prototype verified on C++ Mesh; formal acceptance remains pending",
   "formal_M0_M1": "BLOCKED_UNCHANGED",
-  "maef": "PR13 merged; current session explicitly loaded maef-native-development Skill",
-  "latest_main": "PR16 and PR17 merged; PR18 sleep/wake PR remains open pending final macOS CI/required-check confirmation",
+  "maef": "PR13 merged; maef-native-development Skill used",
+  "integration": "PR16 and PR17 merged; PR18 CI green and open, no reviews; branch-protection requirements could not be queried and it was not merged",
   "active_worktree": "/workspace/uim-energy-experiment",
   "active_branch": "feature/s4-energy-aware-routing",
-  "energy_experiment": "100-node deterministic per-device and aggregate accounting pushed in PR #16; local S3/S4 Debug/ASan/UBSan pass",
-  "s1_cli_daily_ci": "PR #17; workflow YAML validated, S1 CLI Debug 15/15, independent review passed",
-  "next": "Complete PR18 CI and merge-policy review; preserve/publish energy-aware route experiment branch; then continue distributed route discovery, network sleep coordination, and multi-topology long-run experiments",
-  "energy_aware_routing": "local received advertisements; deterministic 4-node and 100-node ring comparisons; not autonomous route discovery",
-  "sleep_wake": "PR18 device sleep/wake implementation pending integration; network-level sleep coordination not implemented"
+  "autonomous_routing": "100-node chain discovered 99-hop route on demand without a preloaded full path; C++ Mesh per-node state, not implemented inside C11 Core/HAL",
+  "energy_routing": "Shortest, energy-aware, link-quality, and combined strategies; same-load ring comparison with matched high-energy control; energy strategy total energy was higher when it delivered more messages",
+  "sleep_coordination": "Network-level sleep coordination not implemented",
+  "long_run_experiments": "100-node ring short-load comparison only; mesh/random and long-run lifetime experiments remain",
+  "latest_validation": "Linux GCC: S3 Debug/ASan/UBSan 2/2 each; S4 Debug/ASan/UBSan 9/9 each; ASan leak detection enabled; run7",
+  "next": "Submit and review the autonomous-routing experiment; continue toward Core/HAL-local route autonomy, network-level sleep coordination, and repeatable multi-topology lifetime experiments"
 }
