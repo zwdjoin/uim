@@ -1,6 +1,16 @@
 # ChatGPT → Codex 正式交接（候选）
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
+## 2026-12-02 当前交接：自主路由实验
+
+当前 worktree：`/workspace/uim-energy-experiment`；分支 `feature/s4-energy-aware-routing`。PR #16、#17 已合入。PR #18 最新检查均通过且暂无评审，GitHub 当前报告可合并；仓库保护规则对当前账号不可读，故未合并。PR #19 已更新冷启动缓存增量，最新头提交的 Ubuntu、macOS、产品批次、ASan、UBSan 检查正在运行，暂无正式评审。PR #20、#21 开放，最近查询的 CI 均绿。
+
+在 C++ Mesh 实验层实现按需 RREQ/RREP 路径向量发现、本地逐节点路由表、序列号/期限/跳数限制/重复抑制/双路径候选/切换滞回、失败后的自动发现和 50 ns 无路由请求退避；新增最短、能量、链路质量及组合策略。最新增量为冷启动时缓存首个未知路由业务包，发现完成后继续投递；每节点默认最多缓存16条，按路由租期过期，满队列和过期均有统计。100节点链形无需 Hello 或显式发现即完成99跳投递并确定性重放。Debug、ASan（泄漏检查开启）、UBSan 的冷启动路由专项各3/3，S3 Debug 2/2通过。详细结果见 `engineering/reports/product-mvp/s4-100network/run8/`。
+
+本轮 Linux/GCC：S3 Debug 2/2；S4 的分布式路由、100节点 Demo 和公平策略对照 Debug、ASan、UBSan 各3/3。此前全套自主路由各9/9结果见 run7。路由表仍由 C++ Mesh 的设备模拟代理维护，C11 ABI v1 无网络收发入口；冷启动期间首个未知路由业务包可等待发现，故障后中继收到失败业务包仍不重放。随机拓扑长期耗尽实验未完成，休眠基础在 PR #20，多拓扑矩阵在 PR #21。正式 S4/M0/M1 状态不变。
+
+下一步：跟进 PR #19 新头 CI 和独立评审；完成 PR #18 针对性评审及必需检查规则核对。真实 Core/HAL 自主路由需版本化网络收发接口，当前冻结 ABI 不包含该能力；尚未修改公共接口。随后继续多拓扑网络寿命及休眠协调实验。
+
 ## 2026-12-01 当前交接
 
 ### 当前 Git 与已交付功能
@@ -48,3 +58,17 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 
 ## 历史接管提示词（保留原文，不是当前产品任务）
 读取 CONTEXT.md、HANDOVER.md、AGENTS.md、START_CODEX.md、engineering/CONTEXT_OPEN_ISSUES.md 和真实Git状态。从最早可安全执行的M0任务开始，保留缺失标记；仅依实际代码及证据判定完成，不补造原文，不扩大业务，不绕过门禁。每阶段保存检查点，普通任务完成后由已验证的协调器继续调度。
+
+## 2026-12-01 能量路由实验恢复点
+
+当前开发工作树 `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16 能耗和 PR #17 CI 已合入 main；PR #18 睡眠/唤醒仍 open，macOS workflow 曾取消，最近一次重跑结果需从 GitHub Actions 确认。仓库分支保护 API 返回无权限，不能据此判断 required checks；合并前必须取得实际检查要求，当前未合并 PR #18。
+
+路由实验实现位于 `experiments/mvp-s4/energy_router.{hpp,cpp}`，Mesh 本地广告与逐跳路径发送增量位于 `experiments/mvp-s3/mesh.{hpp,cpp}`。Demo/测试为 `energy_routing_demo.cpp`、`energy_routing_100_demo.cpp` 和 `tests/test_energy_routing.cpp`。本轮 Linux Debug/ASan/UBSan：S3 各2/2，S4 各6/6；S1 CLI Debug 15/15 和 S2 Debug 1/1 的既有验证未受此分支影响。重放及数值见 `engineering/reports/product-mvp/s4-100network/RESULT.md` 与 `run4/`。
+
+重要限制：广告和完整路径由实验夹具预配，尚无自主分布式路由发现或中继节点按本地状态逐跳重选；100节点对照为固定环拓扑、每策略100条消息的短期实验，不是长时间多拓扑寿命研究。能量方案总能耗较高，因为成功交付的消息更多；每投递能耗在本场景约低11%。网络级休眠协调未实现，PR #18 仅承载设备休眠/唤醒基础实现且未合入。未修改冻结 ABI/Schema/strict；正式 S4/M0/M1 未验收。
+
+下一步：确认 PR #18 macOS 重跑和保护规则；将路由实验保存到远端功能分支。随后实现自动分布式路由发现及网络休眠协调，再扩展链/环/网格/随机种子长期对照实验。
+
+## 2026-12-02 PR18 集成后检查点
+
+UIM `origin/main` 为 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 已合并）。工作树 `/workspace/uim-energy-experiment` 的 PR #19 分支已将 PR #18 休眠行为与自主路由整合，新增休眠下一跳失效、备用路径接管、唤醒后回到更短路径及确定性重放联合测试。Linux GCC 14.2.0：S4 Debug、ASan（泄漏检查开启）、UBSan 均 10/10；独立复核无阻断。提交 `e65c778` 已推送至 PR #19，GitHub Actions 已启动，正式 GitHub Review 尚无记录。PR #20–#22 继续按依赖顺序处理；PR #1/#6 保留 open，未纳入产品实验链。正式 M0/M1 状态不变。
