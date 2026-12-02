@@ -93,7 +93,7 @@ struct MatchedResult {
   std::uint64_t first_hop = 0;
   std::uint64_t attempts = 0;
   std::uint64_t delivered = 0;
-  std::uint64_t completion_at_ns = 0;
+  std::uint64_t last_successful_message_sent_at_ns = 0;
   std::uint64_t consumed_uj = 0;
   std::uint64_t remaining_uj = 0;
   std::uint64_t energy_per_success_uj = 0;
@@ -311,13 +311,15 @@ MatchedResult run_matched_work(uim_s3::RoutePolicy policy) {
         mesh.run_until(at + kMessageCompletionWindowNs) !=
             uim_s3::Status::OK)
       throw std::runtime_error("matched-work message failed");
+    if (attempt == 0)
+      result.first_hop = mesh.selected_next_hop(kSource, kDestination);
     result.attempts = attempt + 1;
     result.delivered = mesh.deliveries(kDestination).size();
     if (result.delivered >= kMatchedDeliveryTarget) break;
   }
   if (result.delivered != kMatchedDeliveryTarget)
     throw std::runtime_error("matched-work delivery target not reached");
-  result.completion_at_ns =
+  result.last_successful_message_sent_at_ns =
       mesh.deliveries(kDestination).back().time_ns;
   const auto stats = mesh.stats();
   result.control_tx_at_target = stats.control_tx;
@@ -395,7 +397,8 @@ bool same(const MatchedResult& a, const MatchedResult& b) {
   return std::tie(a.policy, a.control_tx_after_discovery,
                   a.control_rx_after_discovery, a.control_tx_at_target,
                   a.control_rx_at_target, a.first_hop, a.attempts,
-                  a.delivered, a.completion_at_ns, a.consumed_uj,
+                  a.delivered, a.last_successful_message_sent_at_ns,
+                  a.consumed_uj,
                   a.remaining_uj, a.energy_per_success_uj, a.tx, a.rx,
                   a.forwarded, a.route_switches,
                   a.pre_traffic_energy_by_node,
@@ -403,7 +406,8 @@ bool same(const MatchedResult& a, const MatchedResult& b) {
              std::tie(b.policy, b.control_tx_after_discovery,
                       b.control_rx_after_discovery, b.control_tx_at_target,
                       b.control_rx_at_target, b.first_hop, b.attempts,
-                      b.delivered, b.completion_at_ns, b.consumed_uj,
+                      b.delivered, b.last_successful_message_sent_at_ns,
+                      b.consumed_uj,
                       b.remaining_uj, b.energy_per_success_uj, b.tx, b.rx,
                       b.forwarded, b.route_switches,
                       b.pre_traffic_energy_by_node,
@@ -496,7 +500,8 @@ void print(const MatchedResult& r) {
             << "\",\"target_successes\":" << kMatchedDeliveryTarget
             << ",\"attempts\":" << r.attempts
             << ",\"delivered\":" << r.delivered
-            << ",\"completion_at_ns\":" << r.completion_at_ns
+            << ",\"last_successful_message_sent_at_ns\":"
+            << r.last_successful_message_sent_at_ns
             << ",\"first_hop\":" << r.first_hop
             << ",\"control_tx_after_discovery\":"
             << r.control_tx_after_discovery
@@ -547,6 +552,8 @@ int main() {
             matched_energy_aware.pre_traffic_energy_by_node ||
         matched_shortest.delivered != kMatchedDeliveryTarget ||
         matched_energy_aware.delivered != kMatchedDeliveryTarget ||
+        matched_shortest.first_hop != 2 ||
+        matched_energy_aware.first_hop != 100 ||
         matched_shortest.attempts != matched_energy_aware.attempts ||
         matched_shortest.control_tx_after_discovery !=
             matched_energy_aware.control_tx_after_discovery ||
@@ -556,8 +563,8 @@ int main() {
             matched_energy_aware.control_tx_at_target ||
         matched_shortest.control_rx_at_target !=
             matched_energy_aware.control_rx_at_target ||
-        matched_shortest.completion_at_ns !=
-            matched_energy_aware.completion_at_ns ||
+        matched_shortest.last_successful_message_sent_at_ns !=
+            matched_energy_aware.last_successful_message_sent_at_ns ||
         matched_shortest.remaining_distribution.zero_nodes != 0 ||
         matched_energy_aware.remaining_distribution.zero_nodes != 0 ||
         matched_shortest.remaining_energy_by_node.at(1) >=
