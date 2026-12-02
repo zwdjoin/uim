@@ -1,3 +1,10 @@
+## 2026-12-02 多桥冗余分区实验恢复点
+
+- 本批使用已批准的 S4 阶段授权。实现分支以 PR #25 的已合入结果为依赖。远端 main 已到 `6c09358aff9cf31634c592d61a61e2e14db6ce04`；`feature/s4-redundant-partition-recovery` 已从 PR #25 独立提交 `df3d443` 衍生并 rebase 到该 main。PR #25 的改动只保留在主线共同基线，没有重新引入。授权记录见 `AUTHORIZATION.json`，正式 revision/lease/fencing 未使用。
+- 依赖仍为现有 S4 Mesh、Device Core 与能源账本。具体写集为 `experiments/mvp-s4/partition_recovery.cpp`、`experiments/mvp-s4/tests/CMakeLists.txt`、`AUTHORIZATION.json`、本恢复文件和同一低功耗报告目录下的多桥结果。实验在既有双环加 45–56 备桥上先切断直接边 50–51，验证两向在备桥上继续送达；再切断 45–56，验证分区探针过期且两区内部消息送达；恢复备桥后再验证自治重新发现与双向恢复。结果 JSON 同时记录每阶段的收件箱消息、控制 TX/RX、路由更新、容量/链路丢弃和能源分项。原场景单桥模式的输出与 PR #25 基线逐字节相同。
+- 复用已合入主线的 PR #25 单桥模式，增加可选双桥故障转移测试。
+- 之前阶段提案已获维护者“批准”，当前授权适用于普通 S4 实验批次至 `2026-12-08T00:03:02.458620Z`，不自动覆盖超出记录路径、正式验收、ABI/Schema 变更、合并或发布。
+
 ## 2026-12-02 百节点分区与恢复实验（Asia/Shanghai）
 
 - 本批次经维护者在接管会话明确批准，可开发、测试、独评、提交、推送功能分支并创建 PR。基线为 `origin/main@87b654a1ec80b97fecd9fd326d698b9fc73454d0`；`feature/s4-network-partition-recovery` 在 `/workspace/uim-pr24-verify` 复用恢复检查点 `8e37ed8`。MAEF 固定上游为 `b792abf3ea9776a1f538bf44931ba81af47775e2`。
@@ -7,9 +14,9 @@
 - Linux/GCC Debug 全量 18/18，ASan（含泄漏检查）及 UBSan 新场景各 1/1。三种构建输出的 JSON 字节一致，每次运行内部也比较两次独立场景。开发后由独立 Codex Agent 复核代码并运行 Debug 实验，无阻断。证据见 [实验结果](../../reports/product-mvp/s4-low-power-matrix/partition-recovery.json) 和 [CTest 日志及代码摘要](../../reports/product-mvp/s4-low-power-matrix/partition-recovery-ctest.log)。
 - 恢复时以功能分支最新提交和对应 PR 为准，查询 `gh pr view feature/s4-network-partition-recovery -R zwdjoin/uim`。本分支包含 PR #24 原未推送恢复检查点。后续可扩展多桥冗余和多次分区，但需有效授权后开工。
 
-### 阶段授权调整提案（待维护者决定）
+### S4 阶段授权
 
-仅补充 CR-M0-006 L-A 的授权来源及有效期条款，并在现有 `AUTHORIZATION.json` 记录维护者的阶段决定。拟允许维护者明确批准一次 S4 实验阶段，覆盖 `experiments/mvp-s4/**`、`experiments/mvp-s3/mesh.{hpp,cpp}` 中已有仿真实验接口内的普通功能、回归修复及必要测试，以及现有 `engineering/recovery/product-mvp/**`、`engineering/reports/product-mvp/**` 内直接相关记录。建议授权至 2026-12-08 00:03:02 UTC，或维护者撤销、S4 实验转入正式验收，以先到者为准。各批继续绑定基线 SHA、明确逐文件范围、直接依赖、验收、独立评审和隔离分支，再按阶段授权本地提交、推送功能分支、发起 PR。PR 交付结束该批次，阶段授权可用于后续范围内批次。L-B、L-C、正式凭据、冻结接口、公共 Schema、发布和合并规则继续按现行条款执行。超出列举范围的变更仍需单独批准。本提案未生效。
+维护者已明确批准 S4 实验阶段至 2026-12-08 00:03:02 UTC，或撤销、S4 转正式验收，以先到者为准。决定已记入现有 engineering/recovery/product-mvp/AUTHORIZATION.json。阶段内批次仍各自绑定基线、精确写集、依赖、验收、独立评审和 PR。正式任务凭据、L-B/L-C、冻结接口、Schema、合并和发布规则保持原状。超出授权写集仍需单独批准。
 
 ## 2026-12-02 接管检查点（Asia/Shanghai）
 

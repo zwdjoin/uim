@@ -35,5 +35,46 @@
     "正式发布",
     "DB迁移",
     "门禁降低"
-  ]
+  ],
+  "s4_stage_trial": {
+    "state": "APPROVED",
+    "approved_by": "UIM maintainer, explicit reply in Codex conversation",
+    "approval_source": "Maintainer replied 批准 to the S4 stage trial decision after PR #25 delivery",
+    "proposal_ref": "df3d44380be03019b4dbfad071b5767149466b71:engineering/recovery/product-mvp/RESUME.md",
+    "cr_clause": "CR-M0-006 L-A limited stage approval for existing S4 experiments",
+    "expires_at": "2026-12-08T00:03:02.458620+00:00",
+    "ends_earlier_on": [
+      "maintainer revocation",
+      "S4 enters formal acceptance"
+    ],
+    "write_roots": [
+      "experiments/mvp-s4/",
+      "engineering/recovery/product-mvp/",
+      "engineering/reports/product-mvp/"
+    ],
+    "additional_exact_paths": [
+      "experiments/mvp-s3/mesh.hpp",
+      "experiments/mvp-s3/mesh.cpp"
+    ],
+    "allowed_actions": [
+      "ordinary S4 experiment development and fixes",
+      "test",
+      "independent review",
+      "local commit",
+      "push feature branch",
+      "create pull request"
+    ],
+    "batch_requirements": [
+      "isolation and exact base SHA",
+      "exact file scope and direct dependency review",
+      "executable acceptance and independent review",
+      "separate PR; completion ends batch only"
+    ],
+    "preserved": [
+      "formal task authority and execution credentials",
+      "CR-M0-006 L-B and L-C",
+      "frozen ABI and public schema",
+      "existing integration, merge and release rules"
+    ]
+  }
 }

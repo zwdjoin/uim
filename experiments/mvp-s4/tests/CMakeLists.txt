@@ -60,3 +60,7 @@ set_tests_properties(
 
 add_test(NAME s4_partition_recovery COMMAND $<TARGET_FILE:uim-s4-partition-recovery>)
 set_tests_properties(s4_partition_recovery PROPERTIES TIMEOUT 60)
+
+add_test(NAME s4_redundant_partition_recovery
+         COMMAND $<TARGET_FILE:uim-s4-partition-recovery> --redundant)
+set_tests_properties(s4_redundant_partition_recovery PROPERTIES TIMEOUT 60)
