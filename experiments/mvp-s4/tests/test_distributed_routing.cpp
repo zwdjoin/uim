@@ -135,6 +135,7 @@ void grid_discovery() {
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 601) == Status::OK);
   REQUIRE(mesh.run_until(650) == Status::OK);
   REQUIRE(mesh.deliveries(node_count).size() == 1);
+  REQUIRE(mesh.stats().delivered_hop_count == 18);
 }
 
 void autonomous_100_node_ring_discovers_and_fails_over() {
@@ -161,6 +162,7 @@ void autonomous_100_node_ring_discovers_and_fails_over() {
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 601) == Status::OK);
   REQUIRE(mesh.run_until(610) == Status::OK);
   REQUIRE(mesh.deliveries(node_count).size() == 1);
+  REQUIRE(mesh.stats().delivered_hop_count == 1);
 
   REQUIRE(mesh.set_link(1, node_count, false, 620) == Status::OK);
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 621) == Status::OK);
@@ -172,6 +174,7 @@ void autonomous_100_node_ring_discovers_and_fails_over() {
   REQUIRE(mesh.send_autonomous_sample(1, node_count, 100, 901) == Status::OK);
   REQUIRE(mesh.run_until(1200) == Status::OK);
   REQUIRE(mesh.deliveries(node_count).size() == 2);
+  REQUIRE(mesh.stats().delivered_hop_count == 100);
 }
 
 void alternate_after_link_failure() {

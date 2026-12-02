@@ -40,3 +40,6 @@ add_executable(s4_network_sleep_coordination_tests test_network_sleep_coordinati
 target_link_libraries(s4_network_sleep_coordination_tests PRIVATE s4_engine)
 add_test(NAME s4_network_sleep_coordination COMMAND s4_network_sleep_coordination_tests)
 set_tests_properties(s4_network_sleep_coordination PROPERTIES TIMEOUT 60)
+
+add_test(NAME s4_low_power_matrix COMMAND $<TARGET_FILE:uim-s4-low-power-matrix>)
+set_tests_properties(s4_low_power_matrix PROPERTIES TIMEOUT 300)

@@ -200,7 +200,7 @@ Status Mesh::run_until(std::uint64_t end){if(end<p->time)return Status::INVALID;
    if(!p->links.count(std::minmax(e.source,e.destination))){if(!bump(p->totals.drop_link))return Status::OVERFLOW_ERROR;if(e.time==UINT64_MAX)return Status::OVERFLOW_ERROR;Impl::Event failure{e.time+1,0,e.destination,e.source,13,false,e.data};auto status=p->enqueue(failure);if(status!=Status::OK)return status;continue;}
    const auto charged=charge_rx(false);if(charged<0)return Status::OVERFLOW_ERROR;if(charged>0)continue;
    const auto message=std::make_pair(e.data.origin,e.data.sequence);if(node.seen.count(message)){if(!bump(p->totals.duplicate))return Status::OVERFLOW_ERROR;continue;}if(node.seen.size()>=4096){if(!bump(p->totals.drop_capacity))return Status::OVERFLOW_ERROR;continue;}node.seen.insert(message);
-   if(e.destination==e.data.destination){if(node.inbox.size()>=4096){if(!bump(p->totals.drop_capacity))return Status::OVERFLOW_ERROR;continue;}node.inbox.push_back(e.data);continue;}
+   if(e.destination==e.data.destination){if(node.inbox.size()>=4096){if(!bump(p->totals.drop_capacity))return Status::OVERFLOW_ERROR;continue;}if(e.route_path.empty()||!Impl::can_add(p->totals.delivered_hop_count,e.route_path.size()))return Status::OVERFLOW_ERROR;p->totals.delivered_hop_count+=e.route_path.size();node.inbox.push_back(e.data);continue;}
    if(e.hops==0){if(!bump(p->totals.drop_ttl))return Status::OVERFLOW_ERROR;continue;}if(e.time==UINT64_MAX)return Status::OVERFLOW_ERROR;auto forward=e;forward.kind=11;forward.time=e.time+1;forward.source=e.destination;auto st=p->enqueue(forward);if(st!=Status::OK)return st;continue;
   }
   if(e.kind==13){

@@ -1,6 +1,18 @@
 # ChatGPT → Codex 正式交接（候选）
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
+## 2026-12-02 当前交接：100 节点低功耗矩阵
+
+当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。此分支基于休眠协调 PR #20，并包含 A/C 路由寿命比较实验。PR #16、#17 已合入；PR #18、#19、#20 仍 open、未见评审且 CI 通过。账号不能读取 main 分支保护规则，不合并 main，也不将已绿 CI 当作评审或合并授权。
+
+新增实验程序 `experiments/mvp-s4/low_power_matrix.cpp` 和 CTest `s4_low_power_matrix`。固定 100 节点、5 种拓扑、2 种路由策略、休眠开/关，共20场景；每组重复运行并比较完整 JSON。能耗按路由准备、休眠协调、负载阶段分别记账，负载数据按 TX/RX/采样/空闲/休眠拆分；节点负载前能量非零、能耗阶段闭合和无休眠计数为零均由断言检查。离线注入选择仍有电且不休眠的已学习路由中继，不把能源耗尽当离线故障。
+
+主要结果：环形网络中最短路径无休眠91/100、能量感知100/100；两者固定负载能耗分别686,000/752,500 μJ，能量策略未节省总能耗。休眠协调保护链形关键中继，并允许环形节点2单次休眠后唤醒。完整矩阵、指标口径和限制见 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 及同目录 JSON。此结果是约50.7 μs固定负载实验，不是完整长期寿命或网络分区验收；尚未覆盖多节点轮换休眠和睡眠期间可靠性。
+
+最终 Linux/GCC 验证：Debug、ASan（泄漏检测开启）、UBSan 的矩阵测试各1/1通过；交付 JSON 三种构建完全一致。分布式路由 Debug 2/2、ASan/UBSan 各1/1通过。ASan/UBSan 矩阵的并行试跑曾因资源争用达到时间上限；最终顺序运行均通过，CTest 上限已设为300秒。独立复核确认数据口径断言；`git diff --check` 清洁。
+
+恢复步骤：先查当前 worktree/status 和本交接；矩阵结果位于 `engineering/reports/product-mvp/s4-low-power-matrix/low_power_matrix.json`。本分支尚待提交推送审核。不要覆盖 `/workspace/uim-network-sleep`（PR #20）或 `/workspace/uim-energy-experiment`（PR #19）上的其他成果。正式 S4/M0/M1 状态不变。
+
 ## 2026-12-02 当前交接：自主路由实验
 
 当前 worktree：`/workspace/uim-energy-experiment`；分支 `feature/s4-energy-aware-routing`。PR #16、#17 已合入；PR #18 当前头提交的 Ubuntu、产品批次、ASan、UBSan、macOS 检查均绿，但仍 open、无评审且 GitHub 标为合并状态不稳定。当前账号不能读取分支保护要求，未合并 PR #18。自主路由 PR #19 的 Linux/macOS 检查均通过，合并状态 clean，仍 open 且未评审/未合并。
