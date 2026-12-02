@@ -1,5 +1,14 @@
 # ChatGPT → Codex 正式交接（候选）
 
+## 当前主线检查点（2026-12-02）
+
+UIM 远程 main 为 `1f8970807d5c360904b317e2a553bc3bb5b312aa`。PR #18–#22 已按依赖顺序合入：设备休眠、分布式路由发现、网络休眠协调、100节点低功耗矩阵及两中继顺序休眠/唤醒。PR #20–#22 的最终基线 CI（产品批次、Ubuntu、macOS、ASan、UBSan）通过；独立复核无集成阻断。PR #22 增补节点2/75唤醒后路径恢复断言。
+
+所有现有 worktree 在本轮检查时均干净，分支和历史证据保留。PR #1、#6 仍 OPEN，因冲突、freeze-readiness 失败及缺少独立评审而保留，不作为已批准任务；M0/M1 和正式 S4 状态不变。低功耗算法仍处于 C++ Mesh 仿真实验范围，不是 Core/HAL 设备自治实现，也没有证明一般节能或全网寿命改善。
+
+下一步是按已授权顺序进行 MAEF 最新主线的只读接入兼容性检查。详细状态见 `PROJECT_STATUS.md`、`engineering/recovery/product-mvp/RESUME.md`。
+
+
 ## 最新集成检查点（2026-12-02）
 
 PR #18–#21 已合入 main；PR #21 merge SHA `63929fe4993530b5dee926ed8d239435eceab114`。PR #22 目标已改为 main。现有 worktree `/workspace/uim-sleep-rotation`、分支 `feature/s4-100node-sleep-rotation` 干净起始并已合入最新 `origin/main`；当前自动合并只在 `PROJECT_STATUS.md` 产生冲突，已保留 PR #22 顺序休眠状态与主线最新基线信息。代码和相关日志已自动合入。独立复核确认主线休眠竞态逻辑与顺序轮休测试保留，并补充节点2/75唤醒后的路径恢复断言；候选尚未提交/推送/构建，当前环境无 CMake。PR #22 旧头 `c335b13` 的绿色检查不能替代新基线验证。
