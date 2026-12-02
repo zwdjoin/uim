@@ -1,5 +1,18 @@
 # ChatGPT → Codex 正式交接（候选）
 
+## 最新集成检查点（2026-12-02）
+
+PR #18–#21 已合入 main；PR #21 merge SHA `63929fe4993530b5dee926ed8d239435eceab114`。PR #22 目标已改为 main。现有 worktree `/workspace/uim-sleep-rotation`、分支 `feature/s4-100node-sleep-rotation` 干净起始并已合入最新 `origin/main`；当前自动合并只在 `PROJECT_STATUS.md` 产生冲突，已保留 PR #22 顺序休眠状态与主线最新基线信息。代码和相关日志已自动合入。独立复核确认主线休眠竞态逻辑与顺序轮休测试保留，并补充节点2/75唤醒后的路径恢复断言；候选尚未提交/推送/构建，当前环境无 CMake。PR #22 旧头 `c335b13` 的绿色检查不能替代新基线验证。
+
+下一步：提交并推送 PR #22 原分支，等待产品批次、macOS、ASan、UBSan 等新 CI；通过后按用户授权合入。PR #1/#6 保留开放；正式 S4/M0/M1 未验收；MAEF 阶段尚未开始。
+
+
+## 最新集成检查点（2026-12-02）
+
+PR #18、#19、#20 已合入 main；PR #20 merge SHA 为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。PR #21 已基于 main，当前提交 `df6d556119f8ae20618c4b1048f0ae9b97761c95` 已推送至原分支。首次主线整合 CI 报告 `-Werror=misleading-indentation`，已修复并推送；随后产品批次、Ubuntu、macOS、ASan、UBSan 全部通过。独立复核无合并阻断，另补全重放比较对自主路由 hop 数和休眠统计的覆盖。
+
+PR #21 的 5 种拓扑/20 组策略矩阵和 100/250/500 消息数据已保留。PR #22 仍依赖 #21，头 `c335b131`，尚未对齐新基线。PR #1/#6 保留开放。正式 S4/M0/M1 未验收。当前可按用户授权合入 #21；之后再更新并验证 #22。MAEF 阶段尚未开始。
+
 ## 2026-12-02 最新检查点：500 条负载及 PR 状态
 
 活动矩阵分支 `/workspace/uim-low-power-matrix`，`feature/s4-low-power-experiment-matrix`，本轮结果提交 `2484621`。Release 500条消息矩阵位于 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，20组内部重放一致，整份 CLI 输出独立运行两次字节一致，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`；全组 `drop_capacity=0`。环、网格、随机及弦环多数对照中两路由结果相同，不能宣称节能；未测网络整体失效/分区统计。摘要已补入同目录 `RESULT.md` 和 `PROJECT_STATUS.md`。

@@ -75,3 +75,17 @@ PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无�
 Release 500 条/拓扑矩阵证据保存在 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`。逐场景内部双跑及 CLI 独立整包重跑均一致；20组没有容量丢弃。结果表和限制已加到 `RESULT.md`。这只是固定消息负载，不含全网分区/整体失效测量。
 
 PR #18、#19、#21、#22 检查均通过；PR #18 macOS 已通过。PR #21 与 #22 仍 OPEN，#22 以 #21 为基线。均未见正式评审结论。分支保护仍不可读取，未合并。PR #20 也仍未合入。
+
+
+## 2026-12-02 PR #20 已合入；PR #21 已通过新基线验证
+
+PR #18、#19、#20 已合入 main；PR #20 merge SHA `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。PR #21 目标为 main，当前提交 `df6d556119f8ae20618c4b1048f0ae9b97761c95` 已推送，GitHub 产品批次、Ubuntu、macOS、ASan、UBSan 全部通过；独立复核无阻断。首次集成 CI 抓到的严格缩进告警已修复。矩阵重放比较已包含 `delivered_hop_count` 和休眠计数；该 hop 指标只统计自主路由投递。
+
+当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。PR #22 仍依赖 #21，头为 `c335b13197f76de8d8800696047f5a24770eb514`，需在 #21 合入后更新目标并执行新基线评审和 CI。PR #1/#6 保持开放候选，正式 S4/M0/M1 与 MAEF 状态不变。
+
+
+## 2026-12-02 PR #21 已合入；PR #22 基线更新中
+
+PR #18–#21 已合入 main；PR #21 merge SHA `63929fe4993530b5dee926ed8d239435eceab114`。PR #22（`feature/s4-100node-sleep-rotation`，旧头 `c335b13197f76de8d8800696047f5a24770eb514`）已改为以 main 为目标。现有 worktree `/workspace/uim-sleep-rotation` 已合并最新 `origin/main`；自动合并唯一文本冲突在 `PROJECT_STATUS.md`，已重写当前状态并保留主线历史区。独立复核确认 PR #20/#21 交互保持，且节点2/75唤醒后的路由恢复断言正确。新基线候选尚未提交/推送/构建；本环境缺少 CMake，旧头的 Debug/ASan/UBSan 通过证据不能替代新 CI。
+
+下一步提交并推送原分支，待新 CI 通过后按用户授权合入。PR #1/#6 保留开放；正式 S4/M0/M1 不变；MAEF 更新尚未开始。

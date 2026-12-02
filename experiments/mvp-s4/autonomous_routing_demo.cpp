@@ -25,20 +25,18 @@ Result run() {
       throw std::runtime_error("set link");
 
   if (mesh.routes(1, 100, 0).size() != 0 ||
-      mesh.discover_route(1, 100, 99, 1) != uim_s3::Status::OK ||
-      mesh.run_until(421) != uim_s3::Status::OK)
-    throw std::runtime_error("distributed discovery");
+      mesh.send_autonomous_sample(1, 100, 99, 1) != uim_s3::Status::OK ||
+      mesh.run_until(700) != uim_s3::Status::OK)
+    throw std::runtime_error("cold-start autonomous discovery and send");
   Result result;
-  result.routes = mesh.routes(1, 100, 421);
+  result.routes = mesh.routes(1, 100, 700);
   if (result.routes.empty() || result.routes.front().hops != 99)
     throw std::runtime_error("99-hop route missing");
-  if (mesh.send_autonomous_sample(1, 100, 99, 422) != uim_s3::Status::OK ||
-      mesh.run_until(622) != uim_s3::Status::OK)
-    throw std::runtime_error("autonomous send");
   result.deliveries = mesh.deliveries(100);
   result.stats = mesh.stats();
   result.energy = mesh.energy_totals();
-  if (result.deliveries.size() != 1 || result.stats.control_tx == 0 ||
+  if (result.deliveries.size() != 1 || result.stats.route_buffered != 1 ||
+      result.stats.route_buffer_expired != 0 || result.stats.control_tx == 0 ||
       result.stats.control_rx == 0 || result.energy.consumed_uj() == 0)
     throw std::runtime_error("autonomous delivery/statistics");
   return result;
@@ -52,6 +50,10 @@ bool same(const Result& left, const Result& right) {
       left.stats.control_tx != right.stats.control_tx ||
       left.stats.control_rx != right.stats.control_rx ||
       left.stats.route_updates != right.stats.route_updates ||
+      left.stats.drop_capacity != right.stats.drop_capacity ||
+      left.stats.route_buffered != right.stats.route_buffered ||
+      left.stats.route_buffer_expired != right.stats.route_buffer_expired ||
+      left.stats.route_buffer_overflow != right.stats.route_buffer_overflow ||
       left.energy.initial_uj != right.energy.initial_uj ||
       left.energy.remaining_uj != right.energy.remaining_uj)
     return false;
@@ -79,7 +81,7 @@ int main() {
     const auto result = run();
     const auto replay = run();
     if (!same(result, replay)) return 1;
-    std::cout << "{\"topology\":\"100-node-chain\",\"discovery\":\"on-demand-path-vector\",\"nodes\":100,\"route_hops\":"
+    std::cout << "{\"topology\":\"100-node-chain\",\"discovery\":\"first-packet-buffered-path-vector\",\"nodes\":100,\"route_hops\":"
               << result.routes.front().hops << ",\"route_updates\":"
               << result.stats.route_updates << ",\"control_tx\":"
               << result.stats.control_tx << ",\"control_rx\":"
@@ -87,7 +89,12 @@ int main() {
               << result.deliveries.size() << ",\"tx\":"
               << result.stats.tx << ",\"rx\":" << result.stats.rx
               << ",\"forwarded\":" << result.stats.forwarded
-              << ",\"initial_uj\":" << result.energy.initial_uj
+              << ",\"route_buffered\":" << result.stats.route_buffered
+              << ",\"route_buffer_expired\":"
+              << result.stats.route_buffer_expired << ",\"drop_capacity\":"
+              << result.stats.drop_capacity << ",\"route_buffer_overflow\":"
+              << result.stats.route_buffer_overflow << ",\"initial_uj\":"
+              << result.energy.initial_uj
               << ",\"remaining_uj\":" << result.energy.remaining_uj
               << ",\"energy_consumed_uj\":"
               << result.energy.consumed_uj()
