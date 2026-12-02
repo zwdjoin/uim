@@ -68,3 +68,10 @@ PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无�
 结果和口径：`engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`；结构化数据：同目录 `low_power_matrix.json` 与 `long_run_250.json`。环形250条对照中，能量感知比最短路径多交付33条，首节点耗尽观测延后约33%，但总能耗更高（1,068,700 对824,600 μJ），不能称为节能。仍未完成整体网络失效、多节点轮换休眠和全局分区测量；正式 S4/M0/M1 状态不变。
 
 最终状态：默认100条矩阵及4项参数拒绝测试，Debug、ASan（detect_leaks=1）、UBSan（halt_on_error=1）各5/5通过；三种构建的20组 payload 逐字一致。分布式路由测试 Debug 2/2、ASan/UBSan 各1/1通过。250条扩展矩阵在 Release 完成，逐组重放一致。独立复核无剩余阻断，`git diff --check` 清洁。功能已推送为 PR #21，以 PR #20 分支为基线；最新提交的 GitHub CI 运行中，暂无评审，未合并。产品路由和休眠仍在 C++ Mesh 仿真层，没有修改冻结 C ABI/Schema。
+
+
+## 2026-12-02 500 条负载及 PR 更新
+
+Release 500 条/拓扑矩阵证据保存在 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`。逐场景内部双跑及 CLI 独立整包重跑均一致；20组没有容量丢弃。结果表和限制已加到 `RESULT.md`。这只是固定消息负载，不含全网分区/整体失效测量。
+
+PR #18、#19、#21、#22 检查均通过；PR #18 macOS 已通过。PR #21 与 #22 仍 OPEN，#22 以 #21 为基线。均未见正式评审结论。分支保护仍不可读取，未合并。PR #20 也仍未合入。
