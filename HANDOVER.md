@@ -1,6 +1,12 @@
 # ChatGPT → Codex 正式交接（候选）
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
+## 2026-12-02 后续：100节点中继轮换休眠
+
+当前工作树 `/workspace/uim-sleep-rotation`，分支 `feature/s4-100node-sleep-rotation`，基于 PR #21 头。新增100节点冗余环测试：节点2、75先后协调休眠和唤醒；节点2休眠时1→51经节点100投递，节点75休眠期间74→1仍成功，活动路由均绕开75，唤醒后重发现及后续投递成功。双跑确定性一致；Debug、ASan（泄漏检测开启）、UBSan 各1/1通过。独立复核确认无预置路由或全局拓扑判断；详细日志见 `engineering/reports/product-mvp/s4-low-power-matrix/relay-rotation/`。
+
+本分支当前仅有该测试和结果记录的未提交修改；完成提交后应推送并以 PR #21 为 base 创建后续审查 PR。PR #21 最近头的 CI 全绿、仍 open 且无评审；PR #18–#20 仍未合并。账号无法读取仓库分支保护要求，没有合并 main。
+
 ## 2026-12-02 当前交接：100 节点低功耗矩阵
 
 当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。此分支基于休眠协调 PR #20，并包含 A/C 路由寿命比较实验。低功耗矩阵已推送为 [PR #21](https://github.com/zwdjoin/uim/pull/21)，以 PR #20 分支为基线，当前 GitHub CI 运行中、尚无评审。PR #16、#17 已合入；PR #18、#19、#20 仍 open、未见评审且已有 CI 通过。账号不能读取 main 分支保护规则，不合并 main，也不将已绿 CI 当作评审或合并授权。
