@@ -2,10 +2,9 @@
 
 ## 最新集成检查点（2026-12-02）
 
-PR #18、#19、#20 已合入 main；PR #20 merge SHA 为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`，其 GitHub Linux、macOS、产品批次、ASan、UBSan 检查均通过。PR #21 已以 main 为目标；在原 worktree `/workspace/uim-low-power-matrix` 合并了最新 `origin/main`。代码冲突仅涉及 `Stats` 字段，已合并休眠/路由缓冲统计及矩阵的 `delivered_hop_count`；HANDOVER 与恢复文件冲突保留矩阵交接并另建当前状态记录。候选尚未提交、推送或构建；当前云环境无 CMake。PR #21 原头 `890f32f` 的历史 CI 通过，但不替代新集成候选的验证。PR #22 仍基于 #21，暂不处理。PR #1/#6 保留开放；正式 S4/M0/M1 未验收。
+PR #18、#19、#20 已合入 main；PR #20 merge SHA 为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。PR #21 已基于 main，当前提交 `df6d556119f8ae20618c4b1048f0ae9b97761c95` 已推送至原分支。首次主线整合 CI 报告 `-Werror=misleading-indentation`，已修复并推送；随后产品批次、Ubuntu、macOS、ASan、UBSan 全部通过。独立复核无合并阻断，另补全重放比较对自主路由 hop 数和休眠统计的覆盖。
 
-当前下一步：等待针对 PR #21 集成候选的独立评审；处理建议后推送现有分支、查看新 CI；通过后合入 #21，再更新并验证 #22。MAEF 阶段尚未开始。
-
+PR #21 的 5 种拓扑/20 组策略矩阵和 100/250/500 消息数据已保留。PR #22 仍依赖 #21，头 `c335b131`，尚未对齐新基线。PR #1/#6 保留开放。正式 S4/M0/M1 未验收。当前可按用户授权合入 #21；之后再更新并验证 #22。MAEF 阶段尚未开始。
 
 ## 2026-12-02 最新检查点：500 条负载及 PR 状态
 

@@ -5,14 +5,14 @@
   "S4": "100-core network and energy-accounting experiments verified; PR18 sleep/wake merged; autonomous routing and low-power experiments remain in dependent PRs; formal acceptance pending",
   "formal_M0_M1": "BLOCKED_UNCHANGED",
   "maef": "PR13 merged; maef-native-development Skill used",
-  "integration": "PR16-20 merged (PR20 merge SHA f4947bb9d3d1bdaf69a74902830d986e8b2dec52); PR21 retargeted to main and latest main merged locally in existing worktree, conflict resolution done for Mesh Stats; candidate uncommitted/unpushed/unbuilt pending independent review and updated CI; PR22 remains dependent on PR21; PR1/6 retained open",
+  "integration": "PR16-20 merged (PR20 merge SHA f4947bb9d3d1bdaf69a74902830d986e8b2dec52); PR21 head df6d556119f8ae20618c4b1048f0ae9b97761c95 targets main, integration review clear and latest GitHub product-batch/Ubuntu/macOS/ASan/UBSan all passed; PR22 remains dependent on PR21; PR1/6 retained open",
   "active_worktree": "/workspace/uim-low-power-matrix",
   "active_branch": "feature/s4-low-power-experiment-matrix",
   "autonomous_routing": "100-node chain, ring, and 10x10 grid discover routes without preloaded full paths; 100-node ring discovers 1-hop and 99-hop routes and recovers via alternate path; routing is C++ Mesh per-node state, not implemented inside C11 Core/HAL",
   "energy_routing": "Shortest, energy-aware, link-quality, and combined strategies; same-load ring comparison with matched high-energy control; energy strategy total energy was higher when it delivered more messages",
   "sleep_coordination": "PR20 merged; simulator-level coordinated sleep and pending-route-buffer race guard included; long-run/concurrent 100-node sleep remains unverified",
   "long_run_experiments": "100-node chain/ring/grid short scenarios and ring comparison; random topology and long-run lifetime experiments remain",
-  "latest_validation": "PR20 final head GitHub Linux/macOS/product-batch/ASan/UBSan all passed; PR21 previous head CI passed but new main-integrated candidate not rebuilt because current environment lacks CMake",
-  "next": "Independent review PR21 main integration; commit and push existing branch after review; wait for updated CI then merge if gates pass; then update and validate PR22 in dependency order",
+  "latest_validation": "PR21 latest integrated head CI: product-batch, Ubuntu, macOS, ASan, UBSan all passed; one earlier run failed -Werror=misleading-indentation and was fixed before this green run",
+  "next": "Merge PR21 under authorization; then retarget PR22 to main and run fresh CI/review before merging in dependency order",
   "latest_main": "f4947bb9d3d1bdaf69a74902830d986e8b2dec52 (PR20 merge; includes PR18-19)"
 }

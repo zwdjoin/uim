@@ -2,22 +2,22 @@
 
 ## 当前产品与集成状态（2026-12-02）
 
-S1 单设备、S2 双设备、S3 十节点网络及100节点共网/能耗实验已完成。PR #18 设备休眠、PR #19 自主路由和 PR #20 网络休眠协调已合入 main；PR #20 合并提交为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。正式 S4/M0/M1 验收状态仍未改变。
+S1 单设备、S2 双设备、S3 十节点网络、100节点共网及基础能耗已完成。PR #18 设备休眠、PR #19 自主路由和 PR #20 网络休眠协调已合入 main；PR #20 merge SHA 为 `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。正式 S4/M0/M1 验收状态不变。
 
 | 阶段 | 当前结果 |
 |---|---|
 | 单设备与双设备 | CLI 温度采样、能力发现、双设备自动发现及通信已在 main。 |
 | 10 节点 | Mesh、多跳和离线恢复已在 main。 |
-| 100 节点路由与能耗 | 自主路由、基础能耗和多拓扑实验数据已进入 main 或各自报告；具体长期寿命和网络整体失效仍未验收。 |
-| 网络休眠协调 | PR #20 已进入 main。Linux、macOS、产品批次、ASan、UBSan 检查均通过；100节点环只覆盖单中继短时备用路由接管，不代表长期或并发休眠。 |
-| 低功耗矩阵 | PR #21 已改为以 main 为基线。原分支有 Debug/ASan/UBSan、20组场景重放和长负载证据；当前本地已将最新 main 合入原 PR #21 工作树，解决 Mesh 统计字段冲突，候选尚未提交、构建或推送，等待独立复核。 |
-| 100 节点顺序休眠 | PR #22 仍依赖 PR #21；待 PR #21 更新并集成后重新对齐基线、评审和验证。 |
+| 100 节点路由与能耗 | 自主路由、基础能耗及多拓扑仿真实验已实现；长期网络整体失效和分区仍未验收。 |
+| 网络休眠协调 | PR #20 已合入。Linux、macOS、产品批次、ASan、UBSan 均通过；100节点场景覆盖单中继短时备用路由接管，不代表长期或并发休眠。 |
+| 低功耗矩阵 | PR #21 以 main 为基线，最新提交 `df6d556`。矩阵覆盖5种拓扑、20组路由/休眠配置和100/250/500消息负载；最新集成提交 GitHub 产品批次、Ubuntu、macOS、ASan、UBSan 全部通过。独立复核完成，无阻断。 |
+| 100 节点顺序休眠 | PR #22 仍以 PR #21 为基线，待 #21 合入后更新目标、复核并验证。 |
 
-当前低功耗矩阵工作树为 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。该工作树合并最新 main 的结果尚未提交；本地执行环境当前缺少 CMake，因此需依赖 PR 更新后的 CI 完成最终构建验证。PR #21/22 仍需逐项检查；PR #1/#6 保留开放，不纳入产品实验合并链。MAEF 接入阶段尚未开始。
+当前低功耗矩阵工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`，代码已推送至 PR #21。修复了首个整合提交的严格编译告警后，最新 CI 全绿。当前环境缺少 CMake；最终构建证据来自 GitHub Actions。PR #1/#6 保留开放，不纳入产品实验合并链。
 
-100节点矩阵包含链、环、10×10网格、固定种子随机连通图及弦环，比较最短/能量感知路由和休眠开关。数据是固定消息负载的可重复仿真，不证明一般节能或整体网络寿命提升；正式 S4/M0/M1 仍未验收。证据见 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`、`engineering/reports/product-mvp/s4-network-sleep/RESULT.md` 及 `engineering/reports/product-mvp/s4-100network/`。
+矩阵数据显示在固定负载下能量策略不一定降低总能耗，不能据此宣称一般节能或全网寿命延长。结果及统计口径见 `engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`、`engineering/reports/product-mvp/s4-network-sleep/RESULT.md` 和 `engineering/reports/product-mvp/s4-100network/`。
 
-下一步：独立复核 PR #21 最新 main 集成候选；在 CI 通过后推送并按门禁合入。随后更新 PR #22 基线、执行定向测试与评审。只有 PR #18–#22 处理完毕或明确记录暂缓原因后，才进入新版 MAEF 只读接入准备。
+下一步：在已通过检查的基础上合入 PR #21；之后更新 PR #22 的目标基线并执行其新基线 CI 和评审。PR #18–#22 处理完成或有明确暂缓原因后，再开始 MAEF 只读接入准备。
 
 ---
 

@@ -73,8 +73,8 @@ Release 500 条/拓扑矩阵证据保存在 `engineering/reports/product-mvp/s4-
 PR #18、#19、#21、#22 检查均通过；PR #18 macOS 已通过。PR #21 与 #22 仍 OPEN，#22 以 #21 为基线。均未见正式评审结论。分支保护仍不可读取，未合并。PR #20 也仍未合入。
 
 
-## 2026-12-02 PR #20 已合入；PR #21 基线整合中
+## 2026-12-02 PR #20 已合入；PR #21 已通过新基线验证
 
-PR #18、#19、#20 已合入 main；PR #20 merge SHA `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。其最终头的 GitHub Ubuntu/macOS、产品批次、ASan、UBSan 检查全通过。PR #21 的目标已改为 main；现有 worktree `/workspace/uim-low-power-matrix`、分支 `feature/s4-low-power-experiment-matrix` 已合入最新 `origin/main`，并合并 Mesh Stats 中休眠/路由缓冲字段与矩阵 hop 计数。该本地候选尚未提交、推送或构建；当前环境没有 CMake。PR #21 旧头 `890f32f4b311d1270e378f0280c1871f0ef82afa` 的历史 CI 通过不能替代新基线候选验证。独立复核待完成。
+PR #18、#19、#20 已合入 main；PR #20 merge SHA `f4947bb9d3d1bdaf69a74902830d986e8b2dec52`。PR #21 目标为 main，当前提交 `df6d556119f8ae20618c4b1048f0ae9b97761c95` 已推送，GitHub 产品批次、Ubuntu、macOS、ASan、UBSan 全部通过；独立复核无阻断。首次集成 CI 抓到的严格缩进告警已修复。矩阵重放比较已包含 `delivered_hop_count` 和休眠计数；该 hop 指标只统计自主路由投递。
 
-PR #22 仍依赖 PR #21，头为 `c335b13197f76de8d8800696047f5a24770eb514`，不要越过依赖合并。PR #1/#6 保持开放候选；正式 S4/M0/M1 和 MAEF 接入状态不变。复核后先推送 #21 原分支并等待新 CI；通过后按授权合入，再重设和验证 #22 基线。
+当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。PR #22 仍依赖 #21，头为 `c335b13197f76de8d8800696047f5a24770eb514`，需在 #21 合入后更新目标并执行新基线评审和 CI。PR #1/#6 保持开放候选，正式 S4/M0/M1 与 MAEF 状态不变。
