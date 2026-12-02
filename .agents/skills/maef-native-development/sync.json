@@ -43,10 +43,10 @@
     "src/maef/contract_schemas/v1_1/task-execution.schema.json": "ada60d40141cbfcff5c493fe8c23e0a8edb65be6b4e701c81ac4f67958e5cd22",
     "src/maef/contract_validation.py": "4208db5c1425ffe94c5fd160be481c041e95899f2d5c172a69371cdb1fb5c25e",
     "src/maef/deployment.py": "de3ebad9d05a4c2b2cc836f884dcb83ee069a6b7e3f91594688f15fa53b0809a",
-    "src/maef/deployment_templates/AGENTS.md": "130f3f74d108a870125021f1496de2d3c6205e89a102e5a62af3d477890e108c",
-    "src/maef/deployment_templates/HANDOVER.md": "1862b9c637a74e6322367235147b9d21cdfdedb69e78651db089f3920476fc38",
-    "src/maef/deployment_templates/STATUS.md": "37cddf5b826f3ac32dfff954b9ceddb89d59a39ded6b72ae02439bb4f3715960",
-    "src/maef/deployment_templates/TASK.md": "fce792cb552777136cfc7a86e1db52b44fabd71fdfc8e2652dfe2c6c9e7da14e",
+    "src/maef/deployment_templates/AGENTS.md": "32cd1b3c41cb2c24609e933a80e2a482f99ed62861514f1af5de94b4324b23c2",
+    "src/maef/deployment_templates/HANDOVER.md": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
+    "src/maef/deployment_templates/STATUS.md": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
+    "src/maef/deployment_templates/TASK.md": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
     "src/maef/deployment_templates/WORKLOG.md": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
     "src/maef/deployment_templates/codex-config.toml": "cd8dd887d219b85809da5411029eb5f543e2aebc1b740377a754d7e3e80ce4d3",
     "src/maef/deployment_templates/maef-coordinator.toml": "cb4215d7c10b96e772552cef8cbf2941854bba35c511cae4affffa14c00d410d",
@@ -60,12 +60,12 @@
     "src/maef/tasks.py": "61b3db4a16af85359529ccc3bfc52d1996160f5cb261caf6077026d884de5e7e"
   },
   "skill_files": {
-    "skills/maef-native-development/SKILL.md": "55dfcc5eecaa9c8fd3b58f97482e8ce6b0d708922289b3d5face200a2bccc57c",
+    "skills/maef-native-development/SKILL.md": "7fa702d3eaff5964c9eefe0286a2dbca6941ecc8ce3d198c1ad7231c6b69f761",
     "skills/maef-native-development/agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
     "skills/maef-native-development/references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
     "skills/maef-native-development/references/maef-tools.md": "a80dc15ab67b8218ed8d9f3572fbc49d03398d699f7973e15d4ba4b54974b768",
-    "skills/maef-native-development/references/progress.md": "8beb17b7e47eb1b8077d16c5a8b75ba84d3b9bde7641661c1c6ee5473d896c64",
-    "skills/maef-native-development/references/startup.md": "a10530d7502b4af5f500c49254d0db28a26f959cc9c4ad1dd9c49044cb8a5fc8"
+    "skills/maef-native-development/references/progress.md": "c1112da6aeac59d3736daae195950af36c23ee0d575a6508cf09059a9c43561d",
+    "skills/maef-native-development/references/startup.md": "3b04b89556ab315f67fced2604253d33bd76c4637b077f91a2e37e214a1c849e"
   },
-  "review_note": "精简新项目接入说明，补充Skill安装/发现/加载状态边界及按需调用规则；将init默认标签改为standard，明确标签不改变运行行为。"
+  "review_note": "MAEF upstream b792abf3ea9776a1f538bf44931ba81af47775e2 (0.1.0); UIM local digests cover the merged Skill files. SKILL.md and references/startup.md retain UIM-local rules and intentionally differ bytewise; references/progress.md matches upstream. runtime_files are the MAEF source snapshot, while skill_files record UIM delivered bytes."
 }
