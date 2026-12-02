@@ -1,26 +1,26 @@
 ## 2026-12-02 自主分布式路由检查点
 
-活动 worktree `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16/#17 已合入；PR #18 的 Ubuntu、macOS、产品批次、ASan、UBSan 检查均通过，PR 无评审，GitHub 当前报告可合并；分支保护规则不可读，未合并。PR #19 已推送冷启动增量，新头 CI 正在运行，尚无正式评审。PR #20/#21 开放，最近查询 CI 通过。
+活动 worktree `/workspace/uim-energy-experiment`，分支 `feature/s4-energy-aware-routing`。PR #16/#17 已合入；PR #18 当前头提交 CI 全绿但 open、未评审、合并状态不稳定。当前无法读取 GitHub 分支保护要求，未合并 PR #18。自主路由 PR #19 最新提交的 Linux/macOS CI 均通过，合并状态 clean，但仍无评审、未合并。
 
-新增实验在 `experiments/mvp-s3/mesh.{hpp,cpp}`，100 节点演示/策略对照在 `experiments/mvp-s4/{autonomous_routing_demo.cpp,distributed_routing_comparison_demo.cpp}`，测试在 `experiments/mvp-s4/tests/test_distributed_routing.cpp`。路由使用按需路径向量 RREQ/RREP，无预置完整路径；每个模拟节点在 C++ Mesh 持有局部表。100 节点链形 99 跳成功，发现更新99条、路由控制 TX/RX 各198、确定性重放一致；100 节点环发现1跳和99跳路径，关闭直连后经99跳路径恢复；10×10网格发现并投递18跳路由。冷启动时首条未知路由业务包在每设备有界缓存中等待发现并自动投递：默认每节点最多16条，使用路由租期，到期及满队列有显式统计。100节点链 Demo 不发 Hello、不预先调用发现，冷启动消息仍完成99跳投递且双跑一致。输出与三种构建日志见 `engineering/reports/product-mvp/s4-100network/run8/`。
+新增实验在 `experiments/mvp-s3/mesh.{hpp,cpp}`，100 节点演示/策略对照在 `experiments/mvp-s4/{autonomous_routing_demo.cpp,distributed_routing_comparison_demo.cpp}`，测试在 `experiments/mvp-s4/tests/test_distributed_routing.cpp`。路由使用按需路径向量 RREQ/RREP，无预置完整路径；每个模拟节点在 C++ Mesh 持有局部表。100 节点链形 99 跳成功，发现更新99条、路由控制 TX/RX 各198、确定性重放一致；100 节点环发现1跳和99跳路径，关闭直连后经99跳路径恢复；10×10网格发现并投递18跳路由。四节点冗余环故障恢复测试也通过；首个故障业务包丢弃，后续成功。
 
 策略包含最短、能量、链路质量和能量+质量。低电量中继环形对照：最短投递11/100、能耗123,850 μJ、单位成功11,259 μJ；能量感知投递100/100、能耗782,400 μJ、单位成功7,824 μJ。更高总能耗来自更多成功消息；匹配高能量条件下策略相同（两者100/100、782,400 μJ）。详见 `engineering/reports/product-mvp/s4-100network/RESULT.md`、`run7/`。
 
-最终本机 Linux/GCC Debug/ASan（泄漏检查开启）/UBSan：S3 Debug 2/2；S4 冷启动路由、100节点 Demo、公平策略对照各3/3，路由逻辑独立复审无阻断；`git diff --check` 清洁。C11 ABI v1 的 HAL/Provider 没有网络收发接口，因此当前发现与路由表仍仅在 C++ Mesh 模拟代理，不是硬件 Core 能力。随机拓扑长期耗尽和正式验收尚未完成。PR #18 未合并，PR #19 冷启动增量已推送、CI 正运行且待评审，PR #20/#21 最近检查通过。后续真实 Core/HAL 路由需另行授权版本化传输接口。
+最终本机 Linux/GCC Debug/ASan（泄漏检查开启）/UBSan：S3 各2/2，S4 各9/9；`git diff --check` 清洁。评审没有发现路由逻辑阻断，边界建议已补测。路由仍不在 C11 Core/HAL 中；随机拓扑长期耗尽和网络级休眠协调尚未完成；正式 S4/M0/M1 未验收。PR #19 已更新并通过 CI；下一步跟进评审，继续不改变冻结 ABI 的 Core/HAL 本地协议方案，再实现随机多拓扑长期实验和休眠协调。
 
 ## 当前检查点（2026-12-01）
 
 最新已核对主线是 PR #15 集成后的 `main`，提交 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已合并。S1 单设备 CLI、S2 双设备通信、S3 十节点组网、S4 百节点共网和路由恢复均已进入 main；不应按下方历史交接重复判断为未实现。
 
-能耗基础实验 worktree：`/workspace/uim-energy-experiment`，分支 `feature/s4-energy-experiment`，PR #16。当前休眠/唤醒 worktree：`/workspace/uim-sleep-wake`，分支 `feature/s4-sleep-wake-experiment`，基于 PR #16 head，并已推送为叠加 PR #18。PR #16 的 Linux product-batch 和 sanitizer 已通过，macOS bootstrap 排队；PR #17 的 GitHub Actions 全部通过；PR #18 的 Actions 已排队。PR #18 应在 PR #16 合入后再进入 main。
+当前本地 worktree：`/workspace/uim-energy-experiment`，分支 `feature/s4-energy-experiment`，基于上述 main。能耗实验已提交并推送，PR #16 已创建；GitHub Actions 正在运行。
 
-本轮在 Simulator Mesh/S4 实验层添加每设备独立能源账本及可配置的初始能量、TX/RX/采样费用、idle/sleep 功率；使用虚拟纳秒作确定性积分，分别保留 idle/sleep 的余数。Mesh 实际采样、Hello/数据发送、转发和接收事件会记账。余额不足时拒绝本次动作，不扣未完成动作费用，增加 `drop_energy` 和账本拒绝计数；低电量本身不自动切换休眠状态。功率上限为 1 W，所有值是实验参数，不是硬件标定值。Core ABI、冻结 Schema、strict 和正式验收文件均未改。
+本轮在 Simulator Mesh/S4 实验层添加每设备独立能源账本及可配置的初始能量、TX/RX/采样费用、idle/sleep 功率；使用虚拟纳秒作确定性积分，分别保留 idle/sleep 的余数。Mesh 实际采样、Hello/数据发送、转发和接收事件会记账。余额不足时拒绝本次动作，不扣未完成动作费用，增加 `drop_energy` 和账本拒绝计数；设备不会自动休眠或离线。功率上限为 1 W，所有值是实验参数，不是硬件标定值。Core ABI、冻结 Schema、strict 和正式验收文件均未改。
 
 本轮运行结果：100 个真实 Device Core 同一 Mesh，99 跳消息成功，节点离线后恢复并重新送达；通信统计 tx=447、rx=886、forwarded=244。全网初始/剩余能量为 100,000,000/99,909,925 μJ，TX/RX/sample/idle 分别消耗 44,700/44,300/75/1,000 μJ，sleep=0、能量拒绝=0；节点 1 剩余 999,165 μJ。重复运行比较全部 100 个节点的账本及全网总计，结果一致。
 
 本机 Linux/GCC 测试：S1 CLI Debug 15/15；S2 Debug 1/1；S3 Debug、ASan、UBSan 各 2/2；S4 Debug、ASan、UBSan 各 3/3。报告补充及演示输出在 `engineering/reports/product-mvp/s4-100network/RESULT.md` 和 `run2/`。独立代码审查没有发现阻断项；已补多节点初始电量总和溢出测试。
 
-正式 M0/M1 和完整 S4 仍未验收。能耗与休眠实现仍属实验，不表示正式能源任务状态或验收结论改变。下一步跟进 PR #16 与 #18 的检查/审核；PR #17 独立增加 S1 CLI 日常 CI 覆盖。随后优先推进低功耗邻居发现。
+正式 M0/M1 和完整 S4 仍未验收。能耗实现只有本地产品实验授权，不表示正式能源任务状态或验收结论改变。下一步检查最终差异、重跑最终验证并交付能耗 PR；S1 CLI 日常 CI 覆盖如实施则单独建分支/PR，避免与产品实现混合。之后优先推进休眠/唤醒和低功耗邻居发现。
 
 ---
 
@@ -48,6 +48,14 @@ GitHub classic branch protection 查询返回权限不足，ruleset 列表为空
 
 首要工作：查询 PR #18 最新 macOS CI 和仓库必需检查；随后提交并推送当前实验分支。继续路线为分布式路由发现、网络级休眠协调、链/环/网格/随机固定种子长期实验。
 
-## 2026-12-02 PR18 合并后的恢复点
+## 2026-12-02 休眠协调恢复点
 
-最新远程主线为 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 已合入）。`feature/s4-energy-aware-routing` 已整合 PR #18 休眠与 PR #19 路由实现；联合用例覆盖睡眠下一跳故障、备用路径接管、唤醒后重发现并切回更短路径及确定性重放。Linux Debug、ASan（detect_leaks=1）、UBSan 的 S4 CTest 均 10/10，独立复核无阻断。提交 `e65c778` 已推送至 PR #19，GitHub Actions 正在运行；目前没有 GitHub 正式 Review 记录，且分支保护要求无法由当前账号读取。未启用 PR #19 自动合并。待检查 GitHub CI、正式 Review 与必需检查条件后再判断能否集成；之后依序更新 PR #20、#21、#22。PR #1/#6 仍开放且不属于该产品链，M0/M1 未验收。
+从 `/workspace/uim-network-sleep` 的 `feature/s4-network-sleep-coordination` 继续。该分支基于 PR #19 自主路由功能，带入 PR #18 设备休眠/唤醒基础代码；协调休眠已提交并推送，PR #20 已创建，CI 已全部通过，当前等待正式评审。新增代码评审通过，最新 Linux S4 Debug/ASan/UBSan 各11/11，S3 Debug 2/2。100节点环单节点休眠/备用路由接管测试已加入，并在 Debug、ASan、UBSan 各11/11通过。详细场景/限制见 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`。
+
+同一个开发周期另有 `/workspace/uim-routing-lifetime-experiment` 的 A/C 寿命实验分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，未推送。其报告位于 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现计算和实验设计阻断；正在补充发现完成时逐设备余额对照和等量投递比较，避免过度解读约1%的单位消息能耗差异。它不能被当成 B/D、网格/随机拓扑或休眠寿命结果。
+
+PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无已提交评审，但账号无法读取 main 分支保护规则。不要绕过 required checks 或自行合入 main。路由、睡眠和寿命实验均在 C++ Mesh 实验层，未进入 C11 Core/HAL；正式 S4/M0/M1 状态不变。当前下一步为处理最终复核、提交隔离功能 PR，并开发100节点休眠协调和四种策略长期对照。
+
+## 2026-12-02 最新恢复点：PR #19 合入，PR #20 联合修复
+
+主线已合入 PR #18 与 PR #19；PR #19 merge SHA 为 `03dac3506c80f75f221089e36b769bf1538c4b94`。活动工作树 `/workspace/uim-network-sleep`，分支 `feature/s4-network-sleep-coordination`。本地候选已把 PR #20 网络休眠协调与 PR #19 路由缓冲/重放合并，处理 Mesh 同文件状态、容量、事件与统计字段的冲突。独立复核发现待路由消息可以与协调休眠竞争；现在排空缓存前会拒绝或取消休眠协商，并以确定性用例验证消息投递。S3 Debug、ASan、UBSan 各 2/2；S4 三种配置各 11/11。修复后的独立复核仍待完成。当前候选尚未提交/推送，PR #20 仍以旧 PR #19 基线为目标；完成复核后提交推送、将 PR #20 更新到 main 并检查 GitHub CI/合并条件，再按依赖处理 PR #21、#22。PR #1/#6 保留开放，MAEF 阶段尚未开始；正式 S4/M0/M1 状态未变。

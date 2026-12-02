@@ -1,31 +1,35 @@
 # ChatGPT → Codex 正式交接（候选）
 目标仓库 git@github.com:zwdjoin/uim.git，目标分支 main。此包未推送。
 
+## 当前交接（2026-12-02，PR #19 已合入）
+
+PR #18、#19 已合入 main；PR #19 合并提交 `03dac3506c80f75f221089e36b769bf1538c4b94`。当前工作树 `/workspace/uim-network-sleep` 的 PR #20 分支已本地合入最新自主路由基线，包含休眠事务与路由缓存/重放的联合实现。S3 Debug/ASan/UBSan 各 2/2，S4 各 11/11 通过。独立复核发现的待发路由消息与休眠竞态已修复，新增确定性测试；修复复核仍在进行。PR #20 整合提交尚未推送，远程 CI 未运行；PR #21/#22 仍依赖 #20。PR #1/#6 保留开放；正式 S4、M0/M1 未验收。
+
 ## 2026-12-02 当前交接：自主路由实验
 
-当前 worktree：`/workspace/uim-energy-experiment`；分支 `feature/s4-energy-aware-routing`。PR #16、#17 已合入。PR #18 最新检查均通过且暂无评审，GitHub 当前报告可合并；仓库保护规则对当前账号不可读，故未合并。PR #19 已更新冷启动缓存增量，最新头提交的 Ubuntu、macOS、产品批次、ASan、UBSan 检查正在运行，暂无正式评审。PR #20、#21 开放，最近查询的 CI 均绿。
+当前 worktree：`/workspace/uim-energy-experiment`；分支 `feature/s4-energy-aware-routing`。PR #16、#17 已合入；PR #18 当前头提交的 Ubuntu、产品批次、ASan、UBSan、macOS 检查均绿，但仍 open、无评审且 GitHub 标为合并状态不稳定。当前账号不能读取分支保护要求，未合并 PR #18。自主路由 PR #19 的 Linux/macOS 检查均通过，合并状态 clean，仍 open 且未评审/未合并。
 
-在 C++ Mesh 实验层实现按需 RREQ/RREP 路径向量发现、本地逐节点路由表、序列号/期限/跳数限制/重复抑制/双路径候选/切换滞回、失败后的自动发现和 50 ns 无路由请求退避；新增最短、能量、链路质量及组合策略。最新增量为冷启动时缓存首个未知路由业务包，发现完成后继续投递；每节点默认最多缓存16条，按路由租期过期，满队列和过期均有统计。100节点链形无需 Hello 或显式发现即完成99跳投递并确定性重放。Debug、ASan（泄漏检查开启）、UBSan 的冷启动路由专项各3/3，S3 Debug 2/2通过。详细结果见 `engineering/reports/product-mvp/s4-100network/run8/`。
+在 C++ Mesh 实验层实现按需 RREQ/RREP 路径向量发现、本地逐节点路由表、序列号/期限/跳数限制/重复抑制/双路径候选/切换滞回、失败后的自动发现和 50 ns 无路由请求退避；新增最短、能量、链路质量及组合策略。100 节点链形 Demo 无预置完整路径，发现到 99 跳并成功投递，重放一致；新增测试验证 10×10 网格的 18 跳路由和 100 节点环的 99 跳备选路径及故障恢复。低能量中继对照投递：最短 11/100、能量策略 100/100；能量策略总能耗更高（782,400 对 123,850 μJ），每次成功消息能耗更低（7,824 对 11,259 μJ）。匹配高能量场景两策略投递与能耗一致，显示基线路由正常。精确结果见 `engineering/reports/product-mvp/s4-100network/RESULT.md` 与 `run7/`。
 
-本轮 Linux/GCC：S3 Debug 2/2；S4 的分布式路由、100节点 Demo 和公平策略对照 Debug、ASan、UBSan 各3/3。此前全套自主路由各9/9结果见 run7。路由表仍由 C++ Mesh 的设备模拟代理维护，C11 ABI v1 无网络收发入口；冷启动期间首个未知路由业务包可等待发现，故障后中继收到失败业务包仍不重放。随机拓扑长期耗尽实验未完成，休眠基础在 PR #20，多拓扑矩阵在 PR #21。正式 S4/M0/M1 状态不变。
+本轮 Linux/GCC：S3 Debug/ASan/UBSan 各 2/2；S4 各 9/9。ASan 泄漏检测开启。新增边界覆盖退避到期、零值拒绝、时间溢出及组合策略能耗项。发现和路由表目前在 C++ Mesh 每个模拟节点上，不在 C11 Device Core/HAL 内；首个失败业务包不会自动重试。尚未实现网络级休眠协调，也未完成 100 节点环/网格/随机拓扑长期实验。正式 S4/M0/M1 状态不变。
 
-下一步：跟进 PR #19 新头 CI 和独立评审；完成 PR #18 针对性评审及必需检查规则核对。真实 Core/HAL 自主路由需版本化网络收发接口，当前冻结 ABI 不包含该能力；尚未修改公共接口。随后继续多拓扑网络寿命及休眠协调实验。
+下一步：跟进 PR #19 针对性评审；继续评估不改冻结 ABI 的 Core/HAL 本地协议承载方式，再完成随机拓扑长时与网络级休眠协调实验。已授权范围内无需重复申请普通开发任务。
 
 ## 2026-12-01 当前交接
 
 ### 当前 Git 与已交付功能
 
-当前本地工作树：`/workspace/uim-sleep-wake`；分支：`feature/s4-sleep-wake-experiment`，以 PR #16 head 为基线。main 基线为 PR #15 合入后的 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已在 GitHub 合并；S1、S2、S3 与 100 节点网络都已进入主线。PR #16 的 Linux product-batch 和 sanitizer 检查通过，macOS bootstrap 排队；PR #17 的 GitHub Actions 全部通过。休眠/唤醒已推送为叠加 PR #18，CI 排队中，须待 PR #16 合并后才可并入 main。PR #1、#6 是较早的 M0 工程 PR，不包含当前产品实现。
+当前本地工作树：`/workspace/uim-energy-experiment`；分支：`feature/s4-energy-experiment`；基线：PR #15 合入后的 `main`（`7e121940ea6638999e59b11eb6285adf1f6e71f9`）。PR #9–#15 已在 GitHub 合并。单设备 CLI、双设备通信、10 节点 Mesh、100 节点共网/99 跳通信/节点恢复均已进入主线。能耗 PR #16 与 S1 CLI 日常 CI PR #17 已分别创建并等待 GitHub Actions 检查；PR #1、#6 是较早的 M0 工程 PR，仍开放但不包含当前产品实现。
 
 ### 本轮能耗实验
 
-已在 S3/S4 实验层增加每个 Device Core 对应的能源账本；发送、接收、温度采样和转发事件按配置扣费；空闲和休眠用虚拟时间积分。默认能耗参数仅为仿真配置，不是硬件测量值。电量不足会拒绝该动作、保留未扣余额并增加 `drop_energy`/拒绝计数；节点可由显式虚拟事件进入休眠或唤醒，电量不足本身不会自动切换状态。C Core ABI、冻结 Schema、strict 与正式验收状态没有修改。
+已在 S3/S4 实验层增加每个 Device Core 对应的能源账本；发送、接收、温度采样和转发事件按配置扣费；空闲和休眠用虚拟时间积分。默认能耗参数仅为仿真配置，不是硬件测量值。电量不足会拒绝该动作、保留未扣余额并增加 `drop_energy`/拒绝计数；设备不会因此自动进入休眠或离网。C Core ABI、冻结 Schema、strict 与正式验收状态没有修改。
 
 100 节点 Demo 本轮实测：99 跳消息投递和节点离线恢复保持成功；发送 447、接收 886、转发 244；能源合计初始 100,000,000 μJ、剩余 99,909,925 μJ，其中发送 44,700 μJ、接收 44,300 μJ、采样 75 μJ、空闲 1,000 μJ、低电量拒绝 0。节点 1 剩余 999,165 μJ。重放比较包含全部 100 个节点的账本。
 
-验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；能耗 PR 的 S3 Debug/ASan/UBSan 各 2/2、S4 各 3/3；叠加休眠分支 S3 各 2/2、S4 各 4/4。双设备睡眠期间拒收两次，唤醒后重新发现邻居并收取消息，休眠记账 10 μJ。测试均为本机 Linux/GCC/CMake 运行；详情见 S4 结果报告的 run2/run3。
+验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；S3 Debug/ASan/UBSan 各 2/2；S4 能耗 Debug/ASan/UBSan 各 3/3。测试均为本机 Linux/GCC/CMake 运行。详细结果及后续检查点在 `engineering/reports/product-mvp/s4-100network/RESULT.md` 和 `engineering/recovery/product-mvp/RESUME.md`。
 
-能耗分支 PR #16 与休眠/唤醒叠加 PR #18 均已推送；#16 等待 macOS 检查，#18 的 CI 正在排队。PR #17 的 GitHub Actions 全部通过。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗及后续休眠唤醒实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；不在 PR #16 先合入前合并 #18，也未擅自合入 main。当前没有需要用户决定的事项。
+本分支已提交并推送，PR #16 已创建；当前等待 GitHub Actions 检查。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；下一步查看 GitHub Actions 结果并跟进 PR 审核；PR #17 独立承载 S1 CLI 日常 CI 覆盖，没有与能耗产品代码混合。没有用户需要决定的事项。
 
 ---
 
@@ -69,6 +73,14 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 
 下一步：确认 PR #18 macOS 重跑和保护规则；将路由实验保存到远端功能分支。随后实现自动分布式路由发现及网络休眠协调，再扩展链/环/网格/随机种子长期对照实验。
 
-## 2026-12-02 PR18 集成后检查点
+## 2026-12-02 当前交接：休眠协调与路由寿命实验
 
-UIM `origin/main` 为 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 已合并）。工作树 `/workspace/uim-energy-experiment` 的 PR #19 分支已将 PR #18 休眠行为与自主路由整合，新增休眠下一跳失效、备用路径接管、唤醒后回到更短路径及确定性重放联合测试。Linux GCC 14.2.0：S4 Debug、ASan（泄漏检查开启）、UBSan 均 10/10；独立复核无阻断。提交 `e65c778` 已推送至 PR #19，GitHub Actions 已启动，正式 GitHub Review 尚无记录。PR #20–#22 继续按依赖顺序处理；PR #1/#6 保留 open，未纳入产品实验链。正式 M0/M1 状态不变。
+自主分布式 Mesh 路由发现已在 PR #19（`feature/s4-energy-aware-routing`）实现并验证；PR #19 CI 通过但仍待评审。PR #18 基础睡眠/唤醒的 CI 通过，但仍 open、未评审；当前账号无法读取仓库分支保护配置，也没有合并。
+
+当前工作树为 `/workspace/uim-network-sleep`，分支 `feature/s4-network-sleep-coordination`，基于 PR #19 的路由实现并带入 PR #18 的设备睡眠/唤醒代码。协调逻辑已提交并推送，PR #20 已建立，GitHub CI 已全部通过，当前等待正式评审；没有合并。Mesh 节点依据本地路由和邻居状态投票；四节点环允许备用路径存在时休眠，链中继因无备用路由被否决；100节点环测试中，节点2休眠后1到51的消息实际改走100号首跳备用路由送达。加入过期请求代次、离线取消、提交批次容量预检和错过唤醒时间后的故障恢复。测试覆盖环路通信、链路保护、定时唤醒、重放一致、排队/准备/提交期间离线、休眠中离线并恢复通信。独立审查未发现剩余阻断。
+
+本轮最新 Linux/GCC 14.2 验证：S3 Debug 2/2；S4 Debug 11/11、ASan（泄漏检测开启）11/11、UBSan 11/11。证据说明及边界见 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`。这仍是四节点 Mesh 仿真实验，尚不能代表100节点休眠验证或 C11 Core/HAL 内的网络自治。
+
+100节点 A/C 路由寿命实验在独立工作树 `/workspace/uim-routing-lifetime-experiment`、分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，尚未推送/建 PR。固定环形场景、相同初始条件与消息率下，最短策略首节点耗尽48,503 ns，能量策略65,502 ns（约长35%）；每成功消息能耗7,836与7,754 μJ，能量策略总耗能更多，因为投递消息也更多。该分支的报告在 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现初始条件、负载、控制开销或计算方面的阻断；正在按建议补充发现完成时逐节点能量对照和等量投递比较，以避免过度解读约1%的单位消息能耗差异。它只比较无休眠 A/C，不代表四策略或多拓扑对照。
+
+下一步：按独立复核结果完成网络休眠代码集成；单独复核 A/C 寿命实验后，整合为可审核交付。随后继续100节点网络级休眠及相同负载的 B/D 对照，扩展到网格和固定随机种子拓扑。正式 S4/M0/M1 验收未通过、未变更。
