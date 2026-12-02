@@ -34,4 +34,3 @@
 - S1–S4和PR #25/#26相关成果主要是experiments下的可复现实验；不能据此宣称完整产品栈或正式M0/M1/S4验收。
 - 80项 registry 条目均为 proposed；候选TC不可执行/未运行；正式规范与验收门禁维持原状。
 - 当前功能分支 `feature/s4-redundant-partition-recovery` 在独立 worktree 有4个未进入origin/main的提交；该工作与产品知识文档分支分开保留。具体状态以Git和HANDOVER为准。
-
