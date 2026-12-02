@@ -63,4 +63,4 @@ PR #18、#19 都仍未合入；此前 GitHub 检查显示两者 CI 通过且无�
 
 结果和口径：`engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md`；结构化数据：同目录 `low_power_matrix.json` 与 `long_run_250.json`。环形250条对照中，能量感知比最短路径多交付33条，首节点耗尽观测延后约33%，但总能耗更高（1,068,700 对824,600 μJ），不能称为节能。仍未完成整体网络失效、多节点轮换休眠和全局分区测量；正式 S4/M0/M1 状态不变。
 
-最终状态：默认100条矩阵及4项参数拒绝测试，Debug、ASan（detect_leaks=1）、UBSan（halt_on_error=1）各5/5通过；三种构建的20组 payload 逐字一致。分布式路由测试 Debug 2/2、ASan/UBSan 各1/1通过。250条扩展矩阵在 Release 完成，逐组重放一致。独立复核无剩余阻断，`git diff --check` 清洁。功能已推送为 PR #21，以 PR #20 分支为基线；新提交尚待推送和 CI 更新，随后等待正式评审。产品路由和休眠仍在 C++ Mesh 仿真层，没有修改冻结 C ABI/Schema。
+最终状态：默认100条矩阵及4项参数拒绝测试，Debug、ASan（detect_leaks=1）、UBSan（halt_on_error=1）各5/5通过；三种构建的20组 payload 逐字一致。分布式路由测试 Debug 2/2、ASan/UBSan 各1/1通过。250条扩展矩阵在 Release 完成，逐组重放一致。独立复核无剩余阻断，`git diff --check` 清洁。功能已推送为 PR #21，以 PR #20 分支为基线；最新提交的 GitHub CI 运行中，暂无评审，未合并。产品路由和休眠仍在 C++ Mesh 仿真层，没有修改冻结 C ABI/Schema。
