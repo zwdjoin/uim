@@ -2,9 +2,9 @@
 
 ## 2026-12-02 最新检查点：500 条负载及 PR 状态
 
-活动矩阵分支 `/workspace/uim-low-power-matrix`，`feature/s4-low-power-experiment-matrix`，基础提交 `ea7f9b8`。Release 500条消息矩阵位于 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，20组内部重放一致，整份 CLI 输出独立运行两次字节一致，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`；全组 `drop_capacity=0`。环、网格、随机及弦环多数对照中两路由结果相同，不能宣称节能；未测网络整体失效/分区统计。摘要已补入同目录 `RESULT.md` 和 `PROJECT_STATUS.md`。
+活动矩阵分支 `/workspace/uim-low-power-matrix`，`feature/s4-low-power-experiment-matrix`，本轮结果提交 `2484621`。Release 500条消息矩阵位于 `engineering/reports/product-mvp/s4-low-power-matrix/long_run_500.json`，20组内部重放一致，整份 CLI 输出独立运行两次字节一致，SHA-256 `f36635541695c63f9b254a8d9aa71c1b19ac57f98ea330eb7092ea3fd1db1a36`；全组 `drop_capacity=0`。环、网格、随机及弦环多数对照中两路由结果相同，不能宣称节能；未测网络整体失效/分区统计。摘要已补入同目录 `RESULT.md` 和 `PROJECT_STATUS.md`。
 
-GitHub 最新状态：PR #18 (`233d56e`) Ubuntu/macOS/product-batch/ASan/UBSan 通过；PR #19 (`e64451f`) 全检查通过；PR #21 (`ea7f9b8`) 全检查通过；PR #22 (`4765ab4`) 全检查通过。均 OPEN，未见评审结论。PR #20 之前检查通过。分支保护 API 返回权限不足，故所有 PR 均未合并。PR #22 基于 PR #21，更新 #21 后若继续提交 #21，需要先把新基线合入 `/workspace/uim-sleep-rotation` 的 PR #22 分支再推送，以维持堆叠关系。
+GitHub 最新状态：PR #18 (`233d56e`) Ubuntu/macOS/product-batch/ASan/UBSan 通过；PR #19 (`e64451f`) 全检查通过；PR #21 (`2484621`) 的 Ubuntu/macOS、产品批次、ASan、UBSan 均通过；PR #22 (`e5124a6`) 同类检查也均通过，且已同步包含 PR #21 新基线。PR #18 (`233d56e`) 与 #19 (`e64451f`) 的相关检查通过；所有 PR 均 OPEN、未见评审结论。分支保护 API 返回权限不足，故未合并。
 
 下一步应继续产品工作：调查路由策略为何在多拓扑下无差异，补充具有相同初始路由状态的公平路径选择实验；再设计可测量网络分区和存活比例的长时场景。不得将当前固定500消息窗口称为整体网络寿命或完整长期验收。正式 S4、M0/M1 状态不变。
 
@@ -12,7 +12,7 @@ GitHub 最新状态：PR #18 (`233d56e`) Ubuntu/macOS/product-batch/ASan/UBSan �
 
 ## 2026-12-02 当前交接：100 节点低功耗矩阵
 
-当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。此分支基于休眠协调 PR #20，并包含 A/C 路由寿命比较实验。低功耗矩阵已推送为 [PR #21](https://github.com/zwdjoin/uim/pull/21)，以 PR #20 分支为基线，当前 GitHub CI 运行中、尚无评审。PR #16、#17 已合入；PR #18、#19、#20 仍 open、未见评审且已有 CI 通过。账号不能读取 main 分支保护规则，不合并 main，也不将已绿 CI 当作评审或合并授权。
+当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。此分支基于休眠协调 PR #20，并包含 A/C 路由寿命比较实验。低功耗矩阵已推送为 [PR #21](https://github.com/zwdjoin/uim/pull/21)，以 PR #20 分支为基线；本轮 500 条实验提交 CI 已全部通过，尚无评审。PR #16、#17 已合入；PR #18、#19、#20 仍 open、未见评审且已有 CI 通过。账号不能读取 main 分支保护规则，不合并 main，也不将已绿 CI 当作评审或合并授权。
 
 新增实验程序 `experiments/mvp-s4/low_power_matrix.cpp` 和 CTest `s4_low_power_matrix`。固定 100 节点、5 种拓扑、2 种路由策略、休眠开/关，共20场景；每组重复运行并比较完整 JSON。能耗按路由准备、休眠协调、负载阶段分别记账，负载数据按 TX/RX/采样/空闲/休眠拆分；节点负载前能量非零、能耗阶段闭合和无休眠计数为零均由断言检查。离线注入选择仍有电且不休眠的已学习路由中继，不把能源耗尽当离线故障。
 
