@@ -50,4 +50,4 @@ GitHub classic branch protection 查询返回权限不足，ruleset 列表为空
 
 ## 2026-12-02 PR18 合并后的恢复点
 
-最新远程主线为 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 已合入）。`feature/s4-energy-aware-routing` 工作树当前进行 PR #19 基线更新，合并 PR #18 休眠能力与 PR #19 路由代码。联合用例验证：休眠下一跳被拒绝并计数、失效路由删除后切换到备用路径、唤醒后重新 Hello 并通信、两次运行的完整路由/能耗统计一致。Linux Debug、ASan（detect_leaks=1）、UBSan 均为 S4 CTest 10/10。当前本地变更尚未提交/推送，下一步先完成独立复审，之后提交并推送到 PR #19，等待 GitHub CI/正式 Review；未启用 PR #19 自动合并。之后依序更新 PR #20、#21、#22。PR #1/#6 仍开放且不属于该产品链，M0/M1 未验收。
+最新远程主线为 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 已合入）。`feature/s4-energy-aware-routing` 已整合 PR #18 休眠与 PR #19 路由实现；联合用例覆盖睡眠下一跳故障、备用路径接管、唤醒后重发现并切回更短路径及确定性重放。Linux Debug、ASan（detect_leaks=1）、UBSan 的 S4 CTest 均 10/10，独立复核无阻断。提交 `e65c778` 已推送至 PR #19，GitHub Actions 正在运行；目前没有 GitHub 正式 Review 记录，且分支保护要求无法由当前账号读取。未启用 PR #19 自动合并。待检查 GitHub CI、正式 Review 与必需检查条件后再判断能否集成；之后依序更新 PR #20、#21、#22。PR #1/#6 仍开放且不属于该产品链，M0/M1 未验收。

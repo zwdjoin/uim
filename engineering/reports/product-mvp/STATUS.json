@@ -5,7 +5,7 @@
   "S4": "100-core network and energy-accounting experiments verified; PR18 sleep/wake merged; autonomous routing and low-power experiments remain in dependent PRs; formal acceptance pending",
   "formal_M0_M1": "BLOCKED_UNCHANGED",
   "maef": "PR13 merged; maef-native-development Skill used",
-  "integration": "PR16, PR17, PR18 merged; PR19 rebased by merging main 1cbe789 locally, preserving route and sleep behavior; joint Debug/ASan/UBSan S4 tests 10/10 each; independent review and GitHub CI pending; PR20-22 remain dependent and open; PR1 and PR6 excluded from product chain and open",
+  "integration": "PR16, PR17, PR18 merged; PR19 integration commit e65c778 pushed after local main merge, preserving route and sleep behavior; joint S4 Debug/ASan/UBSan 10/10 each; independent review clear; GitHub Actions running and no formal PR review yet; PR20-22 remain dependent/open; PR1 and PR6 excluded/open",
   "active_worktree": "/workspace/uim-energy-experiment",
   "active_branch": "feature/s4-energy-aware-routing",
   "autonomous_routing": "100-node chain, ring, and 10x10 grid discover routes without preloaded full paths; 100-node ring discovers 1-hop and 99-hop routes and recovers via alternate path; routing is C++ Mesh per-node state, not implemented inside C11 Core/HAL",
@@ -13,6 +13,6 @@
   "sleep_coordination": "Network-level sleep coordination not implemented",
   "long_run_experiments": "100-node chain/ring/grid short scenarios and ring comparison; random topology and long-run lifetime experiments remain",
   "latest_validation": "Local PR19 integration candidate: Linux GCC 14.2.0 S4 CTest Debug 10/10, ASan with detect_leaks=1 10/10, UBSan halt_on_error=1 10/10; GitHub CI not yet run on updated head",
-  "next": "Complete independent review, commit and push PR19 base update; then wait for GitHub CI/review/required checks before integration; proceed PR20-22 in dependency order",
+  "next": "Wait for updated-head GitHub Actions and formal review/required-check information on PR19; integrate only when repository requirements are satisfied, then proceed PR20-22 in dependency order",
   "latest_main": "1cbe7899ccbf2bddd773248aca47ae8cc71319ac (PR18 merge)"
 }

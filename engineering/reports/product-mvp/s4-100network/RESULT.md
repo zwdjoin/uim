@@ -97,7 +97,7 @@ Linux x86_64/GCC 14.2.0/CMake 4.5.1：新增/相关 S4 分布式路由、100节�
 
 将已合入主线的 PR #18 休眠行为叠加到 PR #19 自主路由实现后，新增四节点环联合场景：先发现两条备用路径，让默认下一跳节点 2 休眠，验证休眠节点拒收、路由失效通知和备用下一跳节点 4 接管；随后唤醒节点 2、重新 Hello 并继续通信。两次独立运行的路由计数、休眠拒收、能源账本和投递记录一致。
 
-Linux x86_64/GCC 14.2.0/CMake 4.5.1：S4 CTest Debug 10/10、ASan（`detect_leaks=1`）10/10、UBSan（`halt_on_error=1`）10/10。结果针对 PR #19 的本地合并候选，尚未推送或获得 GitHub CI/正式 Review；不能视作 PR #19 已合入，也不改变正式 S4/M0/M1 验收状态。
+Linux x86_64/GCC 14.2.0/CMake 4.5.1：S4 CTest Debug 10/10、ASan（`detect_leaks=1`）10/10、UBSan（`halt_on_error=1`）10/10。结果最初针对 PR #19 的本地合并候选；最新修订已通过独立复核并以提交 `e65c778` 推送。该提交的 GitHub Actions 正在运行，尚无正式 GitHub Review；不能视作 PR #19 已合入，也不改变正式 S4/M0/M1 验收状态。
 
 
 ## 2026-12-02 PR18 主线集成记录

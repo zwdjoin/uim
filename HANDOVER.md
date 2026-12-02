@@ -71,4 +71,4 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 
 ## 2026-12-02 PR18 集成后检查点
 
-UIM `origin/main` 已推进到 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 合并）。当前工作树 `/workspace/uim-energy-experiment` / `feature/s4-energy-aware-routing` 正在更新 PR #19 到该基线；已保留自主路由和 PR #18 休眠实现，添加休眠下一跳失效、备用路径切换、唤醒邻居恢复及确定性重放联合测试。Linux GCC 14.2.0：S4 Debug 10/10、ASan（泄漏检查开启）10/10、UBSan 10/10 通过。该变更尚未提交或推送，待独立复审后更新 PR #19 并运行 GitHub CI。PR #20–#22 仍按依赖顺序处理；PR #1/#6 保留 open，未纳入产品实验链。正式 M0/M1 状态不变。
+UIM `origin/main` 为 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 已合并）。工作树 `/workspace/uim-energy-experiment` 的 PR #19 分支已将 PR #18 休眠行为与自主路由整合，新增休眠下一跳失效、备用路径接管、唤醒后回到更短路径及确定性重放联合测试。Linux GCC 14.2.0：S4 Debug、ASan（泄漏检查开启）、UBSan 均 10/10；独立复核无阻断。提交 `e65c778` 已推送至 PR #19，GitHub Actions 已启动，正式 GitHub Review 尚无记录。PR #20–#22 继续按依赖顺序处理；PR #1/#6 保留 open，未纳入产品实验链。正式 M0/M1 状态不变。
