@@ -21,6 +21,10 @@ set_tests_properties(s4_distributed_routing_strategy_comparison PROPERTIES TIMEO
 add_test(NAME s4_energy_routing_demo_replay COMMAND $<TARGET_FILE:uim-s4-energy-routing-demo>)
 add_test(NAME s4_energy_routing_100_demo_replay COMMAND $<TARGET_FILE:uim-s4-energy-routing-100-demo>)
 set_tests_properties(s4_energy_routing_demo_replay s4_energy_routing_100_demo_replay PROPERTIES TIMEOUT 60)
+add_executable(s4_sleep_wake_tests test_sleep_wake.cpp)
+target_link_libraries(s4_sleep_wake_tests PRIVATE s4_engine)
+add_test(NAME s4_device_sleep_wake COMMAND s4_sleep_wake_tests)
+set_tests_properties(s4_device_sleep_wake PROPERTIES TIMEOUT 15)
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/check_demo.cmake" [=[
 file(READ "${EXPECTED}" expected_output)
 execute_process(COMMAND "${DEMO}" RESULT_VARIABLE result OUTPUT_VARIABLE actual ERROR_VARIABLE diagnostics TIMEOUT 15)

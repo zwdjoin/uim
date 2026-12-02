@@ -78,6 +78,101 @@ void two_node_discovery() {
   REQUIRE(mesh->deliveries(2).size() == 1);
 }
 
+struct SleepRouteResult {
+  uim_s3::Stats stats;
+  uim_s3::EnergyTotals energy;
+  std::vector<uim_s3::Delivery> delivered;
+  std::uint64_t next_hop;
+};
+
+SleepRouteResult sleep_next_hop_recovery() {
+  auto mesh = std::make_unique<Mesh>(Mesh::Config{5, 3});
+  for (std::uint64_t id = 1; id <= 5; ++id)
+    REQUIRE(mesh->add_node(id, {{0, 25000}, {1000, 25100}}) == Status::OK);
+  for (const auto& link : std::vector<std::pair<std::uint64_t, std::uint64_t>>{
+           {1, 2}, {2, 5}, {1, 3}, {3, 4}, {4, 5}})
+    REQUIRE(mesh->set_link(link.first, link.second, true, 0) == Status::OK);
+  REQUIRE(mesh->discover_route(1, 5, 4, 0) == Status::OK);
+  REQUIRE(mesh->run_until(40) == Status::OK);
+  const auto candidates = mesh->routes(1, 5, 40);
+  REQUIRE(candidates.size() >= 2);
+  REQUIRE(candidates.front().next_hop == 2);
+
+  REQUIRE(mesh->set_sleeping(2, true, 41) == Status::OK);
+  REQUIRE(mesh->run_until(41) == Status::OK);
+  REQUIRE(mesh->send_autonomous_sample(1, 5, 4, 42) == Status::OK);
+  REQUIRE(mesh->run_until(80) == Status::OK);
+  REQUIRE(mesh->stats().drop_sleep >= 1);
+  REQUIRE(mesh->selected_next_hop(1, 5) == 2);
+  const auto recovered = mesh->routes(1, 5, 80);
+  REQUIRE(!recovered.empty());
+  REQUIRE(recovered.front().next_hop == 3);
+
+  REQUIRE(mesh->send_autonomous_sample(1, 5, 4, 81) == Status::OK);
+  REQUIRE(mesh->run_until(100) == Status::OK);
+  REQUIRE(mesh->deliveries(5).size() == 1);
+  REQUIRE(mesh->stats().route_switches == 1);
+  REQUIRE(mesh->set_sleeping(2, false, 101) == Status::OK);
+  REQUIRE(mesh->hello(1, 101) == Status::OK);
+  REQUIRE(mesh->hello(2, 101) == Status::OK);
+  REQUIRE(mesh->run_until(102) == Status::OK);
+  const auto restored_neighbors = mesh->neighbors(1);
+  REQUIRE(std::find(restored_neighbors.begin(), restored_neighbors.end(), 2) !=
+          restored_neighbors.end());
+  REQUIRE(mesh->discover_route(1, 5, 4, 103) == Status::OK);
+  REQUIRE(mesh->run_until(130) == Status::OK);
+  const auto recovered_routes = mesh->routes(1, 5, 130);
+  REQUIRE(!recovered_routes.empty());
+  REQUIRE(recovered_routes.front().next_hop == 2);
+  REQUIRE(mesh->send_autonomous_sample(1, 5, 4, 131) == Status::OK);
+  REQUIRE(mesh->run_until(150) == Status::OK);
+  REQUIRE(mesh->deliveries(5).size() == 2);
+  REQUIRE(mesh->selected_next_hop(1, 5) == 2);
+  REQUIRE(mesh->stats().route_switches == 2);
+  return {mesh->stats(), mesh->energy_totals(), mesh->deliveries(5),
+          mesh->selected_next_hop(1, 5)};
+}
+
+void sleeping_next_hop_is_invalidated_and_replayed_deterministically() {
+  const auto first = sleep_next_hop_recovery();
+  const auto replay = sleep_next_hop_recovery();
+  REQUIRE(first.next_hop == 2 && replay.next_hop == first.next_hop);
+  REQUIRE(first.stats.drop_sleep == replay.stats.drop_sleep);
+  REQUIRE(first.stats.tx == replay.stats.tx && first.stats.rx == replay.stats.rx);
+  REQUIRE(first.stats.forwarded == replay.stats.forwarded);
+  REQUIRE(first.stats.drop_link == replay.stats.drop_link);
+  REQUIRE(first.stats.drop_capacity == replay.stats.drop_capacity);
+  REQUIRE(first.stats.duplicate == replay.stats.duplicate);
+  REQUIRE(first.stats.drop_offline == replay.stats.drop_offline);
+  REQUIRE(first.stats.drop_ttl == replay.stats.drop_ttl);
+  REQUIRE(first.stats.drop_energy == replay.stats.drop_energy);
+  REQUIRE(first.stats.control_tx == replay.stats.control_tx);
+  REQUIRE(first.stats.control_rx == replay.stats.control_rx);
+  REQUIRE(first.stats.route_updates == replay.stats.route_updates);
+  REQUIRE(first.stats.drop_route == replay.stats.drop_route);
+  REQUIRE(first.stats.route_switches == replay.stats.route_switches);
+  REQUIRE(first.stats.route_buffered == replay.stats.route_buffered);
+  REQUIRE(first.stats.route_buffer_expired == replay.stats.route_buffer_expired);
+  REQUIRE(first.stats.route_buffer_overflow == replay.stats.route_buffer_overflow);
+  REQUIRE(first.energy.initial_uj == replay.energy.initial_uj);
+  REQUIRE(first.energy.remaining_uj == replay.energy.remaining_uj);
+  REQUIRE(first.energy.tx_uj == replay.energy.tx_uj);
+  REQUIRE(first.energy.rx_uj == replay.energy.rx_uj);
+  REQUIRE(first.energy.sample_uj == replay.energy.sample_uj);
+  REQUIRE(first.energy.idle_uj == replay.energy.idle_uj);
+  REQUIRE(first.energy.sleep_uj == replay.energy.sleep_uj);
+  REQUIRE(first.energy.denied == replay.energy.denied);
+  REQUIRE(first.delivered.size() == replay.delivered.size());
+  for (std::size_t i = 0; i < first.delivered.size(); ++i) {
+    REQUIRE(first.delivered[i].origin == replay.delivered[i].origin);
+    REQUIRE(first.delivered[i].destination == replay.delivered[i].destination);
+    REQUIRE(first.delivered[i].sequence == replay.delivered[i].sequence);
+    REQUIRE(first.delivered[i].time_ns == replay.delivered[i].time_ns);
+    REQUIRE(first.delivered[i].temperature_mdegc ==
+            replay.delivered[i].temperature_mdegc);
+  }
+}
+
 void discovery_establishes_neighbors_without_hello() {
   auto mesh = make_network(3);
   REQUIRE(mesh->neighbors(1).empty());
@@ -475,6 +570,7 @@ void deterministic_replay_and_capacity() {
 int main() {
   try {
     two_node_discovery();
+    sleeping_next_hop_is_invalidated_and_replayed_deterministically();
     discovery_establishes_neighbors_without_hello();
     first_packet_waits_for_autonomous_route_discovery();
     pending_route_samples_expire_and_capacity_is_bounded();

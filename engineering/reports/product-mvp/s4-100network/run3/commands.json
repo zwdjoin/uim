@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-01",
+  "base_commit": "0b330739bcd70de219dec4f64f05f8acc281a4e9",
+  "tested_commit": "2a94ea4fd165f392363e60c1e1ee1a176d0c5727",
+  "branch": "feature/s4-sleep-wake-experiment",
+  "host": "Linux x86_64",
+  "compiler": "GCC 14.2.0",
+  "cmake": "4.5.1",
+  "commands": [
+    "cmake -S experiments/mvp-s3 -B /tmp/uim-sleep-wake-s3-debug -DCMAKE_BUILD_TYPE=Debug && cmake --build /tmp/uim-sleep-wake-s3-debug --parallel 2 && ctest --test-dir /tmp/uim-sleep-wake-s3-debug --output-on-failure",
+    "cmake -S experiments/mvp-s3 -B /tmp/uim-sleep-wake-s3-address -DCMAKE_BUILD_TYPE=Debug -DS3_SANITIZER=address && cmake --build /tmp/uim-sleep-wake-s3-address --parallel 2 && ctest --test-dir /tmp/uim-sleep-wake-s3-address --output-on-failure",
+    "cmake -S experiments/mvp-s3 -B /tmp/uim-sleep-wake-s3-undefined -DCMAKE_BUILD_TYPE=Debug -DS3_SANITIZER=undefined && cmake --build /tmp/uim-sleep-wake-s3-undefined --parallel 2 && ctest --test-dir /tmp/uim-sleep-wake-s3-undefined --output-on-failure",
+    "cmake -S experiments/mvp-s4 -B /tmp/uim-sleep-wake-s4-debug -DCMAKE_BUILD_TYPE=Debug && cmake --build /tmp/uim-sleep-wake-s4-debug --parallel 2 && ctest --test-dir /tmp/uim-sleep-wake-s4-debug --output-on-failure",
+    "cmake -S experiments/mvp-s4 -B /tmp/uim-sleep-wake-s4-address -DCMAKE_BUILD_TYPE=Debug -DS4_SANITIZER=address && cmake --build /tmp/uim-sleep-wake-s4-address --parallel 2 && ctest --test-dir /tmp/uim-sleep-wake-s4-address --output-on-failure",
+    "cmake -S experiments/mvp-s4 -B /tmp/uim-sleep-wake-s4-undefined -DCMAKE_BUILD_TYPE=Debug -DS4_SANITIZER=undefined && cmake --build /tmp/uim-sleep-wake-s4-undefined --parallel 2 && ctest --test-dir /tmp/uim-sleep-wake-s4-undefined --output-on-failure",
+    "/tmp/uim-sleep-wake-s4-debug/tests/s4_sleep_wake_tests"
+  ]
+}

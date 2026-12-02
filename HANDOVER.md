@@ -15,17 +15,17 @@
 
 ### 当前 Git 与已交付功能
 
-当前本地工作树：`/workspace/uim-energy-experiment`；分支：`feature/s4-energy-experiment`；基线：PR #15 合入后的 `main`（`7e121940ea6638999e59b11eb6285adf1f6e71f9`）。PR #9–#15 已在 GitHub 合并。单设备 CLI、双设备通信、10 节点 Mesh、100 节点共网/99 跳通信/节点恢复均已进入主线。能耗 PR #16 与 S1 CLI 日常 CI PR #17 已分别创建并等待 GitHub Actions 检查；PR #1、#6 是较早的 M0 工程 PR，仍开放但不包含当前产品实现。
+当前本地工作树：`/workspace/uim-sleep-wake`；分支：`feature/s4-sleep-wake-experiment`，以 PR #16 head 为基线。main 基线为 PR #15 合入后的 `7e121940ea6638999e59b11eb6285adf1f6e71f9`。PR #9–#15 已在 GitHub 合并；S1、S2、S3 与 100 节点网络都已进入主线。PR #16 的 Linux product-batch 和 sanitizer 检查通过，macOS bootstrap 排队；PR #17 的 GitHub Actions 全部通过。休眠/唤醒已推送为叠加 PR #18，CI 排队中，须待 PR #16 合并后才可并入 main。PR #1、#6 是较早的 M0 工程 PR，不包含当前产品实现。
 
 ### 本轮能耗实验
 
-已在 S3/S4 实验层增加每个 Device Core 对应的能源账本；发送、接收、温度采样和转发事件按配置扣费；空闲和休眠用虚拟时间积分。默认能耗参数仅为仿真配置，不是硬件测量值。电量不足会拒绝该动作、保留未扣余额并增加 `drop_energy`/拒绝计数；设备不会因此自动进入休眠或离网。C Core ABI、冻结 Schema、strict 与正式验收状态没有修改。
+已在 S3/S4 实验层增加每个 Device Core 对应的能源账本；发送、接收、温度采样和转发事件按配置扣费；空闲和休眠用虚拟时间积分。默认能耗参数仅为仿真配置，不是硬件测量值。电量不足会拒绝该动作、保留未扣余额并增加 `drop_energy`/拒绝计数；节点可由显式虚拟事件进入休眠或唤醒，电量不足本身不会自动切换状态。C Core ABI、冻结 Schema、strict 与正式验收状态没有修改。
 
 100 节点 Demo 本轮实测：99 跳消息投递和节点离线恢复保持成功；发送 447、接收 886、转发 244；能源合计初始 100,000,000 μJ、剩余 99,909,925 μJ，其中发送 44,700 μJ、接收 44,300 μJ、采样 75 μJ、空闲 1,000 μJ、低电量拒绝 0。节点 1 剩余 999,165 μJ。重放比较包含全部 100 个节点的账本。
 
-验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；S3 Debug/ASan/UBSan 各 2/2；S4 能耗 Debug/ASan/UBSan 各 3/3。测试均为本机 Linux/GCC/CMake 运行。详细结果及后续检查点在 `engineering/reports/product-mvp/s4-100network/RESULT.md` 和 `engineering/recovery/product-mvp/RESUME.md`。
+验证记录：S1 CLI Debug 15/15；S2 Debug 1/1；能耗 PR 的 S3 Debug/ASan/UBSan 各 2/2、S4 各 3/3；叠加休眠分支 S3 各 2/2、S4 各 4/4。双设备睡眠期间拒收两次，唤醒后重新发现邻居并收取消息，休眠记账 10 μJ。测试均为本机 Linux/GCC/CMake 运行；详情见 S4 结果报告的 run2/run3。
 
-本分支已提交并推送，PR #16 已创建；当前等待 GitHub Actions 检查。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；下一步查看 GitHub Actions 结果并跟进 PR 审核；PR #17 独立承载 S1 CLI 日常 CI 覆盖，没有与能耗产品代码混合。没有用户需要决定的事项。
+能耗分支 PR #16 与休眠/唤醒叠加 PR #18 均已推送；#16 等待 macOS 检查，#18 的 CI 正在排队。PR #17 的 GitHub Actions 全部通过。MAEF 原生 Skill 已在当前会话加载使用。此次授权限于基础能耗及后续休眠唤醒实验，不代表能耗正式验收、完整 S4 或 M0/M1 通过。独立复审已完成；不在 PR #16 先合入前合并 #18，也未擅自合入 main。当前没有需要用户决定的事项。
 
 ---
 
@@ -68,3 +68,7 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 重要限制：广告和完整路径由实验夹具预配，尚无自主分布式路由发现或中继节点按本地状态逐跳重选；100节点对照为固定环拓扑、每策略100条消息的短期实验，不是长时间多拓扑寿命研究。能量方案总能耗较高，因为成功交付的消息更多；每投递能耗在本场景约低11%。网络级休眠协调未实现，PR #18 仅承载设备休眠/唤醒基础实现且未合入。未修改冻结 ABI/Schema/strict；正式 S4/M0/M1 未验收。
 
 下一步：确认 PR #18 macOS 重跑和保护规则；将路由实验保存到远端功能分支。随后实现自动分布式路由发现及网络休眠协调，再扩展链/环/网格/随机种子长期对照实验。
+
+## 2026-12-02 PR18 集成后检查点
+
+UIM `origin/main` 已推进到 `1cbe7899ccbf2bddd773248aca47ae8cc71319ac`（PR #18 合并）。当前工作树 `/workspace/uim-energy-experiment` / `feature/s4-energy-aware-routing` 正在更新 PR #19 到该基线；已保留自主路由和 PR #18 休眠实现，添加休眠下一跳失效、备用路径切换、唤醒邻居恢复及确定性重放联合测试。Linux GCC 14.2.0：S4 Debug 10/10、ASan（泄漏检查开启）10/10、UBSan 10/10 通过。该变更尚未提交或推送，待独立复审后更新 PR #19 并运行 GitHub CI。PR #20–#22 仍按依赖顺序处理；PR #1/#6 保留 open，未纳入产品实验链。正式 M0/M1 状态不变。
