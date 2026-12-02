@@ -16,6 +16,35 @@ constexpr std::uint64_t kMessageIntervalNs = 500;
 constexpr std::uint64_t kMessageCompletionWindowNs = 110;
 constexpr std::uint64_t kMaxRecoveryProbes = 5;
 constexpr std::uint64_t kRecoveryProbeWindowNs = 400;
+constexpr std::uint64_t kMatchedDeliveryTarget = 90;
+
+struct EnergyDistribution {
+  std::uint64_t minimum = 0;
+  std::uint64_t p10 = 0;
+  std::uint64_t median = 0;
+  std::uint64_t p90 = 0;
+  std::uint64_t maximum = 0;
+  std::uint64_t mean = 0;
+  std::uint64_t zero_nodes = 0;
+};
+
+EnergyDistribution summarize_energy(std::vector<std::uint64_t> values) {
+  if (values.empty()) throw std::runtime_error("empty energy distribution");
+  std::sort(values.begin(), values.end());
+  EnergyDistribution result;
+  result.minimum = values.front();
+  result.p10 = values[(values.size() - 1) * 10 / 100];
+  result.median = values[(values.size() - 1) / 2];
+  result.p90 = values[(values.size() - 1) * 90 / 100];
+  result.maximum = values.back();
+  std::uint64_t total = 0;
+  for (const auto value : values) {
+    total += value;
+    if (!value) ++result.zero_nodes;
+  }
+  result.mean = total / values.size();
+  return result;
+}
 
 struct Result {
   uim_s3::RoutePolicy policy = uim_s3::RoutePolicy::SHORTEST;
@@ -50,6 +79,31 @@ struct Result {
   std::uint64_t final_route_switches = 0;
   std::uint64_t final_drop_offline = 0;
   bool physical_pair_connectivity_expected = true;
+  std::vector<std::uint64_t> pre_traffic_energy_by_node;
+  std::vector<std::uint64_t> remaining_energy_by_node_at_depletion;
+  EnergyDistribution energy_distribution_at_depletion;
+};
+
+struct MatchedResult {
+  uim_s3::RoutePolicy policy = uim_s3::RoutePolicy::SHORTEST;
+  std::uint64_t control_tx_after_discovery = 0;
+  std::uint64_t control_rx_after_discovery = 0;
+  std::uint64_t control_tx_at_target = 0;
+  std::uint64_t control_rx_at_target = 0;
+  std::uint64_t first_hop = 0;
+  std::uint64_t attempts = 0;
+  std::uint64_t delivered = 0;
+  std::uint64_t completion_at_ns = 0;
+  std::uint64_t consumed_uj = 0;
+  std::uint64_t remaining_uj = 0;
+  std::uint64_t energy_per_success_uj = 0;
+  std::uint64_t tx = 0;
+  std::uint64_t rx = 0;
+  std::uint64_t forwarded = 0;
+  std::uint64_t route_switches = 0;
+  EnergyDistribution remaining_distribution;
+  std::vector<std::uint64_t> pre_traffic_energy_by_node;
+  std::vector<std::uint64_t> remaining_energy_by_node;
 };
 
 uim_energy::Config energy_config(std::uint64_t initial_uj) {
@@ -77,13 +131,7 @@ void configure_mesh(uim_s3::Mesh& mesh) {
     throw std::runtime_error("failed to close ring");
 }
 
-std::uint64_t first_empty_node(const uim_s3::Mesh& mesh) {
-  for (std::uint64_t id = 1; id <= kNodeCount; ++id)
-    if (mesh.energy(id).remaining_uj == 0) return id;
-  return 0;
-}
-
-Result run(uim_s3::RoutePolicy policy) {
+uim_s3::Mesh::Config make_config(uim_s3::RoutePolicy policy) {
   uim_s3::Mesh::Config config{100, 2, energy_config(20000)};
   config.routing.policy = policy;
   config.routing.low_energy_threshold_uj = 18000;
@@ -91,7 +139,25 @@ Result run(uim_s3::RoutePolicy policy) {
   config.routing.forward_energy_weight = 1000;
   config.routing.route_lease_ns = 1000000000;
   config.routing.discovery_backoff_ns = 50;
-  uim_s3::Mesh mesh(config);
+  return config;
+}
+
+std::vector<std::uint64_t> snapshot_energy_by_node(const uim_s3::Mesh& mesh) {
+  std::vector<std::uint64_t> values;
+  values.reserve(kNodeCount);
+  for (std::uint64_t id = 1; id <= kNodeCount; ++id)
+    values.push_back(mesh.energy(id).remaining_uj);
+  return values;
+}
+
+std::uint64_t first_empty_node(const uim_s3::Mesh& mesh) {
+  for (std::uint64_t id = 1; id <= kNodeCount; ++id)
+    if (mesh.energy(id).remaining_uj == 0) return id;
+  return 0;
+}
+
+Result run(uim_s3::RoutePolicy policy) {
+  uim_s3::Mesh mesh(make_config(policy));
   configure_mesh(mesh);
   if (mesh.discover_route(kSource, kDestination, 50, 1) !=
           uim_s3::Status::OK ||
@@ -108,6 +174,7 @@ Result run(uim_s3::RoutePolicy policy) {
   result.policy = policy;
   result.discovery_control_tx = discovery_stats.control_tx;
   result.discovery_control_rx = discovery_stats.control_rx;
+  result.pre_traffic_energy_by_node = snapshot_energy_by_node(mesh);
   const auto first_send = kDiscoveryEndNs + 1;
   for (std::uint64_t index = 0; index < 10000; ++index) {
     const auto at = first_send + index * kMessageIntervalNs;
@@ -161,10 +228,16 @@ Result run(uim_s3::RoutePolicy policy) {
   result.consumed_until_depletion_uj = totals.consumed_uj();
   result.remaining_until_depletion_uj = totals.remaining_uj;
   result.minimum_remaining_until_depletion_uj = UINT64_MAX;
-  for (std::uint64_t id = 1; id <= kNodeCount; ++id)
+  result.remaining_energy_by_node_at_depletion.reserve(kNodeCount);
+  for (std::uint64_t id = 1; id <= kNodeCount; ++id) {
+    result.remaining_energy_by_node_at_depletion.push_back(
+        mesh.energy(id).remaining_uj);
     result.minimum_remaining_until_depletion_uj = std::min(
         result.minimum_remaining_until_depletion_uj,
         mesh.energy(id).remaining_uj);
+  }
+  result.energy_distribution_at_depletion = summarize_energy(
+      result.remaining_energy_by_node_at_depletion);
   if (result.delivered_until_depletion)
     result.energy_per_success_until_depletion_uj =
         result.consumed_until_depletion_uj /
@@ -214,8 +287,66 @@ Result run(uim_s3::RoutePolicy policy) {
   return result;
 }
 
+MatchedResult run_matched_work(uim_s3::RoutePolicy policy) {
+  uim_s3::Mesh mesh(make_config(policy));
+  configure_mesh(mesh);
+  if (mesh.discover_route(kSource, kDestination, 50, 1) !=
+          uim_s3::Status::OK ||
+      mesh.run_until(kDiscoveryEndNs) != uim_s3::Status::OK)
+    throw std::runtime_error("matched-work route discovery failed");
+  if (mesh.routes(kSource, kDestination, kDiscoveryEndNs).size() != 2)
+    throw std::runtime_error("matched-work routes missing");
+
+  MatchedResult result;
+  result.policy = policy;
+  const auto initial_stats = mesh.stats();
+  result.control_tx_after_discovery = initial_stats.control_tx;
+  result.control_rx_after_discovery = initial_stats.control_rx;
+  result.pre_traffic_energy_by_node = snapshot_energy_by_node(mesh);
+  const auto first_send = kDiscoveryEndNs + 1;
+  for (std::uint64_t attempt = 0; attempt < 10000; ++attempt) {
+    const auto at = first_send + attempt * kMessageIntervalNs;
+    if (mesh.send_autonomous_sample(kSource, kDestination, 50, at) !=
+            uim_s3::Status::OK ||
+        mesh.run_until(at + kMessageCompletionWindowNs) !=
+            uim_s3::Status::OK)
+      throw std::runtime_error("matched-work message failed");
+    result.attempts = attempt + 1;
+    result.delivered = mesh.deliveries(kDestination).size();
+    if (result.delivered >= kMatchedDeliveryTarget) break;
+  }
+  if (result.delivered != kMatchedDeliveryTarget)
+    throw std::runtime_error("matched-work delivery target not reached");
+  result.completion_at_ns =
+      mesh.deliveries(kDestination).back().time_ns;
+  const auto stats = mesh.stats();
+  result.control_tx_at_target = stats.control_tx;
+  result.control_rx_at_target = stats.control_rx;
+  result.tx = stats.tx;
+  result.rx = stats.rx;
+  result.forwarded = stats.forwarded;
+  result.route_switches = stats.route_switches;
+  const auto totals = mesh.energy_totals();
+  result.consumed_uj = totals.consumed_uj();
+  result.remaining_uj = totals.remaining_uj;
+  result.energy_per_success_uj = result.consumed_uj / result.delivered;
+  result.remaining_energy_by_node = snapshot_energy_by_node(mesh);
+  result.remaining_distribution =
+      summarize_energy(result.remaining_energy_by_node);
+  return result;
+}
+
+bool same_distribution(const EnergyDistribution& a,
+                       const EnergyDistribution& b) {
+  return std::tie(a.minimum, a.p10, a.median, a.p90, a.maximum, a.mean,
+                  a.zero_nodes) ==
+         std::tie(b.minimum, b.p10, b.median, b.p90, b.maximum, b.mean,
+                  b.zero_nodes);
+}
+
 bool same(const Result& a, const Result& b) {
-  return std::tie(a.discovery_control_tx, a.discovery_control_rx, a.first_hop,
+  return std::tie(a.policy, a.discovery_control_tx, a.discovery_control_rx,
+                  a.first_hop,
                   a.attempts_until_depletion, a.delivered_until_depletion,
                   a.first_depletion_node, a.first_depletion_at_ns,
                   a.operational_duration_ns, a.tx_until_depletion,
@@ -227,11 +358,16 @@ bool same(const Result& a, const Result& b) {
                   a.minimum_remaining_until_depletion_uj,
                   a.energy_per_success_until_depletion_uj,
                   a.route_switches_until_depletion,
+                  a.first_depletion_mesh_time_ns,
                   a.recovered_after_failure, a.recovery_probes,
                   a.recovery_time_ns, a.routes_after_recovery,
                   a.final_control_tx, a.final_control_rx,
-                  a.final_route_switches, a.final_drop_offline) ==
-         std::tie(b.discovery_control_tx, b.discovery_control_rx, b.first_hop,
+                  a.final_route_switches, a.final_drop_offline,
+                  a.physical_pair_connectivity_expected,
+                  a.pre_traffic_energy_by_node,
+                  a.remaining_energy_by_node_at_depletion) ==
+             std::tie(b.policy, b.discovery_control_tx, b.discovery_control_rx,
+                      b.first_hop,
                   b.attempts_until_depletion, b.delivered_until_depletion,
                   b.first_depletion_node, b.first_depletion_at_ns,
                   b.operational_duration_ns, b.tx_until_depletion,
@@ -243,19 +379,65 @@ bool same(const Result& a, const Result& b) {
                   b.minimum_remaining_until_depletion_uj,
                   b.energy_per_success_until_depletion_uj,
                   b.route_switches_until_depletion,
+                  b.first_depletion_mesh_time_ns,
                   b.recovered_after_failure, b.recovery_probes,
                   b.recovery_time_ns, b.routes_after_recovery,
                   b.final_control_tx, b.final_control_rx,
-                  b.final_route_switches, b.final_drop_offline);
+                  b.final_route_switches, b.final_drop_offline,
+                  b.physical_pair_connectivity_expected,
+                  b.pre_traffic_energy_by_node,
+                  b.remaining_energy_by_node_at_depletion) &&
+         same_distribution(a.energy_distribution_at_depletion,
+                           b.energy_distribution_at_depletion);
+}
+
+bool same(const MatchedResult& a, const MatchedResult& b) {
+  return std::tie(a.policy, a.control_tx_after_discovery,
+                  a.control_rx_after_discovery, a.control_tx_at_target,
+                  a.control_rx_at_target, a.first_hop, a.attempts,
+                  a.delivered, a.completion_at_ns, a.consumed_uj,
+                  a.remaining_uj, a.energy_per_success_uj, a.tx, a.rx,
+                  a.forwarded, a.route_switches,
+                  a.pre_traffic_energy_by_node,
+                  a.remaining_energy_by_node) ==
+             std::tie(b.policy, b.control_tx_after_discovery,
+                      b.control_rx_after_discovery, b.control_tx_at_target,
+                      b.control_rx_at_target, b.first_hop, b.attempts,
+                      b.delivered, b.completion_at_ns, b.consumed_uj,
+                      b.remaining_uj, b.energy_per_success_uj, b.tx, b.rx,
+                      b.forwarded, b.route_switches,
+                      b.pre_traffic_energy_by_node,
+                      b.remaining_energy_by_node) &&
+         same_distribution(a.remaining_distribution,
+                           b.remaining_distribution);
 }
 
 const char* policy_name(uim_s3::RoutePolicy policy) {
   return policy == uim_s3::RoutePolicy::SHORTEST ? "SHORTEST" : "ENERGY_AWARE";
 }
 
+void print_energy_values(const std::vector<std::uint64_t>& values) {
+  std::cout << '[';
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    if (i) std::cout << ',';
+    std::cout << values[i];
+  }
+  std::cout << ']';
+}
+
+void print_distribution(const EnergyDistribution& d) {
+  std::cout << "{\"min_uj\":" << d.minimum << ",\"p10_uj\":" << d.p10
+            << ",\"median_uj\":" << d.median << ",\"p90_uj\":"
+            << d.p90 << ",\"max_uj\":" << d.maximum
+            << ",\"mean_uj\":" << d.mean << ",\"zero_nodes\":"
+            << d.zero_nodes << '}';
+}
+
 void print(const Result& r) {
   std::cout << "{\"policy\":\"" << policy_name(r.policy)
-            << "\",\"initial_discovery_control_tx\":"
+            << "\",\"pre_traffic_energy_by_node_uj\":";
+  print_energy_values(r.pre_traffic_energy_by_node);
+  std::cout << ",\"initial_discovery_control_tx\":"
             << r.discovery_control_tx << ",\"initial_discovery_control_rx\":"
             << r.discovery_control_rx << ",\"first_hop\":" << r.first_hop
             << ",\"attempts_until_first_depletion\":"
@@ -288,7 +470,11 @@ void print(const Result& r) {
             << r.remaining_until_depletion_uj
             << ",\"minimum_node_energy_at_depletion_uj\":"
             << r.minimum_remaining_until_depletion_uj
-            << ",\"energy_per_success_uj\":"
+            << ",\"energy_distribution_at_depletion\":";
+  print_distribution(r.energy_distribution_at_depletion);
+  std::cout << ",\"remaining_energy_by_node_at_depletion_uj\":";
+  print_energy_values(r.remaining_energy_by_node_at_depletion);
+  std::cout << ",\"energy_per_success_uj\":"
             << r.energy_per_success_until_depletion_uj
             << ",\"route_switches_until_depletion\":"
             << r.route_switches_until_depletion
@@ -304,6 +490,34 @@ void print(const Result& r) {
             << ",\"physical_pair_connectivity_expected_after_single_failure\":"
             << (r.physical_pair_connectivity_expected ? "true" : "false") << "}";
 }
+
+void print(const MatchedResult& r) {
+  std::cout << "{\"policy\":\"" << policy_name(r.policy)
+            << "\",\"target_successes\":" << kMatchedDeliveryTarget
+            << ",\"attempts\":" << r.attempts
+            << ",\"delivered\":" << r.delivered
+            << ",\"completion_at_ns\":" << r.completion_at_ns
+            << ",\"first_hop\":" << r.first_hop
+            << ",\"control_tx_after_discovery\":"
+            << r.control_tx_after_discovery
+            << ",\"control_rx_after_discovery\":"
+            << r.control_rx_after_discovery
+            << ",\"control_tx_at_target\":" << r.control_tx_at_target
+            << ",\"control_rx_at_target\":" << r.control_rx_at_target
+            << ",\"tx\":" << r.tx << ",\"rx\":" << r.rx
+            << ",\"forwarded\":" << r.forwarded
+            << ",\"route_switches\":" << r.route_switches
+            << ",\"consumed_uj\":" << r.consumed_uj
+            << ",\"energy_per_success_uj\":" << r.energy_per_success_uj
+            << ",\"remaining_uj\":" << r.remaining_uj
+            << ",\"remaining_distribution\":";
+  print_distribution(r.remaining_distribution);
+  std::cout << ",\"pre_traffic_energy_by_node_uj\":";
+  print_energy_values(r.pre_traffic_energy_by_node);
+  std::cout << ",\"remaining_energy_by_node_uj\":";
+  print_energy_values(r.remaining_energy_by_node);
+  std::cout << '}';
+}
 }  // namespace
 
 int main() {
@@ -312,11 +526,42 @@ int main() {
     const auto energy_aware = run(uim_s3::RoutePolicy::ENERGY_AWARE);
     const auto shortest_replay = run(uim_s3::RoutePolicy::SHORTEST);
     const auto energy_aware_replay = run(uim_s3::RoutePolicy::ENERGY_AWARE);
+    const auto matched_shortest =
+        run_matched_work(uim_s3::RoutePolicy::SHORTEST);
+    const auto matched_energy_aware =
+        run_matched_work(uim_s3::RoutePolicy::ENERGY_AWARE);
+    const auto matched_shortest_replay =
+        run_matched_work(uim_s3::RoutePolicy::SHORTEST);
+    const auto matched_energy_aware_replay =
+        run_matched_work(uim_s3::RoutePolicy::ENERGY_AWARE);
     if (!same(shortest, shortest_replay) ||
         !same(energy_aware, energy_aware_replay) ||
+        !same(matched_shortest, matched_shortest_replay) ||
+        !same(matched_energy_aware, matched_energy_aware_replay) ||
         shortest.discovery_control_tx != energy_aware.discovery_control_tx ||
         shortest.discovery_control_rx != energy_aware.discovery_control_rx ||
+        shortest.pre_traffic_energy_by_node !=
+            energy_aware.pre_traffic_energy_by_node ||
         shortest.initial_energy_uj != energy_aware.initial_energy_uj ||
+        matched_shortest.pre_traffic_energy_by_node !=
+            matched_energy_aware.pre_traffic_energy_by_node ||
+        matched_shortest.delivered != kMatchedDeliveryTarget ||
+        matched_energy_aware.delivered != kMatchedDeliveryTarget ||
+        matched_shortest.attempts != matched_energy_aware.attempts ||
+        matched_shortest.control_tx_after_discovery !=
+            matched_energy_aware.control_tx_after_discovery ||
+        matched_shortest.control_rx_after_discovery !=
+            matched_energy_aware.control_rx_after_discovery ||
+        matched_shortest.control_tx_at_target !=
+            matched_energy_aware.control_tx_at_target ||
+        matched_shortest.control_rx_at_target !=
+            matched_energy_aware.control_rx_at_target ||
+        matched_shortest.completion_at_ns !=
+            matched_energy_aware.completion_at_ns ||
+        matched_shortest.remaining_distribution.zero_nodes != 0 ||
+        matched_energy_aware.remaining_distribution.zero_nodes != 0 ||
+        matched_shortest.remaining_energy_by_node.at(1) >=
+            matched_energy_aware.remaining_energy_by_node.at(1) ||
         shortest.first_hop != 2 || energy_aware.first_hop != 100 ||
         !shortest.first_depletion_node || !energy_aware.first_depletion_node ||
         !shortest.recovered_after_failure ||
@@ -330,12 +575,22 @@ int main() {
                  "\"node2_initial_uj\":15000,\"tx_uj\":100,"
                  "\"rx_uj\":50,\"sample_uj\":25,\"idle_uw\":0},"
                  "\"initial_control_counts_match\":true,"
+                 "\"pre_traffic_per_node_energy_matches\":true,"
                  "\"deterministic_replay\":true,"
+                 "\"replay_compares_all_result_fields\":true,"
                  "\"stopping_condition\":\"first_device_energy_reaches_zero\","
                  "\"shortest\":";
     print(shortest);
     std::cout << ",\"energy_aware\":";
     print(energy_aware);
+    std::cout << ",\"matched_success_work\":{\"target_successes\":"
+              << kMatchedDeliveryTarget
+              << ",\"initial_per_node_energy_matches\":true,"
+                 "\"control_counts_match\":true,\"shortest\":";
+    print(matched_shortest);
+    std::cout << ",\"energy_aware\":";
+    print(matched_energy_aware);
+    std::cout << '}';
     std::cout << "}\n";
     return 0;
   } catch (const std::exception& error) {

@@ -1,16 +1,6 @@
-[  8%] Building CXX object CMakeFiles/s4_energy_router.dir/energy_router.cpp.o
-[ 16%] Building C object CMakeFiles/s4_core.dir/workspace/uim-routing-lifetime-experiment/experiments/mvp-s1/core/core.c.o
-[ 25%] Linking C static library libs4_core.a
-[ 25%] Built target s4_core
-[ 33%] Building CXX object CMakeFiles/s4_runtime.dir/workspace/uim-routing-lifetime-experiment/experiments/mvp-s1/sim/runtime.cpp.o
-[ 41%] Linking CXX static library libs4_runtime.a
-[ 41%] Built target s4_runtime
-[ 50%] Linking CXX static library libs4_energy_router.a
-[ 50%] Built target s4_energy_router
-[ 58%] Building CXX object CMakeFiles/s4_engine.dir/engine.cpp.o
-[ 66%] Building CXX object CMakeFiles/s4_engine.dir/workspace/uim-routing-lifetime-experiment/experiments/mvp-s3/mesh.cpp.o
-[ 75%] Building CXX object CMakeFiles/s4_engine.dir/workspace/uim-routing-lifetime-experiment/simulator/models/energy/ledger.cpp.o
-[ 83%] Linking CXX static library libs4_engine.a
+[ 16%] Built target s4_core
+[ 33%] Built target s4_energy_router
+[ 50%] Built target s4_runtime
 [ 83%] Built target s4_engine
 [ 91%] Building CXX object CMakeFiles/uim-s4-routing-lifetime-experiment.dir/lifetime_experiment.cpp.o
 [100%] Linking CXX executable uim-s4-routing-lifetime-experiment

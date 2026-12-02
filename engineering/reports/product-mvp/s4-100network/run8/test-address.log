@@ -1,7 +1,7 @@
 Test project /tmp/uim-lifetime-address
     Start 7: s4_routing_lifetime_experiment
-1/1 Test #7: s4_routing_lifetime_experiment ...   Passed   15.32 sec
+1/1 Test #7: s4_routing_lifetime_experiment ...   Passed   21.50 sec
 
 100% tests passed out of 1
 
-Total Test time (real) =  15.32 sec
+Total Test time (real) =  21.50 sec
