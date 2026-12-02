@@ -1,3 +1,10 @@
+## 2026-12-02 多桥冗余分区实验恢复点
+
+- 本批使用已批准的 S4 阶段授权。实现分支以 PR #25 的已合入结果为依赖。远端 main 已到 `6c09358aff9cf31634c592d61a61e2e14db6ce04`；`feature/s4-redundant-partition-recovery` 已从 PR #25 独立提交 `df3d443` 衍生并 rebase 到该 main。PR #25 的改动只保留在主线共同基线，没有重新引入。授权记录见 `AUTHORIZATION.json`，正式 revision/lease/fencing 未使用。
+- 依赖仍为现有 S4 Mesh、Device Core 与能源账本。具体写集为 `experiments/mvp-s4/partition_recovery.cpp`、`experiments/mvp-s4/tests/CMakeLists.txt`、`AUTHORIZATION.json`、本恢复文件和同一低功耗报告目录下的多桥结果。实验在既有双环加 45–56 备桥上先切断直接边 50–51，验证两向在备桥上继续送达；再切断 45–56，验证分区探针过期且两区内部消息送达；恢复备桥后再验证自治重新发现与双向恢复。结果 JSON 同时记录每阶段的收件箱消息、控制 TX/RX、路由更新、容量/链路丢弃和能源分项。原场景单桥模式的输出与 PR #25 基线逐字节相同。
+- 本轮通过了初步 Debug 场景并按验证结果调整探针时序和桥路断开顺序。完整 Debug/ASan/UBSan 回归、最终代码独立评审、最终基线 SHA 及远程 PR/CI 状态等待收尾更新。完成后在此追加确定结果和 PR 编号。
+- 之前阶段提案已获维护者“批准”，当前授权适用于普通 S4 实验批次至 `2026-12-08T00:03:02.458620Z`，不自动覆盖超出记录路径、正式验收、ABI/Schema 变更、合并或发布。
+
 ## 2026-12-02 百节点分区与恢复实验（Asia/Shanghai）
 
 - 本批次经维护者在接管会话明确批准，可开发、测试、独评、提交、推送功能分支并创建 PR。基线为 `origin/main@87b654a1ec80b97fecd9fd326d698b9fc73454d0`；`feature/s4-network-partition-recovery` 在 `/workspace/uim-pr24-verify` 复用恢复检查点 `8e37ed8`。MAEF 固定上游为 `b792abf3ea9776a1f538bf44931ba81af47775e2`。
