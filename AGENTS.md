@@ -1,5 +1,9 @@
 # UIM 工程规则
 默认中文报告、英文代码标识符。目标是 M5：100 个真实 C11 Core 实例、C++17 DES、虚实统一 HAL、分布式自治、完整验收。
+
+## 产品知识加载
+新会话先读 CONTEXT.md，再按任务读取 engineering/knowledge/README.md 与 PRODUCT_VISION.md、PRODUCT_SCOPE.md、PRODUCT_CAPABILITIES.md、engineering/knowledge/DOMAIN_MODEL.md、PRODUCT_ROADMAP.md。测试/需求问题另读 engineering/knowledge/TEST_AND_ACCEPTANCE.md 和现有registry/traceability资产。独立理解测试题与判分标准在 engineering/knowledge/INDEPENDENT_KNOWLEDGE_TEST.md，最近结果在 engineering/reports/product-knowledge/INDEPENDENT_REVIEW.md。AGENTS.md只定义加载与遵循方式，不复制详细产品内容。
+知识来源必须分层：用户明确确认方向 > 获批冻结原规范 > 当前代码/测试用于判断实现事实 > 历史助手草案/重建稿仅作候选。当前source_manifest完整原文/批准状态、candidate REQ/TC、M0/M1和实验/正式验收边界见知识索引；不得从草案、测试名、PR合并或实验结果推导正式需求或验收。新功能推理按engineering/knowledge/REASONING_RULES.md记录来源、推导、边界、接口、安全/资源、测试、依赖和审批；未经批准不改正式需求基线。
 按当前任务按需加载上下文：先核对实际仓库、分支、工作区状态和最新交接，再读取直接相关的项目规则、任务、契约与测试入口；不要默认通读全部历史规范、矩阵或旧评审报告。原文缺失或契约未冻结时，不得对受影响范围声明正式基线或验收。已有明确授权的产品实验可在批准范围和路径内继续开发与测试，并保持实验属性；不改变正式任务状态、冻结契约、M0/M1门禁或验收结论。
 - MUST：正式任务由 MAEF 调度；每次执行验证 revision、lease、fencing token、独立 Worktree 和允许路径。禁止直接改 main、其他工作区或状态数据库。
 - MUST：Core 不依赖 Simulator/Studio/OS；独立设备 Context；通过 HAL 获取时间、硬件；资源有界，唯一物理能源账本；禁止世界真实值、全局路由 oracle、绕过授权。

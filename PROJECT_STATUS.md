@@ -1,23 +1,22 @@
 # 项目状态
 
-## 当前产品与集成状态（2026-12-02）
+## 当前真实状态（2026-12-02，origin/main 7fa561e）
 
-S1 单设备、S2 双设备、S3 十节点组网、100节点共网/路由/基础能耗，以及低功耗网络实验均已进入 main。PR #18–#22 全部合入，最新 main 为 `1f8970807d5c360904b317e2a553bc3bb5b312aa`。这些实验不等同于正式 S4 或 M0/M1 验收；正式状态没有改变。
+主线：origin/main = 7fa561e0949ec0b51ad876b51f999f9fafa264bb，由PR #26合入。PR #24同步MAEF Skill，PR #25实现百节点网络分区恢复实验，PR #26实现多桥冗余分区恢复实验；PR #18–#22的路由/能耗/休眠成果也已在主线。对应实验CI及提交记录以PR和报告为准。
 
-| 阶段 | 当前结果 |
-|---|---|
-| 单设备、双设备 | CLI 温度采样、能力发现、双设备自动发现和消息通信已在 main。 |
-| 10 节点 | Mesh、多跳路由和节点离线恢复已在 main。 |
-| 100 节点 | 自主邻居/路由发现、99跳传输、备用路径恢复和基础能耗实验已在 main；仍属仿真实验层。 |
-| 能量感知路由及休眠 | PR #20 实现基于邻居/路由状态的协调休眠与备用路由切换；PR #21 覆盖5种拓扑、20组路由/休眠配置及100/250/500条固定负载；PR #22 覆盖100节点环中节点2和75顺序休眠、备用路径通信及唤醒后路由恢复。 |
+另有本地工作树 /workspace/uim-pr24-verify，分支 feature/s4-redundant-partition-recovery，HEAD 1cab86d7b94872a91110cc1f6f8cdbca140f4336，比origin/main多4个提交，包含双桥场景和证据更新，尚未在主线。必须保留该工作树/分支；合并状态以GitHub PR查询为准。知识库工作应在单独分支进行。
 
-PR 合并结果：#18 `1cbe7899`、#19 `03dac350`、#20 `f4947bb9`、#21 `63929fe4`、#22 `1f897080`。对应最终基线的 GitHub 产品批次、Ubuntu、macOS、ASan、UBSan 检查均通过；独立复核未发现集成阻断。所有本地 worktree 均干净，开发分支与历史记录保留。
+|层次|当前状态|边界|
+|---|---|---|
+|仿真实验|S1 C11 Core/温度/CLI原型，S2双节点Mesh，S3多跳路由，S4能耗/休眠/路由/百节点分区/双桥恢复|可复用并作为实验回归；均不自动成为稳定产品需求完成|
+|产品代码|实验目录外未发现完整稳定的Device Core/HAL/Provider/产品Network/Task Runtime或Studio；simulator/models/energy/ledger.*是C++能源模型组件|不得将experiments下原型称为已产品化|
+|正式验收|M0历史结论M0_AUDITED_NOT_ACCEPTED；project为bootstrap_candidate，baseline approved=false，adapter unverified；M0/M1和正式S4未验收|80项registry REQ仍proposed；80个TC-CAND不可执行/NOT_RUN；M0/M1门禁保持原样|
 
-PR #1、#6 保持开放并暂不进入产品实验合并链：现有复核发现两者与当前 main 冲突、freeze-readiness 失败且没有独立评审；#1 关联的 M0/BOOT-001 状态仍未完成，#6 内容仍是未冻结候选契约。不能将其标记为正式批准或关闭。
+规范与知识：engineering/source_manifest.yaml列出的15份规范均无完整且获批的原文，4份仅有片段。2026-12-02恢复包导入18份历史assistant草案/修订/重建稿并核对SHA；SPEC-001是重建候选，全部仍非批准规范。唯一明确的D1–D9方向确认见engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md，不包含80项REQ、量化AC或M0批准。详见根CONTEXT.md与engineering/knowledge/README.md。
 
-实验边界：路由、休眠和长期矩阵由 C++ Mesh 仿真器管理，尚未实现 C11 Core/HAL 设备自治网络协议。100/250/500条实验是固定虚拟时间的消息负载，不能证明一般性节能、全网寿命或分区恢复能力。详细结果见 `engineering/reports/product-mvp/s4-network-sleep/RESULT.md`、`engineering/reports/product-mvp/s4-low-power-matrix/RESULT.md` 和 `engineering/reports/product-mvp/s4-100network/`。
+GitHub当前PR #1和#6仍OPEN且mergeable=false。它们是旧MAEF隔离试用/M0候选工程，不是待集成的产品实验；未冻结契约和M0状态未改变。
 
-下一阶段：在现有主线基线上开展 MAEF 最新版本只读接入兼容性检查；保持 UIM 正式任务、授权和验收体系为权威，不同步或覆盖正式配置。后续产品工作仍需按既有授权和正式门禁执行。
+下一条产品路线是先形成可追溯的源知识/需求基线，再按依赖产品化C11 Core、Provider/能力、Virtual HAL/Simulator、资源/能耗、消息/网络、安全任务与CLI/Studio。完整候选依赖见PRODUCT_ROADMAP.md。路线不批准新产品代码、不降低门禁、不自动拓展S4授权。
 
 ---
 
