@@ -3,7 +3,7 @@
 
 ## 2026-12-02 当前交接：100 节点低功耗矩阵
 
-当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。此分支基于休眠协调 PR #20，并包含 A/C 路由寿命比较实验。PR #16、#17 已合入；PR #18、#19、#20 仍 open、未见评审且 CI 通过。账号不能读取 main 分支保护规则，不合并 main，也不将已绿 CI 当作评审或合并授权。
+当前工作树 `/workspace/uim-low-power-matrix`，分支 `feature/s4-low-power-experiment-matrix`。此分支基于休眠协调 PR #20，并包含 A/C 路由寿命比较实验。低功耗矩阵已推送为 [PR #21](https://github.com/zwdjoin/uim/pull/21)，以 PR #20 分支为基线，当前 GitHub CI 运行中、尚无评审。PR #16、#17 已合入；PR #18、#19、#20 仍 open、未见评审且已有 CI 通过。账号不能读取 main 分支保护规则，不合并 main，也不将已绿 CI 当作评审或合并授权。
 
 新增实验程序 `experiments/mvp-s4/low_power_matrix.cpp` 和 CTest `s4_low_power_matrix`。固定 100 节点、5 种拓扑、2 种路由策略、休眠开/关，共20场景；每组重复运行并比较完整 JSON。能耗按路由准备、休眠协调、负载阶段分别记账，负载数据按 TX/RX/采样/空闲/休眠拆分；节点负载前能量非零、能耗阶段闭合和无休眠计数为零均由断言检查。离线注入选择仍有电且不休眠的已学习路由中继，不把能源耗尽当离线故障。
 
@@ -11,7 +11,7 @@
 
 最终 Linux/GCC 验证：Debug、ASan（泄漏检测开启）、UBSan 的矩阵测试各1/1通过；交付 JSON 三种构建完全一致。分布式路由 Debug 2/2、ASan/UBSan 各1/1通过。ASan/UBSan 矩阵的并行试跑曾因资源争用达到时间上限；最终顺序运行均通过，CTest 上限已设为300秒。独立复核确认数据口径断言；`git diff --check` 清洁。
 
-恢复步骤：先查当前 worktree/status 和本交接；矩阵结果位于 `engineering/reports/product-mvp/s4-low-power-matrix/low_power_matrix.json`。本分支尚待提交推送审核。不要覆盖 `/workspace/uim-network-sleep`（PR #20）或 `/workspace/uim-energy-experiment`（PR #19）上的其他成果。正式 S4/M0/M1 状态不变。
+恢复步骤：先查当前 worktree/status 和本交接；矩阵结果位于 `engineering/reports/product-mvp/s4-low-power-matrix/low_power_matrix.json`，GitHub review 和 CI 见 PR #21。不要覆盖 `/workspace/uim-network-sleep`（PR #20）或 `/workspace/uim-energy-experiment`（PR #19）上的其他成果。正式 S4/M0/M1 状态不变。
 
 ## 2026-12-02 当前交接：自主路由实验
 
