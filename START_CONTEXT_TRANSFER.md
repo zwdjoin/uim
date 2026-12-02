@@ -1,4 +1,13 @@
-# 启动指南
-解压到独立目录；不要覆盖已有仓库。先运行 `shasum -a 256 -c FILE_MANIFEST.sha256`，再按README安装校验依赖。执行 `python tools/bootstrap/validate.py` 与 `python tools/bootstrap/validate_context.py`；严格模式 `python tools/bootstrap/validate.py --strict` 目前应返回2。
-原文暂存示例：`python tools/bootstrap/stage_original.py UIM-SPEC-001 0.1.0 /path/to/original.md --source "原会话标题及消息位置"`。版本必须以实际原文为准。暂存不自动认定全文或批准。
-在Codex打开目录，使用HANDOVER.md接管提示词。若远端为空，可在审查文件后执行 `git init -b main`、`git add .`、`git commit -m "Initialize UIM context transfer V0.1.0"`、`git remote add origin git@github.com:zwdjoin/uim.git`、`git push -u origin main`。若远端已有提交，先clone并对照差异，在独立分支提交，禁止强推。此包未实际提交。
+# 新会话启动指南
+
+此仓库不是空白Bootstrap目录。不要按下方历史bootstrap示例执行git init、添加remote或推送main。
+
+1. 阅读根AGENTS.md和CONTEXT.md，核对仓库、分支、HEAD、工作区和所有worktree。
+2. 阅读HANDOVER.md、PROJECT_STATUS.md与engineering/recovery/product-mvp/RESUME.md，取Git和PR最新证据；保护不在main的S4工作。
+3. 阅读engineering/knowledge/README.md，并按任务打开愿景、能力、范围、领域模型、路线/测试文档。
+4. 查source_manifest.yaml、specifications/history/INDEX.md、registry与traceability。助手历史草案不得当成获批原规范。
+5. 遵循现有授权、MAEF规则及M0/M1门禁；不得伪造revision、lease、fencing或ACCEPTED。
+
+## 历史Bootstrap包说明（仅适用于创建新副本）
+
+如果维护者明确提供一个空的 context-transfer bootstrap 包，仍需在原包目录按README校验校验和与bootstrap/context validators。原文暂存仅记录待审核内容；它不会自动批准文档。不要在现有UIM工作仓库使用 `git init`、添加remote、强推或重置现有分支。

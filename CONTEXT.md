@@ -1,23 +1,21 @@
-# UIM 项目上下文 / Context Transfer V0.1.0
-状态：迁移整理稿，非原始规范，非冻结基线。阅读本文件后仍须查阅原文。
+# UIM 项目上下文入口
 
-## 目标与边界
-Universal Interconnected Mesh：以能力为中心、设备为载体、网络为连接基础的分布式自治系统。低功耗、大规模、硬件无关、自动发现设备真实能力并上报；云端断开时在权限及资源预算内自治。采用局部有界网络及区域骨干，不承诺无限物理容量。先仿真后硬件，同一真实核心可适配传感器、无人车、无人机等。
+本文件是新Codex会话的简短加载入口，不是规范、正式需求基线或验收结论。先阅读根目录AGENTS.md和engineering/knowledge/README.md，再按问题读取以下文档：
 
-## 不可丢失的设计意图
-- C11 Device Core，每设备独立上下文，单写者，有界资源，C ABI；C++17 DES，Virtual HAL/Provider 注入。Core 不依赖 Simulator、宿主时钟、全局拓扑和世界真值。
-- 自动发现能力不是管理台预设；Profile 是预期，Manifest 是事实。Supported/Present/Available/Desired/Active/DataQuality 独立。
-- 本地资源原子预留，远端采用有界租约、协调及补偿；实际物理能耗只扣一次，任务归因不是第二次扣款。
-- 消息、请求、业务操作身份独立；链路确认、托管、投递、业务接受、执行结果、任务验证不能混同。超时不证明远端停止。
-- 自治组网及参考按需路由使用局部观测；代理缓存受容量与期限约束；网络分区中按授权及预算继续安全任务。
-- 任务模板分解、能力匹配、执行权、结果验证；MVP只读、幂等、可合并任务，不开放真实排他/不可逆执行。
-- 身份、访问授权、执行权、资源租约、本地安全保护分别检查；测试域隔离，不以逻辑安全证明生产安全。
-- DES事件驱动，稳定排序、独立RNG、能源整数积分、三维环境及观测；快照显式序列化并保存所有未来相关状态；输入回放不触发真实效果。
-- Studio 显示权威状态，不自行模拟业务成功。CLI 是验收入口。
-- MAEF 管工程，UIM 管产品，不重复构造调度器。Git保存设计、代码和任务定义；工程状态、租约、日志由框架持久化，验收基于真实证据。
+1. `PRODUCT_VISION.md`：维护者确认的产品目标方向及其明确边界。
+2. `PRODUCT_SCOPE.md`：已确认、候选范围与当前代码层次。
+3. `PRODUCT_CAPABILITIES.md`：能力树、80项候选REQ、实验/产品/验收分层、接口和测试关系。
+4. `engineering/knowledge/DOMAIN_MODEL.md`：领域对象关系、候选状态机、不变量和开放冲突。
+5. `PRODUCT_ROADMAP.md`：依赖驱动的候选产品路线；不代表批次授权。
+6. `engineering/knowledge/REASONING_RULES.md`：新功能推导和审批边界。
+7. `engineering/knowledge/TEST_AND_ACCEPTANCE.md`：候选TC、实验测试及正式验收边界。
 
-## 交付路线
-M0 归档/契约冻结/框架兼容；M1 1节点；M2 2节点远程调用；M3 10节点多跳；M4 100节点业务；M5 快照/回放/Studio/发布。1000、10000节点和真实硬件、ns-3/Gazebo为后续。四模板候选60固定/20移动/18路由/2网关，3600秒场景尚待校准。80项需求和171项任务为候选，不能宣称完整覆盖。
+## 当前快照（2026-12-02）
 
-## 阅读顺序
-HANDOVER.md → engineering/source_manifest.yaml → specifications/history/INDEX.md → engineering/decisions/context_decisions.yaml → engineering/CONTEXT_OPEN_ISSUES.md → engineering/traceability/source_traceability.csv → AGENTS.md / START_CODEX.md。原始规范优先于本整理稿；发生冲突必须审批，不静默选择。
+- 仓库 `zwdjoin/uim`，origin/main为 `7fa561e0949ec0b51ad876b51f999f9fafa264bb`（PR #26）；以Git实时状态为准。
+- S1–S4实验、PR #25百节点分区恢复、PR #26双桥冗余恢复已合入主线；它们不等于稳定产品层或正式M0/M1/S4验收。
+- 另有本地功能分支 `feature/s4-redundant-partition-recovery` 比主线多4个提交，含未集成双桥实验成果；切换/改写前先检查并保留。
+- 15份规范原文仍缺失/未批准；恢复的18份历史助手草案已在 `specifications/history/recovered-chat-drafts/` 保留SHA和来源。SPEC-001是重建候选；用户D1–D9确认只代表总体设计方向。
+- registry中的80项需求为proposed；80个候选TC不可执行且NOT_RUN；M0/M1门禁未通过。MAEF adapter仍unverified。
+
+具体任务状态和GitHub审查以 `PROJECT_STATUS.md`、`HANDOVER.md`、`engineering/recovery/product-mvp/RESUME.md`及Git为准。不得用本快照授权代码修改、正式需求更改或验收。

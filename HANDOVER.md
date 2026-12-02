@@ -1,3 +1,16 @@
+# 当前交接摘要（2026-12-02，更新）
+
+- 最新主线origin/main为7fa561e0949ec0b51ad876b51f999f9fafa264bb（PR #26）。PR #24–#26与#18–#22已合入；S4双桥实验另有本地恢复分支，不要当成主线或覆盖。
+- /workspace/uim-pr24-verify的feature/s4-redundant-partition-recovery HEAD 1cab86d7b94872a91110cc1f6f8cdbca140f4336，比main多4个提交，含尚未集成实验/证据；切换、rebase或清理前先确认保护状态。
+- 根知识加载入口：CONTEXT.md → engineering/knowledge/README.md，再按需读PRODUCT_VISION.md、PRODUCT_SCOPE.md、PRODUCT_CAPABILITIES.md、DOMAIN_MODEL.md、PRODUCT_ROADMAP.md。
+- 历史恢复来源及18份草案SHA见engineering/knowledge/history/RECOVERY_INDEX.md。D1–D9仅总体方向已确认；SPEC-001仍重建候选，assistant drafts未获批准。不得改source_manifest/ABI/Schema/正式需求/门禁来假装完整。
+- 80项REQ为proposed、80项TC不可执行/NOT_RUN；M0/M1/S4正式验收状态不变。MAEF adapter仍unverified；不能伪造revision/lease/fencing/ACCEPTED。
+- GitHub PR #1/#6仍open/不可合并；是旧候选工程，与S4实验无关。
+
+以下为历史状态交接，时间戳和结论只代表记录时点；最新状态以当前Git和以上摘要为准。
+
+---
+
 # ChatGPT → Codex 正式交接（候选）
 
 ## 当前主线检查点（2026-12-02）
