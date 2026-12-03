@@ -99,7 +99,8 @@
       "specifications/candidates/core-freeze/SPEC-002-candidate.md": "c5ebbc05405eb1df074a230fa5fff6f79b6b9975dce6136ad7ca426a319d06d3",
       "specifications/candidates/core-freeze/ARCH-001-core-slice-candidate.md": "1d0be989c63bcceda01c91b30843268339de7c0430fb96398115c1087c603ec4",
       "specifications/candidates/core-freeze/CONTRACT-001-lifecycle-candidate.md": "c37b67fe5bd73aebdac8055dbdd6bf1b150ae4152b84da9e8bdae193fc06adad",
-      "specifications/candidates/core-freeze/TEST-001-core-candidate.md": "a63b713c862feb5571f2e49e45ec82919a955a5032ea4d58b0145d7886491fbc"
+      "specifications/candidates/core-freeze/TEST-001-core-candidate.md": "a63b713c862feb5571f2e49e45ec82919a955a5032ea4d58b0145d7886491fbc",
+      "CORE-001-TASK-CANDIDATE.md": "90b9d95a48f8b3e6ea302becf5348e0e81dbb16eb3a21fdaaa1877bbcf3938a9"
     },
     "direct_requirement_closure": [
       "MVP-REQ-001",

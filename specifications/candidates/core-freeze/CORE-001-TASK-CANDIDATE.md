@@ -66,7 +66,7 @@ cmake --build <fresh-build-dir> --target test_core_lifecycle test_core_abi_c tes
 ctest --test-dir <fresh-build-dir> --output-on-failure -R '^core_(lifecycle|abi_c|abi_cpp)$'
 ```
 
-断言：两个实例各自达到 CREATED/READY/RUNNING/STOPPED；A 销毁后 B 状态不变且可完成销毁；create 每类失败均返回非 OK 且输出句柄为 NULL；如存在真实 init 资源申请点，注入该真实申请失败并验证仅释放已成功获取的资源且恰一次，状态为可销毁 FAILED；若本批没有真实 init 资源申请点，该场景标记 N/A，不制造无用分配；READY/CREATED 可销毁，RUNNING 销毁被拒绝且不释放（同步 API 下 STARTING/QUIESCING 不对调用方暴露；不要求公共测试注入中间态）；STOPPED 的重复 stop 幂等，非法状态调用不改变状态；destroy 成功后安全持有句柄变 NULL；C11/C++17 编译、链接及 ABI 尺寸/对齐检查吻合批准值。当前这些仍是验收定义，不代表测试代码已存在。
+断言：两个实例各自达到 CREATED/READY/RUNNING/STOPPED；A 销毁后 B 状态不变且可完成销毁；create 输入槽初始为 NULL 时，任一失败均返回非 OK 且仍为 NULL；输入槽非 NULL 时返回 OUTPUT_NOT_EMPTY 并保留原句柄；如存在真实 init 资源申请点，注入该真实申请失败并验证仅释放已成功获取的资源且恰一次，状态为可销毁 FAILED；若本批没有真实 init 资源申请点，该场景标记 N/A，不制造无用分配；READY/CREATED 可销毁，RUNNING 销毁被拒绝且不释放（同步 API 下 STARTING/QUIESCING 不对调用方暴露；不要求公共测试注入中间态）；STOPPED 的重复 stop 幂等，非法状态调用不改变状态；destroy 成功后安全持有句柄变 NULL；C11/C++17 编译、链接及 ABI 尺寸/对齐检查吻合批准值。当前这些仍是验收定义，不代表测试代码已存在。
 
 ## 失败条件及停止条件
 
