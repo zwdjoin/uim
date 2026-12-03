@@ -1,0 +1,17 @@
+Test project /tmp/uim-core-002-final-debug
+    Start 1: bootstrap_header_c
+1/6 Test #1: bootstrap_header_c ...............   Passed    0.00 sec
+    Start 2: bootstrap_header_cpp
+2/6 Test #2: bootstrap_header_cpp .............   Passed    0.00 sec
+    Start 3: core_lifecycle
+3/6 Test #3: core_lifecycle ...................   Passed    0.00 sec
+    Start 4: core_memory
+4/6 Test #4: core_memory ......................   Passed    0.00 sec
+    Start 5: core_abi_c
+5/6 Test #5: core_abi_c .......................   Passed    0.00 sec
+    Start 6: core_abi_cpp
+6/6 Test #6: core_abi_cpp .....................   Passed    0.00 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   0.01 sec

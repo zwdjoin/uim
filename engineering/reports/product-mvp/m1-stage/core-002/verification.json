@@ -33,7 +33,7 @@
       "url": "https://github.com/zwdjoin/uim/pull/31",
       "state_at_recording": "OPEN; not merged",
       "head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
-      "latest_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7 (live snapshot 2026-12-03; PR #31 OPEN, base main, not merged)",
+      "latest_head": "7301cb79cab13694f65b873195d1dc371d5a8dac (product portability fix; documentation/evidence follow-up may advance PR head)",
       "ci_snapshot": {
         "source_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
         "observed_at_utc": "2026-12-03T14:24Z",
@@ -44,11 +44,22 @@
         "undefined_sanitizer": "2/2 SUCCESS",
         "review_decision": "NONE",
         "merge_state": "UNSTABLE"
-      }
+      },
+      "previous_head_before_portability_fix": "fd031d3ab26aca860dfee5d254e21efe395a9cf1",
+      "ci_failure_evidence": {
+        "source_head": "fd031d3ab26aca860dfee5d254e21efe395a9cf1",
+        "run_id": 47126332951,
+        "job": "bootstrap (macos-latest)",
+        "failed_step": "cmake --build --preset bootstrap",
+        "error": "core/runtime/memory.c: fatal error: 'uchar.h' file not found",
+        "logs_url": "https://github.com/zwdjoin/uim/actions/runs/47126332951/job/144323633697",
+        "resolution_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac"
+      },
+      "latest_head_ci_snapshot": "Await live rerun for the pushed portability fix; previous failure is documented above."
     },
     "pr_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
     "merged": false,
-    "tested_product_implementation_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+    "tested_product_implementation_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
     "product_source_tree_clean_at_test": true
   },
   "environment": {
@@ -200,9 +211,43 @@
     "scope": "CORE-002 implementation, eight-path boundary, destroy preflight, memory invariants, test additions"
   },
   "limitations": [
-    "At live snapshot 2026-12-03T14:24Z for PR #31 Head 55e2f13e0e80bc8ba234da6dd7eb172f97762dc7: macOS bootstrap checks were queued and one address-sanitizer check was in progress; remote CI was not fully complete.",
+    "At pre-fix PR Head fd031d3ab26aca860dfee5d254e21efe395a9cf1, macOS bootstrap failed because AppleClang sysroot lacks <uchar.h>; see ci_failure_evidence and portability_fix. The fix is committed at 7301cb79cab13694f65b873195d1dc371d5a8dac and all listed local reruns passed; CI on the fix commit must be checked live.",
     "no formal M0/M1 acceptance",
     "C11 natural alignment exercised on Linux x86_64 GCC only"
   ],
-  "post_commit_source_record_sha256": "68f81e1e7e56cdc0d3650307ee8c6b740f9b4c1782456c8ddef10b25cea5d5c5"
+  "post_commit_source_record_sha256": "68f81e1e7e56cdc0d3650307ee8c6b740f9b4c1782456c8ddef10b25cea5d5c5",
+  "portability_fix": {
+    "commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
+    "file": "core/runtime/memory.c",
+    "change": "Removed <uchar.h> dependency unavailable in AppleClang sysroot; C11 char16_t/char32_t alignment coverage uses corresponding uint_least16_t/uint_least32_t alignment types.",
+    "public_abi_changed": false,
+    "test_matrix": {
+      "core_debug": "6/6",
+      "core_asan_lsan": "6/6",
+      "core_ubsan": "6/6",
+      "root_debug": "6/6",
+      "S1": "15/15 experiment",
+      "S2": "1/1 experiment",
+      "S3": "2/2 experiment",
+      "S4": "19/19 experiment"
+    },
+    "logs_sha256": {
+      "repair-debug-build.log": "3d08fe2b8c43f5ed56385c3cc8c2e4637f8d81b60ba07aaad8677e099fc7234f",
+      "repair-debug-test.log": "a88cd9474bd798b2674335ae26a5c879d86991e95640dbd472d0d3cbd2f39ef2",
+      "repair-asan-build.log": "ced543f49c7628e6c988242ceab4f6e0cb793215bdfebb9681ac88e2774cefea",
+      "repair-asan-test.log": "cf4d870b75052b000f7b6119bfa17e853bc7be32a91598e438d99e37091d7d35",
+      "repair-ubsan-build.log": "1633a91c4670d51f283ae46c512be3c8c5110bb0cc6f957289ce73237a9b7d92",
+      "repair-ubsan-test.log": "2e63acd61a5cb217f4a1173960d131012258e1bbe67f98f52ace1a6ae6eeab7e",
+      "repair-root-build.log": "480463db95fdf76184403f1e73b9588e1b98bd2efb3f914204dee71c4375c79e",
+      "repair-root-test.log": "ae4cdda6dc62250331280d1586c1fb6d64daca4c983b78b56d2fda58af2db35c",
+      "repair-s1-build.log": "3b8ab4e22754af3b13919ebcf7c4da1cbc344e3b617f8a0952f72ab8b5e9d4bb",
+      "repair-s1-test.log": "84c5cfe59b46d6de13d581eb98591bc7fb8f8695ac56d90f5cfe8e7f98829ae9",
+      "repair-s2-build.log": "3885f6d4be435a5892d7976ccb83b10562fc351ccd7826495a7d79e296c058d9",
+      "repair-s2-test.log": "6064e7220d3f93bf51180869593d43d3a43e35bea87a6f64100c8b4aa177c5d3",
+      "repair-s3-build.log": "a5541ea4242ca9e99cbc9e575429c6b1c75838e8669cfc92a1839d0d6149c918",
+      "repair-s3-test.log": "f9d7aa653d6507bbfbbfbdaa4593993a55faa2602675e0533fd55bb425e85991",
+      "repair-s4-build.log": "2e134bc2032bcb9e0e27634b914724a4d7b4c90f0974ec8490be9d9abf64f5d8",
+      "repair-s4-test.log": "544deed14c10cf60cbbf75c67bca4f6bb4bc93199feebfc9d3ff32a3ec89a815"
+    }
+  }
 }

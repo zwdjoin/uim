@@ -1,0 +1,9 @@
+[ 10%] Built target uim_s1_core
+[ 21%] Built target s1_header_cpp
+[ 31%] Built target s1_header_c
+[ 42%] Built target uim_s1_sim
+[ 52%] Built target s1_boundary_tests
+[ 73%] Built target s1_component_tests
+[ 73%] Built target uim_s1_cli
+[ 89%] Built target s1_cli_error_tests
+[100%] Built target uim-s1-cli

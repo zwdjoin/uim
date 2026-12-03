@@ -168,9 +168,9 @@
         "url": "https://github.com/zwdjoin/uim/pull/31",
         "title": "Add bounded per-instance Core pools",
         "status_at_recording": "OPEN; not merged",
-        "product_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+        "product_source_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
         "delivery_count": 1,
-        "note": "Counts as one delivered product PR; merge/formal acceptance remain separate states. Recheck latest live PR Head/CI before integration."
+        "note": "One product PR delivery (count 1/6); original CORE-002 implementation 55e2f13e0e80bc8ba234da6dd7eb172f97762dc7 plus authorized portability fix 7301cb79cab13694f65b873195d1dc371d5a8dac. PR remains open/unmerged until live CI, review and integration conditions are met."
       }
     ],
     "non_product_prs_count_toward_limit": false,
@@ -214,7 +214,15 @@
       "approved_candidate_git_blob_sha1": "6b88412c6aea99ea166ce2a55b4bb01ce2fbba22",
       "approved_candidate_file_sha256": "f462a239842badcd8b87685417ffa2180940cc4c2b44b9dc73a29d849796966f",
       "approval_message_sha256": "UNKNOWN: user message body is not available as a local file",
-      "approved_contract_sections": ["§2", "§3", "§4", "§5", "§6", "§7", "§8"],
+      "approved_contract_sections": [
+        "§2",
+        "§3",
+        "§4",
+        "§5",
+        "§6",
+        "§7",
+        "§8"
+      ],
       "approved_product_write_paths": [
         "core/runtime/memory_internal.h",
         "core/runtime/memory.c",
@@ -234,18 +242,23 @@
       ],
       "implementation_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
       "implementation_commit_status": "product source committed locally and delivered in PR #31; PR is open and not merged",
-      "tested_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+      "tested_source_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
       "pr": {
         "number": 31,
         "url": "https://github.com/zwdjoin/uim/pull/31",
         "state_at_recording": "OPEN; not merged",
         "initial_head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
-        "latest_head_and_ci": "Must be re-read live after each push"
+        "latest_head_and_ci": "Must be re-read live after each push",
+        "latest_head": "7301cb79cab13694f65b873195d1dc371d5a8dac (live CI required; metadata/evidence changes may advance PR head)"
       },
       "public_abi_change": false,
       "stage_authorization_ref": "m1_stage; conservative cutoff remains 2026-12-16T16:00:00Z",
       "delivery_ends_batch": "CORE-002 product PR delivery; no further batch inherits this L-B scope",
-      "formal_acceptance": "Not granted; all full M0/M1/L-C and official requirement/task acceptance gates remain unchanged"
+      "formal_acceptance": "Not granted; all full M0/M1/L-C and official requirement/task acceptance gates remain unchanged",
+      "implementation_commits": [
+        "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+        "7301cb79cab13694f65b873195d1dc371d5a8dac"
+      ]
     }
   }
 }
