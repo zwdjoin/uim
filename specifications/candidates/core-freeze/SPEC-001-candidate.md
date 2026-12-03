@@ -1,6 +1,6 @@
 # SPEC-001 候选：产品基础目标与边界
 
-状态：重建候选；未批准、未冻结。来源类型：D9 重建，不是历史原文。历史归档 `specifications/history/recovered-chat-drafts/UIM-SPEC-001-chat-response-RECONSTRUCTED.md` 仅为重建消息。决策边界：[D1–D9 用户确认](../../../engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md)。
+状态：重建候选；维护者已批准按 D9 采用重建路径，本文具体修订仍待批准、未冻结。来源类型：`RECONSTRUCTED`，不是历史原文，禁止登记为 `FULL_ORIGINAL`。来源包括已恢复历史设计资料、D1–D9 确认及 2026-12-03 维护者决议；原件与差异索引保留于 history。决议记录：[维护者技术决议](../../../engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md#2026-12-03-device-core-maintainer-decision)。
 
 ## 目标
 
@@ -18,6 +18,12 @@ UIM 的已确认定位是能力驱动、低功耗、分布式自治、硬件无�
 8. MVP 任务只允许只读、幂等、可合并操作，暂不开放真实不可逆执行。
 9. MAEF 保持独立；UIM 不重复实现通用研发框架。
 10. 原始规范优先；原文缺失时，重建替代规范需独立评审。D1–D9 仅是方向确认，不等于完整规范、80 项需求批准或 M0 验收。
+
+## 本次重建替代范围与摘要
+
+重建范围限于形成可用的总体产品目标、核心边界及与首批 Core 有关的架构原则：能力驱动/低功耗/分布式自治/硬件无关；真实设备发现并报告实际能力；C11 Core、统一 C ABI、HAL 与 C++17 Simulator 分层；Simulator 优先及 100 个真实 Core 实例的 0.1 目标；云断开时受授权和预算约束的局部自治；MVP 只读、幂等、可合并的操作边界；MAEF 独立；原文优先、缺失时按 D9 重建。
+
+本候选不声称重建未知的量化阈值、硬件 profile、网络/Provider 协议、安全算法或完整产品验收。每项条文在正式评审前需关联可恢复原文或确认来源、摘要及差异；无法溯源的条文需标为候选推导。批准的是重建路径与总体方向，SPEC-001 的确切版本/摘要仍须评审批准后才可冻结；source_manifest 的原文缺失状态不得伪装为 FULL_ORIGINAL。
 
 ## 验收方向
 

@@ -41,26 +41,21 @@
 - [ARCH-001 Core 首片候选](ARCH-001-core-slice-candidate.md)：限定隔离、C11 边界、HAL 可移植原则。
 - [CONTRACT-001 生命周期与内存候选](CONTRACT-001-lifecycle-candidate.md)：集中待决冲突与替代方案。
 - [TEST-001 首批验收候选](TEST-001-core-candidate.md)：复用历史映射并列出待批准场景。
-- [维护者决策清单](MAINTAINER_DECISIONS.md)：集中列出生命周期、Allocator、并发及异步边界的待决选择。
+- [集中审批清单](MAINTAINER_DECISIONS.md)：按 2026-12-03 决议仅列需维护者批准的确切规范、ABI、任务与单批授权；D-01…D-10 不重复请批。
+- [CORE-001 任务定义候选](CORE-001-TASK-CANDIDATE.md)：直接依赖、精确文件写集、计划命令、断言与停止条件。
+- [CORE-002 后续任务候选](CORE-002-FOLLOWUP-TASK-CANDIDATE.md)：池容量与预算后续范围，不属于本批授权。
+- [CR-M0-006 CORE-001 补充候选](CR-M0-006-CORE-001-ADDENDUM-CANDIDATE.md)：保存旧授权绑定的 CR 原件，另列本批待批 L-A/L-B/L-C 应用。
 - [M0 开工条件评估](M0_START_READINESS.md)：按 A–E 分类现有门禁、CR-M0-006 状态及最小解阻路径。
 
 内容是便于评审的最小决策草稿，不是已经完成、批准或冻结的完整 15 份规范。
 
-## 集中决策
+## 已确认方向与本轮审批边界
 
-1. `destroy(CREATED)`：方案 A 接受从 CREATED 直接 destroy；方案 B 强制 stop 后 destroy。建议 A，destroy 幂等仅能通过仍有效的受控句柄表述，不能解引用已释放裸指针验证二次 destroy。
-2. 对象分配：方案 A 固定 caller-owned arena；方案 B 创建时注入 allocator；方案 C 二者之一作为必选、另一项由 profile 提供。建议保留历史 §18 的版本化 per-instance allocator 表作为 ABI；第一批可由 caller-owned 固定 arena 支撑其实现，便于容量/失败测试，不将 arena 布局写入 ABI。候选源 S1 只证明实验使用调用方存储，不足以证明 ABI 已批准。
-3. 对象池：固定容量、N+1 明确失败、释放后可复用；池账本及销毁回收属于本体契约。
-4. 所有权：逐字段注明借用/复制/转移；只有 Core 通过的 allocator/arena 可释放其拥有块，调用方存储仍归调用方。
-5. 异步：CORE-001/002 不承诺取消/等待屏障。CORE-006/HAL 契约需决定 BUSY 返回或有界完成屏障；屏障前禁止释放被引用资源。旧完成隔离依赖 CORE-003/006，不前移伪装为当前覆盖。
-6. 错误码/状态：先批准语义表和转换表，再定 ABI 数值；拒绝从 S1 实现推定正式错误码。
-7. 并发：同一实例单写者或外部串行作为候选；实例间隔离可先验收，真正并行保证待决。
-8. SPEC-002：明确 profile/configured、discovered、reported、available、active 的不同含义；能力上报必须说明来源、版本/状态和错误，不允许从发现/扫描中推断 available。D2 已确认真实能力须由设备自动发现并报告；待定项仅为硬件 profile 的具体本地 discovery 机制及边界，不重开该产品方向。
-9. 首批评审通过不解除全局 M0：source approval、契约冲突、正式 task definitions、executable acceptance、MAEF runner/framework E2E 和 G0–G11 等现行门禁仍依策略逐项满足。
+维护者 2026-12-03 已确认 D-01…D-10 技术方向及独立评审修正：一次性生命周期、同步首片但请求受理与状态完成分开、create/init 分离、每实例版本化 Allocator、失败逆序清理、有界对象池归 CORE-002、同实例外部串行、READY/安全 FAILED 可销毁、无未完成引用才释放、首批不做异步取消/迟到回调代次。该方向决议不冻结本轮文件中的具体状态码、ABI 结构和逐条规范版本；准确需批准项见 [集中审批清单](MAINTAINER_DECISIONS.md)。
 
 ## M0 解阻路径
 
-先由维护者批准上述首批候选的来源边界及 1–8 决策，再由独立评审修订候选；CR-M0-003 要求原始全文优先；若批准 D9 重建替代，必须独立评审、维护者批准并记录差异，且不能标为 `FULL_ORIGINAL`。`tools/bootstrap/validate.py:28` 的来源筛选仅将 `FULL_ORIGINAL`、已批准且摘要匹配者视为满足来源项；这是来源分类限制。独立地，`:32` 使当前 `--strict` 无论来源是否合格都退出 2，直至正式验收政策实现。重建替代如何满足来源门禁须先由维护者按现有 CR/门禁明确处理，不得伪造状态。候选工具成功至多是 `READY_FOR_INDEPENDENT_REVIEW`（`engineering/remediation/gate_policy.yaml`）；M0 正式验收需独立证据，修改正式清单或登记候选另走授权。候选任务写路径仅 `core/runtime/**`，不含公共 include、tests 或构建入口；需按正式 CT/CORE 任务授权扩展后才能实施接口和测试。其余 10 份待评审规范分三组：SPEC-003/004/ARCH-002（唯一能源账本与能源等级、坐标/ground-truth、same-time delta）；SPEC-005/006/007/008（消息 ACK/超时、路由 Profile 版本整合、任务副作用/授权、安全密钥与离线撤销）；SPEC-009/PLAN-001/DEV-001（DES 检查点/回放与 100 Core 场景条件、历史计划与当前 DAG、调度 lease/fencing 和 MAEF 独立边界）。这些待决问题对照 `engineering/CONTEXT_OPEN_ISSUES.md` 及各历史草案，分批独立评审；不阻止首批 Core 候选收敛，也不豁免当前全局门禁。CR-M0-001…005 当前 approval 未决，继续按原门禁处理。
+维护者已确认技术方向及 D-01…D-10，不再重复请批。本轮只请求批准五份候选的准确修订版本/摘要、最小 ABI、CORE-001 任务/逐文件写集及 CR-M0-006 L-A/L-B 对该批的具体应用；完整 L-C 不变。SPEC-001 仍须以 `RECONSTRUCTED` 标记并经独立评审/维护者批准，不能写成 `FULL_ORIGINAL`。当前 `tools/bootstrap/validate.py` 来源分类和固定 `--strict` exit 2 仍按原流程；本 PR 不改 source_manifest、门禁或正式任务。CORE-001 精确候选写集已列于 task draft，实际写权限仍须 CR-M0-002 逐文件批准。其余十份规范依原范围继续评审，不是首批依赖，也未被删除/关闭。
 
 ## 独立复核
 
@@ -68,4 +63,4 @@
 
 ## 现有需求/任务/测试追溯
 
-CORE-001 当前正式候选任务引用 MVP-REQ-001、003、078 与 TC-CAND-001、003、078；CORE-002 引用 MVP-REQ-006 与 TC-CAND-006。任务仍为 CREATED、definition_status=proposed、acceptance_status=BLOCKED_PENDING_DEFINITION，写路径仅 `core/runtime/**`。本候选只提出场景细化，不改任务/需求/TC；历史映射另有 REQ-001→TC-ARCH-001、REQ-003→TC-CORE-001..004、REQ-006→TC-MEM-001..006、REQ-078→TC-ARCH-003（TEST-001 历史正文 §7.1/§7.5）。当前 task 改用 TC-CAND-001/003/006/078；这是静态追溯链，不证明 executable assertion。S1 实验只佐证原型方向；未作为正式产品验收证据。
+CORE-001 正式任务仍引用 MVP-REQ-001、003、078 与 TC-CAND-001、003、078；CORE-002 引用 MVP-REQ-006 与 TC-CAND-006。两项正式任务仍为 CREATED/proposed/BLOCKED_PENDING_DEFINITION，CORE-001 正式写路径仍仅 `core/runtime/**`。本轮新增独立任务定义候选和精确拟议写集，不改正式任务/需求/TC；历史映射另有 REQ-001→TC-ARCH-001、REQ-003→TC-CORE-001..004、REQ-006→TC-MEM-001..006、REQ-078→TC-ARCH-003（TEST-001 历史正文 §7.1/§7.5）。当前 task 改用 TC-CAND-001/003/006/078；这是静态追溯链，不证明 executable assertion。S1 实验只佐证原型方向；未作为正式产品验收证据。
