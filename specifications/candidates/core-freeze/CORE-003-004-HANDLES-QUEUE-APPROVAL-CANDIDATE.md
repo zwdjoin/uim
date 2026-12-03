@@ -1,13 +1,15 @@
 # CORE-003 / CORE-004 安全句柄与有界事件队列集中审批候选
 
-状态：**契约及单批范围候选，等待维护者批准；未授权产品实现。**
+状态：**契约及 CORE-003/004 两个独立 L-B 写入范围已由维护者批准；正式任务状态与完整 M0 门禁保持原值。**
 
-本候选依据 `origin/main=99b9583be7cfa30ab98e46e0fcd980cee85ead95`、既有 `M1-CONTRACT-GROUPS-CANDIDATE.md` §2、CORE-002 内存候选及实现分支 PR #31。记录时 PR #31 尚未合并，CORE-002 的正式任务状态仍为 CREATED/proposed/BLOCKED_PENDING_DEFINITION；不能将其依赖视为已完成。候选不修改正式任务 YAML、REQ/TC、任务 DAG、公共 ABI、GATE-M0/M1/L-C 或 M0 验收状态。
+维护者于 2026-12-03 批准本文件 §2–§6，批准时的 PR #32 Head 为 `9a69a6ea29f1c8aaca96c31d870c85ad64e0ac93`，该版本文件 SHA-256 为 `3e9f156f5c05c43c794231ff58838fe88c6266422793e9c9b04f6421ca9e8a15`。同一决议分别批准 §5 所列 CORE-003 与 CORE-004 精确产品写入范围及阶段内 L-B 执行，不要求两批之间重复申请相同授权。当前版本只刷新 CORE-002 集成后的事实状态，并登记该既有批准；不改变已批准的契约语义或范围。
+
+当前候选基于 `origin/main=835d89e52097f89652c1e0182c53e277a49f33a4`（CORE-002 PR #31 squash merge）。PR #31 的完整 push run `47132031267`（Linux、产品批次、ASan、UBSan、macOS）全部通过；同一 Head 的 PR run `47132045844` 除 macOS job cancelled 外其余检查通过。完整成功 run 与取消 run 的结果分别保留，不把取消描述为通过。CORE-003/004 正式任务状态仍为 `CREATED / proposed / BLOCKED_PENDING_DEFINITION`，且 DAG 仍依赖 CORE-002 与 GATE-M0；本实施批准不把完整 Gate 标记为通过。本文不修改正式任务 YAML、REQ/TC、任务 DAG、公共 ABI、GATE-M0/M1/L-C 或 M0 验收状态。
 
 ## 1. 当前证据和边界
 
 - `engineering/tasks/M1/UIM-ENG-CORE-003.yaml` 与 `UIM-ENG-CORE-004.yaml` 均依赖 CORE-002 和 GATE-M0，当前均为 `CREATED / proposed / BLOCKED_PENDING_DEFINITION`，且 `requirement_refs`、`test_refs` 为空。
-- CORE-002 的获批产品切片使用每实例 allocator 预算和固定容量私有池；PR #31 未合并。句柄表或事件队列不得把这组存储能力描述为已经实现。
+- CORE-002 的获批产品切片使用每实例 allocator 预算和固定容量私有池，已在 main 的 `835d89e52097f89652c1e0182c53e277a49f33a4` 合并。PR #31 真实 Linux/macOS 与 sanitizer 证据记录于 PR 和该批验证档案；这些结果只证明该 Head 上的测试，不替代完整 M0/M1 验收。
 - 本候选复用 `uim_allocator_v1_t`、既有 status 与 C11 基线。推荐两项首片均为 `core/runtime` 私有原语，不改 `include/uim/core.h`，不新增公共错误码，不暴露真实 Core 裸指针。
 - 生命周期裸指针 `uim_core_t *` 的悬空指针行为不由此追溯改变。句柄只保护通过新私有注册表管理的子对象引用，不是设备身份、认证凭证或安全主体。
 - 既有 DAG 保持不变：CORE-003 与 CORE-004 各自依赖 CORE-002 和 GATE-M0，二者均为 CORE-006 的前置。为避免同时改构建清单，建议分两个小 PR 顺序集成；这只是集成安排，不新增 DAG 依赖。
@@ -137,8 +139,8 @@ pop 在空队列返回 `EMPTY`，view 清零、required size 设 0 且不改变�
 
 |候选任务|直接依赖（保持 YAML DAG）|CORE-002 实际提供的依赖面|尚未包含|
 |---|---|---|---|
-|CORE-003|CORE-002 + GATE-M0|owner-aware `uim_pool_open/take/release/close`、每实例汇总预算、C11 对齐/失败处理基础；PR #31 尚需合并与实测|Runtime poll、DES、异步 operation、Timer、网络身份/密码认证|
-|CORE-004|CORE-002 + GATE-M0|owner-aware `uim_pool_open/take/release/close`、同一 Core 聚合 budget 和有界分配基础；PR #31 尚需合并与实测|CORE-003 handle 字段、事件路由、Runtime/Poll/DES、并发生产者、HAL/Provider integration|
+|CORE-003|CORE-002 + GATE-M0|owner-aware `uim_pool_open/take/release/close`、每实例汇总预算、C11 对齐/失败处理基础；CORE-002 已在 main `835d89e52097f89652c1e0182c53e277a49f33a4` 合并并有该 Head 的 CI/本地测试证据|Runtime poll、DES、异步 operation、Timer、网络身份/密码认证|
+|CORE-004|CORE-002 + GATE-M0|owner-aware `uim_pool_open/take/release/close`、同一 Core 聚合 budget 和有界分配基础；CORE-002 已在 main `835d89e52097f89652c1e0182c53e277a49f33a4` 合并并有该 Head 的 CI/本地测试证据|CORE-003 handle 字段、事件路由、Runtime/Poll/DES、并发生产者、HAL/Provider integration|
 
 不得删除正式 DAG 的 GATE-M0 边，不将 `CREATED` 或 `BLOCKED_PENDING_DEFINITION` 改为 `READY`。若维护者希望在完整 M0 前采用既有阶段本地 L-B 例外，批准文字须明确该例外只授权所列 branch/path/test，不代表正式 Gate 通过；未明确则等待正式前置条件。
 
