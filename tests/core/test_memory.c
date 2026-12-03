@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <uchar.h>
 #include <wchar.h>
 
 #define CHECK(condition)                                                       \
@@ -283,8 +282,8 @@ static int test_layout_and_allocator_failures(void) {
       _Alignof(unsigned char), _Alignof(short), _Alignof(unsigned short),
       _Alignof(int), _Alignof(unsigned int), _Alignof(long),
       _Alignof(unsigned long), _Alignof(long long),
-      _Alignof(unsigned long long), _Alignof(wchar_t), _Alignof(char16_t),
-      _Alignof(char32_t), _Alignof(float), _Alignof(double),
+      _Alignof(unsigned long long), _Alignof(wchar_t), _Alignof(uint_least16_t),
+      _Alignof(uint_least32_t), _Alignof(float), _Alignof(double),
       _Alignof(long double), _Alignof(void *), _Alignof(max_align_t)};
   size_t i;
   size_t alignment_count = sizeof(alignments) / sizeof(alignments[0]);
