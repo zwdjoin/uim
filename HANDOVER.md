@@ -1,8 +1,9 @@
 # 当前交接摘要（2026-12-03）
 
-- 本次检查时 `origin/main` 为 `b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，PR #27 已合入；PR #28 的准确 Head、CI 和合并状态见 [PR #28](https://github.com/zwdjoin/uim/pull/28)。本分支 `docs/core-spec-freeze-preparation` 正在整合本轮授权要求的候选契约修正与本地单批授权记录。
-- 维护者已明确授权 CORE-001 连续研发，按 PR #28 的依赖闭包和九个产品路径执行；授权来源摘要、基线、有效期/撤销条件见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。先完成 PR #28 独立复核和最新 Head CI，再按授权合并；随后以实际 main 合并提交作为产品分支基线。MAEF Runner 仍未验证，使用明确批准的 L-A 例外，不生成 MAEF 凭据。
-- PR #1 和 PR #6 仍 OPEN，目标 main；当前均为 mergeable=CONFLICTING，freeze-readiness 失败。它们的分支、历史和实验成果不得清理或覆盖；CI/合并状态以各 PR 实时页面为准。
+- 最新核对：`origin/main` 为 PR #28 squash 合并提交 `6fa9d64656ce97b7cfad69a477811c36147d7abc`。PR #28 已合并；CORE-001 产品分支 `feature/core-001-device-lifecycle` 位于独立 worktree `/workspace/uim-core-001`，实现提交 `369a5180c2ff0d90c8af1394e3e6601c678abeb2`，产品 PR [#29](https://github.com/zwdjoin/uim/pull/29) 已创建、非 Draft、等待评审；合并前以该 PR 最新 Head/Checks 为准。
+- CORE-001 单批授权来源、有效期、九文件写集和不变的正式状态见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。正式任务 YAML 仍 CREATED/proposed/BLOCKED；完整 M0/M1、L-C 和门禁未改变。MAEF Runner 未验证，按已批准 L-A 例外执行，不生成 MAEF 凭据。
+- 本地 Linux x86_64、GCC/G++ 14.2.0、CMake 4.5.1：strict、ASan+LeakSanitizer、UBSan 三套完整 CTest 各 5/5；C2 init 资源失败和 C5 FAILED 清理/重建明确 N/A（本片无真实 init 资源和可达失败源）。日志路径与 SHA、可复现命令和独立评审见 PR #29 描述；原始日志在 `/tmp/uim-core-001/20261203T081147Z-strict-83197`、`081148Z-address-83197`、`081149Z-undefined-83197`。
+- PR #1 和 PR #6 的历史分支与成果保留；本轮未重新检查其实时评审/CI 状态，接手时以对应 GitHub PR 页面为准，不清理或覆盖其工作。
 - 当前知识：REQ046–050 属于分布式任务协作；REQ055 是身份主体绑定；Provider Registry、Runtime Host、Virtual Discovery 和 Simulator 的研发顺序按 `engineering/tasks/M1/` 的显式依赖读取。S1–S4 都是实验成果，不等于正式 Core/Provider/Simulator 验收。
 - CORE-001 全局任务 YAML 仍是 CREATED / proposed / BLOCKED_PENDING_DEFINITION；正式全局 `allowed_write_paths` 仍为 `core/runtime/**`。本地授权例外只覆盖登记的九文件和一个 CORE-001 批次，不修改 CR-M0-002/006 其他任务范围。
 - M0/M1、A01–A11、G0–G11 和 `strict` exit 2 保持原状态；CORE-001 单批通过不代表完整正式验收。MAEF Runner/宿主实际加载版本仍未验证，不伪造 revision、lease 或 fencing。
