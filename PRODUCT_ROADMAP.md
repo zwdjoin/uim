@@ -13,16 +13,19 @@
 
 | 顺序 | 可交付切片 | 候选REQ/任务 | 前置与验收重点 |
 |---|---|---|---|
-| 1 | 单设备C11 Core生命周期及虚拟Host测试 | REQ001–006、078；CORE-001/002、CT候选 | 批准/恢复最小Core契约；独立C构建不依赖Simulator；实例隔离、错误、所有权和边界可测 |
-| 2 | 一个真实Provider驱动的能力发现/采样闭环 | REQ007/008/010及首个传感器需求；CAP/Core候选 | 复用S1温度Provider原型但迁入正式层；测试重复ID、失败、空能力、动态状态；Manifest不等于Desired |
-| 3 | Virtual Clock与基础DES托管多个真实Core实例 | REQ004/005、061/062/064–066；SIM/HAL | 稳定Core/HAL接口；验证时间域、事件排序、多个独立Context；100实例目标单独定义 |
-| 4 | Environment/Observation与一个虚拟Sensor | REQ024–030；WORLD/SENSOR | 坐标/高程/真值隔离经审批；先交一个可复现环境采样纵向切片，再扩移动/索引 |
-| 5 | Resource reservation与唯一Energy ledger | REQ016–023；RES/ENE/HAL | 资源/能源契约和过期补偿先定；原子预留、账本单扣、耗尽和容量变化负例 |
-| 6 | Identity/Trust最小身份基础与Messaging API/Virtual Link | REQ031–036、046–050；MSG/identity foundation | 身份主体/消息关联与信任根契约必须先于产品消息；先恢复/批准身份和Message/Operation ID、TTL、确认/UNKNOWN语义，再定义实现路径。用S2/S3作实验对照，不升格实验代码 |
-| 7 | 产品Neighbor/Routing/Partition | REQ037–045；NET/RADIO/FAULT | 依赖产品Messaging、HAL、Energy及路由所需的最小身份/权限判定接口；任务级授权策略不作为先决条件。复用S3/S4场景做golden tests，分阶段从小拓扑扩展到100节点 |
-| 8 | Authorization策略与受限Task协作 | REQ051–060；TASK/SEC/COLLAB | 依赖已批准的Identity/Trust、产品Message和Resource；默认只读/幂等/可合并，验证拒绝路径和未知结果 |
-| 9 | 持久化、快照、输入回放和实验指标 | REQ069–074；STO/SNAP/REPLAY/EXP | Core/Scheduler状态可序列化；对未来相关状态做恢复一致性及无副作用回放测试 |
-| 10 | CLI与Studio实验操作闭环 | REQ075–080；CLI/STUDIO/CODEC/TEST | 稳定Scenario/API/result/evidence schema；CLI先覆盖自动验收；Studio显示权威状态且不虚报成功 |
+| 1 | 单设备C11 Core生命周期与最小公共C ABI | REQ001–003、006（预算/释放/溢出局部条件）、078（Core源/C ABI可替换边界局部条件）；CORE-001/002、CT候选 | 独立C构建不依赖Simulator；实例隔离、错误、所有权和边界可测。REQ-004时间语义/REQ-005异步运行时不属本切片（后续CORE-006/CORE-007）；正式写集和契约批准后实施 |
+| 2 | Core Provider Registry 与能力描述基础 | REQ008/014；CORE-008、CAP-001 | CORE-008依赖CORE-001/003；CAP-001依赖CORE-008。REQ-010 Manifest 属 CAP-004，依赖CAP-002自动发现。先实现可管理的Provider及能力实例描述，不把运行时发现或Virtual HAL假定为已完成 |
+| 3 | Simulator内核与Runtime Host/Clock HAL | REQ061–066；SIM-001…006、CORE-007、HAL-001/002 | SIM-001/002→SIM-003→SIM-004；SIM-005随机流及SIM-006模型注册按其DAG推进。HAL-001 Clock/Timer与HAL-002 Runtime Host均依赖CORE-007和SIM-004。Simulator内核在门禁满足后可与Core链并行；Host不得绕过其DAG依赖 |
+| 4 | Virtual Discovery、自动发现与Manifest | REQ007/010；HAL-003、CAP-001/002/004 | HAL-003 Virtual Discovery依赖CORE-008与HAL-002；CAP-002自动发现依赖CAP-001及HAL-003；CAP-004 Manifest依赖CAP-002。Manifest不等于Desired |
+| 5 | Environment/Observation与一个虚拟Sensor | REQ024–030；WORLD/SENSOR | 坐标系/高程/真值隔离经审批；先交一个可复现环境采样纵向切片，再扩移动/索引；这为虚拟Sensor及后续Capability采样提供输入 |
+| 6 | Resource reservation与唯一Energy ledger | REQ016–023；RES/ENE/HAL | 资源/能源契约和过期补偿先定；原子预留、账本单扣、耗尽和容量变化负例；RES-002是后续能力采样的前置 |
+| 7 | Provider驱动的能力执行/采样 | CORE-006、HAL-005、SENSOR-001、RES-002、CAP-003；正式REQ映射待任务定义核实 | CAP-003依赖CAP-002、CORE-006、HAL-005、RES-002；HAL-005依赖SENSOR-001与HAL-002；SENSOR-001依赖WORLD-002、SIM-005、ENE-001；RES-002依赖RES-001和CORE-005。复用S1温度Provider原型；先满足环境、能源和资源前置。CAP-003当前未登记requirement_refs，不在路线图中臆造正式REQ映射 |
+| 8 | Identity binding、Trust与Messaging基础 | REQ031–036、055–057、059；MSG/SEC/Identity | REQ-055主体身份绑定先于认证、授权及消息主体关联；先处理Message/Operation ID、TTL、确认及UNKNOWN结果语义。REQ-058/060的执行权与未知结果重试约束在后续Task切片验收；用S2/S3作实验对照，不升格实验代码 |
+| 9 | 产品Neighbor/Routing/Partition | REQ037–045；NET/RADIO/FAULT | 依赖产品Messaging、HAL、Energy及路由所需的最小身份/权限判定接口；Gate-M3依赖M3 Network任务。复用S3/S4场景，分阶段从小拓扑扩展到100节点 |
+| 10 | 基础持久化存储与Outbox | REQ069；STO-001/002/003 | STO-001→STO-002(Storage HAL，映射REQ-069)→STO-003；GATE-M3依赖三个Storage任务，因此这是后续M4 Task切片的显式前置，不可排在其后 |
+| 11 | Distributed Task与受限协作 | REQ046–054、058、060；TASK/COLLAB | REQ-046–050是任务模板、能力选择、任务资源预算、工作单元依赖及分布式协商；REQ-051–054是执行权验证、安全重分配、结果验证与无云局部自治；REQ-058/060对应真实执行和未知结果安全重试约束。相关任务依赖GATE-M3，故M3网络、环境、传感和存储前置须先完成；默认只读/幂等/可合并 |
+| 12 | 快照、输入回放和实验指标 | REQ070–074；SNAP/REPLAY/EXP | 在基础持久化之后另行定义快照完整性、输入日志、恢复一致性、确定性与指标断言；本路线不臆定尚未映射的具体任务状态 |
+| 13 | CLI与Studio实验操作闭环 | REQ075–080；CLI/STUDIO/CODEC/TEST | 稳定Scenario/API/result/evidence schema；CLI先覆盖自动验收；Studio显示权威状态且不虚报成功 |
 
 ## 并行边界
 
@@ -30,4 +33,4 @@
 
 ## 下一项可评审的功能批次
 
-建议维护者评审REQ001/003/006的最小Core实例创建、隔离和销毁切片，复用S1 C代码与组件测试作实验参考。目标范围候选为 `core/runtime/**`，但公共C API、对象布局和错误语义尚无已批准契约；暂不编造函数签名、测试命令或阈值。进入可执行任务前需：恢复/批准源规范或D9替代契约，完成M0前置与正式任务授权，细化允许路径/API/错误清理/可执行独立C测试及验收证据，并由独立评审核对。此建议不是现行批次授权，也不修改任务状态。当前结论：无就绪产品批次。
+建议维护者评审CORE-001最小Core生命周期切片，复用S1 C代码与组件测试作实验参考。当前正式任务写路径仍只有 `core/runtime/**`；本次候选的逐文件CR-M0-002扩权及CR-M0-006 L-A/L-B均待批准。后续按当前DAG推进：CORE-008 Provider Registry→CAP-001能力描述；SIM-001/002→SIM-003→SIM-004可在门禁满足后并行；HAL-001/002等待CORE-007及SIM-004；HAL-003 Virtual Discovery等待CORE-008及HAL-002；CAP-002自动发现→CAP-004 Manifest；CAP-003采样还等待CORE-006、HAL-005、RES-002及其Sensor/Energy前置。正式任务仍为CREATED/BLOCKED；本路线不批准开工、不更改门禁或任务状态。

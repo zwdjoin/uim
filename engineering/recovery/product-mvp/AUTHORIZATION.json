@@ -76,5 +76,77 @@
       "frozen ABI and public schema",
       "existing integration, merge and release rules"
     ]
+  },
+  "core_001_batch": {
+    "batch_id": "UIM-ENG-CORE-001",
+    "status": "APPROVED_LOCAL_BATCH_EXCEPTION",
+    "approved_by": "UIM project maintainer; explicit authorization in current user instruction",
+    "approval_date": "2026-12-03",
+    "approval_time_utc": null,
+    "approval_time_status": "UNKNOWN; the exact message timestamp is not exposed to this environment",
+    "recorded_at_utc": "2026-12-03T07:51:34Z",
+    "approval_source": "User-supplied complete task text: UIM CORE-001 正式产品研发：连续执行至产品 PR 交付",
+    "approval_source_sha256": "e56db0bf504d0122d60b2ed2603f46b0b4abfff7b6dfe8274670fbbfbd2494d6",
+    "referenced_separate_resolution_attachment": "NOT_AVAILABLE_AS_A_SEPARATE_FILE; do not claim it was read; the current maintainer instruction itself explicitly authorizes this batch",
+    "technical_decision_record": "engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md#2026-12-03-device-core-maintainer-decision",
+    "approval_baseline": {
+      "pr": 28,
+      "pr_head": "638170be46866f869ed056b1a12fa7f8bcf657ef",
+      "origin_main": "b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d"
+    },
+    "approved_candidate_sha256": {
+      "specifications/candidates/core-freeze/SPEC-001-candidate.md": "6a9e70d188253c934a93b8c669f567855178912d259b15151a91ef3f020c7bbe",
+      "specifications/candidates/core-freeze/SPEC-002-candidate.md": "c5ebbc05405eb1df074a230fa5fff6f79b6b9975dce6136ad7ca426a319d06d3",
+      "specifications/candidates/core-freeze/ARCH-001-core-slice-candidate.md": "1d0be989c63bcceda01c91b30843268339de7c0430fb96398115c1087c603ec4",
+      "specifications/candidates/core-freeze/CONTRACT-001-lifecycle-candidate.md": "c37b67fe5bd73aebdac8055dbdd6bf1b150ae4152b84da9e8bdae193fc06adad",
+      "specifications/candidates/core-freeze/TEST-001-core-candidate.md": "a63b713c862feb5571f2e49e45ec82919a955a5032ea4d58b0145d7886491fbc",
+      "CORE-001-TASK-CANDIDATE.md": "90b9d95a48f8b3e6ea302becf5348e0e81dbb16eb3a21fdaaa1877bbcf3938a9"
+    },
+    "direct_requirement_closure": [
+      "MVP-REQ-001",
+      "MVP-REQ-002",
+      "MVP-REQ-003",
+      "MVP-REQ-006 (per-instance budget, paired allocation/release, overflow safety only)",
+      "MVP-REQ-078 (same Core source/C ABI replaceability local condition only)"
+    ],
+    "formal_requirements_and_tasks_modified": false,
+    "formal_core_001_task_state_remains": "CREATED / proposed / BLOCKED_PENDING_DEFINITION",
+    "local_cr_m0_002_path_exception": true,
+    "local_cr_m0_006_l_a_l_b_exception": true,
+    "preserved_global_status": [
+      "CR-M0-002 and CR-M0-006 historical/global states outside this batch",
+      "complete M0/M1, A01-A11, G0-G11, strict exit 2 and L-C",
+      "source_manifest and formal REQ/TC/task states"
+    ],
+    "allowed_product_write_paths": [
+      "include/uim/core.h",
+      "core/CMakeLists.txt",
+      "core/runtime/device.c",
+      "core/runtime/device_internal.h",
+      "CMakeLists.txt",
+      "tests/core/CMakeLists.txt",
+      "tests/core/test_device_lifecycle.c",
+      "tests/core/test_abi_c.c",
+      "tests/core/test_abi_cpp.cpp"
+    ],
+    "approved_preparation_and_evidence_paths": [
+      "engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md",
+      "engineering/recovery/product-mvp/AUTHORIZATION.json",
+      "specifications/candidates/core-freeze/**",
+      "HANDOVER.md",
+      "PROJECT_STATUS.md"
+    ],
+    "development_branch": "feature/core-001-device-lifecycle",
+    "execution_mode": "controlled native Codex, isolated Worktree, independent Reviewer; no MAEF Runner credential fabrication",
+    "maef_runner": "NOT_VERIFIED; this batch is an explicitly approved L-A exception",
+    "external_build_root": "/tmp/uim-core-001/<run-id>",
+    "valid_until_utc": "2026-12-10T00:00:00Z (conservative earlier bound; no later than 7 calendar days after approval because exact approval time is unknown)",
+    "ends_earlier_on": "delivery of the CORE-001 product PR",
+    "revocation": "maintainer may revoke at any time; stop new work and preserve checkpoint",
+    "automatic_renewal": false,
+    "merge_authority": "PR #28 may be merged only after the revised exact Head passes required CI and independent review; no admin or gate bypass",
+    "product_pr_authority": "Create and push one normal, non-draft product PR after implementation, test, independent review and latest-head CI; do not merge product PR",
+    "failure_policy": "Preserve failing evidence; fix ordinary code/test/review/CI issues within the authorized nine files and rerun. Stop only for revocation/expiry, scope expansion, major contract change or an unsafe unresolved block.",
+    "formal_acceptance": "Not granted; no ACCEPTED/M0/M1 claim; no revision/lease/fencing token created"
   }
 }

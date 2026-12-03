@@ -1,11 +1,11 @@
-# 当前交接摘要（2026-12-02，更新）
+# 当前交接摘要（2026-12-03）
 
-- 最新主线origin/main为7fa561e0949ec0b51ad876b51f999f9fafa264bb（PR #26）。PR #24–#26与#18–#22已合入；S4双桥实验另有本地恢复分支，不要当成主线或覆盖。
-- /workspace/uim-pr24-verify的feature/s4-redundant-partition-recovery HEAD 1cab86d7b94872a91110cc1f6f8cdbca140f4336，比main多4个提交，含尚未集成实验/证据；切换、rebase或清理前先确认保护状态。
-- 根知识加载入口：CONTEXT.md → engineering/knowledge/README.md，再按需读PRODUCT_VISION.md、PRODUCT_SCOPE.md、PRODUCT_CAPABILITIES.md、DOMAIN_MODEL.md、PRODUCT_ROADMAP.md。
-- 历史恢复来源及18份草案SHA见engineering/knowledge/history/RECOVERY_INDEX.md。D1–D9仅总体方向已确认；SPEC-001仍重建候选，assistant drafts未获批准。不得改source_manifest/ABI/Schema/正式需求/门禁来假装完整。
-- 80项REQ为proposed、80项TC不可执行/NOT_RUN；M0/M1/S4正式验收状态不变。MAEF adapter仍unverified；不能伪造revision/lease/fencing/ACCEPTED。
-- GitHub PR #1/#6仍open/不可合并；是旧候选工程，与S4实验无关。
+- 本次检查时 `origin/main` 为 `b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，PR #27 已合入；PR #28 的准确 Head、CI 和合并状态见 [PR #28](https://github.com/zwdjoin/uim/pull/28)。本分支 `docs/core-spec-freeze-preparation` 正在整合本轮授权要求的候选契约修正与本地单批授权记录。
+- 维护者已明确授权 CORE-001 连续研发，按 PR #28 的依赖闭包和九个产品路径执行；授权来源摘要、基线、有效期/撤销条件见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。先完成 PR #28 独立复核和最新 Head CI，再按授权合并；随后以实际 main 合并提交作为产品分支基线。MAEF Runner 仍未验证，使用明确批准的 L-A 例外，不生成 MAEF 凭据。
+- PR #1 和 PR #6 仍 OPEN，目标 main；当前均为 mergeable=CONFLICTING，freeze-readiness 失败。它们的分支、历史和实验成果不得清理或覆盖；CI/合并状态以各 PR 实时页面为准。
+- 当前知识：REQ046–050 属于分布式任务协作；REQ055 是身份主体绑定；Provider Registry、Runtime Host、Virtual Discovery 和 Simulator 的研发顺序按 `engineering/tasks/M1/` 的显式依赖读取。S1–S4 都是实验成果，不等于正式 Core/Provider/Simulator 验收。
+- CORE-001 全局任务 YAML 仍是 CREATED / proposed / BLOCKED_PENDING_DEFINITION；正式全局 `allowed_write_paths` 仍为 `core/runtime/**`。本地授权例外只覆盖登记的九文件和一个 CORE-001 批次，不修改 CR-M0-002/006 其他任务范围。
+- M0/M1、A01–A11、G0–G11 和 `strict` exit 2 保持原状态；CORE-001 单批通过不代表完整正式验收。MAEF Runner/宿主实际加载版本仍未验证，不伪造 revision、lease 或 fencing。
 
 以下为历史状态交接，时间戳和结论只代表记录时点；最新状态以当前Git和以上摘要为准。
 

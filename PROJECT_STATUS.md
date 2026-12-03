@@ -1,22 +1,26 @@
 # 项目状态
 
-## 当前真实状态（2026-12-02，origin/main 7fa561e）
+## 当前真实状态（2026-12-03，origin/main b2dd37a）
 
-主线：origin/main = 7fa561e0949ec0b51ad876b51f999f9fafa264bb，由PR #26合入。PR #24同步MAEF Skill，PR #25实现百节点网络分区恢复实验，PR #26实现多桥冗余分区恢复实验；PR #18–#22的路由/能耗/休眠成果也已在主线。对应实验CI及提交记录以PR和报告为准。
-
-另有本地工作树 /workspace/uim-pr24-verify，分支 feature/s4-redundant-partition-recovery，HEAD 1cab86d7b94872a91110cc1f6f8cdbca140f4336，比origin/main多4个提交，包含双桥场景和证据更新，尚未在主线。必须保留该工作树/分支；合并状态以GitHub PR查询为准。知识库工作应在单独分支进行。
+本摘要记录时主线 `origin/main = b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，PR #27 已合并。PR #28 的实时 Head/CI/合并状态以 [PR #28](https://github.com/zwdjoin/uim/pull/28) 为准；该 PR 正在提交授权范围内的候选契约修订与本地执行记录。维护者已正式授权 CORE-001 单批研发，授权基线为 PR#28 Head `638170be46866f869ed056b1a12fa7f8bcf657ef`；来源、候选摘要、期限和九个产品路径见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。满足独立复核及最新 Head CI 后按授权合并，再以真实合并后 main 开发。PR #1/#6 仍 OPEN、与 main 冲突，freeze-readiness 失败。
 
 |层次|当前状态|边界|
 |---|---|---|
-|仿真实验|S1 C11 Core/温度/CLI原型，S2双节点Mesh，S3多跳路由，S4能耗/休眠/路由/百节点分区/双桥恢复|可复用并作为实验回归；均不自动成为稳定产品需求完成|
-|产品代码|实验目录外未发现完整稳定的Device Core/HAL/Provider/产品Network/Task Runtime或Studio；simulator/models/energy/ledger.*是C++能源模型组件|不得将experiments下原型称为已产品化|
-|正式验收|M0历史结论M0_AUDITED_NOT_ACCEPTED；project为bootstrap_candidate，baseline approved=false，adapter unverified；M0/M1和正式S4未验收|80项registry REQ仍proposed；80个TC-CAND不可执行/NOT_RUN；M0/M1门禁保持原样|
+|实验成果|S1 C11 Core/温度/CLI原型，S2双节点Mesh，S3多跳路由，S4能耗、休眠、路由、百节点分区和双桥恢复实验|复用既有实验及证据；不把 experiments 下内容当稳定产品功能/正式验收|
+|产品代码|实验目录外尚无 Device Core 生命周期产品库；Provider Registry、正式 HAL Runtime Host/Virtual Discovery、产品级 Simulator/DES 尚未完成|CORE-001 已获单批研发授权，但须先完成 PR #28 修订、独评、CI 并合并；产品实现尚未开始|
+|正式需求与验收|80项候选 REQ 仍是 proposed，80项候选 TC 仍 NOT_RUN/不可执行；source_manifest 中15份源规范仍未成为完整获批规范|候选规格和本轮测试设计不改变正式需求、source manifest 或验收状态|
+|门禁|M0/M1 未正式验收；A01–A11、G0–G11保持；`tools/bootstrap/validate.py --strict` 仍固定 exit 2|单批批准或组件测试通过不能代表 M0/M1/ACCEPTED|
+|研发授权|CORE-001/002 正式任务仍 CREATED/proposed/BLOCKED_PENDING_DEFINITION；正式 CORE-001 路径仍为 `core/runtime/**`|CORE-001 本地单批例外已批准，范围仅为 AUTHORIZATION.json 登记的九个精确文件；不改变正式 task YAML 或 CR-M0-002/006 其他范围|
 
-规范与知识：engineering/source_manifest.yaml列出的15份规范均无完整且获批的原文，4份仅有片段。2026-12-02恢复包导入18份历史assistant草案/修订/重建稿并核对SHA；SPEC-001是重建候选，全部仍非批准规范。唯一明确的D1–D9方向确认见engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md，不包含80项REQ、量化AC或M0批准。详见根CONTEXT.md与engineering/knowledge/README.md。
+### 已确认知识映射修正
 
-GitHub当前PR #1和#6仍OPEN且mergeable=false。它们是旧MAEF隔离试用/M0候选工程，不是待集成的产品实验；未冻结契约和M0状态未改变。
+- REQ-046–050 归属分布式任务协作：模板任务、能力选择、任务资源预算、工作单元依赖及分布式协商。
+- REQ-055 明确关联身份主体绑定；REQ-056–060 继续覆盖授权、安全及未知结果等领域。
+- 研发路线依当前任务 DAG：CORE-008 Provider Registry → CAP-001 能力描述；SIM-001/002 → SIM-003 → SIM-004；HAL-002 Runtime Host 依赖 CORE-007 与 SIM-004；HAL-003 Virtual Discovery 依赖 CORE-008 与 HAL-002；CAP-002 自动发现依赖 CAP-001 与 HAL-003。上述正式任务状态仍未改变。
 
-下一条产品路线是先形成可追溯的源知识/需求基线，再按依赖产品化C11 Core、Provider/能力、Virtual HAL/Simulator、资源/能耗、消息/网络、安全任务与CLI/Studio。完整候选依赖见PRODUCT_ROADMAP.md。路线不批准新产品代码、不降低门禁、不自动拓展S4授权。
+MAEF 实时 `origin/main` 为 `2437bf577a094209dbb700b5b234965d7a327522`（PR #27 merged）；该提交 `skills/maef-native-development/SKILL.md` SHA-256 为 `89f2929458525762d90e151db1de9f2b8fd64e4136aff1f1bbebc55b17fcd7d4`。UIM 项目副本 `.agents/skills/maef-native-development/SKILL.md` SHA-256 为 `7fa702d3eaff5964c9eefe0286a2dbca6941ecc8ce3d198c1ad7231c6b69f761`，本轮未同步或覆盖。会话中读取的云 Skill 资源 `skill://plugins_6b0ebdf2b2e48191b42ba2ddd3359319/maef-native-development/SKILL.md` 未暴露对应 Git 提交/版本，宿主自动发现来源仍 UNKNOWN；环境未发现 MAEF CLI。正式 MAEF Runner 未验证。不得伪造 revision/lease/fencing/ACCEPTED。
+
+PR #28 评审材料与维护者决议记录见 [审批入口](specifications/candidates/core-freeze/README.md)。历史状态章节保留原文，作为当时快照；其 SHA、PR 和任务状态不覆盖本节当前检查点。
 
 ---
 
