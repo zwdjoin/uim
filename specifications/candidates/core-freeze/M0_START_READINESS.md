@@ -69,15 +69,14 @@
 
 拟议 CORE-001 命令依赖新增 CMake target，现阶段只是验收定义，不可执行；测试代码不存在、未运行、未通过。首批最多可在批准后运行生命周期、故障清理与 C/C++ ABI 探针；对象池 N+1、Provider/Virtual HAL/Simulator、异步取消和迟到回调均后置。
 
-## 已确认但未纳入本 PR 的项目知识修正清单
+## 已落实的最小知识修正与证据
 
-以下是针对已确认错误的精确路径/改动提案。因这些权威知识文件不属于当前 PR #28 的候选规范与决议记录写入范围，本轮不改它们、不扩大 PR；须维护者批准扩展本 PR 或另开受控文档变更后落实。
+本轮依维护者授权修改了以下三份当前摘要/路线知识文件；历史正文和快照均保留，未修改正式 REQ、任务 YAML、契约、门禁或验收状态。
 
-|文件|精确建议改动|证据/边界|
+|文件|已修正|来源与边界|
 |---|---|---|
-|`PRODUCT_ROADMAP.md` 第 6、8 条产品切片映射|第 6 条将 `REQ-031–036、046–050` 改为 `REQ-031–036、055–060`（身份/消息基础依 Capability 表）；第 8 条将 `REQ-051–060` 改为 `REQ-046–054`，把任务协作基础需求移回 Task/Collaboration，并注明 REQ-055–060 是其身份/授权前置|`PRODUCT_CAPABILITIES.md` 第 23–24 行明确 REQ-046–054 为 Task Collaboration、REQ-055–060 为 Identity/Security；ROADMAP 当前分组错位。保留各正式 REQ 状态，不改任务状态|
-|`PRODUCT_ROADMAP.md` 第 2–3 条依赖顺序|改为 Core ABI/基础 HAL 契约 → 最小 Virtual HAL/host 接缝 → 首个 Provider 能力闭环 → 完整 Simulator/DES。Virtual HAL 提供可替换的宿主验证面，Provider 能力逻辑仍依 Core/HAL；不要将“完整 Simulator”提前为 Provider 的隐式先决条件|`PRODUCT_CAPABILITIES.md` 第 18 行 Provider 依 Core+HAL，第 25 行 Simulator 依稳定 Core API→Virtual HAL；当前 roadmap 的 Provider 能力闭环列在 Virtual HAL 前且第 3 项才做 Virtual HAL。此提案不定义 Provider Registry 或网络协议|
-|`HANDOVER.md` 顶部当前摘要|以当前实查状态替换：origin/main=b2dd37…（PR #27）；PR #28 OPEN、head cf0c37…、本分支 docs/core-spec-freeze-preparation；附本审批包入口和未授权边界。保留后续日期历史章节，不删旧记录|本轮实时 GitHub/Git 证据；当前摘要仍写 main=7fa561…且旧 PR 状态|
-|`PROJECT_STATUS.md` 第 3–5 行当前状态段|更新 main 为 b2dd37…、PR #27 合并、PR #28 当前评审状态；把产品现状表述更新到已保存的 S1–S4/PR #27 历史恢复后事实；仍明确无正式 Core 产品 API、M0/M1 未验收|当前顶端快照为 2026-12-02、main=7fa561…；PR #27 的合并事实需实时确认后写入。不要把本 PR 候选或实验升格为正式产品能力|
+|`PRODUCT_ROADMAP.md`|REQ046–050 归入分布式任务协作；REQ055–060 归入 Identity/Trust，显式标明 REQ055 身份主体绑定；依真实 DAG 把 CORE-008/CAP-001基础、SIM kernel、HAL Runtime Host/Virtual Discovery、CAP自动发现分层|对应 `PRODUCT_CAPABILITIES.md` Task/Identity 能力映射与 `engineering/tasks/M1/UIM-ENG-CORE-008.yaml`、`CAP-001/002`、`SIM-001…004`、`HAL-002/003` 依赖字段；未升级候选需求或任务状态|
+|`HANDOVER.md`|仅替换顶部当前摘要；记载 main b2dd37…/PR27、PR28评审入口、PR1/#6仍开放冲突和当前未授权边界|本轮实时 GitHub/Git 查询；后续历史会话交接全文保留，按历史快照处理|
+|`PROJECT_STATUS.md`|更新当前 main/PR 及产品/实验/验收状态，增加正确 REQ 领域和依赖 DAG 摘要|PR27 已合并 b2dd37…；PR28开放；正式任务仍 CREATED/proposed/BLOCKED；S1–S4仍为实验，M0/M1不变|
 
-以上清单仅提出最小文字修正；提交前须再次核验 GitHub PR/CI 与 main SHA。用户批准方向不等于授权改动这些文件，本 PR 维持现有边界。
+实际 DAG 顺序：CORE-008 Provider Registry 依赖 CORE-001/003；CAP-001依赖CORE-008；SIM-001/002→SIM-003→SIM-004；HAL-002 Runtime Host依赖CORE-007和SIM-004；HAL-003 Virtual Discovery依赖CORE-008和HAL-002；CAP-002自动发现依赖CAP-001和HAL-003。Simulator kernel可独立于Provider Registry在自身门禁满足后并行，Runtime Host不能跳过CORE-007/SIM-004前置。

@@ -42,7 +42,7 @@
 - [CONTRACT-001 生命周期与内存候选](CONTRACT-001-lifecycle-candidate.md)：集中待决冲突与替代方案。
 - [TEST-001 首批验收候选](TEST-001-core-candidate.md)：复用历史映射并列出待批准场景。
 - [集中审批清单](MAINTAINER_DECISIONS.md)：按 2026-12-03 决议仅列需维护者批准的确切规范、ABI、任务与单批授权；D-01…D-10 不重复请批。
-- [CORE-001 任务定义候选](CORE-001-TASK-CANDIDATE.md)：直接依赖、精确文件写集、计划命令、断言与停止条件。
+- [CORE-001 任务定义候选](CORE-001-TASK-CANDIDATE.md)：直接依赖、CR-M0-002逐文件路径授权候选、精确写集、计划命令、断言与停止条件。
 - [CORE-002 后续任务候选](CORE-002-FOLLOWUP-TASK-CANDIDATE.md)：池容量与预算后续范围，不属于本批授权。
 - [CR-M0-006 CORE-001 补充候选](CR-M0-006-CORE-001-ADDENDUM-CANDIDATE.md)：保存旧授权绑定的 CR 原件，另列本批待批 L-A/L-B/L-C 应用。
 - [M0 开工条件评估](M0_START_READINESS.md)：按 A–E 分类现有门禁、CR-M0-006 状态及最小解阻路径。
@@ -64,3 +64,7 @@
 ## 现有需求/任务/测试追溯
 
 CORE-001 正式任务仍引用 MVP-REQ-001、003、078 与 TC-CAND-001、003、078；CORE-002 引用 MVP-REQ-006 与 TC-CAND-006。两项正式任务仍为 CREATED/proposed/BLOCKED_PENDING_DEFINITION，CORE-001 正式写路径仍仅 `core/runtime/**`。本轮新增独立任务定义候选和精确拟议写集，不改正式任务/需求/TC；历史映射另有 REQ-001→TC-ARCH-001、REQ-003→TC-CORE-001..004、REQ-006→TC-MEM-001..006、REQ-078→TC-ARCH-003（TEST-001 历史正文 §7.1/§7.5）。当前 task 改用 TC-CAND-001/003/006/078；这是静态追溯链，不证明 executable assertion。S1 实验只佐证原型方向；未作为正式产品验收证据。
+
+## 2026-12-03 本轮增量独立评审
+
+独立 Agent 对本轮路线图和任务 DAG 只读复核为 **PASS**：REQ046–050归入Task/Collaboration，REQ055身份主体绑定；REQ010归CAP-004，REQ064归HAL-001；CAP-003无正式`requirement_refs`，路线图不臆造映射并明确环境/资源前置；Network及REQ069基础存储位于依赖GATE-M3的M4 Task之前；REQ058/060标为后续Task安全约束；REQ005异步不并入CORE-001，REQ002仅列候选直接映射。Provider Registry、SIM kernel、Runtime Host、Virtual Discovery及自动发现顺序逐项核对了现有YAML依赖。CORE-001九条CR-M0-002路径与CR-M0-006附录一致，正式任务、门禁和需求文件未改；两份CR均保持待批准。HANDOVER及PROJECT_STATUS的历史正文保留。测试 target 尚不存在，测试未执行/未通过；只进行了文档、结构与ABI声明语法检查。

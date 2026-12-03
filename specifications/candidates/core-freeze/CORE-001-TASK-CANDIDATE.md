@@ -8,7 +8,7 @@
 
 ## 来源与直接依赖
 
-- 产品需求：现有静态任务映射 MVP-REQ-001、MVP-REQ-003、MVP-REQ-078 的“同一 Core 源/C ABI 可替换边界”局部条件（不声明完整满足 REQ-078）；首片最小有界内存直接依赖 MVP-REQ-006 中“每实例总预算、配对释放、溢出安全”部分。该映射拆分是本批候选依赖，必须在 L-B 批准；不改正式 REQ 状态。
+- 产品需求：候选直接闭包为 MVP-REQ-001、MVP-REQ-002（最小公共C ABI）、MVP-REQ-003、MVP-REQ-078 的“同一 Core 源/C ABI 可替换边界”局部条件（不声明完整满足 REQ-078）；首片最小有界内存直接依赖 MVP-REQ-006 中“每实例总预算、配对释放、溢出安全”部分。REQ-004的时间域语义与REQ-005异步运行时不属于首片，后续分别按适用的HAL/CORE-006任务处理。当前正式 CORE-001 YAML 仅列 REQ-001/003/078；增加 REQ-002 及 REQ-006 局部条件是本批候选映射，须在 L-B 批准；不改正式 REQ 状态。
 - 任务锚点：`UIM-ENG-CORE-001`，现为 CREATED/proposed/BLOCKED_PENDING_DEFINITION。
 - 决议：完整维护者决议记录于 `engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md` 的 2026-12-03 节；其批准的是方向和 D-01…D-10，不是本任务授权。
 - 规范：SPEC-001 RECONSTRUCTED；SPEC-002 能力状态语义仅限本批不误用；ARCH-001 C11/C ABI/实例边界；CONTRACT-001 状态矩阵和 allocator 规则；TEST-001 C1–C7。各文件版本及 SHA 应在维护者批准记录中绑定，见 PR #28 最终 head。
@@ -31,13 +31,30 @@
 - `core/runtime/device.c`
 - `core/runtime/device_internal.h`
 - `CMakeLists.txt`
-- `CMakePresets.json`
 - `tests/core/CMakeLists.txt`
 - `tests/core/test_device_lifecycle.c`（含故障注入 allocator）
 - `tests/core/test_abi_c.c`
 - `tests/core/test_abi_cpp.cpp`
 
 明确排除：`engineering/**` 正式文件、任务/TC/REQ 状态、`source_manifest.yaml`、候选规范、M0/M1 策略、`include/uim/candidate.h`、S1 实验代码、`simulator/**`、`provider/**`、对象池产品实现、任何未列文件。新增头文件/构建文件只能在这份清单批准后进行。所有测试输出放外部授权构建目录。
+
+### CR-M0-002 逐文件路径扩权候选
+
+当前 CR-M0-002 在 main 上仍为 `APPROVAL_REQUIRED`，现行 CORE-001 任务的 `allowed_write_paths` 仍仅是 `core/runtime/**`。本节是针对该批的路径授权候选，不改正式 CR、任务 YAML 或路径权限；须独立批准后才有效。候选 CR 基线引用当前 main `b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，不表示旧 CR 的其他 M0 路径已批准。
+
+|CORE-001 精确候选路径|目的|是否当前已获正式写权限|
+|---|---|---|
+|`include/uim/core.h`|单一公共 C ABI 头文件|否，需逐文件批准|
+|`core/CMakeLists.txt`|Core C11 target|否|
+|`core/runtime/device.c`|C11 生命周期实现|当前由旧 `core/runtime/**` 覆盖；仍须确认新任务定义授权|
+|`core/runtime/device_internal.h`|私有实例结构与内部 helper|当前由旧 `core/runtime/**` 覆盖；仍须确认新任务定义授权|
+|`CMakeLists.txt`|登记 Core 与测试子目录|否|
+|`tests/core/CMakeLists.txt`|生命周期/ABI测试 targets|否|
+|`tests/core/test_device_lifecycle.c`|生命周期及失败注入测试|否|
+|`tests/core/test_abi_c.c`|C11 ABI smoke test|否|
+|`tests/core/test_abi_cpp.cpp`|C++17 ABI smoke test|否|
+
+授权仅覆盖表内这些文件、CORE-001单批和批准的输入摘要；不包括整个目录通配，不授权CORE-002、产品Provider、HAL、Simulator或其他M0任务。构建入口使用候选命令的 `cmake -S/-B`，不修改 preset；生成目录必须是新建外部临时构建目录，不纳入 Git 写集。任何新增/删除路径须停止并另行申请。
 
 ## 拟议命令与断言
 

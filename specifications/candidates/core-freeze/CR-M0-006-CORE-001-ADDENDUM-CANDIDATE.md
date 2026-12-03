@@ -8,7 +8,7 @@
 - PR #28 当前本轮起始 Head：`cf0c37cb5c842943b07da7709a3452019739a8f2`；本补充须与 PR 最终 Head、文件摘要一起批准。
 - 维护者决议：`engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md#2026-12-03-device-core-maintainer-decision`。
 - 批次：`UIM-ENG-CORE-001` 单独一批；CORE-002 不纳入授权。
-- 直接依赖候选：MVP-REQ-001、003；REQ-078 仅同一 Core 源/C ABI 可替换边界局部条件；REQ-006 仅每实例总预算、配对释放、溢出安全。依赖闭包由维护者确认，不修改正式需求映射或状态。
+- 直接依赖候选：MVP-REQ-001、002、003；REQ-078 仅同一 Core 源/C ABI 可替换边界局部条件；REQ-006 仅每实例总预算、配对释放、溢出安全。REQ-002仅为现有公共C ABI需求在本批的候选任务映射；REQ-004时间语义与REQ-005异步运行时排除在首片外，按后续适用任务处理。依赖闭包由维护者确认，不修改正式需求映射或状态。
 
 ## L-A 执行方式候选
 
@@ -33,7 +33,6 @@
 - `core/runtime/device.c`
 - `core/runtime/device_internal.h`
 - `CMakeLists.txt`
-- `CMakePresets.json`
 - `tests/core/CMakeLists.txt`
 - `tests/core/test_device_lifecycle.c`
 - `tests/core/test_abi_c.c`

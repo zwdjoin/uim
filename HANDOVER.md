@@ -1,11 +1,11 @@
-# 当前交接摘要（2026-12-02，更新）
+# 当前交接摘要（2026-12-03）
 
-- 最新主线origin/main为7fa561e0949ec0b51ad876b51f999f9fafa264bb（PR #26）。PR #24–#26与#18–#22已合入；S4双桥实验另有本地恢复分支，不要当成主线或覆盖。
-- /workspace/uim-pr24-verify的feature/s4-redundant-partition-recovery HEAD 1cab86d7b94872a91110cc1f6f8cdbca140f4336，比main多4个提交，含尚未集成实验/证据；切换、rebase或清理前先确认保护状态。
-- 根知识加载入口：CONTEXT.md → engineering/knowledge/README.md，再按需读PRODUCT_VISION.md、PRODUCT_SCOPE.md、PRODUCT_CAPABILITIES.md、DOMAIN_MODEL.md、PRODUCT_ROADMAP.md。
-- 历史恢复来源及18份草案SHA见engineering/knowledge/history/RECOVERY_INDEX.md。D1–D9仅总体方向已确认；SPEC-001仍重建候选，assistant drafts未获批准。不得改source_manifest/ABI/Schema/正式需求/门禁来假装完整。
-- 80项REQ为proposed、80项TC不可执行/NOT_RUN；M0/M1/S4正式验收状态不变。MAEF adapter仍unverified；不能伪造revision/lease/fencing/ACCEPTED。
-- GitHub PR #1/#6仍open/不可合并；是旧候选工程，与S4实验无关。
+- UIM `origin/main` 当前为 `b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，由 PR #27 合入（当前可实时核验）；PR #28 仍为公开评审中的 Core 规范候选，分支 `docs/core-spec-freeze-preparation`。准确远程 Head、评审及 CI 以 [PR #28](https://github.com/zwdjoin/uim/pull/28) 实时状态为准。
+- 本次准备工作在该分支上继续，范围为维护者决议、五份候选规范、CORE-001/002 任务候选、CR-M0-002逐文件路径候选和CR-M0-006单批补充，以及 ROADMAP/状态摘要修正；不包含产品代码。
+- PR #1 和 PR #6 仍 OPEN，目标 main；当前均为 mergeable=CONFLICTING，freeze-readiness 失败。它们的分支、历史和实验成果不得清理或覆盖；CI/合并状态以各 PR 实时页面为准。
+- 当前知识：REQ046–050 属于分布式任务协作；REQ055 是身份主体绑定；Provider Registry、Runtime Host、Virtual Discovery 和 Simulator 的研发顺序按 `engineering/tasks/M1/` 的显式依赖读取。S1–S4 都是实验成果，不等于正式 Core/Provider/Simulator 验收。
+- CORE-001/002 正式任务仍是 CREATED / proposed / BLOCKED_PENDING_DEFINITION；`core/runtime/**` 是 CORE-001 当前正式写路径。候选的额外路径授权、五份规范及 ABI 均待维护者审批。CR-M0-002 与 CR-M0-006 原件不自动批准或生效。
+- M0/M1、A01–A11、G0–G11 和 `strict` exit 2 保持原状态；无正式产品开发批次获授权。MAEF 正式 Runner/宿主加载版本仍未验证，不伪造 revision、lease 或 fencing。
 
 以下为历史状态交接，时间戳和结论只代表记录时点；最新状态以当前Git和以上摘要为准。
 
