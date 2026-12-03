@@ -1,4 +1,5 @@
 #include "device_internal.h"
+#include "memory_internal.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -166,16 +167,14 @@ uim_status_t uim_core_destroy(uim_core_t **inout_core) {
     return UIM_ERR_INVALID_STATE;
   }
   {
-    uint64_t required;
-    if (!uim_size_to_u64(size, &required)) {
-      return UIM_ERR_INTERNAL;
-    }
-    if (core->budget_used != required) {
-      return UIM_ERR_BUSY;
+    uim_status_t preflight = uim_memory_destroy_preflight(core);
+    if (preflight != UIM_OK) {
+      return preflight;
     }
   }
 
   allocator = core->allocator;
+  uim_memory_destroy_all(core);
   allocator.deallocate(allocator.context, core, size, alignment);
   *inout_core = NULL;
   return UIM_OK;

@@ -1,4 +1,4 @@
-add_library(uim_core STATIC runtime/device.c)
+add_library(uim_core STATIC runtime/device.c runtime/memory.c)
 target_include_directories(uim_core
   PUBLIC ${PROJECT_SOURCE_DIR}/include
   PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/runtime)
