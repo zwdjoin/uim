@@ -1,0 +1,13 @@
+[  5%] Building C object CMakeFiles/s1_header_c.dir/header.c.o
+[ 10%] Building CXX object CMakeFiles/s1_header_cpp.dir/header.cpp.o
+[ 15%] Linking C executable s1_header_c
+[ 21%] Linking CXX executable s1_header_cpp
+[ 21%] Built target s1_header_c
+[ 31%] Built target uim_s1_core
+[ 31%] Built target s1_header_cpp
+[ 42%] Built target uim_s1_sim
+[ 52%] Built target uim_s1_cli
+[ 63%] Built target s1_boundary_tests
+[ 89%] Built target uim-s1-cli
+[ 89%] Built target s1_cli_error_tests
+[100%] Built target s1_component_tests

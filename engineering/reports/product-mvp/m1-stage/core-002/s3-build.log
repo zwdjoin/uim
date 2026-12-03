@@ -1,0 +1,5 @@
+[ 18%] Built target s3_core
+[ 36%] Built target s3_runtime
+[ 63%] Built target s3_mesh
+[ 90%] Built target s3_mesh_tests
+[100%] Built target uim-s3-demo

@@ -1,0 +1,7 @@
+-- UIM target system: Linux/x86_64
+-- UIM C compiler: GNU 14.2.0 (target x86_64-linux-gnu)
+-- UIM C++ compiler: GNU 14.2.0 (target x86_64-linux-gnu)
+-- UIM pointer width: 8 bytes
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/uim-core-002-final-full

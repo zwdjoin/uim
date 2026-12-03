@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "batch": "CORE-002 private bounded pool and CORE-001 lifecycle test supplement",
+  "authorization": {
+    "approval_date": "2026-12-03",
+    "exact_approval_time": "UNKNOWN",
+    "authorization_record": "engineering/recovery/product-mvp/AUTHORIZATION.json#core_002_batch",
+    "approved_baseline": "99b9583be7cfa30ab98e46e0fcd980cee85ead95",
+    "candidate_path": "specifications/candidates/core-freeze/CORE-002-FOLLOWUP-TASK-CANDIDATE.md",
+    "candidate_git_blob_sha1": "6b88412c6aea99ea166ce2a55b4bb01ce2fbba22",
+    "candidate_file_sha256": "f462a239842badcd8b87685417ffa2180940cc4c2b44b9dc73a29d849796966f",
+    "approved_product_paths": [
+      "core/runtime/memory_internal.h",
+      "core/runtime/memory.c",
+      "core/runtime/device_internal.h",
+      "core/runtime/device.c",
+      "core/CMakeLists.txt",
+      "tests/core/test_memory.c",
+      "tests/core/test_device_lifecycle.c",
+      "tests/core/CMakeLists.txt"
+    ],
+    "public_abi_modified": false,
+    "full_M0_M1_acceptance": "NOT_GRANTED"
+  },
+  "git": {
+    "remote_main_at_start": "99b9583be7cfa30ab98e46e0fcd980cee85ead95",
+    "work_branch": "feature/core-002-bounded-pools",
+    "worktree": "/workspace/uim-core-002",
+    "head_before_implementation_commit": "99b9583be7cfa30ab98e46e0fcd980cee85ead95",
+    "dirty_at_capture": true,
+    "pr": {
+      "number": 31,
+      "url": "https://github.com/zwdjoin/uim/pull/31",
+      "state_at_recording": "OPEN; not merged",
+      "head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+      "latest_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7 (live snapshot 2026-12-03; PR #31 OPEN, base main, not merged)",
+      "ci_snapshot": {
+        "source_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+        "observed_at_utc": "2026-12-03T14:24Z",
+        "ubuntu_bootstrap": "2/2 SUCCESS",
+        "product_batch": "2/2 SUCCESS",
+        "macos_bootstrap": "2 QUEUED",
+        "address_sanitizer": "1 SUCCESS, 1 IN_PROGRESS",
+        "undefined_sanitizer": "2/2 SUCCESS",
+        "review_decision": "NONE",
+        "merge_state": "UNSTABLE"
+      }
+    },
+    "pr_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+    "merged": false,
+    "tested_product_implementation_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+    "product_source_tree_clean_at_test": true
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "cc": "/usr/bin/cc GCC 14.2.0",
+    "cxx": "/usr/bin/c++ G++ 14.2.0",
+    "cmake": "/tmp/uim-core-001-tools/cmake/data/bin/cmake 4.5.1",
+    "ctest": "/tmp/uim-core-001-tools/cmake/data/bin/ctest 4.5.1",
+    "flags_debug": "-Wall -Wextra -Werror -Wpedantic",
+    "flags_asan": "-Wall -Wextra -Werror -Wpedantic -fsanitize=address -fno-omit-frame-pointer -fno-sanitize-recover=all",
+    "flags_ubsan": "-Wall -Wextra -Werror -Wpedantic -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+  },
+  "tests": {
+    "core_debug": {
+      "tests": [
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 4,
+      "total": 4,
+      "exit_code": 0,
+      "log": "debug-test.log"
+    },
+    "core_asan_lsan": {
+      "tests": [
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 4,
+      "total": 4,
+      "detect_leaks": true,
+      "exit_code": 0,
+      "log": "asan-test.log"
+    },
+    "core_ubsan": {
+      "tests": [
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 4,
+      "total": 4,
+      "exit_code": 0,
+      "log": "ubsan-test.log"
+    },
+    "root_project_debug": {
+      "tests": [
+        "bootstrap_header_c",
+        "bootstrap_header_cpp",
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 6,
+      "total": 6,
+      "exit_code": 0,
+      "log": "full-test.log"
+    },
+    "S1_experiment": {
+      "passed": 15,
+      "total": 15,
+      "exit_code": 0,
+      "log": "s1-test.log"
+    },
+    "S2_experiment": {
+      "passed": 1,
+      "total": 1,
+      "exit_code": 0,
+      "log": "s2-test.log"
+    },
+    "S3_experiment": {
+      "passed": 2,
+      "total": 2,
+      "exit_code": 0,
+      "log": "s3-test.log"
+    },
+    "S4_experiment": {
+      "passed": 19,
+      "total": 19,
+      "exit_code": 0,
+      "log": "s4-test.log"
+    },
+    "formal_acceptance": "NOT_GRANTED; experiments are not product acceptance",
+    "test_source_sha256": "72b6bfefc7d2e25474525bf37ef64c1338b51eccf1c842db462503712abe8147",
+    "final_rerun_recorded_at_local": "2026-12-03 22:18 Asia/Shanghai",
+    "source_mtime_checked_after_run": true,
+    "tested_product_file_sha256": {
+      "core/runtime/memory_internal.h": "02fdfc8534c8d835640bad9f2bba9c495b7524ff42bbb82aa1c349deed4d18dd",
+      "core/runtime/memory.c": "132b469658b7e4252690a7d01e1e00338b11f83a037a668553ad04264b8b45fa",
+      "core/runtime/device_internal.h": "f93f86198e9364898a9f748900715fef16b354d41d1056968b9d14c892b0a3ff",
+      "core/runtime/device.c": "59303f6e61fdad648156ee1d6b21f558791d7291d0803e7a6b6e8607043780f9",
+      "core/CMakeLists.txt": "d2d572248a1fe8e8b1600273ab89120b95d63a8b4454af5f62562d0eb4aabc5f",
+      "tests/core/test_memory.c": "72b6bfefc7d2e25474525bf37ef64c1338b51eccf1c842db462503712abe8147",
+      "tests/core/test_device_lifecycle.c": "a4427e0d3ed0b6eb2a8a0f8724e5dd0ca887a02a2f4ebc0c2b5a20ee1c2659cd",
+      "tests/core/CMakeLists.txt": "9d5fcc30b6641b858bfd7dc18ca9c5087758671cc09933470d72871cd6932547"
+    },
+    "tested_product_git_blob_sha1": {
+      "core/runtime/memory_internal.h": "7d373712c917268900307706ed35eb10894285b9",
+      "core/runtime/memory.c": "498b8caa1d5f7c630d10d33889b1b8ba19f5af91",
+      "core/runtime/device_internal.h": "3ca808fbdd7a34e078823820010e37b912d0daa9",
+      "core/runtime/device.c": "b4373306cd49820260a54917c414d6cb98585577",
+      "core/CMakeLists.txt": "8573c292ec78779f7169f0012ee1b0d01bf7cae2",
+      "tests/core/test_memory.c": "900711a2bdca45f3dceb3e59f636da795e57f077",
+      "tests/core/test_device_lifecycle.c": "d15a9404adc15d36b800174833dac675cc1387f7",
+      "tests/core/CMakeLists.txt": "a802d6e2c4e2dcfca3857dd31dc5b16ca8453765"
+    },
+    "test_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7"
+  },
+  "n_a": [
+    "C2 init allocation failure",
+    "C5 FAILED cleanup/recreate",
+    "C6 init-failure isolation: this batch adds no real init allocation/failure source"
+  ],
+  "log_sha256": {
+    "asan-build.log": "f996a9b5dcacdaea555fb21d7c56e393902d3ab7396a8a7e7939cb194c9f082c",
+    "asan-configure.log": "189086bec2a81959c54de35ec684e07e7c298a2607aec2e6d731551da19acc74",
+    "asan-test.log": "7d699af7dfaae01eb1570f0bf3e4988bc3168e23c4f7959af935ec0901c6219b",
+    "debug-build.log": "f996a9b5dcacdaea555fb21d7c56e393902d3ab7396a8a7e7939cb194c9f082c",
+    "debug-configure.log": "8da344eb5b6cbce5167d3145d7ddfb05d10b1a83a7fa3871f43f3e3667593521",
+    "debug-test.log": "5fd1175757d38078f636fdb0aa17cf41b7cfa0ca17e79389de3e681dbe7fa668",
+    "full-build.log": "a96ef4699cf12d5d51c87453ce67c73bf70f84bb944c2d8cfbf2b68bc5756b8b",
+    "full-configure.log": "2c8d7da9cf631456e9dcddf258a98b86e77463c99ca2ca675b77fe384901c8f8",
+    "full-test.log": "ae4cdda6dc62250331280d1586c1fb6d64daca4c983b78b56d2fda58af2db35c",
+    "s1-build.log": "8d97188d69ef4f60cc66c66a467c18d3c40fb63141ba1a971b02063e39677806",
+    "s1-configure.log": "c0fc4f16862dc7bc7d77b009558352d4daeb208f5982b0d50937bdd97ad3ec0e",
+    "s1-test.log": "9f127f65c780fd21230012427331b1d7d4d33ba5366c4d96fe0431df91b86a8d",
+    "s2-build.log": "3885f6d4be435a5892d7976ccb83b10562fc351ccd7826495a7d79e296c058d9",
+    "s2-configure.log": "d87da4c07a9fdd5d61ef361057a929ec74f582ffe169553c2175a59aaf3d267d",
+    "s2-test.log": "83a24e253a7971e251604a22be595e87af5ca673851bd3c7afc2c1d59b0c4e91",
+    "s3-build.log": "d4cb93915fc41c403871ec94b5397624401645d6df0844774520edba32da947a",
+    "s3-configure.log": "9d82311e00a2ef5632afdbdf8b7f9f689ca4944702f0fc4cae974e6b3fa755aa",
+    "s3-test.log": "3137f6c0c3e9c6a7e764d6b2157de4808c1451b0f86f0d9e64bd67e68d64ad6e",
+    "s4-build.log": "aeed395f8dda928453d5ff4eeaaa13da0478486c4375e9e598fb19172127f69e",
+    "s4-configure.log": "b1a5455c5f91522b74729b2299cf30187017457f24bff8efa15be96067ac0b02",
+    "s4-test.log": "7d2e6f41177945ef3440da5f15f9406ae7f49b5e0fbda0ac32eef1a3dc653653",
+    "ubsan-build.log": "f996a9b5dcacdaea555fb21d7c56e393902d3ab7396a8a7e7939cb194c9f082c",
+    "ubsan-configure.log": "b76fdcac8ec691df83bcf37eb5fe53d372e4f718967b116da4654ca0a11ffa57",
+    "ubsan-test.log": "0eb774c4afac132a1db0542237cf044623fcfbe858dcbe2bda940ffb1e5fbef8"
+  },
+  "independent_review": {
+    "reviewer": "separate Codex agent",
+    "status": "PASS",
+    "scope": "CORE-002 implementation, eight-path boundary, destroy preflight, memory invariants, test additions"
+  },
+  "limitations": [
+    "At live snapshot 2026-12-03T14:24Z for PR #31 Head 55e2f13e0e80bc8ba234da6dd7eb172f97762dc7: macOS bootstrap checks were queued and one address-sanitizer check was in progress; remote CI was not fully complete.",
+    "no formal M0/M1 acceptance",
+    "C11 natural alignment exercised on Linux x86_64 GCC only"
+  ],
+  "post_commit_source_record_sha256": "68f81e1e7e56cdc0d3650307ee8c6b740f9b4c1782456c8ddef10b25cea5d5c5"
+}

@@ -162,12 +162,22 @@
     "source_record": "engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md",
     "reference_baseline": "f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3",
     "reassessment": "six distinct functional product PR deliveries or expiry, whichever first; no renewal",
-    "product_pr_deliveries": [],
+    "product_pr_deliveries": [
+      {
+        "pr": 31,
+        "url": "https://github.com/zwdjoin/uim/pull/31",
+        "title": "Add bounded per-instance Core pools",
+        "status_at_recording": "OPEN; not merged",
+        "product_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+        "delivery_count": 1,
+        "note": "Counts as one delivered product PR; merge/formal acceptance remain separate states. Recheck latest live PR Head/CI before integration."
+      }
+    ],
     "non_product_prs_count_toward_limit": false,
     "resources": "existing Codex quota, environment and CI; no new paid service",
     "revocation": "maintainer may revoke/adjust/pause at any time; stop new affected work and preserve evidence",
     "execution": "native Codex with isolated worktrees and independent review; MAEF Runner NOT_VERIFIED; no lease/revision/fencing fabrication",
-    "L_B": "per-slice direct contract/dependency/path/acceptance approval required; CORE002 implementation and CORE001 test changes NOT YET APPROVED",
+    "L_B": "per-slice direct contract/dependency/path/acceptance approval required; CORE002 implementation and CORE001 test changes specifically approved by current maintainer instruction; all other later slices still require their own approval",
     "L_C": "all complete M0/M1 and later gates, A01-A11/G0-G11 and strict unchanged",
     "ordinary_pr_merge": "allowed within approved implementation scope only; exact Head, product tests, all necessary CI, independent review and branch protection must pass; no admin/force/bypass",
     "approved_knowledge_paths": [
@@ -188,10 +198,54 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "chore/m1-stage-enablement",
-      "worktree": "/workspace/uim-m1-stage",
-      "next": "product Core sanitizer CI; knowledge/Skill; CORE001 supplement + CORE002 specific approval package"
+      "branch": "feature/core-002-bounded-pools",
+      "worktree": "/workspace/uim-core-002",
+      "next": "finish CORE-002 PR review/CI and controlled integration; then select only the next directly authorized/READY task"
     },
-    "host_skill_loading": "UNKNOWN; explicit reads recorded separately"
+    "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
+    "core_002_batch": {
+      "status": "APPROVED_SPECIFIC_L_B_BATCH",
+      "approval_date": "2026-12-03",
+      "approval_time": null,
+      "approval_time_status": "UNKNOWN: exact current-message timestamp is not exposed",
+      "approval_source": "Current maintainer message: UIM M1 首批内存契约及产品实施批准",
+      "approved_baseline": "99b9583be7cfa30ab98e46e0fcd980cee85ead95",
+      "approved_candidate_path": "specifications/candidates/core-freeze/CORE-002-FOLLOWUP-TASK-CANDIDATE.md",
+      "approved_candidate_git_blob_sha1": "6b88412c6aea99ea166ce2a55b4bb01ce2fbba22",
+      "approved_candidate_file_sha256": "f462a239842badcd8b87685417ffa2180940cc4c2b44b9dc73a29d849796966f",
+      "approval_message_sha256": "UNKNOWN: user message body is not available as a local file",
+      "approved_contract_sections": ["§2", "§3", "§4", "§5", "§6", "§7", "§8"],
+      "approved_product_write_paths": [
+        "core/runtime/memory_internal.h",
+        "core/runtime/memory.c",
+        "core/runtime/device_internal.h",
+        "core/runtime/device.c",
+        "core/CMakeLists.txt",
+        "tests/core/test_memory.c",
+        "tests/core/test_device_lifecycle.c",
+        "tests/core/CMakeLists.txt"
+      ],
+      "approved_work": [
+        "fixed-capacity private pool and per-instance budget ledger",
+        "capacity boundaries, slot allocation/release/reuse, overflow/alignment and allocation-failure handling",
+        "instance isolation and full Core destroy preflight before any pool release",
+        "CORE-001 lifecycle test supplementation",
+        "implementation detail and ordinary test design within approved private contract"
+      ],
+      "implementation_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+      "implementation_commit_status": "product source committed locally and delivered in PR #31; PR is open and not merged",
+      "tested_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+      "pr": {
+        "number": 31,
+        "url": "https://github.com/zwdjoin/uim/pull/31",
+        "state_at_recording": "OPEN; not merged",
+        "initial_head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+        "latest_head_and_ci": "Must be re-read live after each push"
+      },
+      "public_abi_change": false,
+      "stage_authorization_ref": "m1_stage; conservative cutoff remains 2026-12-16T16:00:00Z",
+      "delivery_ends_batch": "CORE-002 product PR delivery; no further batch inherits this L-B scope",
+      "formal_acceptance": "Not granted; all full M0/M1/L-C and official requirement/task acceptance gates remain unchanged"
+    }
   }
 }

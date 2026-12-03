@@ -1,0 +1,18 @@
+[  5%] Built target s4_core
+[ 10%] Built target s4_runtime
+[ 15%] Built target s4_energy_router
+[ 26%] Built target s4_engine
+[ 31%] Built target uim-s4-partial-demo
+[ 36%] Built target uim-s4-energy-routing-demo
+[ 42%] Built target uim-s4-energy-routing-100-demo
+[ 47%] Built target uim-s4-autonomous-routing-demo
+[ 52%] Built target uim-s4-routing-strategy-comparison
+[ 57%] Built target uim-s4-routing-lifetime-experiment
+[ 63%] Built target uim-s4-low-power-matrix
+[ 68%] Built target uim-s4-partition-recovery
+[ 73%] Built target s4_partial_tests
+[ 78%] Built target s4_energy_tests
+[ 84%] Built target s4_energy_routing_tests
+[ 89%] Built target s4_distributed_routing_tests
+[ 94%] Built target s4_sleep_wake_tests
+[100%] Built target s4_network_sleep_coordination_tests
