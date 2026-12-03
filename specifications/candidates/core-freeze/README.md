@@ -72,6 +72,8 @@ CORE-001 正式任务仍引用 MVP-REQ-001、003、078 与 TC-CAND-001、003、0
 
 ## M1 阶段首批集中审批入口（2026-12-03）
 
+以上保留CORE001规范准备/评审时点资料，其中“测试不存在/NOT_RUN”仅描述当时；PR29已合并的当前产品事实以本节、PRODUCT_CAPABILITIES及PROJECT_STATUS为准。CORE002与三组后续测试仍为未实现计划，不沿用CORE001结果。
+
 维护者已批准阶段 L-A、指定知识/Skill维护、产品Core sanitizer CI及条件满足的低风险PR合并，授权原文及期限见 [授权登记](../../../engineering/recovery/product-mvp/AUTHORIZATION.json) 的 `m1_stage`；原 CORE001 单批授权已结束。本节材料入库/PR合并不构成下列候选契约批准。
 
 当前只需一次批准 [CORE-002首批内存契约与八路径](CORE-002-FOLLOWUP-TASK-CANDIDATE.md) §2–8，含CORE001测试补强。无需重批阶段执行方式；具体产品实现、test_memory代码及目标当前尚不存在，NOT_RUN。现有公共ABI不修改，DAG及完整M0/M1门禁保留。
