@@ -1,0 +1,118 @@
+{
+  "base_sha": "f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3",
+  "scope": "CI workflow only; product source/tests unchanged",
+  "platform": "Linux x86_64; GCC/G++14.2.0; CMake4.5.1",
+  "environment": {
+    "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+    "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+  },
+  "product_ctest_counts": {
+    "address": 3,
+    "undefined": 3
+  },
+  "compile_commands_checked": "device.c compiled with -fsanitize=address/undefined respectively",
+  "commands": [
+    {
+      "sanitizer": "address",
+      "command": [
+        "/tmp/uim-core-001-tools/cmake/data/bin/cmake",
+        "-S",
+        ".",
+        "-B",
+        "/tmp/uim-m1-ci/address-all",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DUIM_BUILD_CORE_TESTS=ON",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+      ],
+      "exit": 0,
+      "archived_log": "engineering/reports/product-mvp/m1-stage/address-0.log",
+      "sha256": "705429c6c4b8e6c0f4c82c9c989bcc16b4082cb0c063c81ea0e7ab71f038f38c"
+    },
+    {
+      "sanitizer": "address",
+      "command": [
+        "/tmp/uim-core-001-tools/cmake/data/bin/cmake",
+        "--build",
+        "/tmp/uim-m1-ci/address-all",
+        "--verbose"
+      ],
+      "exit": 0,
+      "archived_log": "engineering/reports/product-mvp/m1-stage/address-1.log",
+      "sha256": "a2bc6a4ac8b40149f0936f7866f137a305b489846365e350849fbd5e5cb32a5d"
+    },
+    {
+      "sanitizer": "address",
+      "command": [
+        "/tmp/uim-core-001-tools/cmake/data/bin/ctest",
+        "--test-dir",
+        "/tmp/uim-m1-ci/address-all",
+        "--no-tests=error",
+        "--output-on-failure",
+        "--verbose",
+        "-R",
+        "^core_"
+      ],
+      "exit": 0,
+      "archived_log": "engineering/reports/product-mvp/m1-stage/address-2.log",
+      "sha256": "582cd9411b47e91f0217e05549090b4e8dac530049f2b543e903742b0279a427"
+    },
+    {
+      "sanitizer": "undefined",
+      "command": [
+        "/tmp/uim-core-001-tools/cmake/data/bin/cmake",
+        "-S",
+        ".",
+        "-B",
+        "/tmp/uim-m1-ci/undefined-all",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DUIM_BUILD_CORE_TESTS=ON",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+      ],
+      "exit": 0,
+      "archived_log": "engineering/reports/product-mvp/m1-stage/undefined-0.log",
+      "sha256": "436cdf938b01f83cf5ddc8b7647017eb526952209ed948a26eae6d305470d59d"
+    },
+    {
+      "sanitizer": "undefined",
+      "command": [
+        "/tmp/uim-core-001-tools/cmake/data/bin/cmake",
+        "--build",
+        "/tmp/uim-m1-ci/undefined-all",
+        "--verbose"
+      ],
+      "exit": 0,
+      "archived_log": "engineering/reports/product-mvp/m1-stage/undefined-1.log",
+      "sha256": "7210a5ab0211d9149168c08fd740745e7e0e9257296cbf9ee06de1eecfe9a289"
+    },
+    {
+      "sanitizer": "undefined",
+      "command": [
+        "/tmp/uim-core-001-tools/cmake/data/bin/ctest",
+        "--test-dir",
+        "/tmp/uim-m1-ci/undefined-all",
+        "--no-tests=error",
+        "--output-on-failure",
+        "--verbose",
+        "-R",
+        "^core_"
+      ],
+      "exit": 0,
+      "archived_log": "engineering/reports/product-mvp/m1-stage/undefined-2.log",
+      "sha256": "f7429a198b51a972543ce429f8c08af44a1e4cae1339d5d8b4ba42ca4360eaf2"
+    }
+  ],
+  "formal_acceptance": false,
+  "C2_C5_C6_init_failure": "N/A in existing product tests; no artificial init allocations",
+  "build_environment_by_sanitizer": {
+    "address": {
+      "CFLAGS": "-fsanitize=address -fno-omit-frame-pointer -fno-sanitize-recover=all",
+      "CXXFLAGS": "-fsanitize=address -fno-omit-frame-pointer -fno-sanitize-recover=all",
+      "LDFLAGS": "-fsanitize=address"
+    },
+    "undefined": {
+      "CFLAGS": "-fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all",
+      "CXXFLAGS": "-fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all",
+      "LDFLAGS": "-fsanitize=undefined"
+    }
+  }
+}

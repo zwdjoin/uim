@@ -71,6 +71,19 @@ jobs:
         sanitizer: [address, undefined]
     steps:
       - uses: actions/checkout@v4
+      - name: Configure product Core with sanitizer
+        env:
+          CFLAGS: -fsanitize=${{ matrix.sanitizer }} -fno-omit-frame-pointer -fno-sanitize-recover=all
+          CXXFLAGS: -fsanitize=${{ matrix.sanitizer }} -fno-omit-frame-pointer -fno-sanitize-recover=all
+          LDFLAGS: -fsanitize=${{ matrix.sanitizer }}
+        run: cmake -S . -B "${{ runner.temp }}/uim-core-${{ matrix.sanitizer }}" -DCMAKE_BUILD_TYPE=Debug -DUIM_BUILD_CORE_TESTS=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Build product Core tests
+        run: cmake --build "${{ runner.temp }}/uim-core-${{ matrix.sanitizer }}" --verbose
+      - name: Run product Core tests (empty collection fails)
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: ctest --test-dir "${{ runner.temp }}/uim-core-${{ matrix.sanitizer }}" --no-tests=error --output-on-failure --verbose -R '^core_'
       - run: cmake -S experiments/mvp-s2 -B "${{ runner.temp }}/uim-s2-${{ matrix.sanitizer }}" -DCMAKE_BUILD_TYPE=Debug -DS2_SANITIZER=${{ matrix.sanitizer }}
       - run: cmake --build "${{ runner.temp }}/uim-s2-${{ matrix.sanitizer }}" --parallel 2
       - run: ctest --test-dir "${{ runner.temp }}/uim-s2-${{ matrix.sanitizer }}" --output-on-failure

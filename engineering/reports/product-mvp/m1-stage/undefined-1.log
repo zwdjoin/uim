@@ -1,0 +1,100 @@
+Change Dir: '/tmp/uim-m1-ci/undefined-all'
+
+Run Build Command(s): /tmp/uim-core-001-tools/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile
+/tmp/uim-core-001-tools/cmake/data/bin/cmake -S/workspace/uim-m1-stage -B/tmp/uim-m1-ci/undefined-all --check-build-system CMakeFiles/Makefile.cmake 0
+/tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_progress_start /tmp/uim-m1-ci/undefined-all/CMakeFiles /tmp/uim-m1-ci/undefined-all//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_c.dir/build.make CMakeFiles/bootstrap_header_c.dir/depend
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+cd /tmp/uim-m1-ci/undefined-all && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-m1-stage /workspace/uim-m1-stage /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all/CMakeFiles/bootstrap_header_c.dir/DependInfo.cmake "--color=" bootstrap_header_c
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_c.dir/build.make CMakeFiles/bootstrap_header_c.dir/build
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+[  7%] Building C object CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o
+/usr/bin/cc  -I/workspace/uim-m1-stage/include -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c11 -MD -MT CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o -MF CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o.d -o CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o -c /workspace/uim-m1-stage/tests/bootstrap/header_c.c
+[ 15%] Linking C executable bootstrap_header_c
+/tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/bootstrap_header_c.dir/link.txt --verbose=1
+/usr/bin/cc -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -fsanitize=undefined -Wl,--dependency-file=CMakeFiles/bootstrap_header_c.dir/link.d CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o -o bootstrap_header_c
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+[ 15%] Built target bootstrap_header_c
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_cpp.dir/build.make CMakeFiles/bootstrap_header_cpp.dir/depend
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+cd /tmp/uim-m1-ci/undefined-all && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-m1-stage /workspace/uim-m1-stage /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all/CMakeFiles/bootstrap_header_cpp.dir/DependInfo.cmake "--color=" bootstrap_header_cpp
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_cpp.dir/build.make CMakeFiles/bootstrap_header_cpp.dir/build
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+[ 23%] Building CXX object CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o
+/usr/bin/c++  -I/workspace/uim-m1-stage/include -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c++17 -MD -MT CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o -MF CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o.d -o CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o -c /workspace/uim-m1-stage/tests/bootstrap/header_cpp.cpp
+[ 30%] Linking CXX executable bootstrap_header_cpp
+/tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/bootstrap_header_cpp.dir/link.txt --verbose=1
+/usr/bin/c++ -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -fsanitize=undefined -Wl,--dependency-file=CMakeFiles/bootstrap_header_cpp.dir/link.d CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o -o bootstrap_header_cpp
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+[ 30%] Built target bootstrap_header_cpp
+/usr/bin/gmake  -f core/CMakeFiles/uim_core.dir/build.make core/CMakeFiles/uim_core.dir/depend
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+cd /tmp/uim-m1-ci/undefined-all && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-m1-stage /workspace/uim-m1-stage/core /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all/core /tmp/uim-m1-ci/undefined-all/core/CMakeFiles/uim_core.dir/DependInfo.cmake "--color=" uim_core
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f core/CMakeFiles/uim_core.dir/build.make core/CMakeFiles/uim_core.dir/build
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+[ 38%] Building C object core/CMakeFiles/uim_core.dir/runtime/device.c.o
+cd /tmp/uim-m1-ci/undefined-all/core && /usr/bin/cc  -I/workspace/uim-m1-stage/include -I/workspace/uim-m1-stage/core/runtime -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c11 -MD -MT core/CMakeFiles/uim_core.dir/runtime/device.c.o -MF CMakeFiles/uim_core.dir/runtime/device.c.o.d -o CMakeFiles/uim_core.dir/runtime/device.c.o -c /workspace/uim-m1-stage/core/runtime/device.c
+[ 46%] Linking C static library libuim_core.a
+cd /tmp/uim-m1-ci/undefined-all/core && /tmp/uim-core-001-tools/cmake/data/bin/cmake -P CMakeFiles/uim_core.dir/cmake_clean_target.cmake
+cd /tmp/uim-m1-ci/undefined-all/core && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/uim_core.dir/link.txt --verbose=1
+/usr/bin/ar qc libuim_core.a CMakeFiles/uim_core.dir/runtime/device.c.o
+/usr/bin/ranlib libuim_core.a
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+[ 46%] Built target uim_core
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_lifecycle.dir/build.make tests/core/CMakeFiles/test_core_lifecycle.dir/depend
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+cd /tmp/uim-m1-ci/undefined-all && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-m1-stage /workspace/uim-m1-stage/tests/core /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all/tests/core /tmp/uim-m1-ci/undefined-all/tests/core/CMakeFiles/test_core_lifecycle.dir/DependInfo.cmake "--color=" test_core_lifecycle
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_lifecycle.dir/build.make tests/core/CMakeFiles/test_core_lifecycle.dir/build
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+[ 53%] Building C object tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o
+cd /tmp/uim-m1-ci/undefined-all/tests/core && /usr/bin/cc  -I/workspace/uim-m1-stage/include -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c11 -MD -MT tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o -MF CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o.d -o CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o -c /workspace/uim-m1-stage/tests/core/test_device_lifecycle.c
+[ 61%] Linking C executable test_core_lifecycle
+cd /tmp/uim-m1-ci/undefined-all/tests/core && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/test_core_lifecycle.dir/link.txt --verbose=1
+/usr/bin/cc -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -fsanitize=undefined -Wl,--dependency-file=CMakeFiles/test_core_lifecycle.dir/link.d CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o -o test_core_lifecycle  ../../core/libuim_core.a
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+[ 61%] Built target test_core_lifecycle
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c.dir/build.make tests/core/CMakeFiles/test_core_abi_c.dir/depend
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+cd /tmp/uim-m1-ci/undefined-all && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-m1-stage /workspace/uim-m1-stage/tests/core /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all/tests/core /tmp/uim-m1-ci/undefined-all/tests/core/CMakeFiles/test_core_abi_c.dir/DependInfo.cmake "--color=" test_core_abi_c
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c.dir/build.make tests/core/CMakeFiles/test_core_abi_c.dir/build
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+[ 69%] Building C object tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o
+cd /tmp/uim-m1-ci/undefined-all/tests/core && /usr/bin/cc  -I/workspace/uim-m1-stage/include -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c11 -MD -MT tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o -MF CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o.d -o CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o -c /workspace/uim-m1-stage/tests/core/test_abi_c.c
+[ 76%] Linking C executable test_core_abi_c
+cd /tmp/uim-m1-ci/undefined-all/tests/core && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/test_core_abi_c.dir/link.txt --verbose=1
+/usr/bin/cc -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -fsanitize=undefined -Wl,--dependency-file=CMakeFiles/test_core_abi_c.dir/link.d CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o -o test_core_abi_c  ../../core/libuim_core.a
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+[ 76%] Built target test_core_abi_c
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c_layout.dir/build.make tests/core/CMakeFiles/test_core_abi_c_layout.dir/depend
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+cd /tmp/uim-m1-ci/undefined-all && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-m1-stage /workspace/uim-m1-stage/tests/core /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all/tests/core /tmp/uim-m1-ci/undefined-all/tests/core/CMakeFiles/test_core_abi_c_layout.dir/DependInfo.cmake "--color=" test_core_abi_c_layout
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c_layout.dir/build.make tests/core/CMakeFiles/test_core_abi_c_layout.dir/build
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+[ 84%] Building C object tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o
+cd /tmp/uim-m1-ci/undefined-all/tests/core && /usr/bin/cc -DUIM_ABI_LAYOUT_ONLY=1 -I/workspace/uim-m1-stage/include -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c11 -MD -MT tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o -MF CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o.d -o CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o -c /workspace/uim-m1-stage/tests/core/test_abi_c.c
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+[ 84%] Built target test_core_abi_c_layout
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_cpp.dir/build.make tests/core/CMakeFiles/test_core_abi_cpp.dir/depend
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+cd /tmp/uim-m1-ci/undefined-all && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-m1-stage /workspace/uim-m1-stage/tests/core /tmp/uim-m1-ci/undefined-all /tmp/uim-m1-ci/undefined-all/tests/core /tmp/uim-m1-ci/undefined-all/tests/core/CMakeFiles/test_core_abi_cpp.dir/DependInfo.cmake "--color=" test_core_abi_cpp
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_cpp.dir/build.make tests/core/CMakeFiles/test_core_abi_cpp.dir/build
+gmake[2]: Entering directory '/tmp/uim-m1-ci/undefined-all'
+[ 92%] Building CXX object tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o
+cd /tmp/uim-m1-ci/undefined-all/tests/core && /usr/bin/c++  -I/workspace/uim-m1-stage/include -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c++17 -MD -MT tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o -MF CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o.d -o CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o -c /workspace/uim-m1-stage/tests/core/test_abi_cpp.cpp
+[100%] Linking CXX executable test_core_abi_cpp
+cd /tmp/uim-m1-ci/undefined-all/tests/core && /tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/test_core_abi_cpp.dir/link.txt --verbose=1
+/usr/bin/c++ -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -fsanitize=undefined -Wl,--dependency-file=CMakeFiles/test_core_abi_cpp.dir/link.d CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o -o test_core_abi_cpp  ../../core/libuim_core.a
+gmake[2]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+[100%] Built target test_core_abi_cpp
+gmake[1]: Leaving directory '/tmp/uim-m1-ci/undefined-all'
+/tmp/uim-core-001-tools/cmake/data/bin/cmake -E cmake_progress_start /tmp/uim-m1-ci/undefined-all/CMakeFiles 0
+

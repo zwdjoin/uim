@@ -1,19 +1,34 @@
 # UIM 产品研发路线（候选）
 
-本文根据确认的产品方向、当前代码和候选REQ制定。除D1–D9方向外，阶段细节、交付顺序与任务映射均需和维护者评审；不改变M0/M1门禁，也不表示任何批次获授权。当前缺少获批完整需求基线且M0/M1阻塞，因此表中没有可立即开工的产品批次；这是一条候选依赖图，不是调度队列。只有完成源规范/替代契约批准、门禁和正式任务授权，并补齐具体接口及可运行验收后，切片才可进入就绪状态。
+本路线依据确认方向、当前产品与实验代码和正式任务 DAG。CORE-001 已通过 PR #29 合并到 main `f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3`；本轮 M1 阶段授权允许持续推进单设备业务闭环，具体权限、期限和复评计数见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`。阶段授权不等于全部公共契约或全部产品写集获批，正式任务/门禁状态仍由原权威机制管理。
 
-## 研发前置：恢复可依赖的需求基线
+## 当前直接前置
 
-1. 15份源规范的完整原文仍未取得。恢复包里的18份助手草案/重建稿均只作为历史候选保留。
-2. 按SPEC逐份对照用户确认、版本差异、跨规范冲突及现有实现；原文无法恢复时，按D9由独立评审并经维护者批准明确替代范围。
-3. 复核80项REQ与原始AC/INV/TC条款；当前80个TC均不可执行/NOT_RUN，不可先按现状宣称覆盖。
-4. 处理已知候选Schema时间uint64越界、HAL/ABI/时间语义等P0问题；冻结Schema/ABI只能通过现有正式流程。
+18份历史正文已经归档，CORE-001 直接依赖的五份候选已有局部批准；复用这些成果，不再将全量历史恢复作为统一开工条件。后续切片按 CR-M0-006 L-B 核对来源、版本/摘要、直接需求、契约、精确写集和可验证验收；原文无法恢复的替代按 D9 评审批准。正式 source_manifest、80项候选 REQ/TC状态与完整 M0/M1/L-C保持。
+
+当前独立获批工作为产品 sanitizer CI、指定知识与 Skill 更新及近期契约设计；CORE-001 测试补强和 CORE-002 具体契约/写集仍待集中批准。时间域、DES、异步所有权和安全策略有重大未决语义时，只阻塞依赖它的实现。
+
+## M1 两条并行依赖链
+
+下列顺序逐项来自 `engineering/tasks/M1/*.yaml`；所有 GATE-M0 依赖保留，通过有效阶段 L-A/L-B 记录限定开工例外，不删除正式依赖。
+
+|链路|依赖顺序|最小可运行验收|
+|---|---|---|
+|内存及运行时|CORE-001→CORE-002→CORE-003/004；CORE-004→005；CORE-003+004→006；CORE-005+006→007|内存N/N+1、代次拒绝、有界队列、Timer/Operation终态与Poll唤醒，逐片独立验证|
+|Provider基础|CORE-001+003→CORE-008→CAP-001|可注册/移除的Provider及能力实例，不假定发现HAL已完成|
+|Simulator|SIM-001+002→003→004；SIM-005独立；SIM-006等待003|虚拟时间、稳定事件顺序、取消、零时间循环保护、独立随机流及模型注册|
+|Host及发现|CORE-007+SIM-004→HAL-001/002；CORE-008+HAL-002→HAL-003；CAP-001+HAL-003→CAP-002→CAP-004|真实C11 Core经Host推进，由Provider实际发现并报告Manifest|
+|资源能源|CORE-002→RES-001；RES-001+CORE-005→RES-002；SIM-004→ENE-001→ENE-002；ENE-002+HAL-002→HAL-004|原子预留/租约、唯一能源扣账、耗尽与停止证据|
+|环境采样|SIM-006→WORLD-001→WORLD-002；WORLD-002+SIM-005+ENE-001→SENSOR-001；SENSOR-001+HAL-002→HAL-005；CAP-002+CORE-006+HAL-005+RES-002→CAP-003|Core只得到观测值，采样具有时间/质量/资源与能源记录|
+|单设备集成|SIM-004→CLI-001；CAP-003/004+HAL-001/004+CLI-001→TEST-003|创建→发现→预留→温度采样→报告→安全停止；不冒充完整M1门禁|
+
+近期先完成边界测试批准包及 CORE-002，有效批准后立即实现；并行准备三组后续契约，不要求先完成全部未来设计。每批精确写集与产品验收独立绑定，普通PR交付后核对阶段权限再选择下一项。
 
 ## 产品切片顺序
 
 | 顺序 | 可交付切片 | 候选REQ/任务 | 前置与验收重点 |
 |---|---|---|---|
-| 1 | 单设备C11 Core生命周期与最小公共C ABI | REQ001–003、006（预算/释放/溢出局部条件）、078（Core源/C ABI可替换边界局部条件）；CORE-001/002、CT候选 | 独立C构建不依赖Simulator；实例隔离、错误、所有权和边界可测。REQ-004时间语义/REQ-005异步运行时不属本切片（后续CORE-006/CORE-007）；正式写集和契约批准后实施 |
+| 1 | 已合并CORE-001生命周期；下一片为边界补强与CORE-002有界池 | REQ001–003、006（预算/释放/溢出局部条件）、078（Core源/C ABI可替换边界局部条件）；CORE-001/002、CT候选 | 独立C构建不依赖Simulator；实例隔离、错误、所有权和边界可测。REQ-004时间语义/REQ-005异步运行时不属本切片（后续CORE-006/CORE-007）；CORE-001 已实现；CORE-002 及测试补强待具体写集和契约批准后实施 |
 | 2 | Core Provider Registry 与能力描述基础 | REQ008/014；CORE-008、CAP-001 | CORE-008依赖CORE-001/003；CAP-001依赖CORE-008。REQ-010 Manifest 属 CAP-004，依赖CAP-002自动发现。先实现可管理的Provider及能力实例描述，不把运行时发现或Virtual HAL假定为已完成 |
 | 3 | Simulator内核与Runtime Host/Clock HAL | REQ061–066；SIM-001…006、CORE-007、HAL-001/002 | SIM-001/002→SIM-003→SIM-004；SIM-005随机流及SIM-006模型注册按其DAG推进。HAL-001 Clock/Timer与HAL-002 Runtime Host均依赖CORE-007和SIM-004。Simulator内核在门禁满足后可与Core链并行；Host不得绕过其DAG依赖 |
 | 4 | Virtual Discovery、自动发现与Manifest | REQ007/010；HAL-003、CAP-001/002/004 | HAL-003 Virtual Discovery依赖CORE-008与HAL-002；CAP-002自动发现依赖CAP-001及HAL-003；CAP-004 Manifest依赖CAP-002。Manifest不等于Desired |
@@ -27,10 +42,8 @@
 | 12 | 快照、输入回放和实验指标 | REQ070–074；SNAP/REPLAY/EXP | 在基础持久化之后另行定义快照完整性、输入日志、恢复一致性、确定性与指标断言；本路线不臆定尚未映射的具体任务状态 |
 | 13 | CLI与Studio实验操作闭环 | REQ075–080；CLI/STUDIO/CODEC/TEST | 稳定Scenario/API/result/evidence schema；CLI先覆盖自动验收；Studio显示权威状态且不虚报成功 |
 
-## 并行边界
+## 并行边界与下一切片
 
-可并行只读恢复不同SPEC与测试设计；在契约确定前不要让并行Agent各自修改共享ABI、Schema或全局状态机。Environment几何模型可先独立做候选算法审查；CLI与Studio不应先于稳定运行API。主Agent负责集成与需求追溯。
+Core与Simulator可按上方独立链并行，但具体实现必须已有L-B契约/写集。共享公共ABI、Schema及全局状态机由主Agent协调，重大变化集中评审；不允许并行Agent自行冻结。Provider Registry可早于Host，自动发现必须等待Host/Virtual Discovery；CLI/Studio不提前虚构运行状态。
 
-## 下一项可评审的功能批次
-
-建议维护者评审CORE-001最小Core生命周期切片，复用S1 C代码与组件测试作实验参考。当前正式任务写路径仍只有 `core/runtime/**`；本次候选的逐文件CR-M0-002扩权及CR-M0-006 L-A/L-B均待批准。后续按当前DAG推进：CORE-008 Provider Registry→CAP-001能力描述；SIM-001/002→SIM-003→SIM-004可在门禁满足后并行；HAL-001/002等待CORE-007及SIM-004；HAL-003 Virtual Discovery等待CORE-008及HAL-002；CAP-002自动发现→CAP-004 Manifest；CAP-003采样还等待CORE-006、HAL-005、RES-002及其Sensor/Energy前置。正式任务仍为CREATED/BLOCKED；本路线不批准开工、不更改门禁或任务状态。
+下一项产品目标为 CORE-001 验证补强与 CORE-002 有界内存；审批包复用 `specifications/candidates/core-freeze/CORE-002-FOLLOWUP-TASK-CANDIDATE.md`。具体批准前继续已获授权的CI、知识与设计工作。获批后不重复审批阶段L-A；按测试→实现→修复→独评→PR/CI→受控集成推进。阶段到期、撤销或六个实际产品PR交付触发复评，不自动续期；纯知识/CI不计入产品PR数。

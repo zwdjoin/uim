@@ -1,6 +1,6 @@
 # UIM 领域模型与业务规则
 
-本文整合已确认的方向和历史设计模型，明确标注每个概念来源。除了D1–D9所列方向，以下字段、枚举、状态机与调用约束都只是历史候选，不能直接冻结为契约。主要候选来源为 recovered UIM-SPEC-002..009、UIM-ARCH-001、UIM-CONTRACT-001；版本和摘要见同目录的SOURCE_DOCUMENT_MANIFEST.csv。
+本文整合已确认的方向和历史设计模型，明确标注每个概念来源。除 D1–D9 与另有明确局部批准的 CORE-001 生命周期/C ABI 外，以下字段、枚举、状态机与调用约束仍为历史候选，不能直接冻结为契约。主要候选来源为 recovered UIM-SPEC-002..009、UIM-ARCH-001、UIM-CONTRACT-001；版本和摘要见同目录的SOURCE_DOCUMENT_MANIFEST.csv。
 
 ## 概念关系
 
@@ -29,8 +29,8 @@ erDiagram
 | 对象 | 候选含义 | 权威/拥有者原则 | 来源与状态 |
 |---|---|---|---|
 | Device | 设备主体及其稳定身份 | 身份绑定需由Identity/安全规则确定 | D2确认设备须报告真实能力；具体ID为CONTRACT草案 |
-| Device Instance | 一个Core运行实例及私有状态 | 单实例状态不得经全局模拟器或其他设备直接修改 | D5方向已确认；状态字段及生命周期为ARCH/CONTRACT草案 |
-| Capability | 可被设备提供和调用的能力，如温湿度、GPS、高程 | 实际存在由Provider/设备发现；管理配置不能冒充存在 | D2方向已确认；Manifest/Supported/Presents/Active/Quality细节为SPEC-002草案 |
+| Device Instance | 一个Core运行实例及私有状态 | 单实例状态不得经全局模拟器或其他设备直接修改 | D5方向已确认；CORE-001 局部状态/生命周期已批准并在 core/runtime/device.c 实现，其余运行时身份/异步仍为候选 |
+| Capability | 可被设备提供和调用的能力，如温湿度、GPS、高程 | 实际存在由Provider/设备发现；管理配置不能冒充存在 | D2方向已确认；当前候选SPEC-002按Supported/Available/Desired/Active四维表述，局部批准边界见其状态说明；Manifest是投影、quality是观测属性 |
 | Provider | 为一种或多种Capability提供实际实现 | Core管理其注册、实例、初始化、失效/移除 | 来源为SPEC-002/ARCH/CONTRACT草案；产品registry尚未实现 |
 | Resource | 可预留、消费或租用的设备资源 | 本地预留应原子化；跨设备租约需失败和补偿语义 | 来源SPEC-003/CONTRACT草案，全部待核验 |
 | Energy | 实际物理能量及其来源、余额、消耗 | 同一次物理消耗只能进入权威账本一次；任务成本归因不能再扣一次物理能量 | 能源唯一扣账方向来自历史SPEC/ARCH草案，未形成冻结契约；S4 ledger仅实验 |
@@ -47,10 +47,10 @@ erDiagram
 
 ## 候选状态机
 
-以下状态机描述只可当作“历史草案提出的模型”，不得直接实现为正式契约：
+以下模型除明确列出的 CORE-001 局部批准外，仍是历史候选；不能由此直接签发实施授权：
 
-- Device Runtime生命周期：创建/初始化/运行/停止/销毁。具体失败回滚、重启及资源清理要求仍OPEN。
-- Capability状态至少应区分设备支持、实际存在、当前可用、期望配置、当前激活和数据质量。该六维表述在SPEC-002/CONTRACT历史稿中出现，仍需原文与用户确认。
+- Device Runtime 生命周期：CORE-001 已批准并实现 CREATED→READY→RUNNING→STOPPED；同步 init/start/stop，重复 init/start 拒绝，STOPPED stop 幂等，CREATED/READY/STOPPED 可销毁，RUNNING 拒绝销毁，成功销毁将外层句柄置空。对象别名在销毁后失效。实现没有真实 init 资源/失败源，FAILED 回收行为未实测；同实例外部串行，不能推导线程安全、同实例重启或异步安全。准确依据见 ../../specifications/candidates/core-freeze/CONTRACT-001-lifecycle-candidate.md 和 include/uim/core.h。
+- Capability历史稿曾使用“支持、存在、可用、期望、激活、质量”等六项描述，保留为历史术语。当前 `SPEC-002-candidate.md` 采用 Supported/Available/Desired/Active 四维；Reported/Manifest 是报告投影，quality 是观测数据属性。既有局部批准不能扩张为完整Provider/HAL公共契约冻结；后续实施仍须具体L-B批准。
 - Resource Lease：候选包含申请/持有/提交或释放/过期/撤销/失败；容量变化、租约过期但仍使用、远端不可达时的补偿规则OPEN。
 - Message/Operation：链路确认、网络托管、设备投递、业务接受、执行结果、任务验证分层；超时后远端是否执行可能UNKNOWN。来源为历史消息/合同草案；仍非冻结规则。
 - Route：本地发现、有效/过期、切换、失效后重发现；时钟、序列号及缓存上界尚未统一。
@@ -83,3 +83,9 @@ erDiagram
 ## 已知待决冲突/空白
 
 以下均沿用 `engineering/CONTEXT_OPEN_ISSUES.md` 的OPEN状态：时间域与跨重启比较；事件同时间排序与delta因果闭包；能源计量等级与容量改变；空间坐标/高程/运动等级；消息确认与超时；活跃租约过期和资源释放证明；逻辑安全与真实密码安全范围；任务副作用/未知结果重分配；HAL所有权/异步完成/ABI；100节点场景定义；测试等级和原始TC映射；MAEF真实执行器接入；15份规范原文缺失。
+
+## M1 滚动设计边界
+
+CORE-001 实例句柄目前为 opaque 指针；稳定设备身份、运行实例身份和 CORE-003 槽位代次仍需分别设计，generation 不等于密码身份。CORE-002 只准备有界内存私有契约，不提前发布新 ABI。时间域、DES delta 规则、异步完成/取消保证及安全策略属于重大技术决策，按 REASONING_RULES.md 的 D 级集中评审。
+
+18 份历史设计正文已归档；正文恢复、局部批准与 source_manifest 全局批准/冻结分别记录。不要把旧“原文缺失”摘要解释为归档中没有正文，也不因归档完整而宣布全局规范已冻结。

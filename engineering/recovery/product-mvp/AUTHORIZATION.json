@@ -148,5 +148,50 @@
     "product_pr_authority": "Create and push one normal, non-draft product PR after implementation, test, independent review and latest-head CI; do not merge product PR",
     "failure_policy": "Preserve failing evidence; fix ordinary code/test/review/CI issues within the authorized nine files and rerun. Stop only for revocation/expiry, scope expansion, major contract change or an unsafe unresolved block.",
     "formal_acceptance": "Not granted; no ACCEPTED/M0/M1 claim; no revision/lease/fencing token created"
+  },
+  "m1_stage": {
+    "status": "APPROVED_STAGE_L_A_EXCEPTION",
+    "approval_date": "2026-12-03",
+    "approval_timezone": "Asia/Shanghai",
+    "actual_approval_time": null,
+    "actual_approval_time_status": "UNKNOWN: message timestamp not exposed",
+    "valid_until_utc": "2026-12-16T16:00:00Z",
+    "expiry_basis": "2026-12-03 00:00 Asia/Shanghai +14 days: conservative earlier bound, never reset on recovery",
+    "source_sha256": "6a7aab23c942d55a7a6e34003fa5c6a8e44d8301dfcfb5953c72273db759bc22",
+    "execution_instruction_sha256": "00fefbfde55ba2849562af32ca26a773ef1ddbfcf3800563ac1813d4857cbc25",
+    "source_record": "engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md",
+    "reference_baseline": "f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3",
+    "reassessment": "six distinct functional product PR deliveries or expiry, whichever first; no renewal",
+    "product_pr_deliveries": [],
+    "non_product_prs_count_toward_limit": false,
+    "resources": "existing Codex quota, environment and CI; no new paid service",
+    "revocation": "maintainer may revoke/adjust/pause at any time; stop new affected work and preserve evidence",
+    "execution": "native Codex with isolated worktrees and independent review; MAEF Runner NOT_VERIFIED; no lease/revision/fencing fabrication",
+    "L_B": "per-slice direct contract/dependency/path/acceptance approval required; CORE002 implementation and CORE001 test changes NOT YET APPROVED",
+    "L_C": "all complete M0/M1 and later gates, A01-A11/G0-G11 and strict unchanged",
+    "ordinary_pr_merge": "allowed within approved implementation scope only; exact Head, product tests, all necessary CI, independent review and branch protection must pass; no admin/force/bypass",
+    "approved_knowledge_paths": [
+      "PRODUCT_SCOPE.md",
+      "PRODUCT_CAPABILITIES.md",
+      "PRODUCT_ROADMAP.md",
+      "engineering/knowledge/DOMAIN_MODEL.md",
+      "engineering/knowledge/REASONING_RULES.md",
+      "engineering/knowledge/TEST_AND_ACCEPTANCE.md",
+      "HANDOVER.md",
+      "PROJECT_STATUS.md",
+      "specifications/history/INDEX.md",
+      ".agents/skills/uim-development/SKILL.md"
+    ],
+    "approved_ci_paths": [
+      ".github/workflows/bootstrap.yml"
+    ],
+    "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
+    "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
+    "current_checkpoint": {
+      "branch": "chore/m1-stage-enablement",
+      "worktree": "/workspace/uim-m1-stage",
+      "next": "product Core sanitizer CI; knowledge/Skill; CORE001 supplement + CORE002 specific approval package"
+    },
+    "host_skill_loading": "UNKNOWN; explicit reads recorded separately"
   }
 }
