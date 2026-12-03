@@ -1,0 +1,15 @@
+add_executable(test_core_lifecycle test_device_lifecycle.c)
+target_link_libraries(test_core_lifecycle PRIVATE uim_core)
+add_test(NAME core_lifecycle COMMAND test_core_lifecycle)
+
+add_executable(test_core_abi_c test_abi_c.c)
+target_link_libraries(test_core_abi_c PRIVATE uim_core)
+add_test(NAME core_abi_c COMMAND test_core_abi_c)
+
+add_library(test_core_abi_c_layout OBJECT test_abi_c.c)
+target_compile_definitions(test_core_abi_c_layout PRIVATE UIM_ABI_LAYOUT_ONLY=1)
+target_link_libraries(test_core_abi_c_layout PRIVATE uim_core)
+add_executable(test_core_abi_cpp test_abi_cpp.cpp
+  $<TARGET_OBJECTS:test_core_abi_c_layout>)
+target_link_libraries(test_core_abi_cpp PRIVATE uim_core)
+add_test(NAME core_abi_cpp COMMAND test_core_abi_cpp)
