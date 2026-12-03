@@ -66,7 +66,7 @@ registry 的一次有界存储由现有 `uim_pool_open(owner, capacity=1, object
 6. 容量 N/N+1、size 算术溢出、预算刚好足够/少一字节、allocator 注入失败及 deallocate 参数完全配对。
 7. 活动 handle 时 close 返回 BUSY 且状态不变；释放所有句柄后 close 成功、allocator 预算恢复。
 8. 同一测试目标在严格 C11、ASan/LeakSanitizer、UBSan 下运行；现有 C/C++ ABI 测试保持通过。以同一 `uim_core_t` 创建注册表及 CORE-002 已有池，验证它们共同消耗一个 owner budget：超额申请失败且已有注册表与池仍可正常使用；关闭注册表只归还其实际 pool bytes，不重置其他组件的账本。不得依赖 CORE-004 队列测试或实现。
-9. 打开 registry 并 bind 活动对象期间，`uim_core_destroy` 返回 `BUSY`、Core 句柄和 registry/对象仍有效；释放所有 handle、关闭 registry 后方可销毁 Core。随后创建新的 Core 和 registry，验证新 registry 域不同，前一 Core 的旧句柄被拒绝，即使 slot 与 generation 数值重合。
+9. 在允许销毁的 owner 状态（测试至少覆盖初始 `CREATED`；不得在 `RUNNING` 状态断言资源占用结果）打开 registry 并 bind 活动对象期间，`uim_core_destroy` 返回 `BUSY`、Core 句柄和 registry/对象仍有效；释放所有 handle、关闭 registry 后方可销毁 Core。随后创建新的 Core 和 registry，验证新 registry 域不同，前一 Core 的旧句柄被拒绝，即使 slot 与 generation 数值重合。
 
 ## 3. CORE-004：单实例外部串行的有界 FIFO 事件队列
 
@@ -123,7 +123,7 @@ pop 在空队列返回 `EMPTY`，view 清零、required size 设 0 且不改变�
 5. empty pop 返回 EMPTY，view 清零且 required size 置 0；payload buffer 不写入。非空 close 返回 BUSY 且队列内容仍可 pop；空 close 恰好释放一次。
 6. capacity × slot size 溢出、Core owner budget 超限、底层分配失败、deallocate size/alignment 配对均有注入测试；不发生 per-event 分配。sequence 首项为 1；测试注入 `UINT64_MAX` 时最大序号只出现一次，后续 push 返回 EXHAUSTED、不回绕。CORE-004 在同一 Core 同时创建队列与 CORE-002 池或已获准的 CORE-003 registry，验证共享 owner budget；该断言属于 CORE-004，不作为 CORE-003 的前置测试依赖。
 7. 严格 C11、ASan/LeakSanitizer、UBSan 和现有 Core/C/C++ ABI 回归通过；这些组件测试不代表完整 M0/M1 验收。
-8. Queue 有效时销毁 owner Core 返回 `BUSY` 且 queue/payload/budget 完整；停止生产并排空 queue 后关闭，owner 可销毁且预算恢复。另测 stop 后 owner 仍有效时 queue 可安全排空和 close；本批不得推断 Core stop 会自动丢弃或清空队列。
+8. Core 进入 destroy-eligible 的 `STOPPED` 状态后，若 Queue 仍有效则销毁 owner Core 返回 `BUSY` 且 queue/payload/budget 完整；停止生产并排空 queue 后关闭，owner 可销毁且预算恢复。另测 stop 后 owner 仍有效时 queue 可安全排空和 close；本批不得推断 Core stop 会自动丢弃或清空队列。
 
 ### 3.3 与后续 Runtime、Timer、Operation、Poll 的兼容边界
 
