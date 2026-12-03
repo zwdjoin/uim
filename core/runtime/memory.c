@@ -6,7 +6,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include <uchar.h>
 #include <wchar.h>
 
 #define UIM_NO_SLOT SIZE_MAX
@@ -82,8 +81,8 @@ static int uim_supported_alignment(size_t alignment) {
          UIM_MATCH_ALIGN(int) || UIM_MATCH_ALIGN(unsigned int) ||
          UIM_MATCH_ALIGN(long) || UIM_MATCH_ALIGN(unsigned long) ||
          UIM_MATCH_ALIGN(long long) || UIM_MATCH_ALIGN(unsigned long long) ||
-         UIM_MATCH_ALIGN(wchar_t) || UIM_MATCH_ALIGN(char16_t) ||
-         UIM_MATCH_ALIGN(char32_t) || UIM_MATCH_ALIGN(float) ||
+         UIM_MATCH_ALIGN(wchar_t) || UIM_MATCH_ALIGN(uint_least16_t) ||
+         UIM_MATCH_ALIGN(uint_least32_t) || UIM_MATCH_ALIGN(float) ||
          UIM_MATCH_ALIGN(double) || UIM_MATCH_ALIGN(long double) ||
          UIM_MATCH_ALIGN(void *) || UIM_MATCH_ALIGN(max_align_t);
 #undef UIM_MATCH_ALIGN
