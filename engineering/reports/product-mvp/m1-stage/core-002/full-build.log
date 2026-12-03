@@ -1,0 +1,8 @@
+[ 12%] Built target bootstrap_header_cpp
+[ 25%] Built target bootstrap_header_c
+[ 43%] Built target uim_core
+[ 56%] Built target test_core_lifecycle
+[ 68%] Built target test_core_memory
+[ 81%] Built target test_core_abi_c
+[ 87%] Built target test_core_abi_c_layout
+[100%] Built target test_core_abi_cpp

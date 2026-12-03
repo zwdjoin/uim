@@ -1,12 +1,14 @@
 # M1 阶段当前交接（2026-12-03）
 
-main `f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3` 已包含PR29；原CORE001授权终止。阶段新授权及摘要见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`，保守期限 `2026-12-16T16:00:00Z`，不按新会话重算；当前阶段功能PR交付0/6。此处计数按实际功能，CI/文档不计数。
+最新核对基线为 `origin/main = 99b9583be7cfa30ab98e46e0fcd980cee85ead95`（PR #30 已合并）。本批在隔离 worktree `/workspace/uim-core-002`、分支 `feature/core-002-bounded-pools` 实现获批的私有有界对象池与 CORE-001 测试补强；初始产品实现提交 `55e2f13e0e80bc8ba234da6dd7eb172f97762dc7`；根据 macOS CI 的 `<uchar.h>` 缺失修复了 C11 对齐类型识别，修复提交 `7301cb79cab13694f65b873195d1dc371d5a8dac`。随后 push run `47128769897` 证明同一 PR Head `ea3da975be6ad023d755e9ba02d300493bcd24d7` 的 `tests/core/test_memory.c` 仍因 `<uchar.h>` 失败（修复遗漏），已在获批测试路径提交 `3606f766efcedd12541384e2ea832a73a1081870` 删除该依赖并使用等价 C11 对齐类型。修复后根 Debug/ASan/UBSan 各6/6通过；最新提交的 GitHub CI 必须重跑。原产品层及 S1–S4 实验的复跑日志与 SHA 见 `engineering/reports/product-mvp/m1-stage/core-002/`。PR [#31](https://github.com/zwdjoin/uim/pull/31) 已创建并保持 OPEN（非 Draft、目标 main、未合并）；当前 PR Head 与 CI 必须实时核对，不能算已合并产品能力。准确批次批准、八个路径和候选摘要见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_002_batch`；批准候选 Git blob `6b88412c6aea99ea166ce2a55b4bb01ce2fbba22`，文件 SHA-256 `f462a239842badcd8b87685417ffa2180940cc4c2b44b9dc73a29d849796966f`。
 
-工作树 `/workspace/uim-m1-stage`，分支 `chore/m1-stage-enablement`；旧 `/workspace/uim-core-001` 与 `/workspace/uim-spec-prep` 保留。恢复先核对远端main、开放PR、全部worktree、未推送成果、阶段撤销/到期/计数及逐片授权。下一项：交付知识/Skill与Core sanitizer CI，集中评审 `CORE-002-FOLLOWUP-TASK-CANDIDATE.md`，批准后实施CORE001补强+CORE002；近期Runtime/DES/Provider提案见 `M1-CONTRACT-GROUPS-CANDIDATE.md`（同在specifications/candidates/core-freeze）。未批准产品写集不得开工。正式GATE-M0依赖和L-C不删除。
+M1阶段保守截止仍为 `2026-12-16T16:00:00Z`，六个实际产品 PR 或到期孰先复评；CORE-002 的产品 PR #31 已提交评审、OPEN且未合并，计数1/6。PR最新Head/CI必须实时查验。CORE-001批次已随PR #29结束；CORE-002具体L-B已批准，公共C ABI不变。完整GATE-M0、M0/M1、L-C、正式REQ/TC/任务状态保持不变。
 
-真实产品Core sanitizer日志、命令、退出码和SHA见 `engineering/reports/product-mvp/m1-stage/verification.json`；远程检查以本轮PR最新Head为准。没有后台调度器，会话结束不承诺持续运行。以下保留先前时点记录。
+当前 Linux x86_64 / GCC 14.2 / CMake 4.5.1 验证绑定产品源提交 `55e2f13e0e80bc8ba234da6dd7eb172f97762dc7`：严格 Debug、ASan+LeakSanitizer、UBSan 的 `core_memory`、`core_lifecycle`、C/C++ ABI 共4项均通过；根构建完整6项通过。S1–S4 实验回归：S1 15/15、S2 1/1、S3 2/2、S4 19/19，均仍是实验而非产品验收。详细命令、原始日志和 SHA 在 `engineering/reports/product-mvp/m1-stage/core-002/`。
 
-# 当前交接摘要（2026-12-03）
+旧工作树 `/workspace/uim-m1-stage`、`/workspace/uim-core-001` 与 `/workspace/uim-spec-prep` 保留，未覆盖或清理。接手先核对远端 main、PR、所有 worktree、未推送修改、阶段撤销/期限/计数和本批八路径。初始化无真实动态资源，C2/C5/C6-init-failure 仍为 N/A。没有后台调度器，不声称会话结束后继续执行。以下历史交接保留原文。
+
+# 历史交接摘要（PR #30 合并及 CORE-002 批准前）
 
 - 最新核对：`origin/main` 为 PR #28 squash 合并提交 `6fa9d64656ce97b7cfad69a477811c36147d7abc`。PR #28 已合并；CORE-001 产品分支 `feature/core-001-device-lifecycle` 位于独立 worktree `/workspace/uim-core-001`，实现提交 `369a5180c2ff0d90c8af1394e3e6601c678abeb2`，产品 PR [#29](https://github.com/zwdjoin/uim/pull/29) 已创建、非 Draft、等待评审；合并前以该 PR 最新 Head/Checks 为准。
 - CORE-001 单批授权来源、有效期、九文件写集和不变的正式状态见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。正式任务 YAML 仍 CREATED/proposed/BLOCKED；完整 M0/M1、L-C 和门禁未改变。MAEF Runner 未验证，按已批准 L-A 例外执行，不生成 MAEF 凭据。

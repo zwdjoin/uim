@@ -1,6 +1,12 @@
 add_executable(test_core_lifecycle test_device_lifecycle.c)
 target_link_libraries(test_core_lifecycle PRIVATE uim_core)
+target_include_directories(test_core_lifecycle PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
 add_test(NAME core_lifecycle COMMAND test_core_lifecycle)
+
+add_executable(test_core_memory test_memory.c)
+target_link_libraries(test_core_memory PRIVATE uim_core)
+target_include_directories(test_core_memory PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
+add_test(NAME core_memory COMMAND test_core_memory)
 
 add_executable(test_core_abi_c test_abi_c.c)
 target_link_libraries(test_core_abi_c PRIVATE uim_core)

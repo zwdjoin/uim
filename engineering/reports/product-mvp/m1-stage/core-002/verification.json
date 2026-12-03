@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "batch": "CORE-002 private bounded pool and CORE-001 lifecycle test supplement",
+  "authorization": {
+    "approval_date": "2026-12-03",
+    "exact_approval_time": "UNKNOWN",
+    "authorization_record": "engineering/recovery/product-mvp/AUTHORIZATION.json#core_002_batch",
+    "approved_baseline": "99b9583be7cfa30ab98e46e0fcd980cee85ead95",
+    "candidate_path": "specifications/candidates/core-freeze/CORE-002-FOLLOWUP-TASK-CANDIDATE.md",
+    "candidate_git_blob_sha1": "6b88412c6aea99ea166ce2a55b4bb01ce2fbba22",
+    "candidate_file_sha256": "f462a239842badcd8b87685417ffa2180940cc4c2b44b9dc73a29d849796966f",
+    "approved_product_paths": [
+      "core/runtime/memory_internal.h",
+      "core/runtime/memory.c",
+      "core/runtime/device_internal.h",
+      "core/runtime/device.c",
+      "core/CMakeLists.txt",
+      "tests/core/test_memory.c",
+      "tests/core/test_device_lifecycle.c",
+      "tests/core/CMakeLists.txt"
+    ],
+    "public_abi_modified": false,
+    "full_M0_M1_acceptance": "NOT_GRANTED"
+  },
+  "git": {
+    "remote_main_at_start": "99b9583be7cfa30ab98e46e0fcd980cee85ead95",
+    "work_branch": "feature/core-002-bounded-pools",
+    "worktree": "/workspace/uim-core-002",
+    "head_before_implementation_commit": "99b9583be7cfa30ab98e46e0fcd980cee85ead95",
+    "dirty_at_capture": true,
+    "pr": {
+      "number": 31,
+      "url": "https://github.com/zwdjoin/uim/pull/31",
+      "state_at_recording": "OPEN; not merged",
+      "head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+      "previous_head_before_portability_fix": "fd031d3ab26aca860dfee5d254e21efe395a9cf1",
+      "ci_failure_evidence": {
+        "source_head": "fd031d3ab26aca860dfee5d254e21efe395a9cf1",
+        "run_id": 47126332951,
+        "job": "bootstrap (macos-latest)",
+        "failed_step": "cmake --build --preset bootstrap",
+        "error": "core/runtime/memory.c: fatal error: 'uchar.h' file not found",
+        "logs_url": "https://github.com/zwdjoin/uim/actions/runs/47126332951/job/144323633697",
+        "resolution_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac"
+      },
+      "head_ci_observations": [
+        {
+          "head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
+          "observed_at_utc": "2026-12-03T14:35:15Z",
+          "run_id": 47127594792,
+          "status": "IN_PROGRESS at snapshot; ubuntu/product-batch/ASan/UBSan SUCCESS, macOS QUEUED"
+        },
+        {
+          "head": "218c7b9a5e63185f6646ced3d5ed222f7b6adc84",
+          "observed_at_utc": "2026-12-03T14:36:49Z",
+          "run_id": 47128463492,
+          "status": "QUEUED at snapshot; ubuntu SUCCESS, product-batch and sanitizers running, macOS QUEUED"
+        },
+        {
+          "head": "ea3da975be6ad023d755e9ba02d300493bcd24d7",
+          "observed_at_utc": "2026-12-03T14:37Z",
+          "run_id": 47128769897,
+          "job_id": 144332365734,
+          "trigger": "push",
+          "checkout_sha": "ea3da975be6ad023d755e9ba02d300493bcd24d7",
+          "same_as_pr_head": true,
+          "status": "FAIL",
+          "failure": "tests/core/test_memory.c:8: fatal error: uchar.h file not found",
+          "resolution_commit": "3606f766efcedd12541384e2ea832a73a1081870",
+          "logs_url": "https://github.com/zwdjoin/uim/actions/runs/47128769897/job/144332365734"
+        }
+      ],
+      "current_head_source": "Always re-read PR #31 and its linked workflow runs; timestamped snapshots are not current status."
+    },
+    "merged": false,
+    "tested_product_implementation_commit": "3606f766efcedd12541384e2ea832a73a1081870",
+    "product_source_tree_clean_at_test": true,
+    "pr_head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7"
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "cc": "/usr/bin/cc GCC 14.2.0",
+    "cxx": "/usr/bin/c++ G++ 14.2.0",
+    "cmake": "/tmp/uim-core-001-tools/cmake/data/bin/cmake 4.5.1",
+    "ctest": "/tmp/uim-core-001-tools/cmake/data/bin/ctest 4.5.1",
+    "flags_debug": "-Wall -Wextra -Werror -Wpedantic",
+    "flags_asan": "-Wall -Wextra -Werror -Wpedantic -fsanitize=address -fno-omit-frame-pointer -fno-sanitize-recover=all",
+    "flags_ubsan": "-Wall -Wextra -Werror -Wpedantic -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+  },
+  "tests": {
+    "core_debug": {
+      "tests": [
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 4,
+      "total": 4,
+      "exit_code": 0,
+      "log": "debug-test.log"
+    },
+    "core_asan_lsan": {
+      "tests": [
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 4,
+      "total": 4,
+      "detect_leaks": true,
+      "exit_code": 0,
+      "log": "asan-test.log"
+    },
+    "core_ubsan": {
+      "tests": [
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 4,
+      "total": 4,
+      "exit_code": 0,
+      "log": "ubsan-test.log"
+    },
+    "root_project_debug": {
+      "tests": [
+        "bootstrap_header_c",
+        "bootstrap_header_cpp",
+        "core_memory",
+        "core_lifecycle",
+        "core_abi_c",
+        "core_abi_cpp"
+      ],
+      "passed": 6,
+      "total": 6,
+      "exit_code": 0,
+      "log": "full-test.log"
+    },
+    "S1_experiment": {
+      "passed": 15,
+      "total": 15,
+      "exit_code": 0,
+      "log": "s1-test.log"
+    },
+    "S2_experiment": {
+      "passed": 1,
+      "total": 1,
+      "exit_code": 0,
+      "log": "s2-test.log"
+    },
+    "S3_experiment": {
+      "passed": 2,
+      "total": 2,
+      "exit_code": 0,
+      "log": "s3-test.log"
+    },
+    "S4_experiment": {
+      "passed": 19,
+      "total": 19,
+      "exit_code": 0,
+      "log": "s4-test.log"
+    },
+    "formal_acceptance": "NOT_GRANTED; experiments are not product acceptance",
+    "test_source_sha256": "72b6bfefc7d2e25474525bf37ef64c1338b51eccf1c842db462503712abe8147",
+    "final_rerun_recorded_at_local": "2026-12-03 22:18 Asia/Shanghai",
+    "source_mtime_checked_after_run": true,
+    "tested_product_file_sha256": {
+      "core/runtime/memory_internal.h": "02fdfc8534c8d835640bad9f2bba9c495b7524ff42bbb82aa1c349deed4d18dd",
+      "core/runtime/memory.c": "132b469658b7e4252690a7d01e1e00338b11f83a037a668553ad04264b8b45fa",
+      "core/runtime/device_internal.h": "f93f86198e9364898a9f748900715fef16b354d41d1056968b9d14c892b0a3ff",
+      "core/runtime/device.c": "59303f6e61fdad648156ee1d6b21f558791d7291d0803e7a6b6e8607043780f9",
+      "core/CMakeLists.txt": "d2d572248a1fe8e8b1600273ab89120b95d63a8b4454af5f62562d0eb4aabc5f",
+      "tests/core/test_memory.c": "72b6bfefc7d2e25474525bf37ef64c1338b51eccf1c842db462503712abe8147",
+      "tests/core/test_device_lifecycle.c": "a4427e0d3ed0b6eb2a8a0f8724e5dd0ca887a02a2f4ebc0c2b5a20ee1c2659cd",
+      "tests/core/CMakeLists.txt": "9d5fcc30b6641b858bfd7dc18ca9c5087758671cc09933470d72871cd6932547"
+    },
+    "tested_product_git_blob_sha1": {
+      "core/runtime/memory_internal.h": "7d373712c917268900307706ed35eb10894285b9",
+      "core/runtime/memory.c": "498b8caa1d5f7c630d10d33889b1b8ba19f5af91",
+      "core/runtime/device_internal.h": "3ca808fbdd7a34e078823820010e37b912d0daa9",
+      "core/runtime/device.c": "b4373306cd49820260a54917c414d6cb98585577",
+      "core/CMakeLists.txt": "8573c292ec78779f7169f0012ee1b0d01bf7cae2",
+      "tests/core/test_memory.c": "900711a2bdca45f3dceb3e59f636da795e57f077",
+      "tests/core/test_device_lifecycle.c": "d15a9404adc15d36b800174833dac675cc1387f7",
+      "tests/core/CMakeLists.txt": "a802d6e2c4e2dcfca3857dd31dc5b16ca8453765"
+    },
+    "test_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+    "source_snapshot_role": "Historical pre-portability-fix run; original tested source and file hashes below remain bound to implementation commit 55e2f13."
+  },
+  "n_a": [
+    "C2 init allocation failure",
+    "C5 FAILED cleanup/recreate",
+    "C6 init-failure isolation: this batch adds no real init allocation/failure source"
+  ],
+  "log_sha256": {
+    "asan-build.log": "f996a9b5dcacdaea555fb21d7c56e393902d3ab7396a8a7e7939cb194c9f082c",
+    "asan-configure.log": "189086bec2a81959c54de35ec684e07e7c298a2607aec2e6d731551da19acc74",
+    "asan-test.log": "7d699af7dfaae01eb1570f0bf3e4988bc3168e23c4f7959af935ec0901c6219b",
+    "debug-build.log": "f996a9b5dcacdaea555fb21d7c56e393902d3ab7396a8a7e7939cb194c9f082c",
+    "debug-configure.log": "8da344eb5b6cbce5167d3145d7ddfb05d10b1a83a7fa3871f43f3e3667593521",
+    "debug-test.log": "5fd1175757d38078f636fdb0aa17cf41b7cfa0ca17e79389de3e681dbe7fa668",
+    "full-build.log": "a96ef4699cf12d5d51c87453ce67c73bf70f84bb944c2d8cfbf2b68bc5756b8b",
+    "full-configure.log": "2c8d7da9cf631456e9dcddf258a98b86e77463c99ca2ca675b77fe384901c8f8",
+    "full-test.log": "ae4cdda6dc62250331280d1586c1fb6d64daca4c983b78b56d2fda58af2db35c",
+    "s1-build.log": "8d97188d69ef4f60cc66c66a467c18d3c40fb63141ba1a971b02063e39677806",
+    "s1-configure.log": "c0fc4f16862dc7bc7d77b009558352d4daeb208f5982b0d50937bdd97ad3ec0e",
+    "s1-test.log": "9f127f65c780fd21230012427331b1d7d4d33ba5366c4d96fe0431df91b86a8d",
+    "s2-build.log": "3885f6d4be435a5892d7976ccb83b10562fc351ccd7826495a7d79e296c058d9",
+    "s2-configure.log": "d87da4c07a9fdd5d61ef361057a929ec74f582ffe169553c2175a59aaf3d267d",
+    "s2-test.log": "83a24e253a7971e251604a22be595e87af5ca673851bd3c7afc2c1d59b0c4e91",
+    "s3-build.log": "d4cb93915fc41c403871ec94b5397624401645d6df0844774520edba32da947a",
+    "s3-configure.log": "9d82311e00a2ef5632afdbdf8b7f9f689ca4944702f0fc4cae974e6b3fa755aa",
+    "s3-test.log": "3137f6c0c3e9c6a7e764d6b2157de4808c1451b0f86f0d9e64bd67e68d64ad6e",
+    "s4-build.log": "aeed395f8dda928453d5ff4eeaaa13da0478486c4375e9e598fb19172127f69e",
+    "s4-configure.log": "b1a5455c5f91522b74729b2299cf30187017457f24bff8efa15be96067ac0b02",
+    "s4-test.log": "7d2e6f41177945ef3440da5f15f9406ae7f49b5e0fbda0ac32eef1a3dc653653",
+    "ubsan-build.log": "f996a9b5dcacdaea555fb21d7c56e393902d3ab7396a8a7e7939cb194c9f082c",
+    "ubsan-configure.log": "b76fdcac8ec691df83bcf37eb5fe53d372e4f718967b116da4654ca0a11ffa57",
+    "ubsan-test.log": "0eb774c4afac132a1db0542237cf044623fcfbe858dcbe2bda940ffb1e5fbef8"
+  },
+  "independent_review": {
+    "reviewer": "separate Codex agent",
+    "status": "PASS",
+    "scope": "CORE-002 implementation, eight-path boundary, destroy preflight, memory invariants, test additions"
+  },
+  "limitations": [
+    "Two separate AppleClang portability omissions were confirmed. On PR head ea3da975, push run 47128769897 checked out that exact SHA and failed at tests/core/test_memory.c:8 because <uchar.h> was still included; memory.c had already been fixed in 7301cb79. Test source fix 3606f766 removes the remaining dependency and all local post-commit Debug/ASan/UBSan root suites pass 6/6. Re-run full CI on the new PR head is required; always re-read live GitHub status.",
+    "no formal M0/M1 acceptance",
+    "C11 natural alignment exercised on Linux x86_64 GCC only"
+  ],
+  "post_commit_source_record_sha256": "68f81e1e7e56cdc0d3650307ee8c6b740f9b4c1782456c8ddef10b25cea5d5c5",
+  "portability_fix": {
+    "commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
+    "file": "core/runtime/memory.c",
+    "change": "Removed <uchar.h> dependency unavailable in AppleClang sysroot; C11 char16_t/char32_t alignment coverage uses corresponding uint_least16_t/uint_least32_t alignment types.",
+    "public_abi_changed": false,
+    "test_matrix": {
+      "root_debug": "6/6 total: 2 bootstrap header checks + 4 Core/ABI tests",
+      "root_asan_lsan": "6/6 total: 2 bootstrap header checks + 4 Core/ABI tests",
+      "root_ubsan": "6/6 total: 2 bootstrap header checks + 4 Core/ABI tests",
+      "S1": "15/15 experiment",
+      "S2": "1/1 experiment",
+      "S3": "2/2 experiment",
+      "S4": "19/19 experiment"
+    },
+    "logs_sha256": {
+      "repair-debug-build.log": "3d08fe2b8c43f5ed56385c3cc8c2e4637f8d81b60ba07aaad8677e099fc7234f",
+      "repair-debug-test.log": "a88cd9474bd798b2674335ae26a5c879d86991e95640dbd472d0d3cbd2f39ef2",
+      "repair-asan-build.log": "ced543f49c7628e6c988242ceab4f6e0cb793215bdfebb9681ac88e2774cefea",
+      "repair-asan-test.log": "cf4d870b75052b000f7b6119bfa17e853bc7be32a91598e438d99e37091d7d35",
+      "repair-ubsan-build.log": "1633a91c4670d51f283ae46c512be3c8c5110bb0cc6f957289ce73237a9b7d92",
+      "repair-ubsan-test.log": "2e63acd61a5cb217f4a1173960d131012258e1bbe67f98f52ace1a6ae6eeab7e",
+      "repair-root-build.log": "480463db95fdf76184403f1e73b9588e1b98bd2efb3f914204dee71c4375c79e",
+      "repair-root-test.log": "ae4cdda6dc62250331280d1586c1fb6d64daca4c983b78b56d2fda58af2db35c",
+      "repair-s1-build.log": "3b8ab4e22754af3b13919ebcf7c4da1cbc344e3b617f8a0952f72ab8b5e9d4bb",
+      "repair-s1-test.log": "84c5cfe59b46d6de13d581eb98591bc7fb8f8695ac56d90f5cfe8e7f98829ae9",
+      "repair-s2-build.log": "3885f6d4be435a5892d7976ccb83b10562fc351ccd7826495a7d79e296c058d9",
+      "repair-s2-test.log": "6064e7220d3f93bf51180869593d43d3a43e35bea87a6f64100c8b4aa177c5d3",
+      "repair-s3-build.log": "a5541ea4242ca9e99cbc9e575429c6b1c75838e8669cfc92a1839d0d6149c918",
+      "repair-s3-test.log": "f9d7aa653d6507bbfbbfbdaa4593993a55faa2602675e0533fd55bb425e85991",
+      "repair-s4-build.log": "2e134bc2032bcb9e0e27634b914724a4d7b4c90f0974ec8490be9d9abf64f5d8",
+      "repair-s4-test.log": "544deed14c10cf60cbbf75c67bca4f6bb4bc93199feebfc9d3ff32a3ec89a815"
+    },
+    "test_source_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
+    "tested_product_files_sha256": {
+      "core/runtime/memory_internal.h": "02fdfc8534c8d835640bad9f2bba9c495b7524ff42bbb82aa1c349deed4d18dd",
+      "core/runtime/memory.c": "7fbcbffe3f321f8962ad8b415236e26133fe96407473747f764815b0e3c603e3",
+      "core/runtime/device_internal.h": "f93f86198e9364898a9f748900715fef16b354d41d1056968b9d14c892b0a3ff",
+      "core/runtime/device.c": "59303f6e61fdad648156ee1d6b21f558791d7291d0803e7a6b6e8607043780f9",
+      "core/CMakeLists.txt": "d2d572248a1fe8e8b1600273ab89120b95d63a8b4454af5f62562d0eb4aabc5f",
+      "tests/core/test_memory.c": "72b6bfefc7d2e25474525bf37ef64c1338b51eccf1c842db462503712abe8147",
+      "tests/core/test_device_lifecycle.c": "a4427e0d3ed0b6eb2a8a0f8724e5dd0ca887a02a2f4ebc0c2b5a20ee1c2659cd",
+      "tests/core/CMakeLists.txt": "9d5fcc30b6641b858bfd7dc18ca9c5087758671cc09933470d72871cd6932547"
+    },
+    "tested_product_git_blob_sha1": {
+      "core/runtime/memory_internal.h": "7d373712c917268900307706ed35eb10894285b9",
+      "core/runtime/memory.c": "73c842e6d6fad7c7d1961615564834915d423c7f",
+      "core/runtime/device_internal.h": "3ca808fbdd7a34e078823820010e37b912d0daa9",
+      "core/runtime/device.c": "b4373306cd49820260a54917c414d6cb98585577",
+      "core/CMakeLists.txt": "8573c292ec78779f7169f0012ee1b0d01bf7cae2",
+      "tests/core/test_memory.c": "900711a2bdca45f3dceb3e59f636da795e57f077",
+      "tests/core/test_device_lifecycle.c": "d15a9404adc15d36b800174833dac675cc1387f7",
+      "tests/core/CMakeLists.txt": "a802d6e2c4e2dcfca3857dd31dc5b16ca8453765"
+    },
+    "memory_file_sha256": "7fbcbffe3f321f8962ad8b415236e26133fe96407473747f764815b0e3c603e3",
+    "memory_git_blob_sha1": "73c842e6d6fad7c7d1961615564834915d423c7f"
+  },
+  "test_memory_portability_fix": {
+    "commit": "3606f766efcedd12541384e2ea832a73a1081870",
+    "file": "tests/core/test_memory.c",
+    "file_sha256": "f29cdc7d291b068d2210fde48c31d53d9cee78783fa8bbd9d1a4bf405bd77b94",
+    "git_blob_sha1": "44639dd4e5facf93b6c645b1e383a67f399761dd",
+    "change": "Removed <uchar.h>; test alignment cases use C11-equivalent uint_least16_t and uint_least32_t types. No public ABI or production memory behavior changed.",
+    "test_source_commit": "3606f766efcedd12541384e2ea832a73a1081870",
+    "test_matrix": {
+      "root_debug": "6/6 (2 bootstrap header checks + 4 Core/ABI tests)",
+      "root_asan_lsan": "6/6 (2 bootstrap header checks + 4 Core/ABI tests)",
+      "root_ubsan": "6/6 (2 bootstrap header checks + 4 Core/ABI tests)"
+    },
+    "logs_sha256": {
+      "mac-postcommit-debug-build.log": "929a2f1e74802a2cb6d3af312cbd6ba00ed457daefbcf64487cb1c08ad9134a3",
+      "mac-postcommit-debug-test.log": "a88cd9474bd798b2674335ae26a5c879d86991e95640dbd472d0d3cbd2f39ef2",
+      "mac-postcommit-asan-build.log": "013ac10e5dce59008ea351ca9f54953a5a132ef636e08d3d98ddfd7713fb87e9",
+      "mac-postcommit-asan-test.log": "1b993cdbf10911f535a75f3c165a8500af5957ba6206ab20bf0281bd30ffb9d6",
+      "mac-postcommit-ubsan-build.log": "fa394aa88e513edd298de7b9b6856d630ad3cdce39171a32d37b64d072dbcd06",
+      "mac-postcommit-ubsan-test.log": "2e63acd61a5cb217f4a1173960d131012258e1bbe67f98f52ace1a6ae6eeab7e"
+    }
+  }
+}

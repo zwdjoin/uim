@@ -1,0 +1,9 @@
+[ 60%] Built target uim_core
+[100%] Built target test_core_memory
+[ 60%] Built target uim_core
+[100%] Built target test_core_lifecycle
+[ 60%] Built target uim_core
+[100%] Built target test_core_abi_c
+[ 50%] Built target uim_core
+[ 66%] Built target test_core_abi_c_layout
+[100%] Built target test_core_abi_cpp
