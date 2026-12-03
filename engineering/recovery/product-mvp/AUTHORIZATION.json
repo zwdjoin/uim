@@ -249,8 +249,15 @@
         "state_at_recording": "OPEN; not merged",
         "initial_head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
         "latest_head_and_ci": "Must be re-read live after each push",
-        "latest_head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
-        "latest_head_observed_at_utc": "2026-12-03T14:35:15Z; CI run 47127594792 in progress with macOS queued"
+        "head_ci_observations": [
+          {
+            "head": "218c7b9a5e63185f6646ced3d5ed222f7b6adc84",
+            "observed_at_utc": "2026-12-03T14:36:49Z",
+            "run_id": 47128463492,
+            "status": "QUEUED; ubuntu passed, product-batch/sanitizers running, macOS queued"
+          }
+        ],
+        "current_head_source": "Re-read live PR #31 before integration; this is a timestamped status snapshot."
       },
       "public_abi_change": false,
       "stage_authorization_ref": "m1_stage; conservative cutoff remains 2026-12-16T16:00:00Z",

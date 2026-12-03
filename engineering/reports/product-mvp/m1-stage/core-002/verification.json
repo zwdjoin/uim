@@ -33,18 +33,6 @@
       "url": "https://github.com/zwdjoin/uim/pull/31",
       "state_at_recording": "OPEN; not merged",
       "head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
-      "latest_head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
-      "ci_snapshot": {
-        "head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
-        "run_id": 47127594792,
-        "observed_at_utc": "2026-12-03T14:35:15Z",
-        "ubuntu_bootstrap": "SUCCESS",
-        "product_batch": "SUCCESS",
-        "address_sanitizer": "SUCCESS",
-        "undefined_sanitizer": "SUCCESS",
-        "macos_bootstrap": "QUEUED",
-        "overall": "IN_PROGRESS"
-      },
       "previous_head_before_portability_fix": "fd031d3ab26aca860dfee5d254e21efe395a9cf1",
       "ci_failure_evidence": {
         "source_head": "fd031d3ab26aca860dfee5d254e21efe395a9cf1",
@@ -55,23 +43,26 @@
         "logs_url": "https://github.com/zwdjoin/uim/actions/runs/47126332951/job/144323633697",
         "resolution_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac"
       },
-      "latest_head_ci_snapshot": {
-        "head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
-        "run_id": 47127594792,
-        "observed_at_utc": "2026-12-03T14:35:15Z",
-        "ubuntu_bootstrap": "SUCCESS",
-        "product_batch": "SUCCESS",
-        "address_sanitizer": "SUCCESS",
-        "undefined_sanitizer": "SUCCESS",
-        "macos_bootstrap": "QUEUED",
-        "overall": "IN_PROGRESS"
-      },
-      "latest_head_observed_at_utc": "2026-12-03T14:35:15Z"
+      "head_ci_observations": [
+        {
+          "head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
+          "observed_at_utc": "2026-12-03T14:35:15Z",
+          "run_id": 47127594792,
+          "status": "IN_PROGRESS at snapshot; ubuntu/product-batch/ASan/UBSan SUCCESS, macOS QUEUED"
+        },
+        {
+          "head": "218c7b9a5e63185f6646ced3d5ed222f7b6adc84",
+          "observed_at_utc": "2026-12-03T14:36:49Z",
+          "run_id": 47128463492,
+          "status": "QUEUED at snapshot; ubuntu SUCCESS, product-batch and sanitizers running, macOS QUEUED"
+        }
+      ],
+      "current_head_source": "Always re-read GitHub PR #31; observations above are timestamped snapshots and are not a live status claim."
     },
-    "pr_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
     "merged": false,
     "tested_product_implementation_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
-    "product_source_tree_clean_at_test": true
+    "product_source_tree_clean_at_test": true,
+    "pr_head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7"
   },
   "environment": {
     "os": "Linux x86_64",
@@ -223,7 +214,7 @@
     "scope": "CORE-002 implementation, eight-path boundary, destroy preflight, memory invariants, test additions"
   },
   "limitations": [
-    "Latest PR snapshot at 2026-12-03T14:35:15Z: cbfbf1b27639eee4217202dfb9fecb6504e7e49e; Ubuntu/product-batch/ASan/UBSan succeeded, macOS bootstrap still queued. This CI run is not complete. CI failure on prior head fd031d3 due unavailable <uchar.h> is documented above; local post-fix tests are bound to source commit 7301cb79.",
+    "Timestamped head/CI observations are historical snapshots. At cbfbf1b (14:35:15Z), macOS was queued; at 218c7b9 (14:36:49Z), ubuntu passed, product-batch/sanitizers were running and macOS queued. Always use live GitHub PR #31 for current head/check state. The prior fd031d3 macOS error (<uchar.h> absent) was corrected in source commit 7301cb79; post-fix local tests are logged and hashed.",
     "no formal M0/M1 acceptance",
     "C11 natural alignment exercised on Linux x86_64 GCC only"
   ],
