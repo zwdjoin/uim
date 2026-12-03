@@ -107,12 +107,14 @@ int main(void) {
   test_allocator_t alloc_a = {0};
   test_allocator_t alloc_b = {0};
   test_allocator_t alloc_c = {0};
+  test_allocator_t alloc_d = {0};
   test_allocator_t alloc_fail = {0};
   test_allocator_t alloc_budget = {0};
   uim_core_config_v1_t config = make_config();
   uim_allocator_v1_t allocator_a = make_allocator(&alloc_a, UINT64_C(4096));
   uim_allocator_v1_t allocator_b = make_allocator(&alloc_b, UINT64_C(4096));
   uim_allocator_v1_t allocator_c = make_allocator(&alloc_c, UINT64_C(4096));
+  uim_allocator_v1_t allocator_d = make_allocator(&alloc_d, UINT64_C(4096));
   uim_allocator_v1_t allocator_fail =
       make_allocator(&alloc_fail, UINT64_C(4096));
   uim_allocator_v1_t allocator_budget =
@@ -122,6 +124,7 @@ int main(void) {
   uim_core_t *a = NULL;
   uim_core_t *b = NULL;
   uim_core_t *c = NULL;
+  uim_core_t *d = NULL;
   uim_core_t *failed = NULL;
   uim_core_t *budget_limited = NULL;
   uim_core_t *existing;
@@ -182,6 +185,7 @@ int main(void) {
   CHECK(uim_core_create(&config, &allocator_a, &a) == UIM_OK);
   CHECK(uim_core_create(&config, &allocator_b, &b) == UIM_OK);
   CHECK(uim_core_create(&config, &allocator_c, &c) == UIM_OK);
+  CHECK(uim_core_create(&config, &allocator_d, &d) == UIM_OK);
   CHECK(a != b);
   CHECK(check_state(a, UIM_STATE_CREATED));
   CHECK(check_state(b, UIM_STATE_CREATED));
@@ -207,17 +211,31 @@ int main(void) {
   CHECK(uim_core_request_stop(a) == UIM_ERR_INVALID_STATE);
   CHECK(check_state(a, UIM_STATE_READY));
   CHECK(check_state(b, UIM_STATE_READY));
+  CHECK(uim_core_init(d) == UIM_OK);
+  CHECK(check_state(d, UIM_STATE_READY));
+  CHECK(uim_core_destroy(&d) == UIM_OK); /* READY is safely destroyable. */
+  CHECK(d == NULL);
+
+  CHECK(uim_core_start(a) == UIM_OK);
+  CHECK(uim_core_start(b) == UIM_OK);
+  CHECK(check_state(a, UIM_STATE_RUNNING));
+  CHECK(check_state(b, UIM_STATE_RUNNING));
+  CHECK(uim_core_start(a) == UIM_ERR_INVALID_STATE);
+  CHECK(check_state(a, UIM_STATE_RUNNING));
+  CHECK(uim_core_destroy(&a) == UIM_ERR_INVALID_STATE);
+  CHECK(a != NULL);
+  CHECK(uim_core_request_stop(a) == UIM_OK);
+  CHECK(check_state(a, UIM_STATE_STOPPED));
+  CHECK(check_state(b, UIM_STATE_RUNNING));
+  CHECK(uim_core_request_stop(a) == UIM_OK);
+  CHECK(check_state(a, UIM_STATE_STOPPED));
+  CHECK(uim_core_start(a) == UIM_ERR_INVALID_STATE);
+  CHECK(check_state(a, UIM_STATE_STOPPED));
   CHECK(uim_core_destroy(&a) == UIM_OK);
   CHECK(a == NULL);
-  CHECK(check_state(b, UIM_STATE_READY));
-
-  CHECK(uim_core_start(b) == UIM_OK);
-  CHECK(check_state(b, UIM_STATE_RUNNING));
-  CHECK(uim_core_start(b) == UIM_ERR_INVALID_STATE);
   CHECK(check_state(b, UIM_STATE_RUNNING));
   CHECK(uim_core_destroy(&b) == UIM_ERR_INVALID_STATE);
   CHECK(b != NULL);
-  CHECK(check_state(b, UIM_STATE_RUNNING));
   CHECK(uim_core_request_stop(b) == UIM_OK);
   CHECK(check_state(b, UIM_STATE_STOPPED));
   CHECK(uim_core_request_stop(b) == UIM_OK);
@@ -231,15 +249,17 @@ int main(void) {
   CHECK(alloc_a.calls == 1U && alloc_a.frees == 1U);
   CHECK(alloc_b.calls == 1U && alloc_b.frees == 1U);
   CHECK(alloc_c.calls == 1U && alloc_c.frees == 1U);
+  CHECK(alloc_d.calls == 1U && alloc_d.frees == 1U);
   CHECK(alloc_a.record_count == 0U && alloc_b.record_count == 0U);
   CHECK(alloc_a.contract_error == 0 && alloc_b.contract_error == 0);
-  CHECK(alloc_c.contract_error == 0);
+  CHECK(alloc_c.contract_error == 0 && alloc_d.contract_error == 0);
   CHECK(alloc_fail.contract_error == 0 && alloc_budget.contract_error == 0);
 
   /* N/A: no real init allocation exists, so init failure and FAILED-state
      recovery/destruction have no reachable failure source in this slice. */
-  puts("PASS lifecycle isolation, state transitions, budget and allocator pairing");
+  puts("PASS C1/C3/C4/C6 lifecycle isolation, failure outputs, state transitions, budget and allocator pairing");
   puts("N/A C2 init allocation failure: no CORE-001 init allocation exists");
   puts("N/A C5 FAILED cleanup/recreate: no reachable init failure source exists");
+  puts("N/A C6 init-failure isolation: no CORE-001 init allocation exists");
   return 0;
 }
