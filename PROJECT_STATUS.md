@@ -1,5 +1,15 @@
 # 项目状态
 
+## 当前阶段检查点（2026-12-03，main f5c046a）
+
+PR #29 已合并，真实主线 `f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3`，对应 main CI 通过。产品 Core 生命周期、C ABI、双实例及组件测试已经进入主线。原 CORE-001 单批授权已随产品 PR 交付终止。
+
+本轮维护者 M1 阶段授权见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`；完整原文在历史决议记录中。准确消息时刻 UNKNOWN，以批准日期上海零点起算保守截止 `2026-12-16T16:00:00Z`；6个不同产品功能PR交付或到期孰先复评，当前阶段产品PR计数为0，知识/Skill/CI PR不计入。受控原生Codex阶段L-A例外已批准，L-B具体契约与写集仍逐片批准，L-C完整门禁不变。
+
+当前分支 `chore/m1-stage-enablement`、worktree `/workspace/uim-m1-stage`：更新指定产品知识与Skill，产品sanitizer CI按本地等效命令验证（ASan/UBSan各3个Core测试，日志及命令见 `engineering/reports/product-mvp/m1-stage/verification.json`），并准备CORE001测试补强+CORE002具体审批包及后续契约组。CORE002和补强测试尚未实施。正式任务、REQ/TC、source_manifest和M0/M1状态不改。宿主自动加载Skill来源UNKNOWN，MAEF Runner未验证，不伪造凭据。当前提交、PR与远端CI以GitHub准确Head为准。
+
+以下为历史时点快照，保留原文，不作为本轮实时状态。
+
 ## 当前真实状态（2026-12-03，origin/main 6fa9d64）
 
 PR #28 已以 `6fa9d64656ce97b7cfad69a477811c36147d7abc` 合并。CORE-001 首片已在分支 `feature/core-001-device-lifecycle` 实现并提交为 `369a5180c2ff0d90c8af1394e3e6601c678abeb2`；产品 PR [#29](https://github.com/zwdjoin/uim/pull/29) 为非 Draft、尚未合并，最新评审/CI以 PR 页面为准。实现限授权九路径：C11 opaque ABI、每实例有界控制块、同步生命周期、默认构建与 C/C++ ABI/生命周期测试。strict、ASan+LeakSanitizer、UBSan 三套本地完整 CTest 各5/5；C2 init分配失败及C5 FAILED清理/重建为 N/A，因为本片没有真实 init 动态资源和可达的失败状态。详细命令、原始日志 SHA 与独立评审见 PR #29 描述。

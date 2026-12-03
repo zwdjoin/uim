@@ -1,3 +1,11 @@
+# M1 阶段当前交接（2026-12-03）
+
+main `f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3` 已包含PR29；原CORE001授权终止。阶段新授权及摘要见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`，保守期限 `2026-12-16T16:00:00Z`，不按新会话重算；当前阶段功能PR交付0/6。此处计数按实际功能，CI/文档不计数。
+
+工作树 `/workspace/uim-m1-stage`，分支 `chore/m1-stage-enablement`；旧 `/workspace/uim-core-001` 与 `/workspace/uim-spec-prep` 保留。恢复先核对远端main、开放PR、全部worktree、未推送成果、阶段撤销/到期/计数及逐片授权。下一项：交付知识/Skill与Core sanitizer CI，集中评审 `CORE-002-FOLLOWUP-TASK-CANDIDATE.md`，批准后实施CORE001补强+CORE002；近期Runtime/DES/Provider提案见 `M1-CONTRACT-GROUPS-CANDIDATE.md`（同在specifications/candidates/core-freeze）。未批准产品写集不得开工。正式GATE-M0依赖和L-C不删除。
+
+真实产品Core sanitizer日志、命令、退出码和SHA见 `engineering/reports/product-mvp/m1-stage/verification.json`；远程检查以本轮PR最新Head为准。没有后台调度器，会话结束不承诺持续运行。以下保留先前时点记录。
+
 # 当前交接摘要（2026-12-03）
 
 - 最新核对：`origin/main` 为 PR #28 squash 合并提交 `6fa9d64656ce97b7cfad69a477811c36147d7abc`。PR #28 已合并；CORE-001 产品分支 `feature/core-001-device-lifecycle` 位于独立 worktree `/workspace/uim-core-001`，实现提交 `369a5180c2ff0d90c8af1394e3e6601c678abeb2`，产品 PR [#29](https://github.com/zwdjoin/uim/pull/29) 已创建、非 Draft、等待评审；合并前以该 PR 最新 Head/Checks 为准。

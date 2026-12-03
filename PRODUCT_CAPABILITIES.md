@@ -14,7 +14,7 @@
 
 | 能力 | 对应候选REQ（标题来自registry） | 来源规范/追溯源 | 当前实现状态（层级分开） | 依赖能力 | 接口/数据 | 测试要求/证据 | 未解决问题/任务候选 |
 |---|---|---|---|---|---|---|---|
-| Device Core 与生命周期 | MVP-REQ-001 Core独立于Simulator; MVP-REQ-002 C11公开ABI; MVP-REQ-003 设备实例独立; MVP-REQ-004 公共时间语义; MVP-REQ-005 异步运行时; MVP-REQ-006 内存有界 | UIM-ARCH-001、UIM-CONTRACT-001；SPEC-001 D4/D5重建候选；追溯索引候选源：UIM-ARCH-001, UIM-CONTRACT-001 | 原型（S1实验）。C实现位于experiments/mvp-s1/core/core.c，C头及caller-owned storage、HAL/Provider callback在include/uim_s1.h；有component/boundary/header probes。没有稳定core/runtime产品API。 | 无Simulator业务依赖的Core基础契约 → 单设备Context生命周期 → Host虚拟HAL | 候选C符号 uim_s1_init/discover/manifest/sample/deinit；不可视为公共ABI。 |TC-CAND-001–006；S1 tests/component.cpp、boundaries.cpp、header C/C++ probes；正式候选TC未运行。| 生命周期/错误/内存所有权/时间域/异步模型；REQ范围是否由旧S1原型覆盖需逐条审核。；工程任务候选：UIM-ENG-CORE-001, UIM-ENG-CORE-002, UIM-ENG-CORE-006, UIM-ENG-CT-002, UIM-ENG-CT-003 |
+| Device Core 与生命周期 | MVP-REQ-001 Core独立于Simulator; MVP-REQ-002 C11公开ABI; MVP-REQ-003 设备实例独立; MVP-REQ-004 公共时间语义; MVP-REQ-005 异步运行时; MVP-REQ-006 内存有界 | UIM-ARCH-001、UIM-CONTRACT-001；SPEC-001 D4/D5重建候选；追溯索引候选源：UIM-ARCH-001, UIM-CONTRACT-001 | 产品：PR #29 已合并到 main f5c046a，core/runtime/device.c 与 include/uim/core.h 实现最小同步生命周期及按实例控制块预算。原型：experiments/mvp-s1 的 C Core、HAL/Provider 仍为实验参考。 | 无Simulator业务依赖的Core基础契约 → 单设备Context生命周期 → Host虚拟HAL | 本批已批准产品符号 uim_core_abi_version/create/init/start/request_stop/get_state/destroy；不等于全项目 ABI 永久冻结。uim_s1_* 仍为实验符号。 |产品 CTest core_lifecycle/core_abi_c/core_abi_cpp 已存在且在 PR #29 实际运行；本地 strict/ASan/UBSan 各完整 5/5，证据见 PR #29。C2/C5/C6-init-failure 因无真实 init 资源和失败源为 N/A；TC-CAND-001–006 状态未自动改变。S1 probes仍为实验。| CORE-001 局部生命周期/错误/所有权已实现；完整对象池、时间域、异步模型仍待设计批准与产品实现。下一切片为 CORE-001 边界补强和 CORE-002；具体契约/写集未批准前只做准备。；工程任务候选：UIM-ENG-CORE-001, UIM-ENG-CORE-002, UIM-ENG-CORE-006, UIM-ENG-CT-002, UIM-ENG-CT-003 |
 | Capability 与 Provider | MVP-REQ-007 自动发现能力; MVP-REQ-008 多个能力实例; MVP-REQ-009 动态增加移除; MVP-REQ-010 能力清单; MVP-REQ-011 Manifest增量同步; MVP-REQ-012 Desired Reported分离; MVP-REQ-013 四种设备模板; MVP-REQ-014 Provider替换; MVP-REQ-015 管理台识别能力 | UIM-SPEC-002及自动发现assistant amendment、UIM-ARCH-001；追溯索引候选源：UIM-ARCH-001, UIM-CONTRACT-001, UIM-SPEC-002 | 局部原型：S1 provider.enumerate列出最多4个温度能力并形成manifest；只做初始化发现，不含通用注册、在线变化和权限链。 | Device Core + HAL → Provider descriptor/生命周期 → Manifest版本/同步 | 候选 uim_s1_provider_t、uim_s1_manifest_t；无稳定registry API。 |TC-CAND-007–015；S1 component tests是样例；正式候选TC仍NOT_RUN。| Profile/Manifest/Desired/Reported维度、动态增删、Provider替换及Studio投影。；工程任务候选：UIM-ENG-CAP-001, UIM-ENG-CAP-002, UIM-ENG-CAP-004, UIM-ENG-CAP-006, UIM-ENG-CAP-007, UIM-ENG-CORE-008, UIM-ENG-MSG-007, UIM-ENG-SCN-003, UIM-ENG-STUDIO-005 |
 | Resource 与 Energy | MVP-REQ-016 资源自动发现; MVP-REQ-017 原子多资源预留; MVP-REQ-018 资源租约回收; MVP-REQ-019 禁止超额分配; MVP-REQ-020 唯一能源扣账; MVP-REQ-021 能源积分余量; MVP-REQ-022 电池保护; MVP-REQ-023 耗尽停止运行 | UIM-SPEC-003、ARCH-002、CONTRACT-001历史草案；追溯索引候选源：UIM-ARCH-002, UIM-SPEC-003 | S4可在C++ Mesh/S4 experiments中记录TX/RX/sample/idle/sleep能量并测试耗能拒绝；simulator/models/energy/ledger.*有C++模型。产品本地原子资源预留/租约服务未发现。 | Device Core/HAL → 资源容量预留 → 能源权威账本；实际能源与任务归因不可双扣 | C++ Ledger/EnergyRouter是实验接口，不是稳定C ABI/HAL。 |TC-CAND-016–023；S4 tests/test_energy.cpp等属于实验；正式候选TC NOT_RUN。| 能源来源/电池保护/容量改变/租约释放与过期；S4参数未标定，不能推导硬件续航。；工程任务候选：UIM-ENG-ENE-001, UIM-ENG-ENE-002, UIM-ENG-HAL-004, UIM-ENG-RES-001, UIM-ENG-RES-002 |
 | Environment、Space 与 Sensor | MVP-REQ-024 三维空间; MVP-REQ-025 地理坐标高程; MVP-REQ-026 确定性环境场; MVP-REQ-027 移动设备; MVP-REQ-028 真实值观测隔离; MVP-REQ-029 五类观测; MVP-REQ-030 空间查询无遗漏 | UIM-SPEC-004、UIM-ARCH-002历史草案；用户初始目标提到温湿度/海拔/GPS；追溯索引候选源：UIM-ARCH-001, UIM-ARCH-002, UIM-SPEC-004 | S1温度序列Provider提供一种实验采样；没有独立世界模型/空间索引/移动/多种观测产品运行时。 | Virtual Clock + Environment/Observation接口 → Sensor Provider → Core Capability | 现有温度候选API；空间/环境无稳定公开接口。 |TC-CAND-024–030；正式候选TC NOT_RUN。| 坐标系/高程/精度/环境真值与观察隔离/采样质量/移动历史待核验。；工程任务候选：UIM-ENG-SENSOR-001, UIM-ENG-SENSOR-003, UIM-ENG-WORLD-001, UIM-ENG-WORLD-002, UIM-ENG-WORLD-003, UIM-ENG-WORLD-004, UIM-ENG-WORLD-006 |
@@ -28,7 +28,7 @@
 
 ## 接口状态
 
-当前没有冻结的公共产品API由本能力图授权。S1 uim_s1_*、S2/S3 Mesh、S4 engine/energy router及simulator/models/energy/ledger.*可当候选参考实现。schemas/*.json、历史CONTRACT候选和include/uim_s1.h都应保留候选标签。不得通过改名或搬目录宣称ABI已批准。
+本能力图不签发接口批准；CORE-001 已批准局部 C ABI 的准确版本见 specifications/candidates/core-freeze/CONTRACT-001-lifecycle-candidate.md 与批次授权记录，产品头文件为 include/uim/core.h。该局部批准不构成其余公共接口冻结。S1 uim_s1_*、S2/S3 Mesh、S4 engine/energy router及simulator/models/energy/ledger.*可当候选参考实现。schemas/*.json、历史CONTRACT候选和include/uim_s1.h都应保留候选标签。不得通过改名或搬目录宣称ABI已批准。
 
 产品化功能应通过公开接口暴露生命周期、所有权、错误和跨实例隔离，再由host tests与Virtual HAL验证真实Core行为。
 
@@ -38,3 +38,9 @@
 - M0_AUDIT_REPORT.json记录80个候选测试都不可执行、未运行且expected为空；80条候选需求trace未验证。
 - project.yaml为bootstrap_candidate、baseline未批准、MAEF adapter未验证；M0/M1不得由实验推定为通过。
 - 单个实验CI绿色只证明该实验提交/断言，不等于产品或正式需求验收。
+
+## 当前 M1 产品闭环缺口
+
+CORE-001 产品生命周期已合并；其余近期缺口依次为有界池、代次句柄、队列/Timer/Operation/Poll、Provider Registry，以及并行的 DES/随机流/模型注册。Host、Virtual Discovery、能力发现、资源/能源/环境/传感器最终汇合，才形成 TEST-003 单设备业务闭环。依赖顺序见 PRODUCT_ROADMAP.md，不能把 S1–S4 的演示或本图条目数当作产品完成比例。
+
+阶段授权见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`；允许必要派生约束在已批准实施范围内进入设计和验收，不能自动改变正式需求状态。现有产品 sanitizer CI 覆盖改进与具体运行证据应分别登记，不将 Mesh sanitizer 结果当作产品 Core 通过。

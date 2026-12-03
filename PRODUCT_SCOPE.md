@@ -19,10 +19,16 @@ M0–M5和100节点服务质量/场景参数来自工程规划与助手历史草
 ## 当前已观察到的产品边界
 
 - `experiments/mvp-s1..s4` 是试验实现路径；S4能源、Mesh、路由、休眠、分区和双桥能力均保留实验属性。
-- `core/`、`platforms/`、`studio/` 当前只有工程说明文件；完整稳定的C11产品Core、通用HAL、Provider管理及Studio尚未在主线形成可运行产品接口。
+- `core/runtime/device.c` 与 `include/uim/core.h` 已通过 PR #29 合入 main `f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3`，提供最小 C11 生命周期、实例隔离、版本化 C ABI 与有界 Allocator 控制块；通用 HAL、Provider Registry、完整运行时与 Studio 尚未产品化。
 - S1 C11候选Core和CLI、S2/S3/S4 C++ Mesh、模拟能源ledger可作原型/实验参考，不自动晋升产品API。
 - `schemas/`及候选契约属于输入/验证资料；冻结与正式需求状态以source_manifest、当前授权和门禁为准。
 
 ## 尚未确认/暂不承诺
 
 多设备生产部署、真实不可逆任务执行、特定无线电标准、密码套件、硬件型号、功耗目标、网络寿命阈值、性能和可靠性SLO、1000/10000节点规模、外部仿真器集成，均不能从现有方向自行推定。先形成候选需求并说明来源，再由维护者决策。
+
+## M1 阶段执行范围（2026-12-03）
+
+维护者已批准 M1 向单设备发现、资源申请、虚拟温度采样、能源记录、报告及安全停止闭环推进；阶段授权来源和边界见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`。精确批准时间 UNKNOWN，保守截止为 `2026-12-16T16:00:00Z`，或交付六个实际产品功能 PR 先触发复评；纯知识、Skill、CI PR 不计数，不自动续期。
+
+阶段 L-A 允许受控原生 Codex 与独立评审、受控集成；L-B 仍要求每个切片已批准的直接契约和精确写集。CORE-002 当前只授权设计和批准包准备，未批准具体产品文件实现；原 CORE-001 批次授权已经终止。完整 M0/M1、source_manifest 和正式 REQ/TC/任务状态不变。

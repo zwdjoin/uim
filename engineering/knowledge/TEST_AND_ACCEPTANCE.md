@@ -22,3 +22,13 @@ S1 component/boundary/CLI，S2/S3 Mesh tests，S4 routing/energy/sleep/partition
 ## 当前状态
 
 M0历史结论为M0_AUDITED_NOT_ACCEPTED；project仍bootstrap_candidate，baseline approved=false，MAEF adapter unverified。15份规范原文缺失/未批准。M0/M1质量门禁保持BLOCKED。已有实验CI绿色只记为实验层证据。
+
+## CORE-001 产品证据与 M1 增量验收
+
+PR #29 已合并到 main `f5c046a48bae3d48ef7da9cf5bd72b0b80a8e9d3`。产品测试入口为 `tests/core/` 的 core_lifecycle/core_abi_c/core_abi_cpp，实际运行 `core/runtime/device.c`，与 S1–S4 实验分开。PR #29 记录本地 Linux/GCC strict、ASan/LeakSanitizer、UBSan 三套完整 CTest 各5/5；bootstrap 包含现有C/C++探针。历史日志仅证明其绑定提交，不自动证明未来代码。
+
+C2 init失败、C5 FAILED清理/重建、C6-init-failure仍为 N/A：最小生命周期没有真实 init 资源和失败源；不得为满足测例新增无用途分配。当前双实例测试在 A 销毁后验证 B 仍 RUNNING；与候选 C1 的 B STOPPED 表述应在具体测试补强批准时对齐，不静默降低断言。下一批准备同 allocator/context 重建、恰好预算及少1字节、NULL负例、错位分配配对回收和 B 运行时 A 创建失败；产品测试文件在具体写权批准前不修改。
+
+M1 已专项批准把产品 Core 加入现有 ASan/UBSan CI，但实际通过仍须绑定最新 Head；产品与 Mesh 结果分开，检查产品测试非空收集，sanitizer 必须真实作用于 Core 编译和链接且失败使作业失败。新增CI不替代完整 M0/M1。测试设计、代码存在、可执行、实际运行结果逐项记录；TC-CAND 状态不因组件测试同名或关联而自动改变。
+
+阶段授权支持原生 Codex L-A 例外，不伪造 Runner/revision/lease/fencing；L-B 仍核验直接契约及逐文件写集，L-C 保持正式验收权威。

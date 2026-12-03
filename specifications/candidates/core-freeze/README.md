@@ -68,3 +68,16 @@ CORE-001 正式任务仍引用 MVP-REQ-001、003、078 与 TC-CAND-001、003、0
 ## 2026-12-03 本轮增量独立评审
 
 独立 Agent 对本轮路线图和任务 DAG 只读复核为 **PASS**：REQ046–050归入Task/Collaboration，REQ055身份主体绑定；REQ010归CAP-004，REQ064归HAL-001；CAP-003无正式`requirement_refs`，路线图不臆造映射并明确环境/资源前置；Network及REQ069基础存储位于依赖GATE-M3的M4 Task之前；REQ058/060标为后续Task安全约束；REQ005异步不并入CORE-001，REQ002仅列候选直接映射。Provider Registry、SIM kernel、Runtime Host、Virtual Discovery及自动发现顺序逐项核对了现有YAML依赖。CORE-001 九条本地路径授权与 CR 附录一致；正式全局任务、需求与门禁 YAML 未改。PR #28 候选分支上的本轮改动状态见最新批次契约复核记录。测试 target 仍需本批实现后实际构建运行。
+
+
+## M1 阶段首批集中审批入口（2026-12-03）
+
+以上保留CORE001规范准备/评审时点资料，其中“测试不存在/NOT_RUN”仅描述当时；PR29已合并的当前产品事实以本节、PRODUCT_CAPABILITIES及PROJECT_STATUS为准。CORE002与三组后续测试仍为未实现计划，不沿用CORE001结果。
+
+维护者已批准阶段 L-A、指定知识/Skill维护、产品Core sanitizer CI及条件满足的低风险PR合并，授权原文及期限见 [授权登记](../../../engineering/recovery/product-mvp/AUTHORIZATION.json) 的 `m1_stage`；原 CORE001 单批授权已结束。本节材料入库/PR合并不构成下列候选契约批准。
+
+当前只需一次批准 [CORE-002首批内存契约与八路径](CORE-002-FOLLOWUP-TASK-CANDIDATE.md) §2–8，含CORE001测试补强。无需重批阶段执行方式；具体产品实现、test_memory代码及目标当前尚不存在，NOT_RUN。现有公共ABI不修改，DAG及完整M0/M1门禁保留。
+
+[Runtime、Simulator、Provider/HAL三组近期候选](M1-CONTRACT-GROUPS-CANDIDATE.md) 为滚动设计材料；关键时间/DES、异步完成与Provider所有权需在各自实施前成组批准，不阻塞首批无此依赖的内存组件。
+
+独立评审及本次CI真实执行证据见 [verification.json](../../../engineering/reports/product-mvp/m1-stage/verification.json)；远程CI绑定本轮PR准确Head。新增产品能力目前仍是已合并CORE001；本轮CI/知识维护不计入六个产品PR额度。
