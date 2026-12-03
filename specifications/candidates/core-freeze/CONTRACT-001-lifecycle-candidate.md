@@ -19,7 +19,7 @@
 |问题|选项 A|选项 B|建议|
 |---|---|---|---|
 |CREATED destroy|允许|必须先 stop（但 CREATED 未 start）|允许，作为未启动实例清理的自然路径|
-|存储|固定 caller arena|注入 allocator|先以 caller arena 作最小可测入口；allocator 注入另行决定|
+|存储|固定 caller arena|注入 allocator|以版本化的 per-instance allocator 表作为接口；首片可以由 caller-owned 固定 arena 支撑该 allocator，避免把特定 arena 布局固化进 ABI|
 |重复 destroy|原裸指针二次调用|外层有效句柄/空句柄查询|禁止对已释放裸指针解引用；API 语义需选安全形式|
 |并发|同实例外部串行|内部同步|首片选择外部串行/单写者，不承诺多线程安全|
 |异步未完成 destroy|返回 BUSY|有界完成屏障|建议先返回 BUSY，需 CORE-006/HAL 完整定义|

@@ -40,14 +40,16 @@
 - [SPEC-002 候选](SPEC-002-candidate.md)：原 v0.1 + 自动发现补充的逐项整合。
 - [ARCH-001 Core 首片候选](ARCH-001-core-slice-candidate.md)：限定隔离、C11 边界、HAL 可移植原则。
 - [CONTRACT-001 生命周期与内存候选](CONTRACT-001-lifecycle-candidate.md)：集中待决冲突与替代方案。
-- [TEST-001 首批验收候选](TEST-001-core-candidate.md)：复用历史映射并分列八个建议用例。
+- [TEST-001 首批验收候选](TEST-001-core-candidate.md)：复用历史映射并列出待批准场景。
+- [维护者决策清单](MAINTAINER_DECISIONS.md)：集中列出生命周期、Allocator、并发及异步边界的待决选择。
+- [M0 开工条件评估](M0_START_READINESS.md)：按 A–E 分类现有门禁、CR-M0-006 状态及最小解阻路径。
 
 内容是便于评审的最小决策草稿，不是已经完成、批准或冻结的完整 15 份规范。
 
 ## 集中决策
 
 1. `destroy(CREATED)`：方案 A 接受从 CREATED 直接 destroy；方案 B 强制 stop 后 destroy。建议 A，destroy 幂等仅能通过仍有效的受控句柄表述，不能解引用已释放裸指针验证二次 destroy。
-2. 对象分配：方案 A 固定 caller-owned arena；方案 B 创建时注入 allocator；方案 C 二者之一作为必选、另一项由 profile 提供。建议第一批先使用显式 caller arena，以便容量及失败可测，保留注入 allocator 为下一决策。候选源 S1 只证明实验使用调用方存储，不足以证明 ABI 已批准。
+2. 对象分配：方案 A 固定 caller-owned arena；方案 B 创建时注入 allocator；方案 C 二者之一作为必选、另一项由 profile 提供。建议保留历史 §18 的版本化 per-instance allocator 表作为 ABI；第一批可由 caller-owned 固定 arena 支撑其实现，便于容量/失败测试，不将 arena 布局写入 ABI。候选源 S1 只证明实验使用调用方存储，不足以证明 ABI 已批准。
 3. 对象池：固定容量、N+1 明确失败、释放后可复用；池账本及销毁回收属于本体契约。
 4. 所有权：逐字段注明借用/复制/转移；只有 Core 通过的 allocator/arena 可释放其拥有块，调用方存储仍归调用方。
 5. 异步：CORE-001/002 不承诺取消/等待屏障。CORE-006/HAL 契约需决定 BUSY 返回或有界完成屏障；屏障前禁止释放被引用资源。旧完成隔离依赖 CORE-003/006，不前移伪装为当前覆盖。
@@ -62,7 +64,7 @@
 
 ## 独立复核
 
-独立复核：18/18 消息 SHA-256 和字符数匹配；指出并修正来源文件名、D1-D9 遗漏、SPEC-002 四个能力轴及状态区别、历史 REQ/TC 映射遗漏、异步 start/stop 语义和 M0/路径权限边界。独立 reviewer 未批准候选；修订后结果留在本材料所引用的行号/归档原文，不将其评审等同维护者批准。
+两名独立 Agent 均在不编辑候选的情况下复核了来源/版本、D1–D9 边界、SPEC-002 四维能力状态、历史 REQ↔TC 映射、生命周期异步语义、M0/写路径边界。Agent A 确认 18/18 摘要和字符数匹配，并指出修复了源文件名及 `source_kind` 字段误述；最终结论 PASS，可进入维护者评审。Agent B 重算 18/18 摘要/Unicode 字符数，指出并修复 D1–D9 遗漏、REQ-001/003/006/078 测试链、真实板级虚实复用证据边界及 CR-M0-003/strict 区别；最终结论 PASS，可作为未批准候选送审。独立 Agent 仅做评审，没有批准任何规范或 M0 状态。
 
 ## 现有需求/任务/测试追溯
 
