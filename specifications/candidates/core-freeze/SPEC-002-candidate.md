@@ -1,10 +1,10 @@
 # SPEC-002 候选：设备与能力描述（Core 首片相关）
 
-状态：版本整合候选；维护者已批准自动发现方向及四维模型，本文具体修订仍待批准、未冻结。基础：历史 `UIM-SPEC-002-v0-1-0-22a5f544.md`；补充：`UIM-SPEC-002-auto-discovery-amendment-0210b08a.md`。补充的纳入依据为 2026-12-03 维护者决议及 D2 用户确认；历史原件继续保留。
+状态：版本整合候选；维护者已批准自动发现方向、四维模型和本版本在 CORE-001 直接依赖范围内的使用。SPEC-002 全文仍未整体冻结。基础：历史 `UIM-SPEC-002-v0-1-0-22a5f544.md`；补充：`UIM-SPEC-002-auto-discovery-amendment-0210b08a.md`。补充的纳入依据为 2026-12-03 维护者决议及 D2 用户确认；历史原件继续保留。
 
 ## 合并规则
 
-保留 v0.1 中 Device/Capability 身份、描述及生命周期基础；按补充逐项加入自动发现与报告语义。补充不得抹除基础模型。历史第 89–109 行确立四个独立能力维度及职责，须保留 Supported、Available、Desired、Active，不能把 profile/configured 合并成其中任一状态。GPS 示例是能力 Active（正在搜索）但 Available=false（未定位），不是说扫描/发现本身就是 Active。最终逐条 diff 应在正式版本批准前完成。
+保留 v0.1 中 Device/Capability 身份、描述及生命周期基础；按补充逐项加入自动发现与报告语义。补充不得抹除基础模型。历史第 89–109 行确立四个独立能力维度及职责，须保留 Supported、Available、Desired、Active，不能把 profile/configured 合并成其中任一状态。GPS 示例是能力 Active（正在搜索）但 Available=false（未定位），不是说扫描/发现本身就是 Active。CORE-001 批准的操作类别验收见下文；完整 SPEC-002 其他条款后续逐条整合和审批。
 
 ## 候选语义
 
@@ -37,7 +37,7 @@ D2 已确认产品方向：真实设备自动发现实际能力并上报。历�
 ## 验收方向
 
 1. 对同一设备分别注入配置、发现、报告和运行状态，验证状态不混淆。
-2. discovered 但不可用的能力不接受调用，并返回已批准错误语义。
+2. 对 `available=false` 的能力按操作类别验证：状态查询可返回真实 unavailable 状态；满足支持/状态/策略前置条件的发现或启动、停止操作不得仅因 unavailable 被拒绝；有效数据读取在数据不可用时必须拒绝并返回 UNAVAILABLE/等价错误，不得伪造数据。
 3. active scan 无 GPS fix 时不得报告 GPS position available。
 4. 重复发现更新同一身份条目而不生成重复实例；身份键和冲突处理需维护者批准。
 

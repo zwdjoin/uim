@@ -467,3 +467,13 @@ MAEF 进入稳定使用阶段，仅针对实际阻碍项目研发的问题进行
 - 自动合并 PR 或发布产品。
 
 维护者将在具体修订版本、ABI、首批任务定义、写入范围和执行时限明确后，集中确认首批产品实现授权。
+
+## 2026-12-03 CORE-001 单批正式执行授权
+
+- 来源：维护者在本会话明确提供的《UIM CORE-001 正式产品研发：连续执行至产品 PR 交付》完整指令文本；该文本 SHA-256 为 `e56db0bf504d0122d60b2ed2603f46b0b4abfff7b6dfe8274670fbbfbd2494d6`。指令明确称 CORE-001 已获批准并授予 PR#28 修订/满足条件后合并、本地批次登记、隔离执行、九路径产品实现/测试/修复/复核及产品 PR 交付。
+- 批次审批基线：PR #28 Head `638170be46866f869ed056b1a12fa7f8bcf657ef`；原 `main` 基线 `b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`。PR#28 修订后须绑定新的真实 Head、五份候选 SHA、Reviewer 和 CI 证据。
+- 单批范围：CORE-001 Device Core 生命周期；批准 SPEC-001 `RECONSTRUCTED` 替代仅用于本批、SPEC-002 自动发现/Available 操作分类语义、ARCH-001 C11 Core/C ABI 边界、CONTRACT-001 最小生命周期/Allocator/C ABI、TEST-001 C1–C7 定义作为直接依赖。只允许产品写入 `include/uim/core.h`、`core/CMakeLists.txt`、`core/runtime/device.c`、`core/runtime/device_internal.h`、根 `CMakeLists.txt`、`tests/core/CMakeLists.txt`、`tests/core/test_device_lifecycle.c`、`tests/core/test_abi_c.c`、`tests/core/test_abi_cpp.cpp`。准确候选 SHA 及输入/执行记录见 `engineering/recovery/product-mvp/AUTHORIZATION.json` 的 `core_001_batch`。
+- 执行方式：批准受控原生 Codex 单批例外，隔离 Worktree、外部构建目录、独立 Reviewer、提交绑定的实际测试证据；MAEF 正式 Runner、revision/lease/fencing 均未验证/未生成。
+- 时间：批准日期 `2026-12-03`（Asia/Shanghai）；当前接口未暴露原始用户消息的秒级时间，故准确时刻为 UNKNOWN。采用不晚于 `2026-12-10T00:00:00Z` 的保守截止时间，或 CORE-001 产品 PR 交付孰先；不自动延期。维护者可随时明确撤销。
+- 保留边界：不改变正式 CORE-001/002 全局任务 YAML 状态、CR-M0-002/006 的其他任务权限、正式 REQ/TC、source_manifest、完整 M0/M1、A01–A11、G0–G11、strict exit 2 或 L-C。单批结果不得描述为 ACCEPTED 或完整验收。
+- 来源限制：此前《UIM 首批 Device Core 技术决议与增量研发原则》明确不授权产品实现；本条记录是后续当前维护者消息对本 CORE-001 单批的明确授权，不篡改此前决议正文。任务指令提到的独立同名授权决议附件未单独出现在可读取文件中；不伪称已读取该附件，以当前明确授权文本及其摘要作为可核验来源。

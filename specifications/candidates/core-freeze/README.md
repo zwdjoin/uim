@@ -1,6 +1,6 @@
 # UIM 规范恢复转化与 Core 冻结准备
 
-状态：评审材料；未批准、未冻结。基线：`b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`。本文不更改 `source_manifest.yaml`、正式规范、需求、任务、M0/M1 门禁。
+状态：PR #28 中的 CORE-001 直接依赖候选已按维护者本轮授权修订，批准范围仅限 CORE-001 单批实施；不等于其余规范整体冻结。正式 source_manifest、需求、全局任务状态及 M0/M1 门禁保持不变。审批来源、候选摘要和边界见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。
 
 ## 状态语义
 
@@ -14,8 +14,8 @@
 
 |规范|历史材料及版本|完整性/修订/确认|候选与批准状态|
 |---|---|---|---|
-|SPEC-001|`recovered-chat-drafts/UIM-SPEC-001-chat-response-RECONSTRUCTED.md` (RECONSTRUCTED)|历史原文不可得；按 D9 重建，不能称原文；以 D1–D9 为边界|本轮首批重建候选；待批准，未冻结|
-|SPEC-002|`.../UIM-SPEC-002-v0-1-0-22a5f544.md` + `.../UIM-SPEC-002-auto-discovery-amendment-0210b08a.md`|正文已恢复；补充为后续修订，需按条整合；D2及独立消息确认真实设备发现方向|本轮首批整合候选；修订批准状态待维护者确认|
+|SPEC-001|`recovered-chat-drafts/UIM-SPEC-001-chat-response-RECONSTRUCTED.md` (RECONSTRUCTED)|历史原文不可得；按 D9 重建，不能称原文；以 D1–D9 为边界|本修订版获批作为 CORE-001 直接依赖；完整 SPEC-001 未冻结|
+|SPEC-002|`.../UIM-SPEC-002-v0-1-0-22a5f544.md` + `.../UIM-SPEC-002-auto-discovery-amendment-0210b08a.md`|正文已恢复；按条整合自动发现补充；D2确认真实设备发现方向|本修订版获批用于 CORE-001 所需语义；完整 SPEC-002 未整体冻结|
 |SPEC-003|`UIM-SPEC-003-v0-1-0-3603390a.md`|单个归档消息完整；原始规范完整性/后续修订未知|尚未形成正式候选；待评审整理|
 |SPEC-004|`UIM-SPEC-004-v0-1-0-362139d1.md`|同上|尚未形成正式候选；待评审整理|
 |SPEC-005|`UIM-SPEC-005-v0-1-0-bfed328e.md`|同上|尚未形成正式候选；待评审整理|
@@ -23,10 +23,10 @@
 |SPEC-007|`UIM-SPEC-007-v0-1-0-8ccc4795.md`|单个归档消息完整；原始规范完整性/后续修订未知|尚未形成正式候选；待评审整理|
 |SPEC-008|`UIM-SPEC-008-v0-1-0-3b0c78b4.md`|同上|尚未形成正式候选；待评审整理|
 |SPEC-009|`UIM-SPEC-009-v0-1-0-361d6cb1.md`|同上|尚未形成正式候选；待评审整理|
-|ARCH-001|`.../UIM-ARCH-001-v0-1-0-c3facffa.md` + `.../UIM-ARCH-001-v0-2-0-1b88e95f.md`|0.2 明确承接并收敛 0.1；生命周期/调度细节仍有冲突；历史正式批准未知|本轮首批 Core 架构候选；仅限 Core 首片评审，非全篇冻结|
+|ARCH-001|`.../UIM-ARCH-001-v0-1-0-c3facffa.md` + `.../UIM-ARCH-001-v0-2-0-1b88e95f.md`|0.2 明确承接并收敛 0.1；生命周期/调度细节仍有冲突；历史正式批准未知|本修订首片边界获批用于 CORE-001；非全篇冻结|
 |ARCH-002|`.../UIM-ARCH-002-v0-1-0-6e3e0559.md`|单个归档消息完整；更后续状态未知|尚未形成正式候选；待评审整理|
-|CONTRACT-001|`.../UIM-CONTRACT-001-v0-1-0-46bcd889.md`|历史助手草案正文已归档，正式原件仍缺失；destroy 对 CREATED 与 STOPPED 的规定相冲突；未见获批签署证据|本轮首批最小生命周期/内存契约候选；冲突待批准|
-|TEST-001|`.../UIM-TEST-001-v0-1-0-b217953d.md`|历史测试映射已恢复；REQ006→TC-MEM-001..006，INV-001/002 已有映射；候选新增场景不得算现有覆盖|本轮首批 Core 用例候选；未执行/未验收|
+|CONTRACT-001|`.../UIM-CONTRACT-001-v0-1-0-46bcd889.md`|历史助手草案正文已归档，正式原件仍缺失；历史 destroy 对 CREATED 与 STOPPED 的规定相冲突|本修订契约获批作 CORE-001 单批实现依据；不构成全项目 ABI 冻结|
+|TEST-001|`.../UIM-TEST-001-v0-1-0-b217953d.md`|历史测试映射已恢复；REQ006→TC-MEM-001..006，INV-001/002 已有映射；新增场景仍不等于完整正式 TC 覆盖|C1–C7 设计获批为 CORE-001 批次验收定义；测试代码未实现、NOT_RUN|
 |PLAN-001|`.../UIM-PLAN-001-v0-1-0-68c888b6.md`|单个归档消息完整；现行 roadmap/tasks 是否已完全吸收需交叉审阅|尚未形成正式候选；不得据历史计划改任务状态|
 |DEV-001|`.../UIM-DEV-001-v0-1-0-6e562729.md`|单个归档消息完整；实现约束须与当前批准契约再核对|尚未形成正式候选；待评审整理|
 
@@ -39,27 +39,27 @@
 - [SPEC-001 候选](SPEC-001-candidate.md)：标注为按 D9 重建。
 - [SPEC-002 候选](SPEC-002-candidate.md)：原 v0.1 + 自动发现补充的逐项整合。
 - [ARCH-001 Core 首片候选](ARCH-001-core-slice-candidate.md)：限定隔离、C11 边界、HAL 可移植原则。
-- [CONTRACT-001 生命周期与内存候选](CONTRACT-001-lifecycle-candidate.md)：集中待决冲突与替代方案。
-- [TEST-001 首批验收候选](TEST-001-core-candidate.md)：复用历史映射并列出待批准场景。
-- [集中审批清单](MAINTAINER_DECISIONS.md)：按 2026-12-03 决议仅列需维护者批准的确切规范、ABI、任务与单批授权；D-01…D-10 不重复请批。
-- [CORE-001 任务定义候选](CORE-001-TASK-CANDIDATE.md)：直接依赖、CR-M0-002逐文件路径授权候选、精确写集、计划命令、断言与停止条件。
+- [CONTRACT-001 生命周期与内存候选](CONTRACT-001-lifecycle-candidate.md)：集中首批状态/错误码、输出槽、预算和所有权契约。
+- [TEST-001 首批验收定义](TEST-001-core-candidate.md)：复用历史映射并列出已获批的 C1–C7 批次场景；测试代码和运行结果另行留证。
+- [集中审批清单](MAINTAINER_DECISIONS.md)：按 2026-12-03 决议记录已批准的单批范围及仍需维护者决定的事项；D-01…D-10 不重复请批。
+- [CORE-001 任务定义](CORE-001-TASK-CANDIDATE.md)：获批单批依赖、精确九文件写集、计划命令、断言与失败处理。
 - [CORE-002 后续任务候选](CORE-002-FOLLOWUP-TASK-CANDIDATE.md)：池容量与预算后续范围，不属于本批授权。
-- [CR-M0-006 CORE-001 补充候选](CR-M0-006-CORE-001-ADDENDUM-CANDIDATE.md)：保存旧授权绑定的 CR 原件，另列本批待批 L-A/L-B/L-C 应用。
+- [CR-M0-006 CORE-001 单批补充](CR-M0-006-CORE-001-ADDENDUM-CANDIDATE.md)：保留旧授权来源，登记本批已批准的 L-A/L-B 局部例外；L-C 不变。
 - [M0 开工条件评估](M0_START_READINESS.md)：按 A–E 分类现有门禁、CR-M0-006 状态及最小解阻路径。
 
 内容是便于评审的最小决策草稿，不是已经完成、批准或冻结的完整 15 份规范。
 
 ## 已确认方向与本轮审批边界
 
-维护者 2026-12-03 已确认 D-01…D-10 技术方向及独立评审修正：一次性生命周期、同步首片但请求受理与状态完成分开、create/init 分离、每实例版本化 Allocator、失败逆序清理、有界对象池归 CORE-002、同实例外部串行、READY/安全 FAILED 可销毁、无未完成引用才释放、首批不做异步取消/迟到回调代次。该方向决议不冻结本轮文件中的具体状态码、ABI 结构和逐条规范版本；准确需批准项见 [集中审批清单](MAINTAINER_DECISIONS.md)。
+维护者 2026-12-03 已确认 D-01…D-10 技术方向及独立评审修正，并通过本轮授权批准以下五份候选在 CORE-001 直接依赖闭包内使用：SPEC-001（保持 RECONSTRUCTED，未标成原始全文）、SPEC-002（自动发现及操作分类语义）、ARCH-001 Core 首片、CONTRACT-001 本候选 ABI/状态/Allocator 契约、TEST-001 C1–C7 测试定义。批准只用于 CORE-001 单批；不冻结其他章节、不改变 source_manifest。精确摘要绑定于授权记录。D-01…D-10 不重复请求批准。
 
 ## M0 解阻路径
 
-维护者已确认技术方向及 D-01…D-10，不再重复请批。本轮只请求批准五份候选的准确修订版本/摘要、最小 ABI、CORE-001 任务/逐文件写集及 CR-M0-006 L-A/L-B 对该批的具体应用；完整 L-C 不变。SPEC-001 仍须以 `RECONSTRUCTED` 标记并经独立评审/维护者批准，不能写成 `FULL_ORIGINAL`。当前 `tools/bootstrap/validate.py` 来源分类和固定 `--strict` exit 2 仍按原流程；本 PR 不改 source_manifest、门禁或正式任务。CORE-001 精确候选写集已列于 task draft，实际写权限仍须 CR-M0-002 逐文件批准。其余十份规范依原范围继续评审，不是首批依赖，也未被删除/关闭。
+维护者已批准 CORE-001 的直接依赖闭包、候选接口/测试定义、九个产品路径的本地单批例外及 CR-M0-006 L-A/L-B 应用；本轮执行权限以授权记录中的当前 PR#28 基线及最终修订摘要为准。正式 CORE-001 全局 YAML 仍 CREATED/proposed/BLOCKED，CR-M0-002/006 历史文件的其他任务范围不变。SPEC-001 保留 `RECONSTRUCTED` 分类；未更改 source_manifest。`tools/bootstrap/validate.py --strict` 仍 exit 2；完整 M0/M1、A01–A11、G0–G11及 L-C 完整门禁保持原状态。其余十份规范仍需后续评审，不纳入此单批。
 
 ## 独立复核
 
-两名独立 Agent 均在不编辑候选的情况下复核了来源/版本、D1–D9 边界、SPEC-002 四维能力状态、历史 REQ↔TC 映射、生命周期异步语义、M0/写路径边界。Agent A 确认 18/18 摘要和字符数匹配，并指出修复了源文件名及 `source_kind` 字段误述；最终结论 PASS，可进入维护者评审。Agent B 重算 18/18 摘要/Unicode 字符数，指出并修复 D1–D9 遗漏、REQ-001/003/006/078 测试链、真实板级虚实复用证据边界及 CR-M0-003/strict 区别；最终结论 PASS，可作为未批准候选送审。独立 Agent 仅做评审，没有批准任何规范或 M0 状态。
+规范恢复阶段的历史独立复核只适用于其当时 Head，不能替代当前版本评审。本轮 CORE-001 候选专项独立复核结论与整改见下方“2026-12-03 CORE-001 批次契约复核”。维护者授权记录只改变单批适用范围，不自动改变来源状态或完整 M0/M1。
 
 ## 现有需求/任务/测试追溯
 
@@ -67,4 +67,4 @@ CORE-001 正式任务仍引用 MVP-REQ-001、003、078 与 TC-CAND-001、003、0
 
 ## 2026-12-03 本轮增量独立评审
 
-独立 Agent 对本轮路线图和任务 DAG 只读复核为 **PASS**：REQ046–050归入Task/Collaboration，REQ055身份主体绑定；REQ010归CAP-004，REQ064归HAL-001；CAP-003无正式`requirement_refs`，路线图不臆造映射并明确环境/资源前置；Network及REQ069基础存储位于依赖GATE-M3的M4 Task之前；REQ058/060标为后续Task安全约束；REQ005异步不并入CORE-001，REQ002仅列候选直接映射。Provider Registry、SIM kernel、Runtime Host、Virtual Discovery及自动发现顺序逐项核对了现有YAML依赖。CORE-001九条CR-M0-002路径与CR-M0-006附录一致，正式任务、门禁和需求文件未改；两份CR均保持待批准。HANDOVER及PROJECT_STATUS的历史正文保留。测试 target 尚不存在，测试未执行/未通过；只进行了文档、结构与ABI声明语法检查。
+独立 Agent 对本轮路线图和任务 DAG 只读复核为 **PASS**：REQ046–050归入Task/Collaboration，REQ055身份主体绑定；REQ010归CAP-004，REQ064归HAL-001；CAP-003无正式`requirement_refs`，路线图不臆造映射并明确环境/资源前置；Network及REQ069基础存储位于依赖GATE-M3的M4 Task之前；REQ058/060标为后续Task安全约束；REQ005异步不并入CORE-001，REQ002仅列候选直接映射。Provider Registry、SIM kernel、Runtime Host、Virtual Discovery及自动发现顺序逐项核对了现有YAML依赖。CORE-001 九条本地路径授权与 CR 附录一致；正式全局任务、需求与门禁 YAML 未改。PR #28 候选分支上的本轮改动状态见最新批次契约复核记录。测试 target 仍需本批实现后实际构建运行。

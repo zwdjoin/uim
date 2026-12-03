@@ -1,11 +1,11 @@
 # 当前交接摘要（2026-12-03）
 
-- UIM `origin/main` 当前为 `b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，由 PR #27 合入（当前可实时核验）；PR #28 仍为公开评审中的 Core 规范候选，分支 `docs/core-spec-freeze-preparation`。准确远程 Head、评审及 CI 以 [PR #28](https://github.com/zwdjoin/uim/pull/28) 实时状态为准。
-- 本次准备工作在该分支上继续，范围为维护者决议、五份候选规范、CORE-001/002 任务候选、CR-M0-002逐文件路径候选和CR-M0-006单批补充，以及 ROADMAP/状态摘要修正；不包含产品代码。
+- 本次检查时 `origin/main` 为 `b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，PR #27 已合入；PR #28 的准确 Head、CI 和合并状态见 [PR #28](https://github.com/zwdjoin/uim/pull/28)。本分支 `docs/core-spec-freeze-preparation` 正在整合本轮授权要求的候选契约修正与本地单批授权记录。
+- 维护者已明确授权 CORE-001 连续研发，按 PR #28 的依赖闭包和九个产品路径执行；授权来源摘要、基线、有效期/撤销条件见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。先完成 PR #28 独立复核和最新 Head CI，再按授权合并；随后以实际 main 合并提交作为产品分支基线。MAEF Runner 仍未验证，使用明确批准的 L-A 例外，不生成 MAEF 凭据。
 - PR #1 和 PR #6 仍 OPEN，目标 main；当前均为 mergeable=CONFLICTING，freeze-readiness 失败。它们的分支、历史和实验成果不得清理或覆盖；CI/合并状态以各 PR 实时页面为准。
 - 当前知识：REQ046–050 属于分布式任务协作；REQ055 是身份主体绑定；Provider Registry、Runtime Host、Virtual Discovery 和 Simulator 的研发顺序按 `engineering/tasks/M1/` 的显式依赖读取。S1–S4 都是实验成果，不等于正式 Core/Provider/Simulator 验收。
-- CORE-001/002 正式任务仍是 CREATED / proposed / BLOCKED_PENDING_DEFINITION；`core/runtime/**` 是 CORE-001 当前正式写路径。候选的额外路径授权、五份规范及 ABI 均待维护者审批。CR-M0-002 与 CR-M0-006 原件不自动批准或生效。
-- M0/M1、A01–A11、G0–G11 和 `strict` exit 2 保持原状态；无正式产品开发批次获授权。MAEF 正式 Runner/宿主加载版本仍未验证，不伪造 revision、lease 或 fencing。
+- CORE-001 全局任务 YAML 仍是 CREATED / proposed / BLOCKED_PENDING_DEFINITION；正式全局 `allowed_write_paths` 仍为 `core/runtime/**`。本地授权例外只覆盖登记的九文件和一个 CORE-001 批次，不修改 CR-M0-002/006 其他任务范围。
+- M0/M1、A01–A11、G0–G11 和 `strict` exit 2 保持原状态；CORE-001 单批通过不代表完整正式验收。MAEF Runner/宿主实际加载版本仍未验证，不伪造 revision、lease 或 fencing。
 
 以下为历史状态交接，时间戳和结论只代表记录时点；最新状态以当前Git和以上摘要为准。
 

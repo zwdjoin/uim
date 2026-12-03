@@ -2,15 +2,15 @@
 
 ## 当前真实状态（2026-12-03，origin/main b2dd37a）
 
-主线：`origin/main = b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，PR #27 已合并。PR #28 是开放中的 Core 规范评审，不代表规范冻结或产品批次获批；分支和最新 Head/CI 以 [PR #28](https://github.com/zwdjoin/uim/pull/28) 为准。PR #1/#6 仍 OPEN、与 main 冲突，freeze-readiness 失败。
+本摘要记录时主线 `origin/main = b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，PR #27 已合并。PR #28 的实时 Head/CI/合并状态以 [PR #28](https://github.com/zwdjoin/uim/pull/28) 为准；该 PR 正在提交授权范围内的候选契约修订与本地执行记录。维护者已正式授权 CORE-001 单批研发，授权基线为 PR#28 Head `638170be46866f869ed056b1a12fa7f8bcf657ef`；来源、候选摘要、期限和九个产品路径见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。满足独立复核及最新 Head CI 后按授权合并，再以真实合并后 main 开发。PR #1/#6 仍 OPEN、与 main 冲突，freeze-readiness 失败。
 
 |层次|当前状态|边界|
 |---|---|---|
 |实验成果|S1 C11 Core/温度/CLI原型，S2双节点Mesh，S3多跳路由，S4能耗、休眠、路由、百节点分区和双桥恢复实验|复用既有实验及证据；不把 experiments 下内容当稳定产品功能/正式验收|
-|产品代码|实验目录外尚无完整、稳定的 Device Core 生命周期公共 ABI；Provider Registry、正式 HAL Runtime Host/Virtual Discovery、产品级 Simulator/DES 尚未完成|本轮仅准备候选规范和任务授权；没有开始 CORE-001 产品实现|
+|产品代码|实验目录外尚无 Device Core 生命周期产品库；Provider Registry、正式 HAL Runtime Host/Virtual Discovery、产品级 Simulator/DES 尚未完成|CORE-001 已获单批研发授权，但须先完成 PR #28 修订、独评、CI 并合并；产品实现尚未开始|
 |正式需求与验收|80项候选 REQ 仍是 proposed，80项候选 TC 仍 NOT_RUN/不可执行；source_manifest 中15份源规范仍未成为完整获批规范|候选规格和本轮测试设计不改变正式需求、source manifest 或验收状态|
 |门禁|M0/M1 未正式验收；A01–A11、G0–G11保持；`tools/bootstrap/validate.py --strict` 仍固定 exit 2|单批批准或组件测试通过不能代表 M0/M1/ACCEPTED|
-|研发授权|CORE-001/002 正式任务仍 CREATED/proposed/BLOCKED_PENDING_DEFINITION；CORE-001正式路径仍为 `core/runtime/**`|新增路径需经CR-M0-002逐文件授权；本轮CR-M0-006补充仅候选、不生效|
+|研发授权|CORE-001/002 正式任务仍 CREATED/proposed/BLOCKED_PENDING_DEFINITION；正式 CORE-001 路径仍为 `core/runtime/**`|CORE-001 本地单批例外已批准，范围仅为 AUTHORIZATION.json 登记的九个精确文件；不改变正式 task YAML 或 CR-M0-002/006 其他范围|
 
 ### 已确认知识映射修正
 

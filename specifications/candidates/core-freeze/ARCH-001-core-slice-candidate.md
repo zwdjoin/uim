@@ -1,6 +1,6 @@
 # ARCH-001 候选：Device Core 首片架构
 
-状态：局部评审候选；维护者已批准总体架构方向，本文的具体分层及首片边界仍待批准、未冻结。整合来源：历史 ARCH-001 v0.1 `c3facffa` 与 v0.2 `1b88e95f`；v0.2 明确承接并收敛 v0.1，不将其余章节静默丢弃。本稿只提出 CORE-001/002 所需最小边界。方向决议记录见 [2026-12-03 维护者决议](../../../engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md#2026-12-03-device-core-maintainer-decision)。
+状态：局部候选；维护者已批准本文首片架构边界用于 CORE-001 实现，不代表 ARCH-001 全文冻结。整合来源：历史 ARCH-001 v0.1 `c3facffa` 与 v0.2 `1b88e95f`；v0.2 明确承接并收敛 v0.1，不将其余章节静默丢弃。本稿限定 CORE-001/002 所需边界。方向决议记录见 [2026-12-03 维护者决议](../../../engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md#2026-12-03-device-core-maintainer-decision) 与 [CORE-001 批准记录](../../../engineering/knowledge/history/UIM-historical-decisions-and-user-confirmations.md#2026-12-03-core-001-batch-authorization)。
 
 ## 建议架构边界
 
