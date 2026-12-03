@@ -33,17 +33,17 @@
       "url": "https://github.com/zwdjoin/uim/pull/31",
       "state_at_recording": "OPEN; not merged",
       "head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
-      "latest_head": "7301cb79cab13694f65b873195d1dc371d5a8dac (product portability fix; documentation/evidence follow-up may advance PR head)",
+      "latest_head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
       "ci_snapshot": {
-        "source_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
-        "observed_at_utc": "2026-12-03T14:24Z",
-        "ubuntu_bootstrap": "2/2 SUCCESS",
-        "product_batch": "2/2 SUCCESS",
-        "macos_bootstrap": "2 QUEUED",
-        "address_sanitizer": "1 SUCCESS, 1 IN_PROGRESS",
-        "undefined_sanitizer": "2/2 SUCCESS",
-        "review_decision": "NONE",
-        "merge_state": "UNSTABLE"
+        "head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
+        "run_id": 47127594792,
+        "observed_at_utc": "2026-12-03T14:35:15Z",
+        "ubuntu_bootstrap": "SUCCESS",
+        "product_batch": "SUCCESS",
+        "address_sanitizer": "SUCCESS",
+        "undefined_sanitizer": "SUCCESS",
+        "macos_bootstrap": "QUEUED",
+        "overall": "IN_PROGRESS"
       },
       "previous_head_before_portability_fix": "fd031d3ab26aca860dfee5d254e21efe395a9cf1",
       "ci_failure_evidence": {
@@ -55,7 +55,18 @@
         "logs_url": "https://github.com/zwdjoin/uim/actions/runs/47126332951/job/144323633697",
         "resolution_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac"
       },
-      "latest_head_ci_snapshot": "Await live rerun for the pushed portability fix; previous failure is documented above."
+      "latest_head_ci_snapshot": {
+        "head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
+        "run_id": 47127594792,
+        "observed_at_utc": "2026-12-03T14:35:15Z",
+        "ubuntu_bootstrap": "SUCCESS",
+        "product_batch": "SUCCESS",
+        "address_sanitizer": "SUCCESS",
+        "undefined_sanitizer": "SUCCESS",
+        "macos_bootstrap": "QUEUED",
+        "overall": "IN_PROGRESS"
+      },
+      "latest_head_observed_at_utc": "2026-12-03T14:35:15Z"
     },
     "pr_head": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
     "merged": false,
@@ -172,7 +183,8 @@
       "tests/core/test_device_lifecycle.c": "d15a9404adc15d36b800174833dac675cc1387f7",
       "tests/core/CMakeLists.txt": "a802d6e2c4e2dcfca3857dd31dc5b16ca8453765"
     },
-    "test_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7"
+    "test_source_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
+    "source_snapshot_role": "Historical pre-portability-fix run; original tested source and file hashes below remain bound to implementation commit 55e2f13."
   },
   "n_a": [
     "C2 init allocation failure",
@@ -211,7 +223,7 @@
     "scope": "CORE-002 implementation, eight-path boundary, destroy preflight, memory invariants, test additions"
   },
   "limitations": [
-    "At pre-fix PR Head fd031d3ab26aca860dfee5d254e21efe395a9cf1, macOS bootstrap failed because AppleClang sysroot lacks <uchar.h>; see ci_failure_evidence and portability_fix. The fix is committed at 7301cb79cab13694f65b873195d1dc371d5a8dac and all listed local reruns passed; CI on the fix commit must be checked live.",
+    "Latest PR snapshot at 2026-12-03T14:35:15Z: cbfbf1b27639eee4217202dfb9fecb6504e7e49e; Ubuntu/product-batch/ASan/UBSan succeeded, macOS bootstrap still queued. This CI run is not complete. CI failure on prior head fd031d3 due unavailable <uchar.h> is documented above; local post-fix tests are bound to source commit 7301cb79.",
     "no formal M0/M1 acceptance",
     "C11 natural alignment exercised on Linux x86_64 GCC only"
   ],
@@ -222,10 +234,9 @@
     "change": "Removed <uchar.h> dependency unavailable in AppleClang sysroot; C11 char16_t/char32_t alignment coverage uses corresponding uint_least16_t/uint_least32_t alignment types.",
     "public_abi_changed": false,
     "test_matrix": {
-      "core_debug": "6/6",
-      "core_asan_lsan": "6/6",
-      "core_ubsan": "6/6",
-      "root_debug": "6/6",
+      "root_debug": "6/6 total: 2 bootstrap header checks + 4 Core/ABI tests",
+      "root_asan_lsan": "6/6 total: 2 bootstrap header checks + 4 Core/ABI tests",
+      "root_ubsan": "6/6 total: 2 bootstrap header checks + 4 Core/ABI tests",
       "S1": "15/15 experiment",
       "S2": "1/1 experiment",
       "S3": "2/2 experiment",
@@ -248,6 +259,29 @@
       "repair-s3-test.log": "f9d7aa653d6507bbfbbfbdaa4593993a55faa2602675e0533fd55bb425e85991",
       "repair-s4-build.log": "2e134bc2032bcb9e0e27634b914724a4d7b4c90f0974ec8490be9d9abf64f5d8",
       "repair-s4-test.log": "544deed14c10cf60cbbf75c67bca4f6bb4bc93199feebfc9d3ff32a3ec89a815"
-    }
+    },
+    "test_source_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
+    "tested_product_files_sha256": {
+      "core/runtime/memory_internal.h": "02fdfc8534c8d835640bad9f2bba9c495b7524ff42bbb82aa1c349deed4d18dd",
+      "core/runtime/memory.c": "7fbcbffe3f321f8962ad8b415236e26133fe96407473747f764815b0e3c603e3",
+      "core/runtime/device_internal.h": "f93f86198e9364898a9f748900715fef16b354d41d1056968b9d14c892b0a3ff",
+      "core/runtime/device.c": "59303f6e61fdad648156ee1d6b21f558791d7291d0803e7a6b6e8607043780f9",
+      "core/CMakeLists.txt": "d2d572248a1fe8e8b1600273ab89120b95d63a8b4454af5f62562d0eb4aabc5f",
+      "tests/core/test_memory.c": "72b6bfefc7d2e25474525bf37ef64c1338b51eccf1c842db462503712abe8147",
+      "tests/core/test_device_lifecycle.c": "a4427e0d3ed0b6eb2a8a0f8724e5dd0ca887a02a2f4ebc0c2b5a20ee1c2659cd",
+      "tests/core/CMakeLists.txt": "9d5fcc30b6641b858bfd7dc18ca9c5087758671cc09933470d72871cd6932547"
+    },
+    "tested_product_git_blob_sha1": {
+      "core/runtime/memory_internal.h": "7d373712c917268900307706ed35eb10894285b9",
+      "core/runtime/memory.c": "73c842e6d6fad7c7d1961615564834915d423c7f",
+      "core/runtime/device_internal.h": "3ca808fbdd7a34e078823820010e37b912d0daa9",
+      "core/runtime/device.c": "b4373306cd49820260a54917c414d6cb98585577",
+      "core/CMakeLists.txt": "8573c292ec78779f7169f0012ee1b0d01bf7cae2",
+      "tests/core/test_memory.c": "900711a2bdca45f3dceb3e59f636da795e57f077",
+      "tests/core/test_device_lifecycle.c": "d15a9404adc15d36b800174833dac675cc1387f7",
+      "tests/core/CMakeLists.txt": "a802d6e2c4e2dcfca3857dd31dc5b16ca8453765"
+    },
+    "memory_file_sha256": "7fbcbffe3f321f8962ad8b415236e26133fe96407473747f764815b0e3c603e3",
+    "memory_git_blob_sha1": "73c842e6d6fad7c7d1961615564834915d423c7f"
   }
 }

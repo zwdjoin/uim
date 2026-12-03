@@ -249,7 +249,8 @@
         "state_at_recording": "OPEN; not merged",
         "initial_head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
         "latest_head_and_ci": "Must be re-read live after each push",
-        "latest_head": "7301cb79cab13694f65b873195d1dc371d5a8dac (live CI required; metadata/evidence changes may advance PR head)"
+        "latest_head": "cbfbf1b27639eee4217202dfb9fecb6504e7e49e",
+        "latest_head_observed_at_utc": "2026-12-03T14:35:15Z; CI run 47127594792 in progress with macOS queued"
       },
       "public_abi_change": false,
       "stage_authorization_ref": "m1_stage; conservative cutoff remains 2026-12-16T16:00:00Z",
