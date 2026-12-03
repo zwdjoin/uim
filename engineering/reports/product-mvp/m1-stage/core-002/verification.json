@@ -55,12 +55,25 @@
           "observed_at_utc": "2026-12-03T14:36:49Z",
           "run_id": 47128463492,
           "status": "QUEUED at snapshot; ubuntu SUCCESS, product-batch and sanitizers running, macOS QUEUED"
+        },
+        {
+          "head": "ea3da975be6ad023d755e9ba02d300493bcd24d7",
+          "observed_at_utc": "2026-12-03T14:37Z",
+          "run_id": 47128769897,
+          "job_id": 144332365734,
+          "trigger": "push",
+          "checkout_sha": "ea3da975be6ad023d755e9ba02d300493bcd24d7",
+          "same_as_pr_head": true,
+          "status": "FAIL",
+          "failure": "tests/core/test_memory.c:8: fatal error: uchar.h file not found",
+          "resolution_commit": "3606f766efcedd12541384e2ea832a73a1081870",
+          "logs_url": "https://github.com/zwdjoin/uim/actions/runs/47128769897/job/144332365734"
         }
       ],
-      "current_head_source": "Always re-read GitHub PR #31; observations above are timestamped snapshots and are not a live status claim."
+      "current_head_source": "Always re-read PR #31 and its linked workflow runs; timestamped snapshots are not current status."
     },
     "merged": false,
-    "tested_product_implementation_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
+    "tested_product_implementation_commit": "3606f766efcedd12541384e2ea832a73a1081870",
     "product_source_tree_clean_at_test": true,
     "pr_head_at_creation": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7"
   },
@@ -214,7 +227,7 @@
     "scope": "CORE-002 implementation, eight-path boundary, destroy preflight, memory invariants, test additions"
   },
   "limitations": [
-    "Timestamped head/CI observations are historical snapshots. At cbfbf1b (14:35:15Z), macOS was queued; at 218c7b9 (14:36:49Z), ubuntu passed, product-batch/sanitizers were running and macOS queued. Always use live GitHub PR #31 for current head/check state. The prior fd031d3 macOS error (<uchar.h> absent) was corrected in source commit 7301cb79; post-fix local tests are logged and hashed.",
+    "Two separate AppleClang portability omissions were confirmed. On PR head ea3da975, push run 47128769897 checked out that exact SHA and failed at tests/core/test_memory.c:8 because <uchar.h> was still included; memory.c had already been fixed in 7301cb79. Test source fix 3606f766 removes the remaining dependency and all local post-commit Debug/ASan/UBSan root suites pass 6/6. Re-run full CI on the new PR head is required; always re-read live GitHub status.",
     "no formal M0/M1 acceptance",
     "C11 natural alignment exercised on Linux x86_64 GCC only"
   ],
@@ -274,5 +287,26 @@
     },
     "memory_file_sha256": "7fbcbffe3f321f8962ad8b415236e26133fe96407473747f764815b0e3c603e3",
     "memory_git_blob_sha1": "73c842e6d6fad7c7d1961615564834915d423c7f"
+  },
+  "test_memory_portability_fix": {
+    "commit": "3606f766efcedd12541384e2ea832a73a1081870",
+    "file": "tests/core/test_memory.c",
+    "file_sha256": "f29cdc7d291b068d2210fde48c31d53d9cee78783fa8bbd9d1a4bf405bd77b94",
+    "git_blob_sha1": "44639dd4e5facf93b6c645b1e383a67f399761dd",
+    "change": "Removed <uchar.h>; test alignment cases use C11-equivalent uint_least16_t and uint_least32_t types. No public ABI or production memory behavior changed.",
+    "test_source_commit": "3606f766efcedd12541384e2ea832a73a1081870",
+    "test_matrix": {
+      "root_debug": "6/6 (2 bootstrap header checks + 4 Core/ABI tests)",
+      "root_asan_lsan": "6/6 (2 bootstrap header checks + 4 Core/ABI tests)",
+      "root_ubsan": "6/6 (2 bootstrap header checks + 4 Core/ABI tests)"
+    },
+    "logs_sha256": {
+      "mac-postcommit-debug-build.log": "929a2f1e74802a2cb6d3af312cbd6ba00ed457daefbcf64487cb1c08ad9134a3",
+      "mac-postcommit-debug-test.log": "a88cd9474bd798b2674335ae26a5c879d86991e95640dbd472d0d3cbd2f39ef2",
+      "mac-postcommit-asan-build.log": "013ac10e5dce59008ea351ca9f54953a5a132ef636e08d3d98ddfd7713fb87e9",
+      "mac-postcommit-asan-test.log": "1b993cdbf10911f535a75f3c165a8500af5957ba6206ab20bf0281bd30ffb9d6",
+      "mac-postcommit-ubsan-build.log": "fa394aa88e513edd298de7b9b6856d630ad3cdce39171a32d37b64d072dbcd06",
+      "mac-postcommit-ubsan-test.log": "2e63acd61a5cb217f4a1173960d131012258e1bbe67f98f52ace1a6ae6eeab7e"
+    }
   }
 }

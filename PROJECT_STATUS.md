@@ -2,9 +2,9 @@
 
 ## 当前阶段检查点（2026-12-03，main 99b9583）
 
-PR #30 已合并，最新主线 `99b9583be7cfa30ab98e46e0fcd980cee85ead95`；PR #29 的 CORE-001 生命周期/C ABI 已在此前进入主线。当前 M1 阶段授权见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`，保守截止 `2026-12-16T16:00:00Z`，六个不同产品功能 PR 或到期孰先复评。尚未有新的产品 PR 交付（0/6）。
+PR #30 已合并，最新主线 `99b9583be7cfa30ab98e46e0fcd980cee85ead95`；PR #29 的 CORE-001 生命周期/C ABI 已在此前进入主线。当前 M1 阶段授权见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`，保守截止 `2026-12-16T16:00:00Z`，六个不同产品功能 PR 或到期孰先复评。已交付1个产品PR（PR #31，计数1/6；OPEN、未合并）。
 
-本轮 CORE-002 具体 L-B 已由维护者批准，批准包精确绑定候选文件 SHA-256 和 Git blob SHA-1，授权八个产品路径以及 CORE-001 生命周期补强；公共 C ABI 保持不变。产品代码提交 `55e2f13e0e80bc8ba234da6dd7eb172f97762dc7` 已提交至 PR #31（OPEN，未合并），阶段产品PR计数1/6。该源提交上严格 Debug、ASan+LeakSanitizer、UBSan 的4项 Core/ABI测试和根构建6项均通过；S1–S4实验回归15/15、1/1、2/2、19/19。最新PR Head和GitHub CI以实时PR页面为准。原始命令和日志见 `engineering/reports/product-mvp/m1-stage/core-002/`。
+本轮 CORE-002 具体 L-B 已由维护者批准，批准包精确绑定候选文件 SHA-256 和 Git blob SHA-1，授权八个产品路径以及 CORE-001 生命周期补强；公共 C ABI 保持不变。CORE-002 产品实现提交 `55e2f13`、memory.c 可移植性修复 `7301cb79` 和 test_memory.c 头文件修复 `3606f766` 均在 PR #31（OPEN、未合并），计数1/6。push CI run `47128769897` 的 macOS job 实际 checkout PR Head `ea3da975`，因 test_memory.c 仍 include `<uchar.h>` 失败；已在授权测试路径修复。修复后本地 Debug/ASan/UBSan 根 CTest 各6/6，PR 最新 Head 的远端 CI 待重跑。S1–S4实验回归15/15、1/1、2/2、19/19仍为实验。原始命令和日志见 `engineering/reports/product-mvp/m1-stage/core-002/`。
 
 正式任务、REQ/TC、source_manifest、GATE-M0及完整M0/M1/L-C均未改。没有真实初始化动态资源，C2/C5/C6-init-failure仍为N/A。MAEF正式Runner及宿主自动加载来源仍UNKNOWN，不伪造凭据或ACCEPTED；没有后台执行器。
 

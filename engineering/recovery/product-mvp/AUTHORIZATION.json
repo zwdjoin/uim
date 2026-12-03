@@ -168,9 +168,9 @@
         "url": "https://github.com/zwdjoin/uim/pull/31",
         "title": "Add bounded per-instance Core pools",
         "status_at_recording": "OPEN; not merged",
-        "product_source_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
+        "product_source_commit": "3606f766efcedd12541384e2ea832a73a1081870",
         "delivery_count": 1,
-        "note": "One product PR delivery (count 1/6); original CORE-002 implementation 55e2f13e0e80bc8ba234da6dd7eb172f97762dc7 plus authorized portability fix 7301cb79cab13694f65b873195d1dc371d5a8dac. PR remains open/unmerged until live CI, review and integration conditions are met."
+        "note": "One product PR delivery (count 1/6). Implementation 55e2f13, memory portability correction 7301cb79, and approved-path test portability correction 3606f766. Run 47128769897 checked out PR head ea3da975 and failed on tests/core/test_memory.c including uchar.h; corrected in 3606f766. PR remains open until latest-head CI, independent review and normal integration conditions pass."
       }
     ],
     "non_product_prs_count_toward_limit": false,
@@ -242,7 +242,7 @@
       ],
       "implementation_commit": "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
       "implementation_commit_status": "product source committed locally and delivered in PR #31; PR is open and not merged",
-      "tested_source_commit": "7301cb79cab13694f65b873195d1dc371d5a8dac",
+      "tested_source_commit": "3606f766efcedd12541384e2ea832a73a1081870",
       "pr": {
         "number": 31,
         "url": "https://github.com/zwdjoin/uim/pull/31",
@@ -257,7 +257,16 @@
             "status": "QUEUED; ubuntu passed, product-batch/sanitizers running, macOS queued"
           }
         ],
-        "current_head_source": "Re-read live PR #31 before integration; this is a timestamped status snapshot."
+        "current_head_source": "Re-read live PR #31 before integration; this is a timestamped status snapshot.",
+        "previous_failure": {
+          "head": "ea3da975be6ad023d755e9ba02d300493bcd24d7",
+          "run_id": 47128769897,
+          "job_id": 144332365734,
+          "checkout_sha": "ea3da975be6ad023d755e9ba02d300493bcd24d7",
+          "error": "tests/core/test_memory.c:8: uchar.h not found",
+          "corrected_by": "3606f766efcedd12541384e2ea832a73a1081870"
+        },
+        "status_source": "Always re-read PR #31 and exact-head CI before merge; status snapshots belong to their recorded SHA."
       },
       "public_abi_change": false,
       "stage_authorization_ref": "m1_stage; conservative cutoff remains 2026-12-16T16:00:00Z",
@@ -265,7 +274,8 @@
       "formal_acceptance": "Not granted; all full M0/M1/L-C and official requirement/task acceptance gates remain unchanged",
       "implementation_commits": [
         "55e2f13e0e80bc8ba234da6dd7eb172f97762dc7",
-        "7301cb79cab13694f65b873195d1dc371d5a8dac"
+        "7301cb79cab13694f65b873195d1dc371d5a8dac",
+        "3606f766efcedd12541384e2ea832a73a1081870"
       ]
     }
   }
