@@ -66,6 +66,7 @@ registry 的一次有界存储由现有 `uim_pool_open(owner, capacity=1, object
 6. 容量 N/N+1、size 算术溢出、预算刚好足够/少一字节、allocator 注入失败及 deallocate 参数完全配对。
 7. 活动 handle 时 close 返回 BUSY 且状态不变；释放所有句柄后 close 成功、allocator 预算恢复。
 8. 同一测试目标在严格 C11、ASan/LeakSanitizer、UBSan 下运行；现有 C/C++ ABI 测试保持通过。以同一 `uim_core_t` 创建注册表及 CORE-002 已有池，验证它们共同消耗一个 owner budget：超额申请失败且已有注册表与池仍可正常使用；关闭注册表只归还其实际 pool bytes，不重置其他组件的账本。不得依赖 CORE-004 队列测试或实现。
+9. 打开 registry 并 bind 活动对象期间，`uim_core_destroy` 返回 `BUSY`、Core 句柄和 registry/对象仍有效；释放所有 handle、关闭 registry 后方可销毁 Core。随后创建新的 Core 和 registry，验证新 registry 域不同，前一 Core 的旧句柄被拒绝，即使 slot 与 generation 数值重合。
 
 ## 3. CORE-004：单实例外部串行的有界 FIFO 事件队列
 
@@ -122,6 +123,15 @@ pop 在空队列返回 `EMPTY`，view 清零、required size 设 0 且不改变�
 5. empty pop 返回 EMPTY，view 清零且 required size 置 0；payload buffer 不写入。非空 close 返回 BUSY 且队列内容仍可 pop；空 close 恰好释放一次。
 6. capacity × slot size 溢出、Core owner budget 超限、底层分配失败、deallocate size/alignment 配对均有注入测试；不发生 per-event 分配。sequence 首项为 1；测试注入 `UINT64_MAX` 时最大序号只出现一次，后续 push 返回 EXHAUSTED、不回绕。CORE-004 在同一 Core 同时创建队列与 CORE-002 池或已获准的 CORE-003 registry，验证共享 owner budget；该断言属于 CORE-004，不作为 CORE-003 的前置测试依赖。
 7. 严格 C11、ASan/LeakSanitizer、UBSan 和现有 Core/C/C++ ABI 回归通过；这些组件测试不代表完整 M0/M1 验收。
+8. Queue 有效时销毁 owner Core 返回 `BUSY` 且 queue/payload/budget 完整；停止生产并排空 queue 后关闭，owner 可销毁且预算恢复。另测 stop 后 owner 仍有效时 queue 可安全排空和 close；本批不得推断 Core stop 会自动丢弃或清空队列。
+
+### 3.3 与后续 Runtime、Timer、Operation、Poll 的兼容边界
+
+- 本队列只保证单队列内成功 push 的 FIFO 顺序和该队列自己的 sequence；sequence 不是跨队列、跨重建实例的全局顺序号。多队列合并顺序、Timer 同期限排序及 DES delta 规则仍由后续 Runtime/DES 契约决定。
+- 队列是外部串行原语；后续 Timer/Poll 调用只能由单实例串行执行上下文操作它。真实 HAL 的异步回调不得直接改 Core 状态，须由后续 HAL/Runtime 入口按获批并发契约转入受控入口。
+- 当前 `push` 不预留容量、不区分事件优先级，也不保证完成事件可入队。Operation 若要承诺 submit 已受理后最终可记录完成，必须在 submit 前保留完成记录/容量，或由另一获批的有界完成队列承担；普通事件占满此 FIFO 后再 push 完成事件不构成安全实现。该预留/专用队列不属于 CORE-004 首片，须在 CORE-006/Operation 契约中明确资源上限及回收条件。
+- Timer cancel 只阻止尚未派发的事件；已入队/已派发事件的取消与 stale-target 拒绝由后续契约定义。实例域/slot/generation 可作为未来目标引用，但 Timer 不得持有裸业务对象地址跨生命周期；队列关闭要求先停止生产并完成所有权明确的 drain/cancel。
+- 因此 CORE-004 可作为后续 Poll/DES 的有界存储基础，但不能单独满足 Timer 调度、Operation 完成责任、优先级、完成容量预留或异步并发语义。
 
 ## 4. 直接依赖与正式任务关系
 
