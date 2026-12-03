@@ -1,5 +1,13 @@
 # 项目状态
 
+## 当前真实状态（2026-12-03，origin/main 6fa9d64）
+
+PR #28 已以 `6fa9d64656ce97b7cfad69a477811c36147d7abc` 合并。CORE-001 首片已在分支 `feature/core-001-device-lifecycle` 实现并提交为 `369a5180c2ff0d90c8af1394e3e6601c678abeb2`；产品 PR [#29](https://github.com/zwdjoin/uim/pull/29) 为非 Draft、尚未合并，最新评审/CI以 PR 页面为准。实现限授权九路径：C11 opaque ABI、每实例有界控制块、同步生命周期、默认构建与 C/C++ ABI/生命周期测试。strict、ASan+LeakSanitizer、UBSan 三套本地完整 CTest 各5/5；C2 init分配失败及C5 FAILED清理/重建为 N/A，因为本片没有真实 init 动态资源和可达的失败状态。详细命令、原始日志 SHA 与独立评审见 PR #29 描述。
+
+单批授权见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。正式 CORE-001/002 YAML 状态仍 `CREATED / proposed / BLOCKED_PENDING_DEFINITION`；CORE-001 单批实现不表示 ACCEPTED。source_manifest、正式 REQ/TC、M0/M1、L-C、strict exit 2 均保持原值。PR #29 不自动合并；CORE-002 未启动。
+
+## 历史状态快照（PR #28 合并前）
+
 ## 当前真实状态（2026-12-03，origin/main b2dd37a）
 
 本摘要记录时主线 `origin/main = b2dd37a3d66dbc7c9e86e7e636d79d4d805b880d`，PR #27 已合并。PR #28 的实时 Head/CI/合并状态以 [PR #28](https://github.com/zwdjoin/uim/pull/28) 为准；该 PR 正在提交授权范围内的候选契约修订与本地执行记录。维护者已正式授权 CORE-001 单批研发，授权基线为 PR#28 Head `638170be46866f869ed056b1a12fa7f8bcf657ef`；来源、候选摘要、期限和九个产品路径见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_001_batch`。满足独立复核及最新 Head CI 后按授权合并，再以真实合并后 main 开发。PR #1/#6 仍 OPEN、与 main 冲突，freeze-readiness 失败。

@@ -14,4 +14,24 @@ foreach(lang c cpp)
   target_link_libraries(bootstrap_header_${lang} PRIVATE uim_contracts)
   add_test(NAME bootstrap_header_${lang} COMMAND bootstrap_header_${lang})
 endforeach()
-# No uim_core or simulator executable: not implemented.
+
+option(UIM_BUILD_CORE_TESTS "Build the CORE-001 lifecycle and ABI tests" ON)
+add_subdirectory(core)
+if(UIM_BUILD_CORE_TESTS)
+  add_subdirectory(tests/core)
+endif()
+
+set(UIM_C_COMPILER_TARGET "${CMAKE_C_COMPILER_TARGET}")
+set(UIM_CXX_COMPILER_TARGET "${CMAKE_CXX_COMPILER_TARGET}")
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND UIM_C_COMPILER_TARGET STREQUAL "")
+  execute_process(COMMAND "${CMAKE_C_COMPILER}" -dumpmachine
+    OUTPUT_VARIABLE UIM_C_COMPILER_TARGET OUTPUT_STRIP_TRAILING_WHITESPACE)
+endif()
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND UIM_CXX_COMPILER_TARGET STREQUAL "")
+  execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -dumpmachine
+    OUTPUT_VARIABLE UIM_CXX_COMPILER_TARGET OUTPUT_STRIP_TRAILING_WHITESPACE)
+endif()
+message(STATUS "UIM target system: ${CMAKE_SYSTEM_NAME}/${CMAKE_SYSTEM_PROCESSOR}")
+message(STATUS "UIM C compiler: ${CMAKE_C_COMPILER_ID} ${CMAKE_C_COMPILER_VERSION} (target ${UIM_C_COMPILER_TARGET})")
+message(STATUS "UIM C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} (target ${UIM_CXX_COMPILER_TARGET})")
+message(STATUS "UIM pointer width: ${CMAKE_SIZEOF_VOID_P} bytes")
