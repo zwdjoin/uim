@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests"
+  ],
+  "cwd": "/workspace/maef",
+  "exit_code": 0
+}

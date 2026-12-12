@@ -1,0 +1,11 @@
+{
+  "command": [
+    "cmake",
+    "--build",
+    "/workspace/work/build-after-s4",
+    "--parallel",
+    "4"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

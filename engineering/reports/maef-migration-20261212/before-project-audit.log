@@ -1,0 +1,18 @@
+{
+  "root": "/workspace/uim",
+  "branch": "chore/maef-0.3.25-migration",
+  "commit": "ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5",
+  "dirty": true,
+  "remote": "https://github.com/zwdjoin/uim.git",
+  "files": {
+    "AGENTS.md": true,
+    "CONTEXT.md": true,
+    "HANDOVER.md": true,
+    "PROJECT_STATUS.md": true,
+    ".maef/project.json": false,
+    ".maef/integration.json": false,
+    ".maef/framework.lock.json": true,
+    ".maef/adapter.json": false
+  },
+  "note": "仅盘点通用项目入口文件和 Git 状态，不代表规范完整、框架兼容或产品验收通过"
+}

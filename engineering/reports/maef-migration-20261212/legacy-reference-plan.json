@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/python",
+    "-m",
+    "maef",
+    "project",
+    "reference-review",
+    "--path",
+    "/workspace/uim",
+    "--reference",
+    "AGENTS.md",
+    "--reference",
+    "CONTEXT.md",
+    "--reference",
+    "HANDOVER.md",
+    "--reference",
+    "PROJECT_STATUS.md",
+    "--reference",
+    "engineering/framework.lock.yaml",
+    "--evidence",
+    "engineering/reports/maef-migration-20261212/README.md"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

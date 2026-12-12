@@ -1,0 +1,12 @@
+{
+  "command": [
+    "cmake",
+    "-S",
+    "experiments/mvp-s3",
+    "-B",
+    "/workspace/work/build-after-s3",
+    "-DCMAKE_BUILD_TYPE=Debug"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

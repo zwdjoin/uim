@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/python",
+    "scripts/verify_skill_sync.py",
+    "--inspect",
+    "--project-skill",
+    "/workspace/uim/.agents/skills/maef-native-development/SKILL.md"
+  ],
+  "cwd": "/workspace/maef",
+  "exit_code": 0
+}

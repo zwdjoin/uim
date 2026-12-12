@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/maef",
+    "project",
+    "recover",
+    "--path",
+    "/workspace/uim",
+    "--operation",
+    "d971cc036fe847ca99cd4d67e1fbc66e",
+    "--action",
+    "rollback"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

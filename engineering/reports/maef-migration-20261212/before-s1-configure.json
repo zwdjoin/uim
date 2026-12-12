@@ -1,0 +1,12 @@
+{
+  "command": [
+    "cmake",
+    "-S",
+    "experiments/mvp-s1",
+    "-B",
+    "/workspace/work/build-before-s1",
+    "-DCMAKE_BUILD_TYPE=Debug"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

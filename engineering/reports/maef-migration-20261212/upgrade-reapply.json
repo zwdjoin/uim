@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/maef",
+    "project",
+    "upgrade",
+    "--path",
+    "/workspace/uim",
+    "--apply",
+    "--plan-file",
+    "/workspace/uim/engineering/reports/maef-migration-20261212/upgrade-replan.log"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

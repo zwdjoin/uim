@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/maef",
+    "progress",
+    "record",
+    "--project",
+    "/workspace/uim",
+    "--input",
+    "/workspace/uim/engineering/reports/maef-migration-20261212/checkpoint-correction-input.json",
+    "--expected-revision",
+    "3",
+    "--note",
+    "\u72ec\u7acb\u9a8c\u8bc1\u53d1\u73b0\u65e7\u5f15\u7528\u6570\u91cf\u63cf\u8ff0\u9519\u8bef\uff0c\u4fdd\u7559revision3\u5e76\u8ffd\u52a0\u6b63\u786e14\u9879\u53ca\u540e\u7eed\u6865\u63a5\u9650\u5236"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

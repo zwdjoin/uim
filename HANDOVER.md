@@ -1,3 +1,11 @@
+## 2026-12-12 MAEF 迁移与恢复检查点
+
+本轮仅授权 MAEF 框架迁移、兼容调整、测试、提交和创建 PR；禁止合并迁移 PR、产品研发、需求范围变更、删除历史。迁移报告和实际命令证据见 `engineering/reports/maef-migration-20261212/README.md`。迁移基线 UIM `ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5`；后续 GitHub 状态以实时 PR 为准。
+
+恢复时先读取本节，以下日期较早的摘要保留作历史，不可当作当前状态：CORE-001/002 已在主线；PR31 已合并（merge `835d89e52097f89652c1e0182c53e277a49f33a4`）；PR32 批准 CORE-003/004 的两个独立限定 L-B 实施范围，仅有契约记录、尚无对应产品实现。批准原文见 `specifications/candidates/core-freeze/CORE-003-004-HANDLES-QUEUE-APPROVAL-CANDIDATE.md`（以实际文件名和 PR32 核对）。M1 阶段 L-A 例外保守截止仍为 2026-12-16T16:00:00Z 或六个产品 PR 孰先，现计1/6；旧 S4 阶段授权已到期。下一产品任务为 CORE-003 私有安全句柄，随后 CORE-004 私有有界队列；执行前核对 PR32 专门批准、五路径、依赖和阶段期限。本迁移不执行这些产品任务。
+
+15份原规范缺失/未冻结、80项正式 REQ proposed、候选 TC NOT_RUN、正式任务 CREATED/proposed/BLOCKED_PENDING_DEFINITION、M0/M1 未验收及 MAEF adapter/Runner unverified 均不变。局部批准例外不改正式门禁，也不产生 lease/revision/fencing 或 ACCEPTED。开放旧 PR1/6 保留。项目 AGENTS、Codex 配置与既有历史记录受保护。
+
 # M1 阶段当前交接（2026-12-03）
 
 最新核对基线为 `origin/main = 99b9583be7cfa30ab98e46e0fcd980cee85ead95`（PR #30 已合并）。本批在隔离 worktree `/workspace/uim-core-002`、分支 `feature/core-002-bounded-pools` 实现获批的私有有界对象池与 CORE-001 测试补强；初始产品实现提交 `55e2f13e0e80bc8ba234da6dd7eb172f97762dc7`；根据 macOS CI 的 `<uchar.h>` 缺失修复了 C11 对齐类型识别，修复提交 `7301cb79cab13694f65b873195d1dc371d5a8dac`。随后 push run `47128769897` 证明同一 PR Head `ea3da975be6ad023d755e9ba02d300493bcd24d7` 的 `tests/core/test_memory.c` 仍因 `<uchar.h>` 失败（修复遗漏），已在获批测试路径提交 `3606f766efcedd12541384e2ea832a73a1081870` 删除该依赖并使用等价 C11 对齐类型。修复后根 Debug/ASan/UBSan 各6/6通过；最新提交的 GitHub CI 必须重跑。原产品层及 S1–S4 实验的复跑日志与 SHA 见 `engineering/reports/product-mvp/m1-stage/core-002/`。PR [#31](https://github.com/zwdjoin/uim/pull/31) 已创建并保持 OPEN（非 Draft、目标 main、未合并）；当前 PR Head 与 CI 必须实时核对，不能算已合并产品能力。准确批次批准、八个路径和候选摘要见 `engineering/recovery/product-mvp/AUTHORIZATION.json#core_002_batch`；批准候选 Git blob `6b88412c6aea99ea166ce2a55b4bb01ce2fbba22`，文件 SHA-256 `f462a239842badcd8b87685417ffa2180940cc4c2b44b9dc73a29d849796966f`。

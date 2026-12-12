@@ -1,0 +1,94 @@
+{
+  "status": "INSPECTED",
+  "exit_code": 0,
+  "sources": {
+    "upstream": {
+      "status": "FILE_VERIFIED",
+      "path": "/workspace/maef/skills/maef-native-development/SKILL.md",
+      "sha256": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
+      "git_commit": "5d1192fa91f4fbe69661601bd3f2165f85122c7c",
+      "framework_version": "0.3.25",
+      "manifest_sha256": "9e5e717fa9f846a1e1dcc43357781b9a655731b577c0e36b1d3472cbcdd7b1ce",
+      "manifest_status": "ENTRYPOINT_MATCH",
+      "manifest_git_commit": "5d1192fa91f4fbe69661601bd3f2165f85122c7c",
+      "skill_files_status": "MATCH",
+      "skill_file_sha256": {
+        "SKILL.md": "1ea183eaff3222d44b9a0d90b4b5abc41f4e6a391d341ec6faebbe947c91995a",
+        "agents/openai.yaml": "08bde3d22ce84f7981cf336142c9ec55e66932bf351f803860fea2652f3bc145",
+        "references/agent-contract.md": "f285697dc396006d555d845128ecb40e8230bd2054b7ad644982f9dce9238b49",
+        "references/communication.md": "d68225d4ef25c6c2ae81502301c63778d46895628fdd6f8cdb6c68fbaa884ee3",
+        "references/design-principles.md": "33155ec0684f5e8557c7718fcc14c108910e04d459e8a32766c9fd6861b155ad",
+        "references/git-and-quality.md": "7073bf7645ddb92b7a21e925be9b3193f8c64a6c91d761908b5fddd59c7f0c26",
+        "references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
+        "references/maef-tools.md": "8c8190a82650ea9dd85d64c505b3e000e9bc80a9e7fb919b358a35dfe4fbd171",
+        "references/maintenance.md": "64c19008af8eec7ca6136ff6297a50e75b1ec249cafb5b4f5dd445b2108f06b6",
+        "references/progress.md": "58f0f7aa2267389a0472587c0dd4ed4da4ab78714ddad930fba5bdb513cfd23d",
+        "references/project-bootstrap.md": "8fccc3ffdbaa69a599b3a75e51f26e50ca84be41209da455ef3d73f520eaf1be",
+        "references/requirements.md": "9d4d250b4715ae5f48346a98ce0c612e18adba0f8c3f007420b68b92ba40a187",
+        "references/rule-sources.md": "9e1e31a01064e64be37bbafa4bcd57e51627ba7d3410ad1665e9e9bdd8d81006",
+        "references/startup.md": "13bbf0aca6ca8733b3fe1ec307eba74b8b7f096cdec94219be3128df3ff64ed7",
+        "references/task-routing.md": "95c34bb3fedd6ddd2f87a7a3488903893f6d05c5b099fb677923f4f7ad02d1a7"
+      },
+      "skill_file_issues": [],
+      "skill_file_count": 15,
+      "entrypoint_matches_upstream": true,
+      "manifest_files_match_upstream": true
+    },
+    "project": {
+      "status": "FILE_VERIFIED",
+      "path": "/workspace/uim/.agents/skills/maef-native-development/SKILL.md",
+      "sha256": "7fa702d3eaff5964c9eefe0286a2dbca6941ecc8ce3d198c1ad7231c6b69f761",
+      "git_commit": "ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5",
+      "framework_version": "0.1.0",
+      "manifest_sha256": "04156a0c7f6afb65cb33ddf8f7b781d86ce325ae5428ae1f8f63ca1838ba5763",
+      "manifest_status": "ENTRYPOINT_MATCH",
+      "manifest_git_commit": "ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5",
+      "skill_files_status": "MISMATCH",
+      "skill_file_sha256": {
+        "SKILL.md": "7fa702d3eaff5964c9eefe0286a2dbca6941ecc8ce3d198c1ad7231c6b69f761",
+        "agents/openai.yaml": "2c1ab4a9f70c0efd3bc15b9e39f482bf8d9219738b3065d4dee86ccec4a99a9f",
+        "references/learning.md": "64ce200186b2f7cba4814af44372270de75f04ac857a9de5dac3930ed438d12f",
+        "references/maef-tools.md": "a80dc15ab67b8218ed8d9f3572fbc49d03398d699f7973e15d4ba4b54974b768",
+        "references/progress.md": "c1112da6aeac59d3736daae195950af36c23ee0d575a6508cf09059a9c43561d",
+        "references/startup.md": "3b04b89556ab315f67fced2604253d33bd76c4637b077f91a2e37e214a1c849e"
+      },
+      "skill_file_issues": [
+        "unlisted:LICENSE"
+      ],
+      "skill_file_count": 7,
+      "entrypoint_matches_upstream": false,
+      "manifest_files_match_upstream": false
+    },
+    "installed": {
+      "status": "UNKNOWN",
+      "path": null,
+      "sha256": null,
+      "git_commit": null,
+      "framework_version": null,
+      "entrypoint_matches_upstream": null,
+      "manifest_files_match_upstream": null
+    },
+    "explicitly_read": {
+      "status": "UNKNOWN",
+      "path": null,
+      "sha256": null,
+      "git_commit": null,
+      "framework_version": null,
+      "entrypoint_matches_upstream": null,
+      "manifest_files_match_upstream": null
+    },
+    "host_discovered": {
+      "status": "UNKNOWN",
+      "reason": "No host discovery metadata was provided."
+    },
+    "host_loaded": {
+      "status": "UNKNOWN",
+      "path": null,
+      "sha256": null,
+      "git_commit": null,
+      "framework_version": null,
+      "reason": "This verifier has no host-provided observation of the Skill loaded in the active session."
+    }
+  },
+  "notice": "Digest synchronization only; review notes do not authenticate identity or semantic approval."
+}

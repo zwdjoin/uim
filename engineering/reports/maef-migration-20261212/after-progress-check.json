@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/maef",
+    "progress",
+    "check",
+    "--project",
+    "/workspace/uim"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

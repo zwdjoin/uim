@@ -1,0 +1,12 @@
+{
+  "status": "APPLIED",
+  "operation": "82ddde1d4ef2497d8912826187b404f7",
+  "plan_sha256": "648b3ebf86cd2196e8576e66dff1394fc853d5bbd4720f59316345565954cd68",
+  "managed": [
+    ".maef/templates/HANDOVER.md",
+    ".maef/templates/STATUS.md",
+    ".maef/templates/TASK.md",
+    ".maef/templates/WORKLOG.md"
+  ],
+  "user_seed_files": []
+}

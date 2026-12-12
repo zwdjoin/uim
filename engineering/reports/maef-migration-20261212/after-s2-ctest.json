@@ -1,0 +1,11 @@
+{
+  "command": [
+    "ctest",
+    "--test-dir",
+    "/workspace/work/build-after-s2",
+    "--no-tests=error",
+    "--output-on-failure"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}
