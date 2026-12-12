@@ -1,3 +1,5 @@
+> 2026-12-12实现更新：CORE001生命周期、CORE002池和CORE003私有安全句柄已主线；CORE004私有有界FIFO已在源e5dfa76实现并通过三套8/8，集成以PR35为准。它们尚未接入完整Runtime/HAL，不代表正式需求或M0/M1验收。证据见engineering/reports/product-mvp/m1-stage/core-004/RESULT.md。
+
 # 产品能力地图
 
 本表按当前代码和candidate registry重建。状态分层：**确认方向**只指用户消息明确确认；**原型/实验**指存在实际代码但只在experiments或测试模拟器内；**未发现**指当前主线未找到可运行实现；**正式验收**只由项目门禁认定。当前没有能力可仅凭本地图称为正式验收完成。registry 80项均proposed；相应TC-CAND均NOT_RUN且不可执行。逐项来源/任务/测试映射复用 engineering/traceability/source_traceability.csv 和 matrix.csv。

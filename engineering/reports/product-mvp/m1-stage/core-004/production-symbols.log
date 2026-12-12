@@ -1,0 +1,72 @@
+
+device.c.o:
+                 U memset
+000000000000006b T uim_core_abi_version
+0000000000000076 T uim_core_create
+0000000000000423 T uim_core_destroy
+00000000000003d1 T uim_core_get_state
+0000000000000296 T uim_core_init
+000000000000035b T uim_core_request_stop
+00000000000002f8 T uim_core_start
+                 U uim_memory_destroy_all
+                 U uim_memory_destroy_preflight
+0000000000000000 t uim_reserved_is_zero
+0000000000000045 t uim_size_to_u64
+0000000000000032 t uim_state_is_live
+
+memory.c.o:
+                 U memset
+0000000000000000 t uim_add_size
+00000000000011a0 T uim_core_memory_stats
+00000000000001db t uim_make_layout
+00000000000012c4 T uim_memory_destroy_all
+0000000000001277 T uim_memory_destroy_preflight
+000000000000003d t uim_mul_size
+00000000000008c3 t uim_owner_state_allows_pool
+0000000000000702 t uim_owner_validate
+00000000000003c6 t uim_pool_allocated
+0000000000001021 T uim_pool_close
+00000000000003ad t uim_pool_next_slots
+00000000000003df t uim_pool_objects
+0000000000000908 T uim_pool_open
+0000000000000e1b T uim_pool_release
+00000000000003f8 t uim_pool_slot
+0000000000000c2f T uim_pool_take
+0000000000000426 t uim_pool_validate
+0000000000000091 t uim_round_up
+00000000000000f7 t uim_size_to_u64
+000000000000011d t uim_supported_alignment
+0000000000000fc0 t uim_unlink_pool
+
+event_queue.c.o:
+0000000000000000 t add_size
+0000000000000353 t advance
+00000000000000ee t make_layout
+                 U memcpy
+                 U memset
+000000000000008d t pool_status
+000000000000003d t round_size
+0000000000000326 t slot
+0000000000000670 T uim_event_queue_close
+00000000000001c1 T uim_event_queue_open
+00000000000004f2 T uim_event_queue_pop
+000000000000037e T uim_event_queue_push
+                 U uim_pool_close
+                 U uim_pool_open
+                 U uim_pool_release
+                 U uim_pool_take
+
+handle.c.o:
+0000000000000000 t allocate_domain
+0000000000000000 b last_domain
+00000000000003ea t lookup
+0000000000000089 t pool_status
+00000000000002e9 T uim_handle_bind
+0000000000000622 T uim_handle_registry_close
+00000000000000dc T uim_handle_registry_open
+0000000000000501 T uim_handle_release
+0000000000000482 T uim_handle_resolve
+                 U uim_pool_close
+                 U uim_pool_open
+                 U uim_pool_release
+                 U uim_pool_take

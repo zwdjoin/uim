@@ -1,0 +1,13 @@
+Test project /workspace/work/core004-author/debug
+    Start 8: core_event_queue
+1/1 Test #8: core_event_queue .................***Failed    0.00 sec
+FAIL /workspace/uim-core-004/tests/core/test_event_queue.c:123: uim_event_queue_pop(q, NULL, NULL, 0U, NULL) == UIM_EVENT_QUEUE_EMPTY
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+
+The following tests FAILED:
+	  8 - core_event_queue (Failed)
+Errors while running CTest

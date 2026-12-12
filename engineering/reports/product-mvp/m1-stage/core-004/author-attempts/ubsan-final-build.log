@@ -1,0 +1,34 @@
+[  8%] Building CXX object CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o
+[  8%] Building C object CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o
+[ 16%] Linking CXX executable bootstrap_header_cpp
+[ 16%] Linking C executable bootstrap_header_c
+[ 16%] Built target bootstrap_header_c
+[ 16%] Built target bootstrap_header_cpp
+[ 25%] Building C object core/CMakeFiles/uim_core.dir/runtime/memory.c.o
+[ 25%] Building C object core/CMakeFiles/uim_core.dir/runtime/device.c.o
+[ 29%] Building C object core/CMakeFiles/uim_core.dir/runtime/event_queue.c.o
+[ 33%] Building C object core/CMakeFiles/uim_core.dir/runtime/handle.c.o
+[ 37%] Linking C static library libuim_core.a
+[ 37%] Built target uim_core
+[ 45%] Building C object tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o
+[ 45%] Building C object tests/core/CMakeFiles/test_core_memory.dir/test_memory.c.o
+[ 50%] Linking C executable test_core_lifecycle
+[ 50%] Built target test_core_lifecycle
+[ 54%] Linking C executable test_core_memory
+[ 58%] Building C object tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o
+[ 62%] Linking C executable test_core_abi_c
+[ 62%] Built target test_core_memory
+[ 66%] Building C object tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o
+[ 66%] Built target test_core_abi_c
+[ 66%] Built target test_core_abi_c_layout
+[ 70%] Building C object tests/core/CMakeFiles/test_core_handle.dir/test_handle.c.o
+[ 75%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/test_event_queue.c.o
+[ 79%] Building C object tests/core/CMakeFiles/test_core_handle.dir/__/__/core/runtime/handle.c.o
+[ 83%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/__/__/core/runtime/event_queue.c.o
+[ 87%] Linking C executable test_core_handle
+[ 91%] Linking C executable test_core_event_queue
+[ 91%] Built target test_core_handle
+[ 91%] Built target test_core_event_queue
+[ 95%] Building CXX object tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o
+[100%] Linking CXX executable test_core_abi_cpp
+[100%] Built target test_core_abi_cpp

@@ -1,0 +1,12 @@
+[  8%] Built target bootstrap_header_c
+[ 16%] Built target bootstrap_header_cpp
+[ 37%] Built target uim_core
+[ 54%] Built target test_core_lifecycle
+[ 54%] Built target test_core_memory
+[ 66%] Built target test_core_abi_c_layout
+[ 66%] Built target test_core_abi_c
+[ 83%] Built target test_core_handle
+[ 83%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/test_event_queue.c.o
+[ 91%] Built target test_core_abi_cpp
+[ 95%] Linking C executable test_core_event_queue
+[100%] Built target test_core_event_queue

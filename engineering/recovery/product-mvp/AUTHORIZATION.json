@@ -180,6 +180,15 @@
         "delivery_count": 2,
         "scope_source": "PR32 approved §§2/5/6; current maintainer restore-development instruction",
         "formal_acceptance": "Not granted; no formal task/Gate changes"
+      },
+      {
+        "pr": 35,
+        "url": "https://github.com/zwdjoin/uim/pull/35",
+        "title": "Bounded private event queue",
+        "product_source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+        "delivery_count": 3,
+        "scope_source": "PR32 approved §§3/5/6 and current maintainer instruction",
+        "formal_acceptance": "Not granted; formal task/Gate unchanged"
       }
     ],
     "non_product_prs_count_toward_limit": false,
@@ -207,9 +216,9 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "feature/core-003-safe-handles",
-      "worktree": "/workspace/uim-core-003",
-      "next": "finish CORE003 PR34 exact-head review/CI and normal integration, then approved CORE004; no renewal of stage expiry"
+      "branch": "feature/core-004-bounded-event-queue",
+      "worktree": "/workspace/uim-core-004",
+      "next": "finish PR35 exact-head independent review/CI and normal integration; do not implement CORE005/006 without concrete approved scope; expiry unchanged"
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -300,6 +309,22 @@
       "product_source_commit": "fa10bf68e52e8f1ac19429113fb9bcd1a055eebb",
       "evidence": "engineering/reports/product-mvp/m1-stage/core-003/RESULT.md",
       "formal_task_status": "UNCHANGED"
-    }
+    },
+    "core_004_batch": {
+      "status": "APPROVED_SPECIFIC_L_B_BATCH",
+      "source": "PR32 approved §§3/5/6 plus current maintainer restore-development instruction",
+      "baseline": "072174fd8062cd11a82b001c515d66410fb801f3",
+      "approved_product_write_paths": [
+        "core/runtime/event_queue_internal.h",
+        "core/runtime/event_queue.c",
+        "core/CMakeLists.txt",
+        "tests/core/test_event_queue.c",
+        "tests/core/CMakeLists.txt"
+      ],
+      "product_source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "evidence": "engineering/reports/product-mvp/m1-stage/core-004/RESULT.md",
+      "formal_task_status": "UNCHANGED"
+    },
+    "L_B_current_overrides": "PR32 separately approved CORE003/004 exact five-path slices; current maintainer instructed their execution in that order. Generic older later-slice wording does not revoke these approvals or approve CORE005/006."
   }
 }
