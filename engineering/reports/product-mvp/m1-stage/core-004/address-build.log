@@ -1,0 +1,34 @@
+[  4%] Building C object CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o
+[  8%] Building CXX object CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o
+[ 12%] Building C object core/CMakeFiles/uim_core.dir/runtime/memory.c.o
+[ 16%] Building C object core/CMakeFiles/uim_core.dir/runtime/device.c.o
+[ 20%] Linking CXX executable bootstrap_header_cpp
+[ 25%] Linking C executable bootstrap_header_c
+[ 29%] Building C object core/CMakeFiles/uim_core.dir/runtime/event_queue.c.o
+[ 29%] Built target bootstrap_header_c
+[ 33%] Building C object core/CMakeFiles/uim_core.dir/runtime/handle.c.o
+[ 33%] Built target bootstrap_header_cpp
+[ 37%] Linking C static library libuim_core.a
+[ 37%] Built target uim_core
+[ 41%] Building C object tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o
+[ 45%] Building C object tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o
+[ 50%] Building C object tests/core/CMakeFiles/test_core_memory.dir/test_memory.c.o
+[ 54%] Building C object tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o
+[ 54%] Built target test_core_abi_c_layout
+[ 58%] Linking C executable test_core_lifecycle
+[ 62%] Building C object tests/core/CMakeFiles/test_core_handle.dir/test_handle.c.o
+[ 66%] Linking C executable test_core_abi_c
+[ 66%] Built target test_core_lifecycle
+[ 70%] Building C object tests/core/CMakeFiles/test_core_handle.dir/__/__/core/runtime/handle.c.o
+[ 70%] Built target test_core_abi_c
+[ 75%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/test_event_queue.c.o
+[ 79%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/__/__/core/runtime/event_queue.c.o
+[ 83%] Linking C executable test_core_memory
+[ 87%] Linking C executable test_core_handle
+[ 87%] Built target test_core_memory
+[ 91%] Building CXX object tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o
+[ 95%] Linking C executable test_core_event_queue
+[ 95%] Built target test_core_handle
+[ 95%] Built target test_core_event_queue
+[100%] Linking CXX executable test_core_abi_cpp
+[100%] Built target test_core_abi_cpp

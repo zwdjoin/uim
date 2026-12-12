@@ -1,0 +1,174 @@
+{
+  "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+  "results": [
+    {
+      "name": "debug-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "/workspace/work/core-004/debug",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_C_FLAGS=-Wall -Wextra -Werror -pedantic",
+        "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -pedantic"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/debug-configure.log",
+      "sha256": "b22dc27c4859f67b973f4a3479015eef1652c821dcdc9fe775bb172674cd76cc"
+    },
+    {
+      "name": "debug-build",
+      "command": [
+        "cmake",
+        "--build",
+        "/workspace/work/core-004/debug",
+        "--parallel",
+        "4"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/debug-build.log",
+      "sha256": "de1bb3e2584eaf1028a7ec200084b72c8a6ef38b039f4b6c2f1762981fef474e"
+    },
+    {
+      "name": "debug-ctest",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "/workspace/work/core-004/debug",
+        "--no-tests=error",
+        "--output-on-failure"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/debug-ctest.log",
+      "sha256": "0f21bfe621f875f0c3e292e3af9b59d5b8b10adfc018250b197c0e8365a5814f"
+    },
+    {
+      "name": "address-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "/workspace/work/core-004/address",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_C_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=address -fno-omit-frame-pointer -fno-sanitize-recover=all",
+        "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=address -fno-omit-frame-pointer -fno-sanitize-recover=all"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/address-configure.log",
+      "sha256": "29067e39b5eaa3916b7a68e1db47b551e7bfe24d8bbdc89e67adb8f854e3fa84"
+    },
+    {
+      "name": "address-build",
+      "command": [
+        "cmake",
+        "--build",
+        "/workspace/work/core-004/address",
+        "--parallel",
+        "4"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/address-build.log",
+      "sha256": "6f9820ad65510d9acf22cca1531566008b3f93e7a081f4743b5ee23faf696484"
+    },
+    {
+      "name": "address-ctest",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "/workspace/work/core-004/address",
+        "--no-tests=error",
+        "--output-on-failure"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/address-ctest.log",
+      "sha256": "c3ca9408301ff68a1998c18e9ae8d94a920f895b45a2d681d221cf45370190a6"
+    },
+    {
+      "name": "undefined-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "/workspace/work/core-004/undefined",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCMAKE_C_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all",
+        "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/undefined-configure.log",
+      "sha256": "dce66cf3bc3ad2b5d5f0faa326038e30e0facdbc40622ac2fbf3536795553cda"
+    },
+    {
+      "name": "undefined-build",
+      "command": [
+        "cmake",
+        "--build",
+        "/workspace/work/core-004/undefined",
+        "--parallel",
+        "4"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/undefined-build.log",
+      "sha256": "006a7b0b53eed433bbb4b46fcfbadbc53b6cd6158e78386d31856cb68551884d"
+    },
+    {
+      "name": "undefined-ctest",
+      "command": [
+        "ctest",
+        "--test-dir",
+        "/workspace/work/core-004/undefined",
+        "--no-tests=error",
+        "--output-on-failure"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/undefined-ctest.log",
+      "sha256": "027fed5c0edab4da6b29e0f2e97544eb8b1464c3f5f9c78d1e43146b84969bb1"
+    },
+    {
+      "name": "production-symbols",
+      "command": [
+        "nm",
+        "/workspace/work/core-004/debug/core/libuim_core.a"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/production-symbols.log",
+      "sha256": "feecea6b65bb4126394026e9ca7f4f6f7f9d5552f1d4c0793c02ceec1cb12e28"
+    },
+    {
+      "name": "structure",
+      "command": [
+        "/workspace/work/maef-0.3.25/bin/python",
+        "tools/bootstrap/validate.py"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/structure.log",
+      "sha256": "f3578e2b27959c38ac74fe20d097305c1b8b9fa0a15a2416069e7f0e74e5bacc"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "log": "engineering/reports/product-mvp/m1-stage/core-004/diff-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

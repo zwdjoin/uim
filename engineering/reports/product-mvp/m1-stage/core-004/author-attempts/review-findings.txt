@@ -1,0 +1,1 @@
+Initial Debug CTest 8/8 passed but reviewer identified contract deviations: FULL precedence after MAX and mandatory EMPTY outputs. Correct tests first and preserve failure; then correct production.

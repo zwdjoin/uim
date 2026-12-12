@@ -1,3 +1,9 @@
+## 2026-12-12 产品恢复：私有安全句柄与有界事件队列
+
+PR33迁移已集成（a2d25cf），CORE003已由PR34合入main（072174f）。CORE004产品源e5dfa76已完成，PR35为本批交付入口；其评审/CI/集成状态必须实时查GitHub。Debug/ASan+LeakSanitizer/UBSan各8/8；FIFO、payload副本、共享预算、序号耗尽和停止后排空条件见 engineering/reports/product-mvp/m1-stage/core-004/RESULT.md，保留真实失败及修复记录。只实现私有原语，不含Runtime/HAL接线。
+
+M1阶段原期限2026-12-16T16:00:00Z或六产品PR孰先，当前交付3/6；PR32两项L-B范围已执行。完成本批评审/CI/普通集成后，不自动执行未具体批准的CORE005/006，应先核对其契约/范围/路径和正式依赖。正式REQ/TC/YAML/DAG/Gate/验收状态不变，Runner未验证；自动加载UNKNOWN（新宿主只读FS初始化失败）、独立显式读取成功，CLI/项目锁0.3.25，MAEF111原生桥接限制保留。后续以实时GitHub与本节链接为准，下方旧快照保留历史。
+
 ## 2026-12-12 产品恢复：CORE-003 安全句柄
 
 MAEF迁移PR33已合并进入main a2d25cf；CORE003已按PR32限定五路径实现，产品源fa10bf68，PR34待最终评审/CI/普通集成。Debug/ASan/UBSan各7/7，独立复跑通过；实际命令与宿主恢复失败/成功边界见 engineering/reports/product-mvp/m1-stage/core-003/RESULT.md。自动加载仍UNKNOWN（全新宿主只读FS初始化失败）；独立显式读取成功、CLI0.3.25，正式Runner未验证，MAEF111旧引用桥接限制保留。

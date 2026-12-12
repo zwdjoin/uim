@@ -1,0 +1,136 @@
+{
+  "project": "/workspace/uim-core-004",
+  "status": "CLEAN",
+  "managed": [
+    {
+      "path": ".maef/templates/HANDOVER.md",
+      "expected_sha256": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
+      "actual_sha256": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
+      "status": "CLEAN"
+    },
+    {
+      "path": ".maef/templates/STATUS.md",
+      "expected_sha256": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
+      "actual_sha256": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
+      "status": "CLEAN"
+    },
+    {
+      "path": ".maef/templates/TASK.md",
+      "expected_sha256": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
+      "actual_sha256": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
+      "status": "CLEAN"
+    },
+    {
+      "path": ".maef/templates/WORKLOG.md",
+      "expected_sha256": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
+      "actual_sha256": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
+      "status": "CLEAN"
+    }
+  ],
+  "user_records": [],
+  "unknown_files": {
+    "status": "NOT_SCANNED",
+    "note": "仅检查锁清单路径，不枚举项目文件"
+  },
+  "profile": "project-sidecar",
+  "external_references": [
+    {
+      "path": ".codex/config.toml",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": ".maef/HANDOVER.md",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "0e0db4bf1c2cbfdb2b157f13b28489952cfa8583495b6e35ff731e92126e00bf",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": ".maef/STATUS.md",
+      "owner": "project",
+      "current_status": "ABSENT",
+      "sha256": null,
+      "status": "UNCHANGED"
+    },
+    {
+      "path": ".maef/WORKLOG.md",
+      "owner": "project",
+      "current_status": "ABSENT",
+      "sha256": null,
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "AGENTS.md",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "84a524bff7e3ac3010792e12d9adf223c678bf5e4c3228b3232142822c20634d",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "CONTEXT.md",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "02f9c0f83627749cd494e3ea8397d6baa4c08ee0dd32630a67aca4c1f3a3c388",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "HANDOVER.md",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "41a5229be670e42f78f4cac2449b3f23d98a1ca23fa7c9192ef4866b683004e9",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "152b21f58a0578ca57fdefd717c2ed9983702dc722a27ad75fa31269344f6b47",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "README.md",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "4647763bb60309e4ab335653dd36746787db62e80b9317bf9fcd9909a39ccc65",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "engineering/baseline.lock.yaml",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "bf5d26e6c4578d3b25ce20d74f233cd191cf43ce18a14a168393bb9e05327138",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "engineering/framework.lock.yaml",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "a082b0e1a6305e6f606c6cece3dc66e8b19a23616384a849b6d69a9ae580f5e2",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "engineering/maef_adapter.yaml",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "c7a5ac4f4bd9090f648c0585d859c11ba1f1b261d84dfda5ce8eabde9c06ce2b",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "engineering/project.yaml",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "df9f71df0aa210c66aafd89e0607ff741679861fdb57805acc20ff7f046f73ba",
+      "status": "UNCHANGED"
+    },
+    {
+      "path": "engineering/source_manifest.yaml",
+      "owner": "project",
+      "current_status": "PRESENT",
+      "sha256": "20381b9f8004a8fb42c3259e1422c97bfd7be1431a4ce0ee00ce132744033480",
+      "status": "UNCHANGED"
+    }
+  ]
+}

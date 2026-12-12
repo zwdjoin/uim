@@ -1,0 +1,128 @@
+[
+  {
+    "variant": "debug",
+    "stage": "configure",
+    "command": [
+      "cmake",
+      "-S",
+      "/workspace/uim-core-004",
+      "-B",
+      "/workspace/work/core004-author/debug-final",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DCMAKE_C_FLAGS=-Wall -Wextra -Werror -pedantic ",
+      "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -pedantic ",
+      "-DCMAKE_EXE_LINKER_FLAGS="
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/debug-final-configure.log"
+  },
+  {
+    "variant": "debug",
+    "stage": "build",
+    "command": [
+      "cmake",
+      "--build",
+      "/workspace/work/core004-author/debug-final",
+      "-j2"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/debug-final-build.log"
+  },
+  {
+    "variant": "debug",
+    "stage": "test",
+    "command": [
+      "ctest",
+      "--test-dir",
+      "/workspace/work/core004-author/debug-final",
+      "--output-on-failure",
+      "--no-tests=error"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/debug-final-test.log"
+  },
+  {
+    "variant": "asan",
+    "stage": "configure",
+    "command": [
+      "cmake",
+      "-S",
+      "/workspace/uim-core-004",
+      "-B",
+      "/workspace/work/core004-author/asan-final",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DCMAKE_C_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=address -fno-omit-frame-pointer",
+      "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=address -fno-omit-frame-pointer",
+      "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address -fno-omit-frame-pointer"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/asan-final-configure.log"
+  },
+  {
+    "variant": "asan",
+    "stage": "build",
+    "command": [
+      "cmake",
+      "--build",
+      "/workspace/work/core004-author/asan-final",
+      "-j2"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/asan-final-build.log"
+  },
+  {
+    "variant": "asan",
+    "stage": "test",
+    "command": [
+      "ctest",
+      "--test-dir",
+      "/workspace/work/core004-author/asan-final",
+      "--output-on-failure",
+      "--no-tests=error"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/asan-final-test.log"
+  },
+  {
+    "variant": "ubsan",
+    "stage": "configure",
+    "command": [
+      "cmake",
+      "-S",
+      "/workspace/uim-core-004",
+      "-B",
+      "/workspace/work/core004-author/ubsan-final",
+      "-DCMAKE_BUILD_TYPE=Debug",
+      "-DCMAKE_C_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all",
+      "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all",
+      "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=undefined -fno-sanitize-recover=all"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/ubsan-final-configure.log"
+  },
+  {
+    "variant": "ubsan",
+    "stage": "build",
+    "command": [
+      "cmake",
+      "--build",
+      "/workspace/work/core004-author/ubsan-final",
+      "-j2"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/ubsan-final-build.log"
+  },
+  {
+    "variant": "ubsan",
+    "stage": "test",
+    "command": [
+      "ctest",
+      "--test-dir",
+      "/workspace/work/core004-author/ubsan-final",
+      "--output-on-failure",
+      "--no-tests=error"
+    ],
+    "exit": 0,
+    "log": "/workspace/work/core004-author/ubsan-final-test.log"
+  }
+]
