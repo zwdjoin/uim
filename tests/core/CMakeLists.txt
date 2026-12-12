@@ -44,3 +44,11 @@ target_compile_definitions(test_core_timer PRIVATE UIM_TIMER_TESTING=1 UIM_EVENT
 target_link_libraries(test_core_timer PRIVATE uim_core)
 target_include_directories(test_core_timer PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
 add_test(NAME core_timer COMMAND test_core_timer)
+
+# Operation sequence injection is test-only and absent from the production archive.
+add_executable(test_core_operation test_operation.c
+  ${PROJECT_SOURCE_DIR}/core/runtime/operation.c)
+target_compile_definitions(test_core_operation PRIVATE UIM_OPERATION_TESTING=1)
+target_link_libraries(test_core_operation PRIVATE uim_core)
+target_include_directories(test_core_operation PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
+add_test(NAME core_operation COMMAND test_core_operation)
