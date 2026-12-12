@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "isolated_clone": "/workspace/work/uim-rollback",
+  "migration_commit": "454e8a90dcbbb508c578dcf829802f181f1697fa",
+  "command": "git revert --no-commit 454e8a9",
+  "baseline": "ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5",
+  "original_files_verified": 1018,
+  "hash_mismatches": [],
+  "index_diff_vs_baseline": "EMPTY",
+  "product_and_records_restored": true,
+  "main_workspace_untouched": true
+}

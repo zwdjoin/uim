@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/maef",
+    "progress",
+    "recover",
+    "--project",
+    "/workspace/uim",
+    "--summary",
+    "--remote"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 1
+}

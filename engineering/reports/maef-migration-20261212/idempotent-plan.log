@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "project": "/workspace/uim",
+  "profile": "project-sidecar",
+  "framework_version": "0.3.25",
+  "source_resources": {
+    ".maef/templates/HANDOVER.md": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
+    ".maef/templates/STATUS.md": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
+    ".maef/templates/TASK.md": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
+    ".maef/templates/WORKLOG.md": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e"
+  },
+  "entries": [
+    {
+      "path": ".maef/framework.lock.json",
+      "action": "keep",
+      "before_sha256": "5858c35cc4dabe0032818bf9688813f6a1e1b9cfdbe7b59ec4836192cfeda8e8",
+      "after_sha256": "5858c35cc4dabe0032818bf9688813f6a1e1b9cfdbe7b59ec4836192cfeda8e8",
+      "bytes": 2329
+    },
+    {
+      "path": ".maef/templates/HANDOVER.md",
+      "action": "keep",
+      "before_sha256": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
+      "after_sha256": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
+      "bytes": 2008
+    },
+    {
+      "path": ".maef/templates/STATUS.md",
+      "action": "keep",
+      "before_sha256": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
+      "after_sha256": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
+      "bytes": 1317
+    },
+    {
+      "path": ".maef/templates/TASK.md",
+      "action": "keep",
+      "before_sha256": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
+      "after_sha256": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
+      "bytes": 1329
+    },
+    {
+      "path": ".maef/templates/WORKLOG.md",
+      "action": "keep",
+      "before_sha256": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
+      "after_sha256": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e",
+      "bytes": 408
+    }
+  ],
+  "preconditions": {
+    ".maef/framework.lock.json": "5858c35cc4dabe0032818bf9688813f6a1e1b9cfdbe7b59ec4836192cfeda8e8",
+    ".maef/templates/HANDOVER.md": "d90b7c8b7688d7625d68e92fd93a7c7ddb1ac8c62748a5bb6f0864775c834917",
+    ".maef/templates/STATUS.md": "c679e165c8d2592696dbbbed9da426c00fab8a88a90555f3db73e57df2e6381e",
+    ".maef/templates/TASK.md": "da4a9200d587cd3c341652f01ec4d9ac2ff41f2a2ef624b8ac303a9dc034337a",
+    ".maef/templates/WORKLOG.md": "f5e5c1e2142292021bd9ffdcd817b24e9962c55c1a3a407f8315743d65bc5f1e"
+  },
+  "external_references": {
+    "AGENTS.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "84a524bff7e3ac3010792e12d9adf223c678bf5e4c3228b3232142822c20634d"
+    },
+    ".codex/config.toml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "e0a26d7e2fa742cc879159174a59058c5db4200824dc588db7bf503898a5ccf3"
+    },
+    "README.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "4647763bb60309e4ab335653dd36746787db62e80b9317bf9fcd9909a39ccc65"
+    },
+    "CONTEXT.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "02f9c0f83627749cd494e3ea8397d6baa4c08ee0dd32630a67aca4c1f3a3c388"
+    },
+    "PROJECT_STATUS.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "327f15689b4633d1b517046f7e8ad68193ec07a3410dc079321c4a637a113258"
+    },
+    "HANDOVER.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "901a4eb3715cfcff2255b07158b5be6d6bc565b85ac8322717ea89f6301ce3d3"
+    },
+    ".maef/STATUS.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    },
+    ".maef/WORKLOG.md": {
+      "owner": "project",
+      "status": "ABSENT",
+      "sha256": null
+    },
+    ".maef/HANDOVER.md": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "0e0db4bf1c2cbfdb2b157f13b28489952cfa8583495b6e35ff731e92126e00bf"
+    },
+    "engineering/project.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "df9f71df0aa210c66aafd89e0607ff741679861fdb57805acc20ff7f046f73ba"
+    },
+    "engineering/baseline.lock.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "bf5d26e6c4578d3b25ce20d74f233cd191cf43ce18a14a168393bb9e05327138"
+    },
+    "engineering/source_manifest.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "20381b9f8004a8fb42c3259e1422c97bfd7be1431a4ce0ee00ce132744033480"
+    },
+    "engineering/framework.lock.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "a082b0e1a6305e6f606c6cece3dc66e8b19a23616384a849b6d69a9ae580f5e2"
+    },
+    "engineering/maef_adapter.yaml": {
+      "owner": "project",
+      "status": "PRESENT",
+      "sha256": "c7a5ac4f4bd9090f648c0585d859c11ba1f1b261d84dfda5ce8eabde9c06ce2b"
+    }
+  },
+  "plan_sha256": "13e7dd0330b2e90f24ce896c4d9863986e4b043952f9600c074ecd43e658752e"
+}

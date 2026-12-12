@@ -1,3 +1,5 @@
+> 最新迁移/恢复检查点：先读 HANDOVER.md 首节（2026-12-12）及其中报告；本文件下方快照为历史，不能覆盖实时 GitHub 与 PR32 专门批准。
+
 # UIM 项目上下文入口
 
 本文件是新Codex会话的简短加载入口，不是规范、正式需求基线或验收结论。先阅读根目录AGENTS.md和engineering/knowledge/README.md，再按问题读取以下文档：

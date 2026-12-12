@@ -1,0 +1,30 @@
+{
+  "baseline": "ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5",
+  "baseline_file_count": 1018,
+  "changed_original_paths": [
+    ".agents/skills/maef-native-development/SKILL.md",
+    ".agents/skills/maef-native-development/agents/openai.yaml",
+    ".agents/skills/maef-native-development/references/maef-tools.md",
+    ".agents/skills/maef-native-development/references/progress.md",
+    ".agents/skills/maef-native-development/references/startup.md",
+    ".agents/skills/maef-native-development/sync.json",
+    ".maef/framework.lock.json",
+    ".maef/progress.json",
+    ".maef/templates/HANDOVER.md",
+    ".maef/templates/STATUS.md",
+    ".maef/templates/TASK.md",
+    ".maef/templates/WORKLOG.md",
+    "CONTEXT.md",
+    "HANDOVER.md",
+    "PROJECT_STATUS.md",
+    "engineering/framework.lock.yaml"
+  ],
+  "renamed_license": {
+    "from": ".agents/skills/maef-native-development/LICENSE",
+    "to": ".agents/skills/MAEF-LICENSE",
+    "sha256": "accecd20190fce767cfbad73824e72913819487a923fd09f019c8f76fd11a69e"
+  },
+  "all_other_original_bytes": "UNCHANGED",
+  "ledger_original_history": "UNCHANGED",
+  "formal_requirements_tasks_knowledge_authorization_history": "UNCHANGED"
+}

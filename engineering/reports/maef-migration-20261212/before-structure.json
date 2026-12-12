@@ -1,0 +1,8 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/python",
+    "tools/bootstrap/validate.py"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

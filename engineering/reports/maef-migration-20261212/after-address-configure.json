@@ -1,0 +1,12 @@
+{
+  "command": [
+    "cmake",
+    "-S",
+    ".",
+    "-B",
+    "/workspace/work/build-address",
+    "-DCMAKE_BUILD_TYPE=Debug"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

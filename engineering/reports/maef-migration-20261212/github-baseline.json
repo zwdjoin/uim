@@ -1,0 +1,9 @@
+{
+  "command": [
+    "gh",
+    "api",
+    "repos/zwdjoin/uim/pulls?state=all&per_page=100"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

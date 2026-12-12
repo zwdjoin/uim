@@ -1,0 +1,8 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/python",
+    "scripts/verify_skill_sync.py"
+  ],
+  "cwd": "/workspace/maef",
+  "exit_code": 0
+}

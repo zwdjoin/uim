@@ -1,0 +1,11 @@
+{
+  "status": "rolled_back",
+  "operation": "d971cc036fe847ca99cd4d67e1fbc66e",
+  "paths": [
+    ".maef/templates/HANDOVER.md",
+    ".maef/templates/STATUS.md",
+    ".maef/templates/TASK.md",
+    ".maef/templates/WORKLOG.md",
+    ".maef/framework.lock.json"
+  ]
+}

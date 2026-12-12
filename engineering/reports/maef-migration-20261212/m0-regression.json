@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/m0",
+    "-v"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

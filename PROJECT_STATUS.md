@@ -1,3 +1,11 @@
+## 2026-12-12 MAEF 迁移与恢复检查点
+
+本轮仅授权 MAEF 框架迁移、兼容调整、测试、提交和创建 PR；禁止合并迁移 PR、产品研发、需求范围变更、删除历史。迁移报告和实际命令证据见 `engineering/reports/maef-migration-20261212/README.md`。迁移基线 UIM `ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5`；后续 GitHub 状态以实时 PR 为准。
+
+恢复时先读取本节，以下日期较早的摘要保留作历史，不可当作当前状态：CORE-001/002 已在主线；PR31 已合并（merge `835d89e52097f89652c1e0182c53e277a49f33a4`）；PR32 批准 CORE-003/004 的两个独立限定 L-B 实施范围，仅有契约记录、尚无对应产品实现。批准原文见 `specifications/candidates/core-freeze/CORE-003-004-HANDLES-QUEUE-APPROVAL-CANDIDATE.md`（以实际文件名和 PR32 核对）。M1 阶段 L-A 例外保守截止仍为 2026-12-16T16:00:00Z 或六个产品 PR 孰先，现计1/6；旧 S4 阶段授权已到期。下一产品任务为 CORE-003 私有安全句柄，随后 CORE-004 私有有界队列；执行前核对 PR32 专门批准、五路径、依赖和阶段期限。本迁移不执行这些产品任务。
+
+15份原规范缺失/未冻结、80项正式 REQ proposed、候选 TC NOT_RUN、正式任务 CREATED/proposed/BLOCKED_PENDING_DEFINITION、M0/M1 未验收及 MAEF adapter/Runner unverified 均不变。局部批准例外不改正式门禁，也不产生 lease/revision/fencing 或 ACCEPTED。开放旧 PR1/6 保留。项目 AGENTS、Codex 配置与既有历史记录受保护。
+
 # 项目状态
 
 ## 当前阶段检查点（2026-12-03，main 99b9583）

@@ -1,6 +1,6 @@
 name: maef
-version: null
-git_commit: null
+version: "0.3.25"
+git_commit: 5d1192fa91f4fbe69661601bd3f2165f85122c7c
 status: unverified
 required_capabilities:
 - task_dag
@@ -14,3 +14,5 @@ required_capabilities:
 - outbox
 - quality_gate
 - acceptance_engine
+
+# 此锁固定运行源码，不认证 required_capabilities；正式 adapter/Runner 仍 unverified。

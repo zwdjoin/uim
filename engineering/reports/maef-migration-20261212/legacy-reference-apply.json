@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/workspace/work/maef-0.3.25/bin/python",
+    "-m",
+    "maef",
+    "project",
+    "reference-review",
+    "--path",
+    "/workspace/uim",
+    "--apply",
+    "--plan-file",
+    "/workspace/uim/engineering/reports/maef-migration-20261212/legacy-reference-plan.log"
+  ],
+  "cwd": "/workspace/uim",
+  "exit_code": 0
+}

@@ -1,0 +1,28 @@
+{
+  "changes": {
+    "CHG-MAEF-TRIAL-20261129": {
+      "title": "试用 MAEF 原生项目文件协作与进度追踪",
+      "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MAEF-MIGRATION-20261212": {
+      "title": "MAEF原生边车迁移至0.3.25",
+      "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+      "status": "AUTHORIZED"
+    }
+  },
+  "tasks": {},
+  "tests": {},
+  "checkpoint": {
+    "coordinator": "Codex primary agent",
+    "run_id": "maef-migration-20261212",
+    "head_commit": "7ad49bfb0076ce5e593a64042d3702ac378e3e64",
+    "current_task": null,
+    "next_action": "产品源码检查点 PR #31 MERGED；PR32 已合并并保存 CORE-003/004 限定 L-B 批准。先完成框架迁移 PR 的独立恢复/技术评审和 CI，禁止合并。产品下一任务 CORE-003，再 CORE-004；先核对 PR32 精确五路径及 M1 截止2026-12-16T16:00:00Z/1-of-6。迁移后框架证据 engineering/reports/maef-migration-20261212/README.md；本检查点 head 绑定最后产品实现/测试PR31，不声称为迁移分支tip。",
+    "blockers": [
+      "15份原规范缺失/未冻结，80正式REQ proposed/候选TC NOT_RUN；M0/M1未验收，adapter/Runner unverified。",
+      "正式任务仍CREATED/proposed/BLOCKED_PENDING_DEFINITION；本账本不认领任务、不授予lease/revision/fencing。",
+      "上游MAEF Issue111未关闭：原生upgrade保留14项legacy引用；后续引用变更仍需固定e752f34原生0.1.0 reference-review桥接，再用0.3.25升级/审计。未复制或修改通用框架能力。revision3的已转9项描述错误，本revision纠正并保留历史。"
+    ]
+  }
+}
