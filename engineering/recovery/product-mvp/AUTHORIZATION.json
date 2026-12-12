@@ -216,9 +216,11 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "feature/core-004-bounded-event-queue",
-      "worktree": "/workspace/uim-core-004",
-      "next": "finish PR35 exact-head independent review/CI and normal integration; do not implement CORE005/006 without concrete approved scope; expiry unchanged"
+      "branch": "design/core-005-006-contracts",
+      "worktree": "/workspace/uim",
+      "product_source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+      "integrated_main_commit": "eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e",
+      "next": "Both independent CORE-005/006 candidate contracts and exact path scopes approved on 2026-12-12 under the existing M1 L-A exception. Begin CORE-005 in an isolated feature worktree, then CORE-006 as a separate product slice; preserve GATE-M0, DAG, formal task and acceptance states. Product PR count remains 3/6 until delivery; expiry remains 2026-12-16T16:00:00Z."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -325,6 +327,72 @@
       "evidence": "engineering/reports/product-mvp/m1-stage/core-004/RESULT.md",
       "formal_task_status": "UNCHANGED"
     },
-    "L_B_current_overrides": "PR32 separately approved CORE003/004 exact five-path slices; current maintainer instructed their execution in that order. Generic older later-slice wording does not revoke these approvals or approve CORE005/006."
+    "L_B_current_overrides": "PR32 approved CORE003/004 exact paths; maintainer separately approved CORE005 and CORE006 candidate contracts/paths on 2026-12-12, each as independent L-B batch under the existing M1 L-A exception. No approval changes formal GATE-M0/DAG/task/acceptance state. Other later slices remain unapproved.",
+    "core_005_batch": {
+      "status": "APPROVED_SPECIFIC_L_B_BATCH",
+      "approval_source": "Maintainer approval recorded on https://github.com/zwdjoin/uim/pull/36#issuecomment-7656024098 (2026-12-12); applies only to this candidate contract and its listed exact paths.",
+      "m1_exception": "Use existing M1 L-A local exception; formal GATE-M0 edge, formal task status, M0/M1 and L-C acceptance remain unchanged.",
+      "approval_does_not_grant": [
+        "changes outside approved candidate paths",
+        "formal task READY/ACCEPTED",
+        "GATE-M0 completion",
+        "formal M0/M1 acceptance",
+        "lease/revision/fencing credential"
+      ],
+      "delivery_count_before_batch": 3,
+      "expiry_utc": "2026-12-16T16:00:00Z",
+      "termination": "This specific batch ends upon its product PR delivery or M1 stage expiry/sixth product PR, whichever occurs first; no renewal.",
+      "formal_task_status": "UNCHANGED: CREATED / proposed / BLOCKED_PENDING_DEFINITION",
+      "task": "UIM-ENG-CORE-005",
+      "candidate_path": "specifications/candidates/core-freeze/CORE-005-TIMER-IMPLEMENTATION-CANDIDATE.md",
+      "candidate_sha256": "0f0a811488aa9b09c464613b5342f0be6aad8aa24a5187ab68d3a6ea82c18ef7",
+      "approved_product_write_paths": [
+        "core/runtime/timer_internal.h",
+        "core/runtime/timer.c",
+        "core/CMakeLists.txt",
+        "tests/core/test_timer.c",
+        "tests/core/CMakeLists.txt"
+      ],
+      "approved_contract": "Entire candidate contract sections 1–8, including proposed interfaces, time/period/queue semantics, lifecycle, resource bounds and candidate verification conditions.",
+      "dependencies_preserved": [
+        "UIM-ENG-CORE-004",
+        "UIM-ENG-GATE-M0"
+      ],
+      "gate_exception_scope": "Product implementation may proceed under existing M1 L-A local exception while the formal GATE-M0 dependency remains BLOCKED; no DAG edge is removed."
+    },
+    "core_006_batch": {
+      "status": "APPROVED_SPECIFIC_L_B_BATCH",
+      "approval_source": "Maintainer approval recorded on https://github.com/zwdjoin/uim/pull/36#issuecomment-7656024098 (2026-12-12); applies only to this candidate contract and its listed exact paths.",
+      "m1_exception": "Use existing M1 L-A local exception; formal GATE-M0 edge, formal task status, M0/M1 and L-C acceptance remain unchanged.",
+      "approval_does_not_grant": [
+        "changes outside approved candidate paths",
+        "formal task READY/ACCEPTED",
+        "GATE-M0 completion",
+        "formal M0/M1 acceptance",
+        "lease/revision/fencing credential"
+      ],
+      "delivery_count_before_batch": 3,
+      "expiry_utc": "2026-12-16T16:00:00Z",
+      "termination": "This specific batch ends upon its product PR delivery or M1 stage expiry/sixth product PR, whichever occurs first; no renewal.",
+      "formal_task_status": "UNCHANGED: CREATED / proposed / BLOCKED_PENDING_DEFINITION",
+      "task": "UIM-ENG-CORE-006",
+      "candidate_path": "specifications/candidates/core-freeze/CORE-006-ASYNC-OPERATION-IMPLEMENTATION-CANDIDATE.md",
+      "candidate_sha256": "63253ea3cc9578ba0acc0a747949ebe70b88ae74ae44988ac5a38f45360c3996",
+      "approved_product_write_paths": [
+        "core/runtime/operation_internal.h",
+        "core/runtime/operation.c",
+        "core/CMakeLists.txt",
+        "tests/core/test_operation.c",
+        "tests/core/CMakeLists.txt"
+      ],
+      "approved_contract": "Entire candidate contract sections 1–8, including proposed interfaces, operation state/completion/cancel/unknown semantics, bounded completion reservation, resource bounds and candidate verification conditions.",
+      "dependencies_preserved": [
+        "UIM-ENG-CORE-003",
+        "UIM-ENG-CORE-004",
+        "UIM-ENG-GATE-M0"
+      ],
+      "gate_exception_scope": "Product implementation may proceed under existing M1 L-A local exception while the formal GATE-M0 dependency remains BLOCKED; no DAG edge is removed.",
+      "independent_of": "UIM-ENG-CORE-005; CORE-006 implementation approval does not depend on or imply CORE-005 approval."
+    }
   }
 }

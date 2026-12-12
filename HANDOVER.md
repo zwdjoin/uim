@@ -1,8 +1,8 @@
 ## 2026-12-12 产品恢复：私有安全句柄与有界事件队列
 
-PR33迁移已集成（a2d25cf），CORE003已由PR34合入main（072174f）。CORE004产品源e5dfa76已完成，PR35为本批交付入口；其评审/CI/集成状态必须实时查GitHub。Debug/ASan+LeakSanitizer/UBSan各8/8；FIFO、payload副本、共享预算、序号耗尽和停止后排空条件见 engineering/reports/product-mvp/m1-stage/core-004/RESULT.md，保留真实失败及修复记录。只实现私有原语，不含Runtime/HAL接线。
+PR33迁移已集成（a2d25cf），CORE003已由PR34合入main（072174f）。CORE004产品源e5dfa76已通过PR35普通合并进入main，合并提交eae23cb；PR35精确Head独立评审、PR CI和主线CI均成功。Debug/ASan+LeakSanitizer/UBSan各8/8；FIFO、payload副本、共享预算、序号耗尽和停止后排空条件见 engineering/reports/product-mvp/m1-stage/core-004/RESULT.md，保留真实失败及修复记录。只实现私有原语，不含Runtime/HAL接线。
 
-M1阶段原期限2026-12-16T16:00:00Z或六产品PR孰先，当前交付3/6；PR32两项L-B范围已执行。完成本批评审/CI/普通集成后，不自动执行未具体批准的CORE005/006，应先核对其契约/范围/路径和正式依赖。正式REQ/TC/YAML/DAG/Gate/验收状态不变，Runner未验证；自动加载UNKNOWN（新宿主只读FS初始化失败）、独立显式读取成功，CLI/项目锁0.3.25，MAEF111原生桥接限制保留。后续以实时GitHub与本节链接为准，下方旧快照保留历史。
+M1阶段原期限2026-12-16T16:00:00Z或六产品PR孰先，当前交付3/6；PR32两项L-B范围已执行。CORE-005 Timer Manager依赖CORE-004与GATE-M0；CORE-006异步Operation依赖CORE-003、CORE-004与GATE-M0。二者任务仍为CREATED/proposed/BLOCKED_PENDING_DEFINITION，005无requirement/test refs，006仅有候选MVP-REQ-005/TC-CAND-005引用；当前缺少获批的具体契约、接口/精确文件范围和可执行测试定义。PR32批准不覆盖005/006，需维护者分别批准各切片具体实施契约与代码路径，且不能移除GATE-M0依赖。正式REQ/TC/YAML/DAG/Gate/验收状态不变，Runner未验证；自动加载UNKNOWN（新宿主只读FS初始化失败）、独立显式读取成功，CLI/项目锁0.3.25，MAEF111原生桥接限制保留。MAEF progress账本revision 7绑定产品源e5dfa76，并单独记载主线合并事实；原始测试证据未改。后续以实时GitHub与本节链接为准，下方旧快照保留历史。
 
 ## 2026-12-12 产品恢复：CORE-003 安全句柄
 
