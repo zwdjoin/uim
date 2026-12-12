@@ -220,7 +220,7 @@
       "worktree": "/workspace/uim",
       "product_source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
       "integrated_main_commit": "eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e",
-      "next": "Recovery records reconciled on this design branch; CORE-005/006 contract candidates awaiting independent technical review and maintainer implementation decision. No product code is authorized. M1 expiry remains 2026-12-16T16:00:00Z; delivery count 3/6."
+      "next": "Recovery records reconciled; CORE-005/006 candidate contracts passed independent technical review and await maintainer implementation decisions. No product code is authorized. M1 expiry remains 2026-12-16T16:00:00Z; delivery count 3/6."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
