@@ -1,0 +1,29 @@
+[  5%] Building C object core/CMakeFiles/uim_core.dir/runtime/device.c.o
+[ 10%] Building CXX object CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o
+[ 15%] Building C object CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o
+[ 20%] Building C object core/CMakeFiles/uim_core.dir/runtime/memory.c.o
+[ 25%] Linking CXX executable bootstrap_header_cpp
+[ 30%] Linking C executable bootstrap_header_c
+[ 35%] Building C object core/CMakeFiles/uim_core.dir/runtime/handle.c.o
+[ 35%] Built target bootstrap_header_cpp
+[ 35%] Built target bootstrap_header_c
+[ 40%] Linking C static library libuim_core.a
+[ 40%] Built target uim_core
+[ 50%] Building C object tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o
+[ 50%] Building C object tests/core/CMakeFiles/test_core_memory.dir/test_memory.c.o
+[ 55%] Building C object tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o
+[ 60%] Building C object tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o
+[ 65%] Linking C executable test_core_abi_c
+[ 65%] Built target test_core_abi_c_layout
+[ 70%] Building C object tests/core/CMakeFiles/test_core_handle.dir/test_handle.c.o
+[ 75%] Linking C executable test_core_lifecycle
+[ 75%] Built target test_core_abi_c
+[ 80%] Building C object tests/core/CMakeFiles/test_core_handle.dir/__/__/core/runtime/handle.c.o
+[ 85%] Linking C executable test_core_memory
+[ 85%] Built target test_core_lifecycle
+[ 90%] Building CXX object tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o
+[ 95%] Linking C executable test_core_handle
+[ 95%] Built target test_core_memory
+[100%] Linking CXX executable test_core_abi_cpp
+[100%] Built target test_core_handle
+[100%] Built target test_core_abi_cpp

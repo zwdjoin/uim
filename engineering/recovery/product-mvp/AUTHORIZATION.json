@@ -171,6 +171,15 @@
         "product_source_commit": "3606f766efcedd12541384e2ea832a73a1081870",
         "delivery_count": 1,
         "note": "One product PR delivery (count 1/6). Implementation 55e2f13, memory portability correction 7301cb79, and approved-path test portability correction 3606f766. Run 47128769897 checked out PR head ea3da975 and failed on tests/core/test_memory.c including uchar.h; corrected in 3606f766. PR remains open until latest-head CI, independent review and normal integration conditions pass."
+      },
+      {
+        "pr": 34,
+        "url": "https://github.com/zwdjoin/uim/pull/34",
+        "title": "Private instance-scoped safe handles",
+        "product_source_commit": "fa10bf68e52e8f1ac19429113fb9bcd1a055eebb",
+        "delivery_count": 2,
+        "scope_source": "PR32 approved §§2/5/6; current maintainer restore-development instruction",
+        "formal_acceptance": "Not granted; no formal task/Gate changes"
       }
     ],
     "non_product_prs_count_toward_limit": false,
@@ -198,9 +207,9 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "feature/core-002-bounded-pools",
-      "worktree": "/workspace/uim-core-002",
-      "next": "finish CORE-002 PR review/CI and controlled integration; then select only the next directly authorized/READY task"
+      "branch": "feature/core-003-safe-handles",
+      "worktree": "/workspace/uim-core-003",
+      "next": "finish CORE003 PR34 exact-head review/CI and normal integration, then approved CORE004; no renewal of stage expiry"
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -277,6 +286,20 @@
         "7301cb79cab13694f65b873195d1dc371d5a8dac",
         "3606f766efcedd12541384e2ea832a73a1081870"
       ]
+    },
+    "core_003_batch": {
+      "status": "APPROVED_SPECIFIC_L_B_BATCH",
+      "source": "PR32 approved contract §§2/5/6 plus current maintainer instruction",
+      "approved_product_write_paths": [
+        "core/runtime/handle_internal.h",
+        "core/runtime/handle.c",
+        "core/CMakeLists.txt",
+        "tests/core/test_handle.c",
+        "tests/core/CMakeLists.txt"
+      ],
+      "product_source_commit": "fa10bf68e52e8f1ac19429113fb9bcd1a055eebb",
+      "evidence": "engineering/reports/product-mvp/m1-stage/core-003/RESULT.md",
+      "formal_task_status": "UNCHANGED"
     }
   }
 }

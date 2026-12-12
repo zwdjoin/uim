@@ -1,0 +1,7 @@
+{
+  "status": "complete",
+  "operation": "a87a6a232fd44aa9afba80a78f24860f",
+  "writes": [
+    ".maef/framework.lock.json"
+  ]
+}

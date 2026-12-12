@@ -1,3 +1,9 @@
+## 2026-12-12 产品恢复：CORE-003 安全句柄
+
+MAEF迁移PR33已合并进入main a2d25cf；CORE003已按PR32限定五路径实现，产品源fa10bf68，PR34待最终评审/CI/普通集成。Debug/ASan/UBSan各7/7，独立复跑通过；实际命令与宿主恢复失败/成功边界见 engineering/reports/product-mvp/m1-stage/core-003/RESULT.md。自动加载仍UNKNOWN（全新宿主只读FS初始化失败）；独立显式读取成功、CLI0.3.25，正式Runner未验证，MAEF111旧引用桥接限制保留。
+
+当前批次只交付私有句柄原语，不含Runtime/HAL接线；下一步完成PR34评审/CI/集成，再CORE004私有队列。PR32两独立L-B已批，M1截止2026-12-16T16:00:00Z或六产品PR，当前PR34计2/6；正式任务/REQ/TC/Gate和未验收状态保持，不伪造lease/fencing。后续GitHub事实以实时PR为准，下方旧快照为历史。
+
 ## 2026-12-12 MAEF 迁移与恢复检查点
 
 本轮仅授权 MAEF 框架迁移、兼容调整、测试、提交和创建 PR；禁止合并迁移 PR、产品研发、需求范围变更、删除历史。迁移报告和实际命令证据见 `engineering/reports/maef-migration-20261212/README.md`。迁移基线 UIM `ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5`；后续 GitHub 状态以实时 PR 为准。
