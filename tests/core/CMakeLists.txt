@@ -19,3 +19,11 @@ add_executable(test_core_abi_cpp test_abi_cpp.cpp
   $<TARGET_OBJECTS:test_core_abi_c_layout>)
 target_link_libraries(test_core_abi_cpp PRIVATE uim_core)
 add_test(NAME core_abi_cpp COMMAND test_core_abi_cpp)
+
+# Compile test-only overflow injection in a distinct object, never production.
+add_executable(test_core_handle test_handle.c
+  ${PROJECT_SOURCE_DIR}/core/runtime/handle.c)
+target_compile_definitions(test_core_handle PRIVATE UIM_HANDLE_TESTING=1)
+target_link_libraries(test_core_handle PRIVATE uim_core)
+target_include_directories(test_core_handle PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
+add_test(NAME core_handle COMMAND test_core_handle)
