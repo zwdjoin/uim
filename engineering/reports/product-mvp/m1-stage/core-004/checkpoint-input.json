@@ -28,11 +28,11 @@
     "run_id": "core004-20261212",
     "head_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
     "current_task": null,
-    "next_action": "PR #35：CORE004产品源已实现/测试，完成精确Head评审、CI和普通集成，实际状态从GitHub恢复；此head绑定产品源而非后续证据tip。CORE003 PR34已合并。随后仅整理恢复事实，CORE005/006待明确限定批准，不扩大范围；查HANDOVER与core-004/RESULT.md。",
+    "next_action": "PR #35 已普通合并：产品源 e5dfa76bc43aa153c46adf9f406fe8c36a54adb1，合并提交 eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e；精确Head独立评审、PR CI和主线CI通过。仅产品源绑定head，测试原始日志保存在core-004目录。CORE-005/006需各自具体契约、路径与实施批准；当前先集中提交设计决策事项，不改正式GATE-M0/验收。",
     "blockers": [
       "完整M0/M1未验收，正式任务/REQ/TC/DAG/Gate不变；不生成调度凭据。",
       "新宿主只读FS初始化失败，自动加载UNKNOWN；正式Runner/adapter unverified，MAEF111保留原生桥接。",
-      "CORE005/006未有本轮具体实施批准，不能仅因依赖原语已集成就开始。"
+      "CORE005/006无具体实施授权，且各自任务继续依赖正式GATE-M0。"
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 6,
+  "revision": 7,
   "history": [
     {
       "revision": 1,
@@ -193,6 +193,48 @@
             "完整M0/M1未验收，正式任务/REQ/TC/DAG/Gate不变；不生成调度凭据。",
             "新宿主只读FS初始化失败，自动加载UNKNOWN；正式Runner/adapter unverified，MAEF111保留原生桥接。",
             "CORE005/006未有本轮具体实施批准，不能仅因依赖原语已集成就开始。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 7,
+      "note": "对账PR35普通合并及主线CI，保留CORE004原始测试证据并更新产品恢复检查点；CORE005/006仍待具体授权，不改变正式验收",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "core004-20261212",
+          "head_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
+          "current_task": null,
+          "next_action": "PR #35 已普通合并：产品源 e5dfa76bc43aa153c46adf9f406fe8c36a54adb1，合并提交 eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e；精确Head独立评审、PR CI和主线CI通过。仅产品源绑定head，测试原始日志保存在core-004目录。CORE-005/006需各自具体契约、路径与实施批准；当前先集中提交设计决策事项，不改正式GATE-M0/验收。",
+          "blockers": [
+            "完整M0/M1未验收，正式任务/REQ/TC/DAG/Gate不变；不生成调度凭据。",
+            "新宿主只读FS初始化失败，自动加载UNKNOWN；正式Runner/adapter unverified，MAEF111保留原生桥接。",
+            "CORE005/006无具体实施授权，且各自任务继续依赖正式GATE-M0。"
           ]
         }
       }

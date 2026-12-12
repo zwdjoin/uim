@@ -1,4 +1,12 @@
-> 2026-12-12：迁移PR33、CORE003 PR34已主线；CORE004源已完成，PR35为实时交付入口。恢复、测试与下一授权边界见HANDOVER首节及core-004/RESULT.md；以下旧快照保留。
+# 项目状态
+
+## 2026-12-12 产品主线与下一授权边界
+
+main 已同步至 `eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e`。PR #35 将 CORE-004 产品源 `e5dfa76bc43aa153c46adf9f406fe8c36a54adb1` 普通合并；独立评审、PR CI 与主线 CI 均通过。CORE-004 Debug、ASan/LeakSanitizer、UBSan 各 8/8 的原始日志及失败修复记录保留于 `engineering/reports/product-mvp/m1-stage/core-004/`，未重跑无关迁移套件。MAEF 0.3.25 progress revision 7 对账当前源代码检查点；progress check 为 VALID，acceptance 仍 NOT_ASSESSED。部署审计 CLEAN，MAEF #111 的原生引用桥接限制保留。
+
+M1 交付计数 3/6，截止 `2026-12-16T16:00:00Z`。下一候选 CORE-005/006 均无本轮具体实施批准，且任务定义仍 proposed/BLOCKED_PENDING_DEFINITION、正式 GATE-M0 依赖保留；具体决策项汇总于当前交接后续报告。未变更正式任务、需求、门禁或验收。
+
+2-12：迁移PR33、CORE003 PR34已主线；CORE004源已完成，PR35为实时交付入口。恢复、测试与下一授权边界见HANDOVER首节及core-004/RESULT.md；以下旧快照保留。
 
 > 2026-12-12：PR33已集成；CORE003私有句柄PR34已交付、待最终门禁，测试及授权边界见HANDOVER首节与core-003/RESULT.md；下方旧记录保留。
 
