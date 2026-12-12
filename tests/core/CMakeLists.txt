@@ -35,3 +35,12 @@ target_compile_definitions(test_core_event_queue PRIVATE UIM_EVENT_QUEUE_TESTING
 target_link_libraries(test_core_event_queue PRIVATE uim_core)
 target_include_directories(test_core_event_queue PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
 add_test(NAME core_event_queue COMMAND test_core_event_queue)
+
+# Timer overflow hooks are compiled into this test target only.
+add_executable(test_core_timer test_timer.c
+  ${PROJECT_SOURCE_DIR}/core/runtime/timer.c
+  ${PROJECT_SOURCE_DIR}/core/runtime/event_queue.c)
+target_compile_definitions(test_core_timer PRIVATE UIM_TIMER_TESTING=1 UIM_EVENT_QUEUE_TESTING=1)
+target_link_libraries(test_core_timer PRIVATE uim_core)
+target_include_directories(test_core_timer PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
+add_test(NAME core_timer COMMAND test_core_timer)
