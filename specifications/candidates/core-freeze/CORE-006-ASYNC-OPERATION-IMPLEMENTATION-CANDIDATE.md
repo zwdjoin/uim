@@ -27,6 +27,7 @@ uim_operation_status_t uim_operation_mark_running(
     uim_operation_manager_t *, uim_operation_handle_t);
 uim_operation_status_t uim_operation_cancel_request(
     uim_operation_manager_t *, uim_operation_handle_t);
+/* reason is retained only for private diagnostics; no public read API */
 uim_operation_status_t uim_operation_mark_unknown(
     uim_operation_manager_t *, uim_operation_handle_t, uint32_t reason);
 uim_operation_status_t uim_operation_complete(
@@ -62,7 +63,7 @@ Request 在 submit 时按值复制；Result 在 complete 时按值复制到对�
 |ACCEPTED|mark_running|转 RUNNING；仅外部串行执行方调用|
 |ACCEPTED|cancel_request|可安全撤回且尚未交付 backend 时转 CANCELLED，记录唯一完成；若可能已交付则拒绝并保持原态|
 |RUNNING|cancel_request|转 CANCEL_REQUESTED，仅记录请求；不代表执行停止、结果撤销或资源可释放|
-|RUNNING/CANCEL_REQUESTED|timeout/unknown|仅由显式调用 mark_unknown 转 OUTCOME_UNKNOWN；等待超时不取消底层、不释放 buffer、不归还 slot|
+|RUNNING/CANCEL_REQUESTED|timeout/unknown|仅由显式调用 mark_unknown 转 OUTCOME_UNKNOWN；reason 只保留供内部诊断、不承诺读取；等待超时不取消底层、不释放 buffer、不归还 slot|
 |ACCEPTED/RUNNING/CANCEL_REQUESTED/OUTCOME_UNKNOWN|complete success/failure/cancelled|接受首个有效、匹配 handle 且执行方证明静默的结果；复制结果并产生一次完成记录，更新已知终态|
 |任一已知终态|重复/冲突 complete|返回 DUPLICATE/INVALID_STATE，不改变结果、计数、资源或 completion record|
 |OUTCOME_UNKNOWN|匹配迟到 complete|转唯一已知终态并产生该 operation 唯一 completion record；不重试业务|
@@ -88,7 +89,7 @@ Request 在 submit 时按值复制；Result 在 complete 时按值复制到对�
 
 ## 5. 有界资源和安全约束
 
-Manager 配置有限非零 operation_capacity=Q 与 completion_capacity=C（两者为0均须 open 拒绝 INVALID_CONFIG；建议 C=Q，需批准）；最大 request/result bytes、Q 个 operation record/request/result slice、C 个 completion slot、pool 元数据/对齐开销均计入 owner budget，checked arithmetic 溢出先拒绝。Open 一次申请固定 backing block；运行 API 不调用 allocator。Submit 同时预留 operation 与 completion slot，失败全部回滚；request/result slice 直到 release 保持占用。ack 只归还 completion slot，不能复用 Q 个 operation 容量；只有 release 后 operation capacity 才恢复。普通 FIFO 不能预留，完成记录使用独立有界槽。完成序号溢出时拒绝新 submit，保持确定顺序。
+Manager 配置有限非零 operation_capacity=Q 与 completion_capacity=C；`Q == 0 || C == 0` 时 open 返回 INVALID_CONFIG（建议 C=Q，待批准）。最大 request/result bytes、Q 个 operation record/request/result slice、C 个 completion slot、pool 元数据/对齐开销都计入 owner budget，checked arithmetic 溢出先拒绝。Open 一次申请固定 backing block；运行 API 不调用 allocator。Submit 同时预留 operation、completion slot 和一个 completion sequence credit，失败全部回滚；request/result slice 直到 release 保持占用。序号只在 known terminal result 时按完成顺序分配；任一已受理 operation 已保证有序号 credit。`sequence_next` 从1起；submit 仅当 `[sequence_next, UINT64_MAX]` 可用序号数量大于尚未完成 operation 的 reserved credits 时受理，比较不得溢出。完成时消费该 operation 的 credit 并分配 next sequence；MAX 可用一次，之后 manager 停止新 submit，但既有 credits 均可完成。ack 只归还 completion slot，不能复用 Q 个 operation 容量；只有 release 后 operation capacity 才恢复。普通 FIFO 不能预留，完成记录使用独立有界槽。
 
 Handles 使用现有 registry，Manager 不自行产生第二种句柄。registry capacity 由调用方统一配置，必须为活跃 operation 和其它对象预留足够 slot；绑定失败时 submit 全回滚。Manager 不拥有 registry；关闭前无 operation handle/完成责任。pool 归属 owner；owner destroy preflight 仍由现有 Core memory 层负责。无全局可变设备状态、锁、线程、动态内存或 OS 调用。
 
@@ -100,9 +101,10 @@ Handles 使用现有 registry，Manager 不自行产生第二种句柄。registr
 2. request/result 复制；超长/NULL 组合；result too-small 保持可重读；每 slot 边界与 sanitizer。
 3. 所有允许/拒绝状态转换表；取消先于交付可取消，交付后只 CANCEL_REQUESTED；取消不能释放资源；明确静默之前 release/close BUSY。
 4. 首个成功/失败/取消结果均只占一 completion slot；普通 event queue 满不影响 completion；C 个 completion 未 ack 后新 submit 拒绝；重复 peek 返回同一最早通知，空 peek 清零输出，ack 一次成功且重复 ack 拒绝；ack 恢复 completion 槽，operation slot 仍须 release 才恢复。
-5. 重复相同/冲突完成、unknown 后迟到完成更新原 slot 且不新增通知；已知终态重复完成、已释放旧 handle、跨实例/旧 generation 完成都拒绝且不触碰新对象。
-6. timeout mark_unknown 不伪装已取消/静默；unknown 不自动重试；manager/Core STOPPED 后仍保留未静默 operation，完成+ack+release 后正常关闭与 destroy。
-7. Completion record 查询与 ack 顺序、每条恰好一次；close 活跃时 BUSY、release 时序及全部预算归还；生产库无测试注入符号。
+5. completion sequence 从 UINT64_MAX-1 开始，先受理两个 operation，再反序完成，分别得到 MAX-1/MAX；已受理操作均获保证序号，之后新 submit 拒绝；MAX credit 被未完成操作预留时不得超额接收，完成后不回绕。
+6. 重复相同/冲突完成、unknown 后迟到完成更新原 slot 且不新增通知；已知终态重复完成、已释放旧 handle、跨实例/旧 generation 完成都拒绝且不触碰新对象。
+7. timeout mark_unknown 不伪装已取消/静默；unknown 不自动重试；manager/Core STOPPED 后仍保留未静默 operation，完成+ack+release 后正常关闭与 destroy。
+8. Completion record 查询与 ack 顺序、每条恰好一次；close 活跃时 BUSY、release 时序及全部预算归还；生产库无测试注入符号。
 
 ## 7. 依赖、GATE-M0 与授权边界
 
