@@ -1,3 +1,5 @@
+> 2026-12-12：PR33已集成；CORE003私有句柄PR34已交付、待最终门禁，测试及授权边界见HANDOVER首节与core-003/RESULT.md；下方旧记录保留。
+
 ## 2026-12-12 MAEF 迁移与恢复检查点
 
 本轮仅授权 MAEF 框架迁移、兼容调整、测试、提交和创建 PR；禁止合并迁移 PR、产品研发、需求范围变更、删除历史。迁移报告和实际命令证据见 `engineering/reports/maef-migration-20261212/README.md`。迁移基线 UIM `ad464d1be500d92afe95cc4b1bbbf2075ff5d3d5`；后续 GitHub 状态以实时 PR 为准。

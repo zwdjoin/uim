@@ -1,0 +1,32 @@
+{
+  "changes": {
+    "CHG-MAEF-TRIAL-20261129": {
+      "title": "试用 MAEF 原生项目文件协作与进度追踪",
+      "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MAEF-MIGRATION-20261212": {
+      "title": "MAEF原生边车迁移至0.3.25",
+      "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+      "status": "AUTHORIZED"
+    },
+    "CHG-CORE003": {
+      "title": "CORE003私有安全句柄",
+      "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+      "status": "AUTHORIZED"
+    }
+  },
+  "tasks": {},
+  "tests": {},
+  "checkpoint": {
+    "coordinator": "Codex primary",
+    "run_id": "core003-20261212",
+    "head_commit": "fa10bf68e52e8f1ac19429113fb9bcd1a055eebb",
+    "current_task": null,
+    "next_action": "PR #34 OPEN：CORE003产品源已实现并测试，完成最终评审/CI及普通集成，再执行已获PR32限定批准的CORE004。此head绑定实际产品源，后续证据提交不改变产品源码；查HANDOVER首节及core-003/RESULT.md。",
+    "blockers": [
+      "完整M0/M1未验收，正式任务/REQ/TC/DAG/Gate不变；不伪造凭据。",
+      "新宿主初始化只读FS失败，自动加载UNKNOWN；正式Runner unverified；MAEF111仍需legacy原生桥接。"
+    ]
+  }
+}

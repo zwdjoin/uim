@@ -1,0 +1,19 @@
+{
+  "progress-check.stdout": "558277624d5e8ef49d0b63356402367c4ff855f867427391415526d45bd744c5",
+  "final.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "exit.json": "cc77d24d893ab010594b1fa1033d7266614bfb3c8f510ee69a29b05e1890ee56",
+  "prompt.txt": "d83fa1166224ab1ff6e7250d6ef60c5cf995a6531c252fcae6affd07e6c8e6bc",
+  "progress-check.exit.json": "c57ef6da41cd6b146a902cfeb04a6292a07054f0626fa8aba5655bbeedfd4ad3",
+  "stderr.log": "fd7553cf5cbe67a21cfa71d31d069d0f083cd850222b6340445771452c395025",
+  "deployment-audit.stdout": "eda31e191231306b0b0ee77e0eca44d7159c9dcf8d80d2901840ba36df68730c",
+  "progress-recover.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "version.stdout": "1029f3f57d7eecd6fd0d89b1c95ce0657a1eb97e25c32f13baa317a488fc1aea",
+  "version.exit.json": "f8b54261ddc7f6cf59709040c039830cc3cc413bcad5deebe0acb230dbb1cc1a",
+  "events.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "deployment-audit.exit.json": "eb4d790335c3cb2f8d27dbf804d4209d5e1b35455e90b3e05214ed4246482798",
+  "version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "deployment-audit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "progress-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "progress-recover.exit.json": "2a2fc5a942e3595812534ddfae83b466d66b78dd264c39833c6ee5fe154bf5ae",
+  "progress-recover.stdout": "2d002ee5698cc067970bd44383c88bfd9cf0c8b47c32948b24069b0b2e561e0d"
+}
