@@ -38,3 +38,5 @@
 ## 回退
 
 本PR未获合并授权，不启用auto-merge。未集成时可继续使用main/ad464d1独立checkout及旧运行环境，保留迁移分支和证据。若将来经授权合并后需回退，应对本PR实际迁移提交逆序git revert，保留历史，不reset/强推。完整Git回退将在隔离clone对原文件摘要及ledger历史核验，结果见full-rollback.json。部署进行中仅用对应原生operation recover，不能把Git回退替代外部未知操作对账；现有操作均complete/rolled_back。原生recover只管理模板/锁，不回退项目资料。
+
+完整Git回退实测：在隔离clone逆转迁移实现提交454e8a9，1018个原跟踪文件全部摘要一致，index对ad464d1差异为空；主工作区未受影响。详full-rollback.json。许可证回到原路径、progress历史及所有原项目入口亦恢复；迁移证据/新增Skill随revert撤销，原Git提交仍保留。迁移后独立恢复初步PASS；精确最终head技术评审见PR。
