@@ -27,3 +27,11 @@ target_compile_definitions(test_core_handle PRIVATE UIM_HANDLE_TESTING=1)
 target_link_libraries(test_core_handle PRIVATE uim_core)
 target_include_directories(test_core_handle PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
 add_test(NAME core_handle COMMAND test_core_handle)
+
+# The sequence injection hook is absent from the production archive.
+add_executable(test_core_event_queue test_event_queue.c
+  ${PROJECT_SOURCE_DIR}/core/runtime/event_queue.c)
+target_compile_definitions(test_core_event_queue PRIVATE UIM_EVENT_QUEUE_TESTING=1)
+target_link_libraries(test_core_event_queue PRIVATE uim_core)
+target_include_directories(test_core_event_queue PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
+add_test(NAME core_event_queue COMMAND test_core_event_queue)
