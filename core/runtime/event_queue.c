@@ -80,6 +80,10 @@ int uim_event_queue_has_items(const uim_event_queue_t *q, int *out_has_items) {
   *out_has_items = q->count != 0U;
   return 1;
 }
+uim_event_queue_status_t uim_event_queue_preflight_close(const uim_event_queue_t *q) {
+  if (q == NULL) return UIM_EVENT_QUEUE_INVALID;
+  return q->count == 0U ? UIM_EVENT_QUEUE_OK : UIM_EVENT_QUEUE_BUSY;
+}
 static unsigned char *slot(uim_event_queue_t *q, size_t index) {
   return (unsigned char *)q + q->slots_offset + index * q->stride;
 }

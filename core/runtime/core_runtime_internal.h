@@ -1,0 +1,29 @@
+#ifndef UIM_CORE_RUNTIME_INTERNAL_H
+#define UIM_CORE_RUNTIME_INTERNAL_H
+
+#include "device_internal.h"
+#include "event_queue_internal.h"
+#include "handle_internal.h"
+#include "memory_internal.h"
+#include "operation_internal.h"
+#include "poll_internal.h"
+#include "timer_internal.h"
+#include "uim/core_runtime.h"
+
+struct uim_core_runtime {
+  uim_pool_t *control_pool;
+  uim_core_t *core;
+  uim_handle_registry_t *handles;
+  uim_event_queue_t *events;
+  uim_timer_manager_t *timers;
+  uim_operation_manager_t *operations;
+  uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
+      cancel_cursor;
+  unsigned char has_now, quiescing, faulted;
+};
+
+uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *);
+int uim_core_runtime_is_faulted(const uim_core_runtime_t *);
+uim_status_t uim_core_runtime_stop_preflight(const uim_core_runtime_t *);
+
+#endif

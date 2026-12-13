@@ -1,0 +1,775 @@
+#include "core_runtime_internal.h"
+#include "memory_internal.h"
+
+#include <limits.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+static int zeros(const uint64_t *p, size_t n) {
+  size_t i;
+  for (i = 0U; i < n; ++i)
+    if (p[i] != 0U)
+      return 0;
+  return 1;
+}
+static int to_size(uint64_t n, size_t *out) {
+  if (n > (uint64_t)SIZE_MAX)
+    return 0;
+  *out = (size_t)n;
+  return 1;
+}
+static uim_status_t map_event(uim_event_queue_status_t s) {
+  switch (s) {
+  case UIM_EVENT_QUEUE_OK:
+    return UIM_OK;
+  case UIM_EVENT_QUEUE_EMPTY:
+    return UIM_CORE_RUNTIME_ERR_EMPTY;
+  case UIM_EVENT_QUEUE_TOO_SMALL:
+    return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
+  case UIM_EVENT_QUEUE_FULL:
+    return UIM_CORE_RUNTIME_ERR_QUEUE_FULL;
+  case UIM_EVENT_QUEUE_EXHAUSTED:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_EVENT_QUEUE_OVERFLOW:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_EVENT_QUEUE_BUDGET_EXCEEDED:
+    return UIM_ERR_BUDGET_EXCEEDED;
+  case UIM_EVENT_QUEUE_NO_MEMORY:
+    return UIM_ERR_OUT_OF_MEMORY;
+  case UIM_EVENT_QUEUE_INVALID:
+    return UIM_ERR_INVALID_ARGUMENT;
+  default:
+    return UIM_ERR_INTERNAL;
+  }
+}
+static uim_status_t map_operation(uim_operation_status_t s) {
+  switch (s) {
+  case UIM_OPERATION_OK:
+    return UIM_OK;
+  case UIM_OPERATION_EMPTY:
+    return UIM_CORE_RUNTIME_ERR_EMPTY;
+  case UIM_OPERATION_FULL:
+  case UIM_OPERATION_COMPLETION_FULL:
+    return UIM_CORE_RUNTIME_ERR_QUEUE_FULL;
+  case UIM_OPERATION_EXHAUSTED:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_OPERATION_TOO_LARGE:
+    return UIM_ERR_INVALID_ARGUMENT;
+  case UIM_OPERATION_TOO_SMALL:
+    return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
+  case UIM_OPERATION_BUDGET_EXCEEDED:
+    return UIM_ERR_BUDGET_EXCEEDED;
+  case UIM_OPERATION_NO_MEMORY:
+    return UIM_ERR_OUT_OF_MEMORY;
+  case UIM_OPERATION_INVALID:
+    return UIM_ERR_INVALID_ARGUMENT;
+  case UIM_OPERATION_INVALID_HANDLE:
+    return UIM_ERR_INVALID_ARGUMENT;
+  case UIM_OPERATION_INVALID_CONFIG:
+    return UIM_ERR_INVALID_ARGUMENT;
+  case UIM_OPERATION_OVERFLOW:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_OPERATION_BUSY:
+    return UIM_ERR_BUSY;
+  case UIM_OPERATION_INVALID_STATE:
+  case UIM_OPERATION_DUPLICATE:
+    return UIM_ERR_INVALID_STATE;
+  default:
+    return UIM_ERR_INTERNAL;
+  }
+}
+static uim_status_t map_handle(uim_handle_status_t s) {
+  switch (s) {
+  case UIM_HANDLE_OK:
+    return UIM_OK;
+  case UIM_HANDLE_BUDGET_EXCEEDED:
+    return UIM_ERR_BUDGET_EXCEEDED;
+  case UIM_HANDLE_NO_MEMORY:
+    return UIM_ERR_OUT_OF_MEMORY;
+  case UIM_HANDLE_FULL:
+    return UIM_ERR_BUSY;
+  case UIM_HANDLE_EXHAUSTED:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_HANDLE_OVERFLOW:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  default:
+    return UIM_ERR_INTERNAL;
+  }
+}
+static uim_status_t map_timer_open(uim_timer_status_t s) {
+  switch (s) {
+  case UIM_TIMER_OK:
+    return UIM_OK;
+  case UIM_TIMER_BUDGET_EXCEEDED:
+    return UIM_ERR_BUDGET_EXCEEDED;
+  case UIM_TIMER_NO_MEMORY:
+    return UIM_ERR_OUT_OF_MEMORY;
+  case UIM_TIMER_OVERFLOW:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_TIMER_INVALID:
+    return UIM_ERR_INVALID_ARGUMENT;
+  default:
+    return UIM_ERR_INTERNAL;
+  }
+}
+static uim_status_t map_poll(uim_poll_status_t s) {
+  switch (s) {
+  case UIM_POLL_OK:
+    return UIM_OK;
+  case UIM_POLL_INVALID:
+    return UIM_ERR_INVALID_ARGUMENT;
+  case UIM_POLL_OWNER_MISMATCH:
+    return UIM_CORE_RUNTIME_ERR_OWNER_MISMATCH;
+  case UIM_POLL_CLOCK_REGRESSION:
+    return UIM_CORE_RUNTIME_ERR_CLOCK_REGRESSION;
+  case UIM_POLL_QUEUE_FULL:
+    return UIM_CORE_RUNTIME_ERR_QUEUE_FULL;
+  case UIM_POLL_QUEUE_EXHAUSTED:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_POLL_CONFIG_MISMATCH:
+    return UIM_CORE_RUNTIME_ERR_CONFIG_MISMATCH;
+  case UIM_POLL_BUDGET_EXCEEDED:
+    return UIM_ERR_BUDGET_EXCEEDED;
+  default:
+    return UIM_ERR_INTERNAL;
+  }
+}
+static uim_operation_id_v1_t public_id(const uim_core_runtime_t *r,
+                                       uim_operation_handle_t h) {
+  uim_operation_id_v1_t id = {{0U, 0U}};
+  (void)uim_operation_public_id(r->operations, h, &id.opaque[0], &id.opaque[1]);
+  return id;
+}
+static int id_valid(const uim_operation_id_v1_t *id) {
+  return id != NULL && (id->opaque[0] != 0U || id->opaque[1] != 0U);
+}
+uint32_t uim_core_runtime_abi_version(void) {
+  return UIM_CORE_RUNTIME_ABI_VERSION_1;
+}
+
+uim_status_t uim_core_runtime_open(uim_core_t *core,
+                                   const uim_core_runtime_config_v1_t *c,
+                                   uim_core_runtime_t **out) {
+  uim_core_runtime_t *r;
+  uim_core_state_t state;
+  size_t ec, ep, tc, oc, cc, rq, rs, hc;
+  uim_status_t st, rollback;
+  if (core == NULL || c == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (*out != NULL)
+    return UIM_ERR_OUTPUT_NOT_EMPTY;
+  if (c->struct_size != sizeof(*c) ||
+      c->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (c->flags != 0U || !zeros(c->reserved, 4U) || c->time_domain_id == 0U ||
+      c->epoch_id == 0U || c->event_capacity == 0U || c->timer_capacity == 0U ||
+      c->operation_capacity == 0U || c->completion_capacity == 0U ||
+      c->max_event_payload_bytes < UIM_TIMER_EVENT_ENVELOPE_SIZE ||
+      c->max_request_bytes == 0U || c->max_result_bytes == 0U)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(c->event_capacity, &ec) ||
+      !to_size(c->max_event_payload_bytes, &ep) ||
+      !to_size(c->timer_capacity, &tc) ||
+      !to_size(c->operation_capacity, &oc) ||
+      !to_size(c->completion_capacity, &cc) ||
+      !to_size(c->max_request_bytes, &rq) ||
+      !to_size(c->max_result_bytes, &rs) || oc > SIZE_MAX - tc)
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  hc = oc + tc;
+  st = uim_core_get_state(core, &state);
+  if (st != UIM_OK)
+    return st;
+  if (state != UIM_STATE_READY)
+    return UIM_ERR_INVALID_STATE;
+  if (core->runtime != NULL)
+    return UIM_ERR_BUSY;
+  /* Allocate the control block from Core-owned storage so destroy preflight
+     observes the runtime attachment in the same budget domain. */
+  {
+    uim_pool_t *p = NULL;
+    void *storage = NULL;
+    uim_pool_config_t cfg = {1U, sizeof(*r), _Alignof(max_align_t)};
+    st = uim_pool_open(core, &cfg, &p);
+    if (st != UIM_OK)
+      return st;
+    st = uim_pool_take(p, &storage);
+    if (st != UIM_OK) {
+      (void)uim_pool_close(&p);
+      return st;
+    }
+    memset(storage, 0, sizeof(*r));
+    r = storage;
+    /* The runtime control object itself is owned by an otherwise empty pool. */
+    r->core = core;
+    r->domain = c->time_domain_id;
+    r->epoch = c->epoch_id;
+    /* Keep its owner pool in the Runtime by storing it in a private sentinel
+     * below. */
+    r->control_pool = p;
+  }
+  st = map_handle(uim_handle_registry_open(core, hc, &r->handles));
+  if (st != UIM_OK)
+    goto fail;
+  st = map_event(uim_event_queue_open(core, ec, ep, &r->events));
+  if (st != UIM_OK)
+    goto fail;
+  st = map_timer_open(uim_timer_manager_open(core, r->handles, r->events, tc,
+                                             ep - UIM_TIMER_EVENT_ENVELOPE_SIZE,
+                                             &r->timers));
+  if (st != UIM_OK)
+    goto fail;
+  st = map_operation(uim_operation_manager_open(core, r->handles, oc, cc, rq,
+                                                rs, &r->operations));
+  if (st != UIM_OK)
+    goto fail;
+  core->runtime = r;
+  *out = r;
+  return UIM_OK;
+fail:
+  rollback = UIM_OK;
+  if (uim_operation_manager_close(&r->operations) != UIM_OPERATION_OK)
+    rollback = UIM_ERR_INTERNAL;
+  if (rollback == UIM_OK && uim_timer_manager_close(&r->timers) != UIM_TIMER_OK)
+    rollback = UIM_ERR_INTERNAL;
+  if (rollback == UIM_OK &&
+      uim_event_queue_close(&r->events) != UIM_EVENT_QUEUE_OK)
+    rollback = UIM_ERR_INTERNAL;
+  if (rollback == UIM_OK &&
+      uim_handle_registry_close(&r->handles) != UIM_HANDLE_OK)
+    rollback = UIM_ERR_INTERNAL;
+  if (rollback != UIM_OK) {
+    r->faulted = 1U;
+    core->runtime = r;
+    *out = r;
+    return UIM_ERR_INTERNAL;
+  }
+  {
+    uim_pool_t *p = r->control_pool;
+    void *obj = r;
+    (void)uim_pool_release(p, &obj);
+    (void)uim_pool_close(&p);
+  }
+  return st;
+}
+
+int uim_core_runtime_is_faulted(const uim_core_runtime_t *r) {
+  return r != NULL && r->faulted != 0U;
+}
+
+uim_status_t uim_core_runtime_stop_preflight(const uim_core_runtime_t *r) {
+  int events_pending = 0;
+  if (r == NULL || r->faulted) return UIM_ERR_BUSY;
+  if (!r->quiescing ||
+      uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
+      uim_operation_manager_preflight_close(r->operations) != UIM_OPERATION_OK ||
+      !uim_event_queue_has_items(r->events, &events_pending) || events_pending)
+    return UIM_ERR_BUSY;
+  return UIM_OK;
+}
+
+uim_status_t uim_core_runtime_poll(uim_core_runtime_t *r,
+                                   const uim_time_point_v1_t *now,
+                                   uint64_t budget,
+                                   uim_core_poll_result_v1_t *out) {
+  uim_core_state_t state;
+  uim_poll_result_t pr;
+  uim_status_t s;
+  uim_poll_status_t ps;
+  uim_core_poll_result_v1_t value;
+  if (r == NULL || now == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (out->struct_size != sizeof(*out) ||
+      out->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if ((out->flags & ~UINT32_C(3)) != 0U || !zeros(out->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (out->next_wake.struct_size != sizeof(out->next_wake) ||
+      out->next_wake.abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(out->next_wake.reserved, 2U)) return UIM_ERR_INVALID_ARGUMENT;
+  if (now->struct_size != sizeof(*now) ||
+      now->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(now->reserved, 2U) || now->uncertainty_ns != 0U || budget == 0U)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted || r->core == NULL)
+    return UIM_ERR_INVALID_STATE;
+  if (now->time_domain_id != r->domain || now->epoch_id != r->epoch)
+    return UIM_CORE_RUNTIME_ERR_TIME_DOMAIN_MISMATCH;
+  if (r->has_now && now->nanoseconds < r->last_now)
+    return UIM_CORE_RUNTIME_ERR_CLOCK_REGRESSION;
+  if (budget > SIZE_MAX)
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  s = uim_core_get_state(r->core, &state);
+  if (s != UIM_OK)
+    return s;
+  if (state != UIM_STATE_RUNNING)
+    return UIM_ERR_INVALID_STATE;
+  ps = uim_core_poll_step(r->core, r->timers, r->operations, now->nanoseconds,
+                          (size_t)budget, &pr);
+  r->last_now = now->nanoseconds;
+  r->has_now = 1U;
+  memset(&value, 0, sizeof(value));
+  value.struct_size = sizeof(value);
+  value.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  value.status = map_poll(ps);
+  value.next_wake.struct_size = sizeof(value.next_wake);
+  value.next_wake.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  value.timers_enqueued = pr.timers_enqueued;
+  if (pr.immediate_work)
+    value.flags |= UIM_CORE_POLL_IMMEDIATE_WORK;
+  if (pr.next_wake_valid) {
+    value.flags |= UIM_CORE_POLL_NEXT_WAKE_VALID;
+    value.next_wake.time_domain_id = r->domain;
+    value.next_wake.epoch_id = r->epoch;
+    value.next_wake.nanoseconds = pr.next_wake_ns;
+  }
+  *out = value;
+  return value.status;
+}
+
+uim_status_t uim_core_runtime_event_pop(uim_core_runtime_t *r,
+                                        uim_event_view_v1_t *view,
+                                        void *payload, uint64_t cap,
+                                        uint64_t *required) {
+  uim_event_view_t iv;
+  size_t sc, sr;
+  uim_event_queue_status_t qs;
+  uim_status_t st;
+  uim_event_view_v1_t v;
+  if (r == NULL || view == NULL || required == NULL ||
+      (payload == NULL && cap != 0U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (view->struct_size != sizeof(*view) ||
+      view->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(view->reserved, 2U) || view->flags != 0U)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(cap, &sc))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  {
+    int has_items = 0;
+    if (uim_event_queue_has_items(r->events, &has_items) == 0)
+      return UIM_ERR_INTERNAL;
+    if (!has_items)
+      return UIM_CORE_RUNTIME_ERR_EMPTY;
+  }
+  /* Probe with zero capacity first; this preserves the queue and reports size.
+   */
+  qs = uim_event_queue_pop(r->events, &iv, payload, sc, &sr);
+  if (qs == UIM_EVENT_QUEUE_EMPTY)
+    return UIM_CORE_RUNTIME_ERR_EMPTY;
+  if (qs == UIM_EVENT_QUEUE_TOO_SMALL) {
+    *required = sr;
+    return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
+  }
+  st = map_event(qs);
+  if (st != UIM_OK)
+    return st;
+  memset(&v, 0, sizeof(v));
+  v.struct_size = sizeof(v);
+  v.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  v.type = iv.type;
+  v.sequence = iv.sequence;
+  v.payload_size = iv.payload_size;
+  *view = v;
+  *required = iv.payload_size;
+  return UIM_OK;
+}
+
+uim_status_t uim_core_runtime_operation_submit(uim_core_runtime_t *r,
+                                               uint64_t provider, uint32_t kind,
+                                               const void *request,
+                                               uint64_t size,
+                                               uim_operation_id_v1_t *out) {
+  size_t n;
+  uim_operation_handle_t h;
+  uim_status_t st;
+  uim_core_state_t state;
+  if (r == NULL || out == NULL || provider == 0U ||
+      (size != 0U && request == NULL))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(size, &n))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (r->faulted || r->quiescing)
+    return UIM_ERR_INVALID_STATE;
+  if (r->submit_sequence == UINT64_MAX)
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (uim_core_get_state(r->core, &state) != UIM_OK ||
+      state != UIM_STATE_RUNNING)
+    return UIM_ERR_INVALID_STATE;
+  st = map_operation(uim_operation_submit_provider(
+      r->operations, provider, kind, r->submit_sequence + 1U, request, n, &h));
+  if (st == UIM_OK)
+    r->submit_sequence++;
+  if (st == UIM_OK)
+    *out = public_id(r, h);
+  return st;
+}
+
+uim_status_t uim_core_runtime_provider_request_next(
+    uim_core_runtime_t *r, uim_provider_request_v1_t *view, void *request,
+    uint64_t cap, uint64_t *required) {
+  uim_operation_handle_t h;
+  uint64_t provider, seq;
+  uint32_t kind;
+  size_t sz, sc, req;
+  uim_status_t st;
+  uim_provider_request_v1_t v;
+  if (r == NULL || view == NULL || required == NULL ||
+      (request == NULL && cap != 0U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (view->struct_size != sizeof(*view) ||
+      view->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(view->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(cap, &sc))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  st = map_operation(uim_operation_next_provider_request(
+      r->operations, &r->request_cursor, &h, &provider, &seq, &kind, &sz,
+      request, sc, &req));
+  if (st != UIM_OK) {
+    if (st == UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL)
+      *required = req;
+    return st;
+  }
+  memset(&v, 0, sizeof(v));
+  v.struct_size = sizeof(v);
+  v.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  v.command = UIM_PROVIDER_COMMAND_REQUEST;
+  v.operation_kind = kind;
+  v.provider_id = provider;
+  v.sequence = seq;
+  v.request_size = sz;
+  v.operation_id = public_id(r, h);
+  *view = v;
+  *required = sz;
+  return UIM_OK;
+}
+
+static uim_status_t decode_id(uim_core_runtime_t *r,
+                              const uim_operation_id_v1_t *id,
+                              uim_operation_handle_t *h) {
+  uint64_t p, s;
+  uint32_t k;
+  size_t rq, rs;
+  uim_operation_state_t state;
+  if (!id_valid(id))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!uim_operation_handle_from_public_id(r->operations, id->opaque[0],
+                                           id->opaque[1], h) ||
+      !uim_operation_lookup_id(r->operations, *h, &p, &s, &k, &rq, &rs, &state))
+    return UIM_ERR_INVALID_ARGUMENT;
+  return UIM_OK;
+}
+uim_status_t uim_core_runtime_provider_respond(uim_core_runtime_t *r,
+                                               const uim_operation_id_v1_t *id,
+                                               uint32_t outcome, uint32_t code,
+                                               const void *result,
+                                               uint64_t size) {
+  size_t n;
+  uim_operation_handle_t h;
+  uim_operation_result_kind_t k;
+  uim_status_t st;
+  if (r == NULL || (size != 0U && result == NULL))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (!to_size(size, &n))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  st = decode_id(r, id, &h);
+  if (st != UIM_OK)
+    return st;
+  {
+    uint64_t p, q;
+    uint32_t kind;
+    size_t rq, rs;
+    uim_operation_state_t state;
+    (void)uim_operation_lookup_id(r->operations, h, &p, &q, &kind, &rq, &rs,
+                                  &state);
+    if (state == UIM_OPERATION_ACCEPTED)
+      return UIM_ERR_INVALID_STATE;
+  }
+  if (outcome == UIM_PROVIDER_OUTCOME_SUCCESS)
+    k = UIM_OPERATION_RESULT_SUCCESS;
+  else if (outcome == UIM_PROVIDER_OUTCOME_FAILURE)
+    k = UIM_OPERATION_RESULT_FAILURE;
+  else if (outcome == UIM_PROVIDER_OUTCOME_CANCELLED)
+    k = UIM_OPERATION_RESULT_CANCELLED;
+  else
+    return UIM_ERR_INVALID_ARGUMENT;
+  return map_operation(
+      uim_operation_complete(r->operations, h, k, code, result, n));
+}
+uim_status_t uim_core_runtime_operation_mark_unknown(
+    uim_core_runtime_t *r, const uim_operation_id_v1_t *id, uint32_t reason) {
+  if (r == NULL || id == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  uim_operation_handle_t h;
+  uim_status_t s = decode_id(r, id, &h);
+  if (s != UIM_OK)
+    return s;
+  return map_operation(uim_operation_mark_unknown(r->operations, h, reason));
+}
+static uint32_t state_public(uim_operation_state_t s) {
+  switch (s) {
+  case UIM_OPERATION_ACCEPTED:
+    return UIM_OPERATION_STATE_ACCEPTED;
+  case UIM_OPERATION_RUNNING:
+    return UIM_OPERATION_STATE_RUNNING;
+  case UIM_OPERATION_CANCEL_REQUESTED:
+    return UIM_OPERATION_STATE_CANCEL_REQUESTED;
+  case UIM_OPERATION_OUTCOME_UNKNOWN:
+    return UIM_OPERATION_STATE_OUTCOME_UNKNOWN;
+  case UIM_OPERATION_COMPLETED:
+    return UIM_OPERATION_STATE_SUCCEEDED;
+  case UIM_OPERATION_FAILED:
+    return UIM_OPERATION_STATE_FAILED;
+  default:
+    return UIM_OPERATION_STATE_CANCELLED;
+  }
+}
+uim_status_t uim_core_runtime_operation_status(const uim_core_runtime_t *r,
+                                               const uim_operation_id_v1_t *id,
+                                               uim_operation_view_v1_t *out) {
+  uim_operation_handle_t h;
+  uint64_t p, q;
+  uint32_t k;
+  size_t rq, rs;
+  uim_operation_state_t s;
+  uim_operation_view_v1_t v;
+  if (r == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (out->struct_size != sizeof(*out) ||
+      out->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (out->reserved0 != 0U || !zeros(out->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!id_valid(id) || !uim_operation_handle_from_public_id(
+                           r->operations, id->opaque[0], id->opaque[1], &h))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!uim_operation_lookup_id(r->operations, h, &p, &q, &k, &rq, &rs, &s))
+    return UIM_ERR_INVALID_ARGUMENT;
+  memset(&v, 0, sizeof(v));
+  v.struct_size = sizeof(v);
+  v.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  v.state = state_public(s);
+  v.provider_id = p;
+  v.sequence = q;
+  v.request_size = rq;
+  v.result_size = rs;
+  *out = v;
+  return UIM_OK;
+}
+uim_status_t
+uim_core_runtime_operation_cancel(uim_core_runtime_t *r,
+                                  const uim_operation_id_v1_t *id) {
+  if (r == NULL || id == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  uim_operation_handle_t h;
+  uim_status_t s = decode_id(r, id, &h);
+  if (s != UIM_OK)
+    return s;
+  {
+    uim_operation_status_t os = uim_operation_cancel_request(r->operations, h);
+    if (os == UIM_OPERATION_DUPLICATE)
+      return UIM_OK;
+    return map_operation(os);
+  }
+}
+uim_status_t
+uim_core_runtime_provider_cancel_next(uim_core_runtime_t *r,
+                                      uim_provider_cancel_v1_t *out) {
+  uim_operation_handle_t h;
+  uint64_t p, q;
+  uint32_t k;
+  uim_provider_cancel_v1_t v;
+  uim_status_t s;
+  if (r == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (out->struct_size != sizeof(*out) ||
+      out->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(out->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  s = map_operation(uim_operation_provider_cancel_next(
+      r->operations, &r->cancel_cursor, &h, &p, &q, &k));
+  if (s != UIM_OK)
+    return s;
+  memset(&v, 0, sizeof(v));
+  v.struct_size = sizeof(v);
+  v.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  v.command = UIM_PROVIDER_COMMAND_CANCEL;
+  v.operation_kind = k;
+  v.provider_id = p;
+  v.sequence = q;
+  v.operation_id = public_id(r, h);
+  *out = v;
+  return UIM_OK;
+}
+uim_status_t uim_core_runtime_completion_peek(const uim_core_runtime_t *r,
+                                              uim_completion_view_v1_t *out) {
+  uim_operation_handle_t h;
+  uim_operation_state_t state;
+  uint64_t seq;
+  uint64_t p, q;
+  uint32_t k;
+  size_t rq, rs;
+  uim_operation_status_t os;
+  uim_completion_view_v1_t v;
+  if (r == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (out->struct_size != sizeof(*out) ||
+      out->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(out->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  os = uim_operation_next_completion(r->operations, &h, &state, &seq);
+  if (os != UIM_OPERATION_OK)
+    return map_operation(os);
+  (void)uim_operation_lookup_id(r->operations, h, &p, &q, &k, &rq, &rs, &state);
+  memset(&v, 0, sizeof(v));
+  v.struct_size = sizeof(v);
+  v.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  v.terminal_state = state_public(state);
+  v.id = public_id(r, h);
+  v.completion_sequence = seq;
+  v.result_size = rs;
+  (void)uim_operation_result_code(r->operations, h, &v.result_code);
+  *out = v;
+  return UIM_OK;
+}
+uim_status_t uim_core_runtime_completion_consume(
+    uim_core_runtime_t *r, const uim_operation_id_v1_t *id, void *result,
+    uint64_t cap, uint64_t *required) {
+  uim_operation_handle_t h, front;
+  uim_operation_state_t state;
+  uint64_t seq;
+  size_t sc, sr;
+  uim_status_t s;
+  uim_operation_status_t os;
+  if (r == NULL || required == NULL || (result == NULL && cap != 0U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (!to_size(cap, &sc))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  s = decode_id(r, id, &h);
+  if (s != UIM_OK)
+    return s;
+  os = uim_operation_next_completion(r->operations, &front, &state, &seq);
+  if (os != UIM_OPERATION_OK)
+    return map_operation(os);
+  {
+    uim_operation_id_v1_t front_id = public_id(r, front);
+    if (front_id.opaque[0] != id->opaque[0] ||
+        front_id.opaque[1] != id->opaque[1])
+      return UIM_ERR_INVALID_STATE;
+  }
+  os = uim_operation_consume_completion(r->operations, h, result, sc, &sr);
+  if (os == UIM_OPERATION_TOO_SMALL) {
+    *required = sr;
+    return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
+  }
+  if (os != UIM_OPERATION_OK)
+    return map_operation(os);
+  *required = sr;
+  return UIM_OK;
+}
+uim_status_t uim_core_runtime_quiesce(uim_core_runtime_t *r) {
+  if (r == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  r->quiescing = 1U;
+  return UIM_OK;
+}
+uim_status_t uim_core_runtime_cancel_timers(uim_core_runtime_t *r,
+                                            uint64_t *out) {
+  size_t count = 0U;
+  uim_timer_status_t status;
+  if (r == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!r->quiescing || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  status = uim_timer_cancel_all(r->timers, &count);
+  if (status == UIM_TIMER_OK) {
+    *out = (uint64_t)count;
+    return UIM_OK;
+  }
+  return status == UIM_TIMER_BUSY ? UIM_ERR_BUSY : UIM_ERR_INTERNAL;
+}
+uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *r) {
+  uim_core_state_t state;
+  if (r == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!r->quiescing)
+    return UIM_ERR_BUSY;
+  if (uim_core_get_state(r->core, &state) != UIM_OK)
+    return UIM_ERR_INTERNAL;
+  if ((state != UIM_STATE_READY && state != UIM_STATE_STOPPED) ||
+      uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
+      uim_operation_manager_preflight_close(r->operations) !=
+          UIM_OPERATION_OK ||
+      uim_event_queue_preflight_close(r->events) != UIM_EVENT_QUEUE_OK)
+    return UIM_ERR_BUSY;
+  return UIM_OK;
+}
+uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
+  uim_core_runtime_t *r;
+  uim_status_t s;
+  uim_pool_t *pool;
+  void *obj;
+  if (inout == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  r = *inout;
+  if (r == NULL)
+    return UIM_OK;
+  if (!r->faulted) {
+    s = uim_core_runtime_close_preflight(r);
+    if (s != UIM_OK)
+      return s;
+  }
+  if (uim_operation_manager_close(&r->operations) != UIM_OPERATION_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
+  }
+  if (uim_timer_manager_close(&r->timers) != UIM_TIMER_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
+  }
+  if (uim_event_queue_close(&r->events) != UIM_EVENT_QUEUE_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
+  }
+  if (uim_handle_registry_close(&r->handles) != UIM_HANDLE_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
+  }
+  r->core->runtime = NULL;
+  pool = r->control_pool;
+  obj = r;
+  s = uim_pool_release(pool, &obj);
+  if (s != UIM_OK)
+    return UIM_ERR_INTERNAL;
+  *inout = NULL;
+  return uim_pool_close(&pool);
+}

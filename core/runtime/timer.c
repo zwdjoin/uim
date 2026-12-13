@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define TIMER_ENVELOPE_SIZE 36U
+#define TIMER_ENVELOPE_SIZE UIM_TIMER_EVENT_ENVELOPE_SIZE
 #define TIMER_POISON_NONE 0U
 #define TIMER_POISON_CONFIG 1U
 #define TIMER_POISON_QUEUE 2U
@@ -187,6 +187,31 @@ int uim_timer_manager_has_pending_events(const uim_timer_manager_t *m,
                                          int *out_pending) {
   return m != NULL &&
          uim_event_queue_has_items(m->events, out_pending);
+}
+
+uim_timer_status_t uim_timer_manager_preflight_close(const uim_timer_manager_t *m) {
+  size_t i;
+  if (m == NULL) return UIM_TIMER_INVALID;
+  for (i = 0U; i < m->capacity; ++i)
+    if (slot_record((uim_timer_manager_t *)m, i)->active != 0U)
+      return UIM_TIMER_BUSY;
+  return UIM_TIMER_OK;
+}
+
+uim_timer_status_t uim_timer_cancel_all(uim_timer_manager_t *m, size_t *out_count) {
+  size_t i, count = 0U;
+  uim_timer_status_t status;
+  if (m == NULL || out_count == NULL) return UIM_TIMER_INVALID;
+  for (i = 0U; i < m->capacity; ++i) {
+    timer_slot_t *s = slot_record(m, i);
+    if (s->active != 0U) {
+      status = retire(m, s);
+      if (status != UIM_TIMER_OK) return status;
+      ++count;
+    }
+  }
+  *out_count = count;
+  return UIM_TIMER_OK;
 }
 
 uim_timer_status_t uim_timer_schedule(uim_timer_manager_t *m,

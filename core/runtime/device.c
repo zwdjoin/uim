@@ -1,3 +1,4 @@
+#include "core_runtime_internal.h"
 #include "device_internal.h"
 #include "memory_internal.h"
 
@@ -46,8 +47,7 @@ uim_status_t uim_core_create(const uim_core_config_v1_t *config,
       allocator->abi_version != UIM_ABI_VERSION_1) {
     return UIM_ERR_ABI_MISMATCH;
   }
-  if (config->flags != UINT64_C(0) ||
-      !uim_reserved_is_zero(config->reserved) ||
+  if (config->flags != UINT64_C(0) || !uim_reserved_is_zero(config->reserved) ||
       !uim_reserved_is_zero(allocator->reserved) ||
       allocator->allocate == NULL || allocator->deallocate == NULL) {
     return UIM_ERR_INVALID_ARGUMENT;
@@ -101,7 +101,8 @@ uim_status_t uim_core_start(uim_core_t *core) {
   if (core->state != UIM_STATE_READY) {
     return UIM_ERR_INVALID_STATE;
   }
-
+  if (uim_core_runtime_is_faulted(core->runtime))
+    return UIM_ERR_BUSY;
   core->state = UIM_STATE_STARTING;
   core->state = UIM_STATE_RUNNING;
   return UIM_OK;
@@ -119,6 +120,10 @@ uim_status_t uim_core_request_stop(uim_core_t *core) {
   }
   if (core->state != UIM_STATE_RUNNING) {
     return UIM_ERR_INVALID_STATE;
+  }
+  if (core->runtime != NULL) {
+    uim_status_t preflight = uim_core_runtime_stop_preflight(core->runtime);
+    if (preflight != UIM_OK) return preflight;
   }
 
   core->state = UIM_STATE_QUIESCING;
@@ -158,14 +163,15 @@ uim_status_t uim_core_destroy(uim_core_t **inout_core) {
     return UIM_ERR_INVALID_STATE;
   }
   if (core->state == UIM_STATE_INITIALIZING ||
-      core->state == UIM_STATE_STARTING ||
-      core->state == UIM_STATE_QUIESCING) {
+      core->state == UIM_STATE_STARTING || core->state == UIM_STATE_QUIESCING) {
     return UIM_ERR_BUSY;
   }
   if (core->state != UIM_STATE_CREATED && core->state != UIM_STATE_READY &&
       core->state != UIM_STATE_STOPPED && core->state != UIM_STATE_FAILED) {
     return UIM_ERR_INVALID_STATE;
   }
+  if (core->runtime != NULL)
+    return UIM_ERR_BUSY;
   {
     uim_status_t preflight = uim_memory_destroy_preflight(core);
     if (preflight != UIM_OK) {

@@ -62,3 +62,14 @@ target_compile_definitions(test_core_poll PRIVATE
 target_link_libraries(test_core_poll PRIVATE uim_core)
 target_include_directories(test_core_poll PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
 add_test(NAME core_poll COMMAND test_core_poll)
+
+add_executable(test_core_runtime test_core_runtime.c)
+target_link_libraries(test_core_runtime PRIVATE uim_core)
+add_test(NAME core_runtime COMMAND test_core_runtime)
+
+add_library(test_core_runtime_abi_c_layout OBJECT test_core_runtime_abi.c)
+target_link_libraries(test_core_runtime_abi_c_layout PRIVATE uim_core)
+add_executable(test_core_runtime_abi_cpp test_core_runtime_abi.cpp
+  $<TARGET_OBJECTS:test_core_runtime_abi_c_layout>)
+target_link_libraries(test_core_runtime_abi_cpp PRIVATE uim_core)
+add_test(NAME core_runtime_abi_cpp COMMAND test_core_runtime_abi_cpp)
