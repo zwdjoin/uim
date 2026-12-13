@@ -48,7 +48,17 @@ struct RuntimeHostConfig {
 
 struct TemperatureSample {
   std::uint64_t operation_sequence;
+  std::uint64_t virtual_time_ns;
   std::int32_t milli_celsius;
+};
+
+struct RuntimeHostMetrics {
+  std::uint64_t provider_requests = 0;
+  std::uint64_t provider_responses = 0;
+  std::uint64_t completions_consumed = 0;
+  std::uint64_t samples_produced = 0;
+  std::uint64_t core_allocator_current_bytes = 0;
+  std::uint64_t core_allocator_peak_bytes = 0;
 };
 
 class SimulationRuntimeHost final {
@@ -77,10 +87,12 @@ public:
   [[nodiscard]] RuntimeHostStatus stop() noexcept;
   [[nodiscard]] RuntimeHostStatus close() noexcept;
   [[nodiscard]] bool take_sample(TemperatureSample *out) noexcept;
+  [[nodiscard]] std::size_t pending_samples() const noexcept;
   [[nodiscard]] std::uint64_t owner_key() const noexcept;
   [[nodiscard]] bool is_open() const noexcept;
   [[nodiscard]] std::int32_t last_core_status() const noexcept;
   [[nodiscard]] std::int32_t last_duplicate_response_status() const noexcept;
+  [[nodiscard]] RuntimeHostMetrics metrics() const noexcept;
 
 private:
   struct AllocatorContext;
@@ -101,8 +113,8 @@ private:
                                                  bool *out_progress) noexcept;
   [[nodiscard]] RuntimeHostStatus
   drain_cancellations(std::uint64_t now_ns, bool *out_progress) noexcept;
-  [[nodiscard]] RuntimeHostStatus
-  drain_completions(bool *out_progress) noexcept;
+  [[nodiscard]] RuntimeHostStatus drain_completions(
+      std::uint64_t now_ns, bool *out_progress) noexcept;
   [[nodiscard]] RuntimeHostStatus
   deliver_pending_response(std::uint64_t now_ns, bool *out_progress) noexcept;
   [[nodiscard]] RuntimeHostStatus
@@ -138,6 +150,7 @@ private:
   bool quiescing_ = false;
   std::int32_t last_core_status_ = UIM_OK;
   std::int32_t last_duplicate_response_status_ = UIM_OK;
+  RuntimeHostMetrics metrics_{};
 };
 
 } // namespace uim::platforms::simulation

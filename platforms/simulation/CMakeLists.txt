@@ -18,3 +18,14 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(uim_simulation_runtime_host PRIVATE
     -Wall -Wextra -Wpedantic -Werror)
 endif()
+
+add_library(uim_simulation_runtime_session STATIC runtime_session.cpp)
+target_include_directories(uim_simulation_runtime_session
+  PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(uim_simulation_runtime_session
+  PUBLIC uim_simulation_runtime_host uim_sim_kernel)
+target_compile_features(uim_simulation_runtime_session PUBLIC cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(uim_simulation_runtime_session PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
