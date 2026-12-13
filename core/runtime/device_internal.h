@@ -11,6 +11,7 @@ struct uim_core {
   size_t high_water_objects;
   struct uim_pool *pool_head;
   uim_core_state_t state;
+  struct uim_core_runtime *runtime;
 };
 
 #endif

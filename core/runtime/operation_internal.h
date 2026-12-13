@@ -51,6 +51,24 @@ int uim_operation_manager_belongs_to(const uim_operation_manager_t *,
 uim_operation_status_t uim_operation_submit(uim_operation_manager_t *manager,
     uint32_t kind, const void *request, size_t request_size,
     uim_operation_handle_t *out_handle);
+uim_operation_status_t uim_operation_submit_provider(uim_operation_manager_t *,
+    uint64_t, uint32_t, uint64_t, const void *, size_t,
+    uim_operation_handle_t *);
+uim_operation_status_t uim_operation_next_provider_request(
+    uim_operation_manager_t *, uint64_t *, uim_operation_handle_t *,
+    uint64_t *, uint64_t *, uint32_t *, size_t *, void *, size_t, size_t *);
+uim_operation_status_t uim_operation_provider_cancel_next(
+    const uim_operation_manager_t *, uint64_t *, uim_operation_handle_t *,
+    uint64_t *, uint64_t *, uint32_t *);
+int uim_operation_lookup_id(const uim_operation_manager_t *,
+    uim_operation_handle_t, uint64_t *, uint64_t *, uint32_t *, size_t *,
+    size_t *, uim_operation_state_t *);
+int uim_operation_handle_from_public_id(const uim_operation_manager_t *,
+    uint64_t, uint64_t, uim_operation_handle_t *);
+int uim_operation_public_id(const uim_operation_manager_t *,
+    uim_operation_handle_t, uint64_t *, uint64_t *);
+int uim_operation_result_code(const uim_operation_manager_t *,
+    uim_operation_handle_t, uint32_t *);
 uim_operation_status_t uim_operation_mark_running(uim_operation_manager_t *,
     uim_operation_handle_t);
 uim_operation_status_t uim_operation_cancel_request(uim_operation_manager_t *,
@@ -75,6 +93,10 @@ uim_operation_status_t uim_operation_release(uim_operation_manager_t *,
     uim_operation_handle_t);
 uim_operation_status_t uim_operation_manager_close(
     uim_operation_manager_t **manager);
+uim_operation_status_t uim_operation_manager_preflight_close(
+    const uim_operation_manager_t *manager);
+uim_operation_status_t uim_operation_consume_completion(
+    uim_operation_manager_t *, uim_operation_handle_t, void *, size_t, size_t *);
 
 #ifdef UIM_OPERATION_TESTING
 int uim_operation_test_sequence(uim_operation_manager_t *, uint64_t);

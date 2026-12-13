@@ -8,6 +8,8 @@
 typedef struct operation_slot {
   uim_operation_handle_t handle;
   uint64_t completion_sequence;
+  uint64_t provider_id;
+  uint64_t provider_sequence;
   uint32_t kind;
   uint32_t result_code;
   uint32_t unknown_reason;
@@ -17,6 +19,8 @@ typedef struct operation_slot {
   unsigned char active;
   unsigned char completion_slot_reserved;
   unsigned char completion_pending;
+  unsigned char request_delivered;
+  unsigned char cancel_pending;
 } operation_slot_t;
 
 typedef struct completion_record {
@@ -173,6 +177,7 @@ static uim_operation_status_t publish_terminal(uim_operation_manager_t *m,
         break;
       }
   }
+  s->cancel_pending = 0U;
   tail = m->completion_tail;
   c = completion_at(m, tail);
   c->handle = s->handle;
@@ -222,6 +227,155 @@ uim_operation_status_t uim_operation_manager_open(uim_core_t *owner,
   m->completions_offset = completions_offset;
   m->next_sequence = UINT64_C(1);
   *out = m;
+  return UIM_OPERATION_OK;
+}
+
+uim_operation_status_t uim_operation_submit_provider(uim_operation_manager_t *m,
+    uint64_t provider, uint32_t kind, uint64_t sequence,
+    const void *request, size_t request_size, uim_operation_handle_t *out) {
+  uim_operation_status_t status;
+  uim_operation_handle_t handle;
+  operation_slot_t *slot;
+  if (m == NULL || provider == 0U || sequence == 0U || out == NULL)
+    return UIM_OPERATION_INVALID;
+  status = uim_operation_submit(m, kind, request, request_size, &handle);
+  if (status != UIM_OPERATION_OK) return status;
+  if (resolve_slot(m, handle, &slot, NULL) != UIM_OPERATION_OK)
+    return UIM_OPERATION_INTERNAL;
+  slot->provider_id = provider;
+  slot->provider_sequence = sequence;
+  *out = handle;
+  return UIM_OPERATION_OK;
+}
+
+int uim_operation_lookup_id(const uim_operation_manager_t *m,
+    uim_operation_handle_t handle, uint64_t *provider, uint64_t *sequence,
+    uint32_t *kind, size_t *request_size, size_t *result_size,
+    uim_operation_state_t *state) {
+  void *object = NULL;
+  const operation_slot_t *slot;
+  if (m == NULL || provider == NULL || sequence == NULL || kind == NULL ||
+      request_size == NULL || result_size == NULL || state == NULL ||
+      uim_handle_resolve(m->handles, handle, &object) != UIM_HANDLE_OK)
+    return 0;
+  slot = owned_slot_const(m, object);
+  if (slot == NULL || slot->active == 0U || !same_handle(slot->handle, handle))
+    return 0;
+  *provider = slot->provider_id;
+  *sequence = slot->provider_sequence;
+  *kind = slot->kind;
+  *request_size = slot->request_size;
+  *result_size = slot->result_size;
+  *state = slot->state;
+  return 1;
+}
+
+int uim_operation_handle_from_public_id(const uim_operation_manager_t *m,
+    uint64_t domain, uint64_t sequence, uim_operation_handle_t *out) {
+  size_t i;
+  if (m == NULL || out == NULL || domain == 0U || sequence == 0U) return 0;
+  for (i = 0U; i < m->operation_capacity; ++i) {
+    const operation_slot_t *slot = const_slot_at(m, i);
+    if (slot->active != 0U && slot->handle.instance_domain == domain &&
+        slot->provider_sequence == sequence && slot->provider_id != 0U) {
+      *out = slot->handle;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+int uim_operation_public_id(const uim_operation_manager_t *m,
+    uim_operation_handle_t handle, uint64_t *domain, uint64_t *sequence) {
+  uint64_t provider, provider_sequence;
+  uint32_t kind;
+  size_t request_size, result_size;
+  uim_operation_state_t state;
+  if (domain == NULL || sequence == NULL ||
+      !uim_operation_lookup_id(m, handle, &provider, &provider_sequence,
+          &kind, &request_size, &result_size, &state) || provider == 0U)
+    return 0;
+  *domain = handle.instance_domain;
+  *sequence = provider_sequence;
+  return 1;
+}
+
+int uim_operation_result_code(const uim_operation_manager_t *m,
+    uim_operation_handle_t handle, uint32_t *out) {
+  void *object = NULL;
+  const operation_slot_t *slot;
+  if (m == NULL || out == NULL ||
+      uim_handle_resolve(m->handles, handle, &object) != UIM_HANDLE_OK)
+    return 0;
+  slot = owned_slot_const(m, object);
+  if (slot == NULL || slot->active == 0U || !same_handle(slot->handle, handle))
+    return 0;
+  *out = slot->result_code;
+  return 1;
+}
+
+uim_operation_status_t uim_operation_next_provider_request(
+    uim_operation_manager_t *m, uint64_t *cursor,
+    uim_operation_handle_t *out_handle, uint64_t *provider,
+    uint64_t *sequence, uint32_t *kind, size_t *request_size,
+    void *buffer, size_t capacity, size_t *required) {
+  operation_slot_t *best = NULL;
+  size_t i;
+  if (m == NULL || cursor == NULL || out_handle == NULL || provider == NULL ||
+      sequence == NULL || kind == NULL || request_size == NULL ||
+      required == NULL || (buffer == NULL && capacity != 0U))
+    return UIM_OPERATION_INVALID;
+  for (i = 0U; i < m->operation_capacity; ++i) {
+    operation_slot_t *slot = slot_at(m, i);
+    if (slot->active != 0U && slot->provider_id != 0U &&
+        slot->state == UIM_OPERATION_ACCEPTED &&
+        slot->request_delivered == 0U && slot->provider_sequence >= *cursor &&
+        (best == NULL || slot->provider_sequence < best->provider_sequence))
+      best = slot;
+  }
+  if (best == NULL) return UIM_OPERATION_EMPTY;
+  *required = best->request_size;
+  if (capacity < best->request_size) return UIM_OPERATION_TOO_SMALL;
+  if (best->request_size != 0U)
+    memcpy(buffer, (const unsigned char *)best + sizeof(operation_slot_t),
+           best->request_size);
+  *out_handle = best->handle;
+  *provider = best->provider_id;
+  *sequence = best->provider_sequence;
+  *kind = best->kind;
+  *request_size = best->request_size;
+  best->request_delivered = 1U;
+  best->state = UIM_OPERATION_RUNNING;
+  *cursor = best->provider_sequence + 1U;
+  if (*cursor == 0U) *cursor = UINT64_MAX;
+  return UIM_OPERATION_OK;
+}
+
+uim_operation_status_t uim_operation_provider_cancel_next(
+    const uim_operation_manager_t *m, uint64_t *cursor,
+    uim_operation_handle_t *out_handle, uint64_t *provider,
+    uint64_t *sequence, uint32_t *kind) {
+  const operation_slot_t *best = NULL;
+  const operation_slot_t *wrap = NULL;
+  size_t i;
+  if (m == NULL || cursor == NULL || out_handle == NULL || provider == NULL ||
+      sequence == NULL || kind == NULL) return UIM_OPERATION_INVALID;
+  for (i = 0U; i < m->operation_capacity; ++i) {
+    const operation_slot_t *slot = const_slot_at(m, i);
+    if (slot->active == 0U || slot->cancel_pending == 0U) continue;
+    if (wrap == NULL || slot->provider_sequence < wrap->provider_sequence)
+      wrap = slot;
+    if (slot->provider_sequence > *cursor &&
+        (best == NULL || slot->provider_sequence < best->provider_sequence))
+      best = slot;
+  }
+  if (best == NULL) best = wrap;
+  if (best == NULL) return UIM_OPERATION_EMPTY;
+  *out_handle = best->handle;
+  *provider = best->provider_id;
+  *sequence = best->provider_sequence;
+  *kind = best->kind;
+  *cursor = best->provider_sequence;
   return UIM_OPERATION_OK;
 }
 
@@ -289,6 +443,7 @@ uim_operation_status_t uim_operation_cancel_request(uim_operation_manager_t *m,
     return publish_terminal(m, s, UIM_OPERATION_CANCELLED, 0U, NULL, 0U);
   if (s->state == UIM_OPERATION_RUNNING) {
     s->state = UIM_OPERATION_CANCEL_REQUESTED;
+    s->cancel_pending = 1U;
     return UIM_OPERATION_OK;
   }
   if (s->state == UIM_OPERATION_CANCEL_REQUESTED) return UIM_OPERATION_DUPLICATE;
@@ -464,6 +619,51 @@ uim_operation_status_t uim_operation_manager_close(uim_operation_manager_t **ino
   if (status != UIM_OK) return pool_status(status);
   *inout = NULL;
   return pool_status(uim_pool_close(&pool));
+}
+
+uim_operation_status_t uim_operation_manager_preflight_close(
+    const uim_operation_manager_t *m) {
+  if (m == NULL) return UIM_OPERATION_INVALID;
+  return m->active_operations == 0U && m->completion_count == 0U &&
+         m->completion_slots_in_use == 0U && m->reserved_sequence_credits == 0U
+      ? UIM_OPERATION_OK : UIM_OPERATION_BUSY;
+}
+
+uim_operation_status_t uim_operation_consume_completion(
+    uim_operation_manager_t *m, uim_operation_handle_t handle,
+    void *buffer, size_t capacity, size_t *required) {
+  operation_slot_t *slot;
+  completion_record_t *completion;
+  uim_operation_status_t status;
+  uim_handle_status_t handle_status;
+  void *object = NULL;
+  size_t index = 0U;
+  if (m == NULL || required == NULL || (buffer == NULL && capacity != 0U))
+    return UIM_OPERATION_INVALID;
+  status = resolve_slot(m, handle, &slot, &index);
+  if (status != UIM_OPERATION_OK) return status;
+  if (slot->completion_pending == 0U || slot->completion_slot_reserved == 0U ||
+      m->completion_count == 0U) return UIM_OPERATION_INVALID_STATE;
+  completion = completion_at(m, m->completion_head);
+  if (!same_handle(completion->handle, handle))
+    return UIM_OPERATION_INVALID_STATE;
+  *required = slot->result_size;
+  if (capacity < slot->result_size) return UIM_OPERATION_TOO_SMALL;
+  handle_status = uim_handle_resolve(m->handles, handle, &object);
+  if (handle_status != UIM_HANDLE_OK || object != slot)
+    return UIM_OPERATION_INTERNAL;
+  handle_status = uim_handle_release(m->handles, handle, &object);
+  if (handle_status != UIM_HANDLE_OK || object != slot)
+    return UIM_OPERATION_INTERNAL;
+  if (slot->result_size != 0U)
+    memcpy(buffer, result_at(m, index), slot->result_size);
+  memset(completion, 0, sizeof(*completion));
+  m->completion_head = next_index(m->completion_head, m->completion_capacity);
+  --m->completion_count;
+  --m->completion_slots_in_use;
+  --m->active_operations;
+  memset(slot, 0, m->operation_stride);
+  return UIM_OPERATION_OK;
 }
 
 #ifdef UIM_OPERATION_TESTING
