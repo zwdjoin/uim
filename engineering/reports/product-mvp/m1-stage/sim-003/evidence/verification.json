@@ -1,0 +1,52 @@
+{
+  "task": "SIM-003 Event Scheduler",
+  "result": "PASS for implementation tests; not formal task acceptance",
+  "tested_source_commit": "a2273b129aa4471f6b2933fc6c1772020e0efb02",
+  "contract_head": "17b68d7591b7f2cb0443a7fd9905d310ee3bebc4",
+  "contract_sha256": "0aafe282e48d8291b184fa4df31941bdff8b6201e0c07e2a7494d502bbe3e32e",
+  "toolchain": {
+    "cmake": "4.5.1 installed under /tmp via pip",
+    "compiler": "GNU 14.2.0",
+    "language": "strict C++17",
+    "warnings": "-Wall -Wextra -Wpedantic -Werror"
+  },
+  "configurations": {
+    "debug": "PASS: full CTest 14/14 (Core regression, ABI, Bootstrap, SIM-001..003)",
+    "address_leak_sanitizer": "PASS: full CTest 14/14; -fsanitize=address, frame pointers, no recovery; Linux ASan runtime includes LSan",
+    "undefined_behavior_sanitizer": "PASS: full CTest 14/14; -fsanitize=undefined, frame pointers, no recovery"
+  },
+  "test_log_sha256": {
+    "uim-sim003-asan-build.log": "2ccc61e1b18acd1d3e0aeee71063f0dca6a0316885f02ad9f56af51247a8f008",
+    "uim-sim003-asan-configure.log": "2d01712533ca5c305513f3e4c3978507e5376a086e32b38d107d037fe5b21d66",
+    "uim-sim003-asan-test.log": "c7cb2b94bd0f373a0584d0de09f461651a0201f62c4e2e67a4e09b41dc671c5d",
+    "uim-sim003-debug-build.log": "cae7f422a43ccf5890795b063aa8a0c7c4478c51b7b2651135cc93c916ce0232",
+    "uim-sim003-debug-configure.log": "46f791380c4b74f94ba60da35669bfb9bf9719442032cf087e86798fc11ead73",
+    "uim-sim003-debug-test.log": "be71de57fd6ec24edf5b76e7ae8203ac4b36c08f5d55d4aec6d13225c5e26163",
+    "uim-sim003-ubsan-build.log": "6aad3fae80e22ecdf35c8ce607fa9e2cb35d63e03dbed384ce89d48004b4a1ae",
+    "uim-sim003-ubsan-configure.log": "9b065bbaf2bb5657941b4c447f52aaec6b3a2341df6f2d07af81199534653ac1",
+    "uim-sim003-ubsan-test.log": "b1f62a206d8889bb34c3da2a2d92f3ed20b349ab46f1ef614735d330107d5126"
+  },
+  "tested_product_file_sha256": {
+    "simulator/kernel/event_scheduler.hpp": "e70725a77e71c3c1e2bad017bdde10990893b56eb4f8cf87c142442f64285de4",
+    "simulator/kernel/event_scheduler.cpp": "0a90b8b95585c659dfbb537947f60d96419738ffaff8cdbfa12d361402ffd65b",
+    "simulator/kernel/CMakeLists.txt": "b73dc436a3de504b03be76de5f604ea618d00a1befbfe23ef7e76bb363194a5f",
+    "tests/simulator/test_event_scheduler.cpp": "de3040c6149ba9e98fdbb58f75fe75e3f79b6819a5971391a4709f045b73b99b",
+    "tests/simulator/CMakeLists.txt": "bb56852ea24197a51ca164baec903920e61053a16d4d0c9c57f7da6059857950"
+  },
+  "coverage": [
+    "initial/current/future delta assignment",
+    "same-time causal next-delta ordering",
+    "priority and sequence FIFO",
+    "past time rejection and output stability",
+    "reschedule and cancel token lifecycle",
+    "future event not due until clock reaches deadline",
+    "sequence exhaustion and non-consumption on failed insertion",
+    "delta exhaustion preserves existing event",
+    "uint64 maximum deadline",
+    "stale deadline detection through peek and cancel recovery",
+    "no clock advancement by scheduler"
+  ],
+  "clock_domain": "One bound VirtualClock. Raw uint64 ns values carry no domain/epoch tag; caller must use the same domain/epoch. No runtime epoch detection.",
+  "independent_review": "PASS; no blocking findings",
+  "formal_acceptance": "NOT_GRANTED"
+}
