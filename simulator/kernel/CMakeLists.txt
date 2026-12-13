@@ -1,0 +1,6 @@
+add_library(uim_sim_kernel STATIC virtual_clock.cpp)
+target_include_directories(uim_sim_kernel PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(uim_sim_kernel PUBLIC cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(uim_sim_kernel PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
