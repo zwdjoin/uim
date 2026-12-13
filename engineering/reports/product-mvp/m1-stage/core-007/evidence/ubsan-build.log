@@ -1,0 +1,181 @@
+Change Dir: '/tmp/uim-core-007/core007-final/undefined'
+
+Run Build Command(s): /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile
+/workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -S/workspace/uim-core-review -B/tmp/uim-core-007/core007-final/undefined --check-build-system CMakeFiles/Makefile.cmake 0
+/workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_progress_start /tmp/uim-core-007/core007-final/undefined/CMakeFiles /tmp/uim-core-007/core007-final/undefined//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_c.dir/build.make CMakeFiles/bootstrap_header_c.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/CMakeFiles/bootstrap_header_c.dir/DependInfo.cmake "--color=" bootstrap_header_c
+Dependencies file "CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/CMakeFiles/bootstrap_header_c.dir/compiler_depend.internal".
+Dependencies file "CMakeFiles/bootstrap_header_c.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/CMakeFiles/bootstrap_header_c.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target bootstrap_header_c
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_c.dir/build.make CMakeFiles/bootstrap_header_c.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'CMakeFiles/bootstrap_header_c.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[  5%] Built target bootstrap_header_c
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_cpp.dir/build.make CMakeFiles/bootstrap_header_cpp.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/CMakeFiles/bootstrap_header_cpp.dir/DependInfo.cmake "--color=" bootstrap_header_cpp
+Dependencies file "CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/CMakeFiles/bootstrap_header_cpp.dir/compiler_depend.internal".
+Dependencies file "CMakeFiles/bootstrap_header_cpp.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/CMakeFiles/bootstrap_header_cpp.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target bootstrap_header_cpp
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f CMakeFiles/bootstrap_header_cpp.dir/build.make CMakeFiles/bootstrap_header_cpp.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'CMakeFiles/bootstrap_header_cpp.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 10%] Built target bootstrap_header_cpp
+/usr/bin/gmake  -f core/CMakeFiles/uim_core.dir/build.make core/CMakeFiles/uim_core.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/core /tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/DependInfo.cmake "--color=" uim_core
+Dependencies file "core/CMakeFiles/uim_core.dir/runtime/device.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/compiler_depend.internal".
+Dependencies file "core/CMakeFiles/uim_core.dir/runtime/event_queue.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/compiler_depend.internal".
+Dependencies file "core/CMakeFiles/uim_core.dir/runtime/handle.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/compiler_depend.internal".
+Dependencies file "core/CMakeFiles/uim_core.dir/runtime/memory.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/compiler_depend.internal".
+Dependencies file "core/CMakeFiles/uim_core.dir/runtime/operation.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/compiler_depend.internal".
+Dependencies file "core/CMakeFiles/uim_core.dir/runtime/poll.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/compiler_depend.internal".
+Dependencies file "core/CMakeFiles/uim_core.dir/runtime/timer.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/core/CMakeFiles/uim_core.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target uim_core
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f core/CMakeFiles/uim_core.dir/build.make core/CMakeFiles/uim_core.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'core/CMakeFiles/uim_core.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 31%] Built target uim_core
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_lifecycle.dir/build.make tests/core/CMakeFiles/test_core_lifecycle.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_lifecycle.dir/DependInfo.cmake "--color=" test_core_lifecycle
+Dependencies file "tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_lifecycle.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_lifecycle.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_lifecycle.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_lifecycle
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_lifecycle.dir/build.make tests/core/CMakeFiles/test_core_lifecycle.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_lifecycle.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 36%] Built target test_core_lifecycle
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_memory.dir/build.make tests/core/CMakeFiles/test_core_memory.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_memory.dir/DependInfo.cmake "--color=" test_core_memory
+Dependencies file "tests/core/CMakeFiles/test_core_memory.dir/test_memory.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_memory.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_memory.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_memory.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_memory
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_memory.dir/build.make tests/core/CMakeFiles/test_core_memory.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_memory.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 42%] Built target test_core_memory
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c.dir/build.make tests/core/CMakeFiles/test_core_abi_c.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_c.dir/DependInfo.cmake "--color=" test_core_abi_c
+Dependencies file "tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_c.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_abi_c.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_c.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_abi_c
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c.dir/build.make tests/core/CMakeFiles/test_core_abi_c.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_abi_c.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 47%] Built target test_core_abi_c
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c_layout.dir/build.make tests/core/CMakeFiles/test_core_abi_c_layout.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_c_layout.dir/DependInfo.cmake "--color=" test_core_abi_c_layout
+Dependencies file "tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_c_layout.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_abi_c_layout
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_c_layout.dir/build.make tests/core/CMakeFiles/test_core_abi_c_layout.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_abi_c_layout.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 50%] Built target test_core_abi_c_layout
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_cpp.dir/build.make tests/core/CMakeFiles/test_core_abi_cpp.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_cpp.dir/DependInfo.cmake "--color=" test_core_abi_cpp
+Dependencies file "tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_cpp.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_abi_cpp.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_abi_cpp.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_abi_cpp
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_abi_cpp.dir/build.make tests/core/CMakeFiles/test_core_abi_cpp.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_abi_cpp.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 55%] Built target test_core_abi_cpp
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_handle.dir/build.make tests/core/CMakeFiles/test_core_handle.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_handle.dir/DependInfo.cmake "--color=" test_core_handle
+Dependencies file "tests/core/CMakeFiles/test_core_handle.dir/__/__/core/runtime/handle.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_handle.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_handle.dir/test_handle.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_handle.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_handle.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_handle.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_handle
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_handle.dir/build.make tests/core/CMakeFiles/test_core_handle.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_handle.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 63%] Built target test_core_handle
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_event_queue.dir/build.make tests/core/CMakeFiles/test_core_event_queue.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_event_queue.dir/DependInfo.cmake "--color=" test_core_event_queue
+Dependencies file "tests/core/CMakeFiles/test_core_event_queue.dir/__/__/core/runtime/event_queue.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_event_queue.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_event_queue.dir/test_event_queue.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_event_queue.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_event_queue.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_event_queue.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_event_queue
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_event_queue.dir/build.make tests/core/CMakeFiles/test_core_event_queue.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_event_queue.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 71%] Built target test_core_event_queue
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_timer.dir/build.make tests/core/CMakeFiles/test_core_timer.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_timer.dir/DependInfo.cmake "--color=" test_core_timer
+Dependencies file "tests/core/CMakeFiles/test_core_timer.dir/__/__/core/runtime/event_queue.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_timer.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_timer.dir/__/__/core/runtime/timer.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_timer.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_timer.dir/test_timer.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_timer.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_timer.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_timer.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_timer
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_timer.dir/build.make tests/core/CMakeFiles/test_core_timer.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+[ 73%] Building C object tests/core/CMakeFiles/test_core_timer.dir/test_timer.c.o
+cd /tmp/uim-core-007/core007-final/undefined/tests/core && /usr/bin/cc -DUIM_EVENT_QUEUE_TESTING=1 -DUIM_TIMER_TESTING=1 -I/workspace/uim-core-review/core/runtime -I/workspace/uim-core-review/include -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -std=c11 -MD -MT tests/core/CMakeFiles/test_core_timer.dir/test_timer.c.o -MF CMakeFiles/test_core_timer.dir/test_timer.c.o.d -o CMakeFiles/test_core_timer.dir/test_timer.c.o -c /workspace/uim-core-review/tests/core/test_timer.c
+[ 76%] Linking C executable test_core_timer
+cd /tmp/uim-core-007/core007-final/undefined/tests/core && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/test_core_timer.dir/link.txt --verbose=1
+/usr/bin/cc -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -g -fsanitize=undefined -Wl,--dependency-file=CMakeFiles/test_core_timer.dir/link.d CMakeFiles/test_core_timer.dir/test_timer.c.o CMakeFiles/test_core_timer.dir/__/__/core/runtime/timer.c.o CMakeFiles/test_core_timer.dir/__/__/core/runtime/event_queue.c.o -o test_core_timer  ../../core/libuim_core.a
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 81%] Built target test_core_timer
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_operation.dir/build.make tests/core/CMakeFiles/test_core_operation.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_operation.dir/DependInfo.cmake "--color=" test_core_operation
+Dependencies file "tests/core/CMakeFiles/test_core_operation.dir/__/__/core/runtime/operation.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_operation.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_operation.dir/test_operation.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_operation.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_operation.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_operation.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_operation
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_operation.dir/build.make tests/core/CMakeFiles/test_core_operation.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_operation.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[ 89%] Built target test_core_operation
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_poll.dir/build.make tests/core/CMakeFiles/test_core_poll.dir/depend
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+cd /tmp/uim-core-007/core007-final/undefined && /workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/uim-core-review /workspace/uim-core-review/tests/core /tmp/uim-core-007/core007-final/undefined /tmp/uim-core-007/core007-final/undefined/tests/core /tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_poll.dir/DependInfo.cmake "--color=" test_core_poll
+Dependencies file "tests/core/CMakeFiles/test_core_poll.dir/__/__/core/runtime/event_queue.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_poll.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_poll.dir/__/__/core/runtime/timer.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_poll.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_poll.dir/test_poll.c.o.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_poll.dir/compiler_depend.internal".
+Dependencies file "tests/core/CMakeFiles/test_core_poll.dir/link.d" is newer than depends file "/tmp/uim-core-007/core007-final/undefined/tests/core/CMakeFiles/test_core_poll.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target test_core_poll
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/usr/bin/gmake  -f tests/core/CMakeFiles/test_core_poll.dir/build.make tests/core/CMakeFiles/test_core_poll.dir/build
+gmake[2]: Entering directory '/tmp/uim-core-007/core007-final/undefined'
+gmake[2]: Nothing to be done for 'tests/core/CMakeFiles/test_core_poll.dir/build'.
+gmake[2]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+[100%] Built target test_core_poll
+gmake[1]: Leaving directory '/tmp/uim-core-007/core007-final/undefined'
+/workspace/work/maef-0.3.25/lib/python3.12/site-packages/cmake/data/bin/cmake -E cmake_progress_start /tmp/uim-core-007/core007-final/undefined/CMakeFiles 0
+
