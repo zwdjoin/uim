@@ -5,3 +5,13 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(test_simulation_clock_timer_hal PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_test(NAME simulation_clock_timer_hal COMMAND test_simulation_clock_timer_hal)
+
+add_executable(test_simulation_runtime_host test_simulation_runtime_host.cpp)
+target_link_libraries(test_simulation_runtime_host PRIVATE
+  uim_simulation_runtime_host)
+target_compile_features(test_simulation_runtime_host PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_simulation_runtime_host PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME simulation_runtime_host COMMAND test_simulation_runtime_host)
