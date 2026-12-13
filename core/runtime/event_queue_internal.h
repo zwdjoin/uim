@@ -23,6 +23,9 @@ typedef struct uim_event_view {
    Sequence exhaustion takes precedence over FULL. stop does not drain queues. */
 uim_event_queue_status_t uim_event_queue_open(uim_core_t *, size_t, size_t,
                                               uim_event_queue_t **);
+int uim_event_queue_belongs_to(const uim_event_queue_t *, const uim_core_t *);
+/* Returns nonzero on success and writes whether the queue contains an item. */
+int uim_event_queue_has_items(const uim_event_queue_t *, int *out_has_items);
 uim_event_queue_status_t uim_event_queue_push(uim_event_queue_t *, uint32_t,
                                               const void *, size_t);
 uim_event_queue_status_t uim_event_queue_pop(uim_event_queue_t *, uim_event_view_t *,

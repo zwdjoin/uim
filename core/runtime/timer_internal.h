@@ -29,6 +29,8 @@ uim_timer_status_t uim_timer_manager_open(uim_core_t *owner,
     uim_handle_registry_t *handles, uim_event_queue_t *events,
     size_t capacity, size_t max_user_payload_bytes,
     uim_timer_manager_t **out);
+int uim_timer_manager_belongs_to(const uim_timer_manager_t *, const uim_core_t *);
+int uim_timer_manager_has_pending_events(const uim_timer_manager_t *, int *out_pending);
 uim_timer_status_t uim_timer_schedule(uim_timer_manager_t *manager,
     uint64_t now_ns, uint64_t first_deadline_ns, uint64_t period_ns,
     uint32_t event_type, const void *payload, size_t payload_size,

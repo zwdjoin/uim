@@ -249,6 +249,10 @@ static int uim_owner_state_allows_pool(const uim_core_t *owner) {
          owner->state == UIM_STATE_RUNNING || owner->state == UIM_STATE_STOPPED;
 }
 
+int uim_pool_belongs_to(const uim_pool_t *pool, const uim_core_t *owner) {
+  return pool != NULL && owner != NULL && pool->owner == owner;
+}
+
 uim_status_t uim_pool_open(uim_core_t *owner,
                            const uim_pool_config_t *config,
                            uim_pool_t **out_pool) {

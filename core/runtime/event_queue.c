@@ -71,6 +71,15 @@ uim_event_queue_status_t uim_event_queue_open(uim_core_t *owner, size_t capacity
   *out = q;
   return UIM_EVENT_QUEUE_OK;
 }
+int uim_event_queue_belongs_to(const uim_event_queue_t *q,
+                              const uim_core_t *owner) {
+  return q != NULL && owner != NULL && uim_pool_belongs_to(q->pool, owner);
+}
+int uim_event_queue_has_items(const uim_event_queue_t *q, int *out_has_items) {
+  if (q == NULL || out_has_items == NULL) return 0;
+  *out_has_items = q->count != 0U;
+  return 1;
+}
 static unsigned char *slot(uim_event_queue_t *q, size_t index) {
   return (unsigned char *)q + q->slots_offset + index * q->stride;
 }

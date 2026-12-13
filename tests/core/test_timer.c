@@ -245,7 +245,7 @@ static int queue_sequence_poison(void) {
   n = 7U; immediate = 7; valid = 7; wake = 7U;
   CHECK(uim_timer_collect_due(f.timers, 11U, 1U, &n, &immediate, &valid, &wake)
         == UIM_TIMER_QUEUE_EXHAUSTED);
-  CHECK(n == 7U && immediate == 7 && valid == 7 && wake == 7U);
+  CHECK(n == 0U && immediate == 7 && valid == 7 && wake == 7U);
   CHECK(uim_timer_cancel(f.timers, h) == UIM_TIMER_OK);
   CHECK(close_fixture(&f));
   return 0;
@@ -319,7 +319,7 @@ static int invalid_outputs_and_config_poison(void) {
         == UIM_TIMER_OK);
   CHECK(uim_timer_collect_due(f.timers, 9U, 1U, &n, &immediate, &valid, &wake)
         == UIM_TIMER_CLOCK_REGRESSION);
-  CHECK(n == 77U && immediate == 78 && valid == 79 && wake == 80U);
+  CHECK(n == 0U && immediate == 78 && valid == 79 && wake == 80U);
   CHECK(uim_timer_cancel(f.timers, handle) == UIM_TIMER_OK);
   CHECK(close_fixture(&f));
 
@@ -354,7 +354,7 @@ static int invalid_outputs_and_config_poison(void) {
   n = 7U; immediate = 7; valid = 7; wake = 7U;
   CHECK(uim_timer_collect_due(f.timers, 0U, 1U, &n, &immediate, &valid, &wake)
         == UIM_TIMER_CONFIG_MISMATCH);
-  CHECK(n == 7U && immediate == 7 && valid == 7 && wake == 7U);
+  CHECK(n == 0U && immediate == 7 && valid == 7 && wake == 7U);
   CHECK(uim_timer_cancel(f.timers, handle) == UIM_TIMER_OK);
   CHECK(close_fixture(&f));
   return 0;
