@@ -7,10 +7,16 @@ namespace uim::sim {
 
 IndexedEventHeap::IndexedEventHeap(std::size_t capacity)
     : slots_([capacity] {
-        if (capacity > std::numeric_limits<std::size_t>::max() / sizeof(Slot) ||
-            capacity > std::numeric_limits<std::size_t>::max() /
-                           sizeof(std::size_t)) {
+        const std::size_t max_size =
+            std::numeric_limits<std::size_t>::max();
+        if (capacity > max_size / sizeof(Slot) ||
+            capacity > max_size / sizeof(std::size_t)) {
           throw std::length_error("IndexedEventHeap capacity overflow");
+        }
+        const std::size_t slot_bytes = capacity * sizeof(Slot);
+        const std::size_t index_bytes = capacity * sizeof(std::size_t);
+        if (index_bytes > (max_size - slot_bytes) / 2) {
+          throw std::length_error("IndexedEventHeap total storage overflow");
         }
         return capacity;
       }()),

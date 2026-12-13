@@ -20,6 +20,11 @@ class IndexedEventHeapTestAccess final {
            heap.heap_.size() == heap.capacity() &&
            heap.free_slots_.size() == heap.capacity();
   }
+
+  static std::size_t aggregate_overflow_capacity() noexcept {
+    return std::numeric_limits<std::size_t>::max() /
+           sizeof(IndexedEventHeap::Slot);
+  }
 };
 
 }  // namespace uim::sim
@@ -196,6 +201,16 @@ void test_generation_exhaustion_and_overflow() {
     overflow_rejected = true;
   }
   expect(overflow_rejected, "capacity byte overflow rejected at creation");
+
+  bool aggregate_overflow_rejected = false;
+  try {
+    IndexedEventHeap impossible_total{
+        uim::sim::IndexedEventHeapTestAccess::aggregate_overflow_capacity()};
+  } catch (const std::length_error&) {
+    aggregate_overflow_rejected = true;
+  }
+  expect(aggregate_overflow_rejected,
+         "aggregate backing storage overflow rejected at creation");
 }
 
 }  // namespace
