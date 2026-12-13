@@ -38,3 +38,5 @@ message(STATUS "UIM target system: ${CMAKE_SYSTEM_NAME}/${CMAKE_SYSTEM_PROCESSOR
 message(STATUS "UIM C compiler: ${CMAKE_C_COMPILER_ID} ${CMAKE_C_COMPILER_VERSION} (target ${UIM_C_COMPILER_TARGET})")
 message(STATUS "UIM C++ compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} (target ${UIM_CXX_COMPILER_TARGET})")
 message(STATUS "UIM pointer width: ${CMAKE_SIZEOF_VOID_P} bytes")
+add_subdirectory(platforms/simulation)
+add_subdirectory(tests/platforms)

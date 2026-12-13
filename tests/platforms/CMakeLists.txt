@@ -1,0 +1,7 @@
+add_executable(test_simulation_clock_timer_hal test_simulation_clock_timer_hal.cpp)
+target_link_libraries(test_simulation_clock_timer_hal PRIVATE uim_simulation_clock_timer_hal)
+target_compile_features(test_simulation_clock_timer_hal PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_simulation_clock_timer_hal PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME simulation_clock_timer_hal COMMAND test_simulation_clock_timer_hal)
