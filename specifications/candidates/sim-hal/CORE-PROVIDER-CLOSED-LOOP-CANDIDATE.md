@@ -1,6 +1,6 @@
 # 真实 Core / Simulator 温度采样闭环：最小产品契约候选
 
-**状态：候选设计，待独立评审及维护者批准。** 设计基线为 UIM main `c1d51499fee99dcdad6e844d82c2f8b704670cf3`。本文件只准备接口、实施切片和验收契约；不批准 Producer、公共 ABI、CORE-008、CAP-001 或 HAL-002 的实现，不修改正式任务、DAG、REQ/TC、GATE-M0 或验收状态。
+**状态：候选设计，独立设计评审通过，待维护者批准。** 设计基线为 UIM main `c1d51499fee99dcdad6e844d82c2f8b704670cf3`。本文件只准备接口、实施切片和验收契约；不批准 Producer、公共 ABI、CORE-008、CAP-001 或 HAL-002 的实现，不修改正式任务、DAG、REQ/TC、GATE-M0 或验收状态。
 
 本文补充而不改写 `CORE-HOST-FACING-ABI-CANDIDATE.md`（候选正文 SHA256 `e3ba19bcf900bdf65affa73e0dd37122814d67fd94552de02e61b6223cf6748b`）。既有候选 ABI 版本、time/config/poll/event/completion 结构及 `completion_consume` 名称是基础；本文只增加真实工作生产和 Provider 交互所需的候选接口。若两文有冲突，须先由维护者决定并修订候选，不视为本提案自动改写既有 ABI。
 
