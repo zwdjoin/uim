@@ -13,6 +13,15 @@
 
 **任务写权差异：**SIM YAML 当前仅允许 `simulator/kernel/**`，HAL YAML 当前仅允许 `platforms/simulation/**`。各候选新增的 `tests/simulator/**`、`tests/platforms/**` 与根 `CMakeLists.txt` 不在 formal `allowed_write_paths` 内；即使本候选获批，局部实施授权仍须显式包含这些精确路径。候选路径列表不能当成当前 formal/MAEF 写权限。
 
+### 本轮收敛的仿真时间与事件顺序候选决策
+
+以下是本候选拟提交维护者批准的具体语义，仍不是正式冻结规范：
+
+1. 一次 Simulator run 绑定唯一 VirtualClock/epoch；仿真时间是 `[0, UINT64_MAX]` 纳秒。VirtualClock 本身只做 absolute `advance_to(target)`，不计算加法；产生相对 deadline 的调用者必须用 checked-add，溢出显式失败且不排事件、不改旧事件。SIM-002/003 是同一 Scheduler/Clock 绑定域：接口传入标量 ns，不承诺运行时识别调用者从另一个 epoch 复制来的裸整数，因此“不可混用”是 caller 前置条件，不是跨 epoch token 检测。后续跨层 ABI 若要运行时拒绝异域值，必须传入带 domain/epoch 身份的类型并另行批准。仿真值在单次运行域内精确，`uncertainty_ns=0` 仅表示虚拟时间模型，不代表现实物理时钟精度。
+2. Scheduler 的全序候选为 `(time_ns, delta_cycle, priority, scheduler_sequence)` 升序；同 timestamp、同 delta、同 priority 内严格按 scheduler_sequence FIFO。priority 数值越小越先执行。每个 scheduler_sequence 单调唯一，不回绕；耗尽后拒绝新增/重排而不改旧事件。该候选借鉴 `include/uim/candidate.h` 的事件键字段，但不把该 candidate header 升格为公共 ABI。
+3. 每个 Scheduler 记录当前 timestamp 是否已处理过事件及 `last_processed_delta`。初始时刻尚无已处理 delta，外部 schedule/reschedule 到 `now` 分配 delta 0；正在处理 callback 时，schedule/reschedule 到当前 timestamp 分配 `current_delta+1`；callback 外的 idle 调用若该时刻已处理过事件，分配 `last_processed_delta+1`。目标时间大于 now 的 schedule/reschedule 初始 delta 为 0。delta 溢出显式失败，旧 heap key/token 不变；成功 reschedule 取新的 scheduler_sequence，但 token 身份保持有效。这样新因果事件不会越过当前 delta 尚未执行的事件，同一 delta/priority 内 FIFO。候选 priority 数值越小越早，仍须维护者确认。
+4. Scheduler/Dispatcher 拒绝 `deadline < current_time`，不插入事件、不改输出。VirtualClock 的推进仅由 DES Loop 独占；DES `run_until(end < now)` 返回 `CLOCK_REGRESSION` 且无状态变化。防御性检测到 `heap.peek.time < now` 时，DES 返回 `STALE_EVENT`，不回退时间、不 pop、不消费该事件，保留给 caller 取消/诊断。
+
 ### 重要接口决策 OPEN
 
 现有 Core 没有公开 Poll API 或 manager composition/lifecycle API。CORE-007 候选的 `uim_core_poll_step` 是私有符号，依赖内部 Timer、Operation、Handle Registry、Event Queue 对象。让独立 `platforms/simulation` 直接 include `core/runtime/*_internal.h` 并链接私有符号会形成未经确认的内部耦合；反之新增公共 ABI 又属于重大架构/ABI 决策，不属于本候选六个 L-B 切片的默认权限。
@@ -28,7 +37,7 @@
 
 **产品目标/来源：**提供 Simulator 内可重复、可注入、单调递增的整数纳秒时间源，为后续 deadline 与 Core Poll 提供同一仿真时间域。来源为 D3/D5、任务 `SIM-001` 及 `SIM-004` 对 `SIM-001` 的正式依赖；没有已批准的跨重启时间语义或时钟 ABI。
 
-**候选接口与行为：**私有 C++17 `uim::sim::VirtualClock`；构造时给定初始 `uint64_t now_ns`，只读 `now_ns()`；`advance_to(target_ns)` 仅允许 `target_ns >= now_ns`，回退返回 `ClockRegression` 且不改状态；同值推进合法；无墙钟读取、sleep、后台线程或自动增长。拷贝/移动语义需禁止别名破坏单调状态，建议不可拷贝、不可移动并由唯一 Scheduler/Host 所有。
+**候选接口与行为：**私有 C++17 `uim::sim::VirtualClock`；构造时给定初始 `uint64_t now_ns`，只读 `now_ns()`；`advance_to(target_ns)` 仅由 `DesLoop` 通过受控私有/friend seam 调用，只允许 `target_ns >= now_ns`，回退返回 `ClockRegression` 且不改状态；同值推进合法；无墙钟读取、sleep、后台线程或自动增长。拷贝/移动语义需禁止别名破坏单调状态，建议不可拷贝、不可移动并由唯一 Scheduler/Host 所有。
 
 **精确候选写集：**
 
@@ -51,7 +60,7 @@
 
 **产品目标/来源：**为有限容量的仿真事件提供可预测排序和按句柄取消，供 SIM-003 调度；来源为正式任务 `SIM-002`、D5 方向与 `SIM-003` 依赖。没有独立 REQ/TC 映射。
 
-**候选接口与行为：**私有 C++17 `IndexedEventHeap(capacity)`；`schedule(deadline_ns, payload, out_token)`、`cancel(token)`、只读 `peek()`、`pop()`。容量创建时固定，超容返回 Full；每个槽使用 slot+generation token，取消/弹出后 token 失效，代次耗尽显式返回 Exhausted，不回绕。排序候选为 `(deadline_ns, insertion_sequence)`，同 deadline FIFO；序号耗尽显式失败。Heap 不推进时钟、不调用 callback、不拥有 Core Event/Operation payload。候选 event payload 为不可变 `uint64_t event_key`（由调度器/Host 映射），避免 `std::function` 的隐藏分配和借用指针寿命。
+**候选接口与行为：**私有 C++17 `IndexedEventHeap(capacity)`；`schedule(order_key, event_key, out_token)`、`reschedule(token, new_order_key)`、`cancel(token)`、只读 `peek()`、`pop()`。`order_key` 为 `(time_ns, delta_cycle, priority, scheduler_sequence)`；Heap 仅按给定完整键排序，不自行生成 delta/sequence，也不读 Clock。reschedule 原位更新、保持 token 有效；stale token 返回 InvalidHandle 且 heap/index 不变。Scheduler 在调用前验证时间/序号，生成完整新键；Scheduler 拒绝重排时旧 key/位置/事件完全不变。取消/弹出后 token 失效；generation 耗尽显式失败，不回绕。容量创建时固定，超容返回 Full。Heap 不调用 callback、不拥有 Core Event/Operation payload。event payload 为不可变 `uint64_t event_key`（由 Scheduler/Host 映射），避免隐藏动态分配和借用指针寿命。
 
 **精确候选写集：**
 
@@ -66,15 +75,15 @@
 
 **资源/生命周期：**在构造时一次性分配恰好 `capacity` 个节点与索引数组（或同等可证明不增长的定长存储）；仅调用 `vector::reserve` 而允许容器后续增长不满足本约束。每个 token/payload 固定宽度；操作最坏 `O(log capacity)`、peek `O(1)`；无增长式容器、无隐藏 payload 分配。容量/字节乘法溢出和分配失败在创建时失败。
 
-**可执行验收：**0/1/N/N+1 容量、同刻 FIFO、deadline 排序、任意 heap index 取消后 heap/index 正确、已取消/旧 generation token 拒绝、序号与 generation 耗尽、重复取消、容量无增长；本候选没有 reschedule API，不验收事件重排。strict C++17、ASan/LSan、UBSan、确定性重复向量。
+**可执行验收：**0/1/N/N+1 容量、order_key 各字段升序、同 timestamp/delta/priority FIFO、原位 reschedule 上调/下调 heap index、stale token 重排失败时旧事件完全不变、已取消/旧 generation token 拒绝、generation 耗尽、重复取消、容量无增长；strict C++17、ASan/LSan、UBSan、确定性重复向量。scheduler_sequence 耗尽测试归 SIM-003。
 
-**影响/依赖/风险：**不影响 C ABI；依赖 SIM-001 仅由 SIM-003 共同组合，SIM-002 本身不持有 Clock。**同刻新事件的因果闭包语义未在原规范冻结。**FIFO 插入顺序是可测试候选，不自动宣称满足可能要求的 phase/delta 规则；若后续恢复原规范与此冲突，停止扩展 Scheduler 语义并先解决该决策。
+**影响/依赖/风险：**不影响 C ABI；依赖 SIM-001 仅由 SIM-003 共同组合，SIM-002 本身不持有 Clock。多维顺序和 delta 因果闭包是重大候选语义，须获维护者批准且与恢复的原规范核对。若来源语义冲突，停止扩展 Scheduler 语义并先解决该决策。
 
 ## 3. SIM-003 Event Scheduler
 
 **产品目标/来源：**组合 Virtual Clock 和 Indexed Event Heap，提供确定、有界的 schedule/cancel/peek/pop-due 机制；来源为任务 `SIM-003`、candidate `MVP-REQ-062/TC-CAND-062`（UNVERIFIED/NOT_RUN）、SIM-001/002 直接依赖。
 
-**候选接口与行为：**`EventScheduler(clock, capacity)`；`schedule(deadline_ns,event_key,out_token)`、`cancel(token)`、`next_deadline()`、`pop_next_due(out_event)`。Scheduler 不执行事件 handler。pop due 时仅当 `deadline <= clock.now_ns()`；时间戳相同按 Heap 的 sequence 顺序；禁止把未来事件提前返回。Schedule 回调不得递归，因为无 callback。clock advance 由 DES loop 通过受控 `advance_to` 执行。
+**候选接口与行为：**`EventScheduler(clock, capacity)`；`schedule(time_ns, priority, event_key,out_token)`、`reschedule(token,time_ns,priority)`、`cancel(token)`、`next_deadline()`、`pop_next_due(out_event)`。Scheduler 不执行事件 handler；键按 `(time_ns,delta_cycle,priority,scheduler_sequence)` 升序。同 timestamp/delta/priority 由单调 sequence 保持 FIFO。Scheduler 维护当前 timestamp 的 `has_processed` 与 `last_processed_delta`：初始 `now` 尚未处理时外部 schedule 为 delta 0；callback 内向当前 timestamp schedule 为 `current_delta+1`；callback 外 idle 时若该 timestamp 已处理过事件，则为 `last_processed_delta+1`；未来 timestamp 首次排入为 delta 0。reschedule 使用相同 delta 分配规则，成功时取新 sequence、保留 token 身份；失败完全不改旧事件。SIM-002/003 共享一个 bound Clock，接口只接收裸 `uint64_t` ns，epoch 来源是 caller 前置条件而不做运行时检测。VirtualClock 只在 `[0,UINT64_MAX]` 纳秒域单调推进；该模块不做时间加法，deadline 偏移由调用者 checked-add。Scheduler 拒绝 `time_ns < now`；pop 仅在 `time_ns <= now` 时成功。sequence/delta 不回绕；耗尽时拒绝且不改变现有事件/token。
 
 **精确候选写集：**
 
@@ -89,15 +98,15 @@
 
 **资源/生命周期：**拥有 Heap、借用不可移动 Clock；Heap 固定容量。每次操作单一 heap op `O(log N)`；token 只在 scheduler 生命周期内有效；构造/析构顺序由 caller 保证。
 
-**可执行验收：**schedule/pop/cancel 与 deadline 边界；在 now 前/同刻/未来事件的可见性；stable FIFO；多次 peek 无变更；heap full/sequence exhausted 错误稳定；Core/simulator 重复 seed 无关结果（此任务不使用 RNG）；strict C++17 和必要 sanitizer。
+**可执行验收：**初始 now 外部排入 delta 0；current delta callback 内排入下一 delta；idle 在已处理 now 增 delta；未来时刻 delta 0；重排到 current now 遵循相同 delta 规则且新 sequence 保 FIFO；delta/sequence 耗尽时旧事件/token 完全不变；priority 与 FIFO tie-break 重复运行一致；过去 deadline 拒绝且不变；stale heap key 防御检查且可 cancel 进行异常恢复；run_until 之外无法调用 Clock advance；多次 peek 无变更；heap full 稳定；跨 epoch 按 caller 前置条件约束、不声称运行时检测；strict C++17 和必要 sanitizer。
 
-**影响/依赖/风险：**SIM-001+002；依赖 GATE-M0。私有 C++ API，不改产品 ABI。排序仅是候选语义；与 recovered spec 中 phase/delta 或同刻因果闭包不兼容时，不得继续声称 REQ-062 已实现。
+**影响/依赖/风险：**SIM-001+002；依赖 GATE-M0。私有 C++ API，不改产品 ABI。新 delta/priority/sequence 是候选语义，须维护者批准并核对恢复规范；不兼容时不得声称 REQ-062 已实现。
 
 ## 4. SIM-004 DES Loop
 
 **产品目标/来源：**提供可显式推进的离散事件循环，在 deadline 顺序下推进 Virtual Clock 并分发事件，供后续仿真 Runtime Host 集成。来源为任务 `SIM-004`、candidate `MVP-REQ-061/TC-CAND-061`（UNVERIFIED/NOT_RUN）、SIM-003 直接依赖及 D3 仿真优先方向。
 
-**候选接口与行为：**dispatcher 是 `DispatchStatus (*)(uint64_t event_key, void *context) noexcept`；`run_until(end_ns, max_events)` 返回 `{status, events_dispatched}`。每轮先 `peek next_deadline`；若无 deadline 或 deadline 大于 `end_ns`，推进 clock 到 `end_ns` 并返回；否则先检查剩余事件预算，再推进 clock 到该 deadline，调用 `pop_next_due` 取得事件，计数加一后同步调用 dispatcher。不得先弹出未来事件。dispatcher 不得阻塞、递归进入 DES loop 或抛异常；返回失败时事件已消费、计数包含此次调用、clock 保持在该事件 deadline，DES 返回失败而不自动重放。预算耗尽时返回 `BudgetExhausted`，clock 保持当前值、未弹出的事件保留；同一时间出现 N+1 事件时不静默丢弃。dispatcher 在处理期间新增同刻事件时按 Heap 新 sequence 排在已存在同刻事件之后，由本次剩余预算决定是否继续处理。
+**候选接口与行为：**dispatcher 是 `DispatchStatus (*)(uint64_t event_key, void *context) noexcept`；`run_until(end_ns, max_events)` 返回 `{status, events_dispatched}`。每轮先 `peek next_deadline`；若无 deadline 或 deadline 大于 `end_ns`，推进 clock 到 `end_ns` 并返回；否则先检查剩余事件预算，再推进 clock 到该 deadline，调用 `pop_next_due` 取得事件，计数加一后同步调用 dispatcher。不得先弹出未来事件。dispatcher 不得阻塞、递归进入 DES loop 或抛异常；返回失败时事件已消费、计数包含此次调用、clock 保持在该事件 deadline，DES 返回失败而不自动重放。预算耗尽时返回 `BudgetExhausted`，clock 保持当前值、未弹出的事件保留；同一时间出现 N+1 事件时不静默丢弃。dispatcher 在处理期间新增当前 timestamp 的事件进入 `current_delta+1`；当前 delta 中尚未处理的事件先处理，新事件只与目标 delta 内事件按 priority/sequence 排序，由本次剩余预算决定是否继续处理。
 
 **精确候选写集：**
 
@@ -112,7 +121,7 @@
 
 **资源/生命周期：**每次运行上限 `max_events`，固定 Heap 容量；无任务创建/动态线程；借用 Scheduler/Clock/dispatcher 的生命周期须覆盖调用。
 
-**可执行验收：**无事件、单事件、边界恰时、多个同刻事件、dispatcher 新增同刻事件、预算 0/N/N+1、run_until 终点无事件时推进至 end、预算耗尽保留未弹事件、回调失败事件消费/计数与 clock 状态、重复运行结果、deadline/sequence 边界；strict C++17、Debug、ASan/LSan、UBSan。该任务只验 DES 机制，不声称 100-Core 场景完成。
+**可执行验收：**无事件、单事件、边界恰时、多个同刻事件、dispatcher 新增同刻事件进入下一 delta，当前 delta 尾部事件先处理、下一 delta 内 priority/FIFO 正确、预算 0/N/N+1、run_until 终点无事件时推进至 end、预算耗尽保留未弹事件、回调失败事件消费/计数与 clock 状态、重复运行结果、deadline/sequence 边界；strict C++17、Debug、ASan/LSan、UBSan。该任务只验 DES 机制，不声称 100-Core 场景完成。
 
 **影响/依赖/风险：**SIM-003；候选 REQ-061/TC-CAND-061 尚未授权/可执行。callback 失败后不重放语义是重要候选决策，需评审批准；若维护者不接受，应在实施前修订契约。
 
@@ -168,14 +177,14 @@
 
 每个任务需分别由未编写该契约的评审者检查来源与权限边界、真实依赖、路径完整/最小、时间确定性、固定资源、生命周期、失败/溢出、跨层所有权、测试可执行性及与正式 ABI/REQ/TC 的区分。评审通过只确认提案质量，不授予实现权限。
 
-2026-12-13 两位独立评审者分别检查 SIM-001..003 与 SIM-004/HAL-001/HAL-002 及 M0 缺口分析；第一轮发现并推动修复 SIM-004 的未来 deadline 弹出顺序与 Heap 固定存储/未提供 reschedule 的表述，第二轮推动明确 dispatcher 错误计数、formal write path 差异、HAL-001 owner/token 与多 deadline 测试、HAL-002 条件阻塞以及 M0-A01/A03/A02/A04 的分类。修订后结论：
+2026-12-13 两位独立评审者分别检查 SIM-001..003 与 SIM-004/HAL-001/HAL-002 及 M0 缺口分析；第一轮发现并推动修复 SIM-004 的未来 deadline 弹出顺序与 Heap 固定存储/未提供 reschedule 的表述，第二轮推动明确 dispatcher 错误计数、formal write path 差异、HAL-001 owner/token 与多 deadline 测试、HAL-002 条件阻塞以及 M0-A01/A03/A02/A04 的分类。依维护者新决策再复核后，SIM-001 保持单调时钟候选 PASS；第二位评审发现 SIM-002/003 还缺 epoch 可检测性边界、初始/idle/reentrant reschedule delta 分配及 advance 权限限制。候选现明确裸时间不做 epoch 运行时检测并限定 caller 前置条件、delta/sequence 分配规则及受控 Clock advance；独立复核确认 SIM-002/003 语义自洽，且 SIM-004 同刻 delta 顺序与 DES-only Clock 推进规则一致。以下均为候选设计质量结论，不构成实施授权或正式验收：
 
 | 任务 | 独立候选设计评审 | 尚需维护者决策/边界 |
 |---|---|---|
 | SIM-001 | PASS | 会话内单调时间，不承诺跨重启 epoch |
-| SIM-002 | PASS | 同刻 FIFO/phase-delta 须与恢复的原规范核对；正式 write path 不含 tests/root CMake |
-| SIM-003 | PASS | 同刻因果闭包仍 OPEN；正式 write path 不含 tests/root CMake |
-| SIM-004 | PASS | callback 失败不重放、同刻新增事件顺序须批准；正式 write path 不含 tests/root CMake |
+| SIM-002 | PASS（候选语义） | 同一 bound Scheduler/Clock 的 epoch caller 前置条件，无运行时检测；delta/sequence 由 Scheduler 定义；正式 write path 不含 tests/root CMake |
+| SIM-003 | PASS（候选语义） | 同刻 delta/FIFO/reschedule 与裸时间 epoch caller 前置条件；仍需维护者批准候选语义；正式 write path 不含 tests/root CMake |
+| SIM-004 | PASS（候选语义） | callback 失败不重放、stale-event 保留供显式取消/诊断、仅 DES Loop 推进时钟；同刻新增事件进入下一 delta，仍须维护者批准候选排序语义；正式 write path 不含 tests/root CMake |
 | HAL-001 | PASS（候选仿真 adapter） | 不构成 Core Timer 驱动；owner deadline 接线取决于 HAL-002 seam；正式 write path 不含 tests/root CMake |
 | HAL-002 | BLOCKED（条件阻塞已识别） | 先选公共 ABI 或仿真限定 private bridge，另补精确接口契约/授权；当前不能承诺 Core+Simulator+HAL 闭环 |
 
