@@ -8,6 +8,8 @@ namespace uim::platforms::simulation {
 
 struct SimulationRuntimeHost::AllocatorContext {
   std::uint64_t budget;
+  std::uint64_t current_bytes = 0;
+  std::uint64_t peak_bytes = 0;
 };
 
 namespace {
@@ -16,6 +18,11 @@ constexpr unsigned char kTemperatureRequest = static_cast<unsigned char>('T');
 bool same_operation(const uim_operation_id_v1_t &a,
                     const uim_operation_id_v1_t &b) noexcept {
   return a.opaque[0] == b.opaque[0] && a.opaque[1] == b.opaque[1];
+}
+
+void increment(std::uint64_t *value) noexcept {
+  if (*value != std::numeric_limits<std::uint64_t>::max())
+    ++*value;
 }
 
 std::int32_t decode_i32_le(const unsigned char *bytes) noexcept {
@@ -42,17 +49,39 @@ SimulationRuntimeHost::~SimulationRuntimeHost() noexcept {
     std::terminate();
 }
 
-void *SimulationRuntimeHost::allocate_core(void *, std::size_t size,
+void *SimulationRuntimeHost::allocate_core(void *context, std::size_t size,
                                            std::size_t alignment) {
+  auto *allocator = static_cast<AllocatorContext *>(context);
+  const std::uint64_t requested = static_cast<std::uint64_t>(size);
+  if (allocator == nullptr || requested > allocator->budget -
+                                             (allocator->current_bytes > allocator->budget
+                                                  ? allocator->budget
+                                                  : allocator->current_bytes))
+    return nullptr;
   if (alignment < __STDCPP_DEFAULT_NEW_ALIGNMENT__)
     alignment = __STDCPP_DEFAULT_NEW_ALIGNMENT__;
-  return ::operator new(size, std::align_val_t(alignment), std::nothrow);
+  void *pointer = ::operator new(size, std::align_val_t(alignment),
+                                 std::nothrow);
+  if (pointer != nullptr) {
+    allocator->current_bytes += requested;
+    if (allocator->current_bytes > allocator->peak_bytes)
+      allocator->peak_bytes = allocator->current_bytes;
+  }
+  return pointer;
 }
 
-void SimulationRuntimeHost::deallocate_core(void *, void *pointer, std::size_t,
+void SimulationRuntimeHost::deallocate_core(void *context, void *pointer,
+                                            std::size_t size,
                                             std::size_t alignment) {
   if (pointer == nullptr)
     return;
+  auto *allocator = static_cast<AllocatorContext *>(context);
+  if (allocator != nullptr) {
+    const std::uint64_t released = static_cast<std::uint64_t>(size);
+    allocator->current_bytes = released <= allocator->current_bytes
+                                   ? allocator->current_bytes - released
+                                   : 0U;
+  }
   if (alignment < __STDCPP_DEFAULT_NEW_ALIGNMENT__)
     alignment = __STDCPP_DEFAULT_NEW_ALIGNMENT__;
   ::operator delete(pointer, std::align_val_t(alignment));
@@ -224,7 +253,7 @@ SimulationRuntimeHost::service_at(std::uint64_t now_ns) noexcept {
     status = drain_cancellations(now_ns, &progress);
     if (status != RuntimeHostStatus::Ok)
       return status;
-    status = drain_completions(&progress);
+    status = drain_completions(now_ns, &progress);
     if (status != RuntimeHostStatus::Ok)
       return status;
     status = release_terminal_source();
@@ -255,6 +284,7 @@ SimulationRuntimeHost::drain_requests(std::uint64_t now_ns,
       last_core_status_ = status;
       return map_core_status(status);
     }
+    increment(&metrics_.provider_requests);
     TemperatureResponsePlan plan{};
     const bool planned = provider_.plan_response(
         request.provider_id, request.sequence, request_buffer_.data(),
@@ -297,6 +327,7 @@ SimulationRuntimeHost::drain_requests(std::uint64_t now_ns,
       last_core_status_ = response;
       return map_core_status(response);
     }
+    increment(&metrics_.provider_responses);
     if (plan.duplicate) {
       last_duplicate_response_status_ = uim_core_runtime_provider_respond(
           runtime_, &request.operation_id, plan.outcome, plan.result_code,
@@ -382,13 +413,15 @@ SimulationRuntimeHost::drain_cancellations(std::uint64_t now_ns,
         nullptr, 0U);
     if (op_status != UIM_OK)
       return map_core_status(op_status);
+    increment(&metrics_.provider_responses);
   }
   *out_progress = true;
   return RuntimeHostStatus::Ok;
 }
 
 RuntimeHostStatus
-SimulationRuntimeHost::drain_completions(bool *out_progress) noexcept {
+SimulationRuntimeHost::drain_completions(std::uint64_t now_ns,
+                                         bool *out_progress) noexcept {
   if (out_progress == nullptr)
     return RuntimeHostStatus::InvalidArgument;
   for (std::uint64_t i = 0U; i < config_.completion_capacity; ++i) {
@@ -421,11 +454,13 @@ SimulationRuntimeHost::drain_completions(bool *out_progress) noexcept {
         &required);
     if (consumed != UIM_OK)
       return map_core_status(consumed);
+    increment(&metrics_.completions_consumed);
     if (completion.terminal_state == UIM_OPERATION_STATE_SUCCEEDED) {
       samples_[sample_tail_] = TemperatureSample{
-          operation.sequence, decode_i32_le(result_buffer_.data())};
+          operation.sequence, now_ns, decode_i32_le(result_buffer_.data())};
       sample_tail_ = (sample_tail_ + 1U) % samples_.size();
       ++sample_count_;
+      increment(&metrics_.samples_produced);
     }
     *out_progress = true;
   }
@@ -448,6 +483,7 @@ SimulationRuntimeHost::deliver_pending_response(std::uint64_t now_ns,
     last_core_status_ = status;
     return map_core_status(status);
   }
+  increment(&metrics_.provider_responses);
   if (response.plan.duplicate) {
     last_duplicate_response_status_ = uim_core_runtime_provider_respond(
         runtime_, &response.operation_id, response.plan.outcome,
@@ -584,6 +620,10 @@ RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
   const uim_status_t destroyed = uim_core_destroy(&core_);
   if (destroyed != UIM_OK)
     return map_core_status(destroyed);
+  if (allocator_context_ != nullptr) {
+    metrics_.core_allocator_current_bytes = allocator_context_->current_bytes;
+    metrics_.core_allocator_peak_bytes = allocator_context_->peak_bytes;
+  }
   allocator_context_.reset();
   opened_ = false;
   return RuntimeHostStatus::Ok;
@@ -598,6 +638,10 @@ bool SimulationRuntimeHost::take_sample(TemperatureSample *out) noexcept {
   return true;
 }
 
+std::size_t SimulationRuntimeHost::pending_samples() const noexcept {
+  return sample_count_;
+}
+
 std::uint64_t SimulationRuntimeHost::owner_key() const noexcept {
   return config_.owner_key;
 }
@@ -608,6 +652,14 @@ std::int32_t SimulationRuntimeHost::last_core_status() const noexcept {
 std::int32_t
 SimulationRuntimeHost::last_duplicate_response_status() const noexcept {
   return last_duplicate_response_status_;
+}
+RuntimeHostMetrics SimulationRuntimeHost::metrics() const noexcept {
+  RuntimeHostMetrics result = metrics_;
+  if (allocator_context_ != nullptr) {
+    result.core_allocator_current_bytes = allocator_context_->current_bytes;
+    result.core_allocator_peak_bytes = allocator_context_->peak_bytes;
+  }
+  return result;
 }
 
 RuntimeHostStatus

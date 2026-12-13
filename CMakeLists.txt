@@ -22,6 +22,7 @@ if(UIM_BUILD_CORE_TESTS)
 endif()
 
 add_subdirectory(simulator/kernel)
+add_subdirectory(simulator/apps)
 add_subdirectory(tests/simulator)
 
 set(UIM_C_COMPILER_TARGET "${CMAKE_C_COMPILER_TARGET}")
