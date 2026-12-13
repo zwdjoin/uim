@@ -1,0 +1,7 @@
+add_library(uim_simulation_clock_timer_hal STATIC clock_timer_hal.cpp)
+target_include_directories(uim_simulation_clock_timer_hal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/simulator/kernel)
+target_link_libraries(uim_simulation_clock_timer_hal PUBLIC uim_sim_kernel)
+target_compile_features(uim_simulation_clock_timer_hal PUBLIC cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(uim_simulation_clock_timer_hal PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()

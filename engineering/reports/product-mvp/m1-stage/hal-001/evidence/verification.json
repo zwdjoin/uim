@@ -1,0 +1,34 @@
+{
+  "task": "HAL-001",
+  "product_source_commit": "19437fa7affe9d57a5812a187569ec8e6ccca81a",
+  "base_main_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
+  "compiler": "GNU C/C++ 14.2.0",
+  "language_mode": "strict C11 and C++17; -Wall -Wextra -Wpedantic -Werror -pedantic-errors -Wconversion -Wsign-conversion",
+  "tests": {
+    "debug": "PASS: full CTest 16/16, includes Core, SIM-001..004, HAL-001",
+    "asan_lsan": "PASS: AddressSanitizer with leak detection, full CTest 16/16",
+    "ubsan": "PASS: UndefinedBehaviorSanitizer, full CTest 16/16"
+  },
+  "independent_review": "PASS; exact approved paths and semantics reviewed; no blocking findings",
+  "review_scope": "Fixed-capacity adapter, atomic schedule/reschedule, slot generation and ABA prevention, stale token Faulted/recovery, failures preserving state, same-time wake consumption, lifecycle and resource bounds",
+  "source_paths": [
+    "CMakeLists.txt",
+    "platforms/simulation/CMakeLists.txt",
+    "platforms/simulation/clock_timer_hal.cpp",
+    "platforms/simulation/clock_timer_hal.hpp",
+    "tests/platforms/CMakeLists.txt",
+    "tests/platforms/test_simulation_clock_timer_hal.cpp"
+  ],
+  "raw_logs": {
+    "uim-hal001-debug-configure.log": "683e833d77026ad9164882d6eed10e81f162dde5b4a61cd6ec6a8d197cc1994e",
+    "uim-hal001-debug-build.log": "fb63f04ffacb7b63af329ce54aa6a9a4620807ca0a2a8a092a4c2fcccb139e57",
+    "uim-hal001-debug-test.log": "15aab25b8a3c7ec5f628498f6fdbcfe5732fa4678a28b957bc81ee59774cb65a",
+    "uim-hal001-asan-configure.log": "9fb44e2070e34d89a5ebb42623cd412604e4c4ebf9f9a15674bd08480175f919",
+    "uim-hal001-asan-build.log": "e04ecd619cb91ac007647b11e4d588fc9e6cb41335dd5f9a3dc063b7c1f84ea6",
+    "uim-hal001-asan-test.log": "6f22c5610468b793c615ff2e4fba9bb6792a05365917d36309e2dbf4e6912a5e",
+    "uim-hal001-ubsan-configure.log": "4837aac2065b28f3578a1a018d04aef9fe9e46bd51550ecbf1bfecc346984709",
+    "uim-hal001-ubsan-build.log": "76555279233fb31192b49bab4b517be81e08d0c72ffa95a1eb07a6e79a907dba",
+    "uim-hal001-ubsan-test.log": "38a5933221a2fe70f32137bc7ca9d4c96c0c0ab0c2de0cc6cd4b46fb6456fe2c"
+  },
+  "formal_acceptance": "Not granted; GATE-M0, DAG, task state, REQ/TC and M0/M1 acceptance unchanged"
+}

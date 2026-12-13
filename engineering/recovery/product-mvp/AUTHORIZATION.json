@@ -475,7 +475,28 @@
     "effective_at_utc": "2026-12-13T05:47:25Z",
     "expires_at_utc": "2026-12-27T05:47:25Z",
     "ends_earlier_on": "six distinct product PR deliveries; starts at 0/6. Five named slices only; remaining one slot grants no additional task.",
-    "delivery_count": "4/6",
+    "delivery_count": "5/6",
+    "latest_stage_update": {
+      "sim_004": {
+        "pr": 45,
+        "status": "MERGED by ordinary GitHub merge after latest-head CI and independent review",
+        "head": "7004a37494803d0f7ff2a8f7c12da0e504d1866e",
+        "product_source_commit": "6a83d2515587fddd91d2d94584ecbb2d57468e9a",
+        "merge_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
+        "merged_at_utc": "2026-12-13T06:31:56Z",
+        "ci": "All checks passed on exact Head; two workflow runs each passed Ubuntu/macOS bootstrap, product-batch, ASan/LSan and UBSan.",
+        "independent_review": "PASS on final product source and authorized scope; no blocking findings.",
+        "formal_acceptance": "Not granted; GATE-M0 and M0/M1 acceptance unchanged."
+      },
+      "current_checkpoint": {
+        "branch": "feature/hal-001-simulation-clock-timer",
+        "base_main_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
+        "product_source_commit": "19437fa7affe9d57a5812a187569ec8e6ccca81a",
+        "product_pr": "Pending creation",
+        "delivery_count": "5/6",
+        "next": "Complete exact-head review/CI and ordinary integration for HAL-001; no HAL-002, producer, or public ABI code."
+      }
+    },
     "allowed_tasks_in_order": [
       "SIM-001",
       "SIM-002",
@@ -591,13 +612,30 @@
         "task": "SIM-004",
         "pr": 45,
         "url": "https://github.com/zwdjoin/uim/pull/45",
-        "status": "OPEN; product PR delivered, awaiting exact-head CI/review/integration",
-        "approved_head_at_delivery": "ab7ce52",
+        "status": "MERGED by ordinary GitHub merge after exact-head CI and independent review",
+        "approved_head_at_delivery": "7004a37494803d0f7ff2a8f7c12da0e504d1866e",
         "product_source_commit": "6a83d2515587fddd91d2d94584ecbb2d57468e9a",
         "implementation_commit": "6a83d2515587fddd91d2d94584ecbb2d57468e9a",
         "verification_record": "engineering/reports/product-mvp/m1-stage/sim-004/RESULT.md",
         "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/sim-004/evidence/",
-        "independent_review": "PASS; no blocking findings"
+        "independent_review": "PASS; no blocking findings",
+        "merge_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
+        "merged_at_utc": "2026-12-13T06:31:56Z",
+        "integrated_main_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
+        "ci": "All latest-head checks passed; two complete workflow runs passed."
+      },
+      {
+        "task": "HAL-001",
+        "pr": "Pending creation",
+        "status": "PRODUCT PR DELIVERED; exact-head review/CI/integration pending",
+        "base_main_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
+        "product_source_commit": "19437fa7affe9d57a5812a187569ec8e6ccca81a",
+        "verification_record": "engineering/reports/product-mvp/m1-stage/hal-001/RESULT.md",
+        "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/hal-001/evidence/",
+        "local_tests": "Strict Debug, ASan/LSan and UBSan full CTest 16/16 each",
+        "independent_review": "PASS; no blocking findings",
+        "formal_acceptance": "Not granted; formal task/Gate unchanged",
+        "delivery_count": "5/6"
       }
     ]
   }
