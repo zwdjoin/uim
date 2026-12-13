@@ -34,6 +34,17 @@ typedef struct uim_core_runtime uim_core_runtime_t;
 #define UIM_OPERATION_STATE_FAILED UINT32_C(6)
 #define UIM_OPERATION_STATE_CANCELLED UINT32_C(7)
 #define UIM_OPERATION_UNKNOWN_REASON_HOST UINT32_C(1)
+#define UIM_PERIODIC_SOURCE_STATE_ARMED UINT32_C(1)
+#define UIM_PERIODIC_SOURCE_STATE_STOPPING UINT32_C(2)
+#define UIM_PERIODIC_SOURCE_STATE_STOPPED UINT32_C(3)
+#define UIM_PERIODIC_SOURCE_STATE_FAILED UINT32_C(4)
+#define UIM_PERIODIC_SOURCE_STATE_EXHAUSTED UINT32_C(5)
+#define UIM_PERIODIC_SOURCE_REASON_NONE UINT32_C(0)
+#define UIM_PERIODIC_SOURCE_REASON_PROVIDER_FAILURE UINT32_C(1)
+#define UIM_PERIODIC_SOURCE_REASON_TIME_OVERFLOW UINT32_C(2)
+#define UIM_PERIODIC_SOURCE_REASON_SEQUENCE_EXHAUSTED UINT32_C(3)
+#define UIM_PERIODIC_SOURCE_REASON_HANDLE_EXHAUSTED UINT32_C(4)
+#define UIM_PERIODIC_SOURCE_REASON_INTERNAL_INVARIANT UINT32_C(5)
 
 typedef struct uim_core_runtime_config_v1 {
   uint32_t struct_size, abi_version;
@@ -95,6 +106,27 @@ typedef struct uim_provider_cancel_v1 {
   uint64_t reserved[2];
 } uim_provider_cancel_v1_t;
 
+typedef struct uim_periodic_source_id_v1 {
+  uint64_t opaque[2];
+} uim_periodic_source_id_v1_t;
+
+typedef struct uim_periodic_source_config_v1 {
+  uint32_t struct_size, abi_version;
+  uint64_t provider_id;
+  uint32_t operation_kind, flags;
+  uint64_t period_ns;
+  uim_time_point_v1_t first_deadline;
+  uint64_t template_size;
+  const void *template_bytes;
+  uint64_t reserved[2];
+} uim_periodic_source_config_v1_t;
+
+typedef struct uim_periodic_source_view_v1 {
+  uint32_t struct_size, abi_version, state, reason;
+  uint64_t provider_id, source_sequence, next_deadline_ns;
+  uint64_t reserved[2];
+} uim_periodic_source_view_v1_t;
+
 uint32_t uim_core_runtime_abi_version(void);
 uim_status_t uim_core_runtime_open(uim_core_t *,
                                    const uim_core_runtime_config_v1_t *,
@@ -133,6 +165,20 @@ uim_status_t uim_core_runtime_event_pop(uim_core_runtime_t *,
                                         uint64_t *);
 uim_status_t uim_core_runtime_cancel_timers(uim_core_runtime_t *, uint64_t *);
 uim_status_t uim_core_runtime_close(uim_core_runtime_t **);
+uim_status_t
+uim_core_runtime_periodic_source_start(uim_core_runtime_t *,
+                                       const uim_periodic_source_config_v1_t *,
+                                       uim_periodic_source_id_v1_t *);
+uim_status_t
+uim_core_runtime_periodic_source_stop(uim_core_runtime_t *,
+                                      const uim_periodic_source_id_v1_t *);
+uim_status_t
+uim_core_runtime_periodic_source_status(const uim_core_runtime_t *,
+                                        const uim_periodic_source_id_v1_t *,
+                                        uim_periodic_source_view_v1_t *);
+uim_status_t
+uim_core_runtime_periodic_source_release(uim_core_runtime_t *,
+                                         const uim_periodic_source_id_v1_t *);
 
 #ifdef __cplusplus
 }

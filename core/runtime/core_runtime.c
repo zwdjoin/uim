@@ -174,9 +174,9 @@ uim_status_t uim_core_runtime_open(uim_core_t *core,
       !to_size(c->operation_capacity, &oc) ||
       !to_size(c->completion_capacity, &cc) ||
       !to_size(c->max_request_bytes, &rq) ||
-      !to_size(c->max_result_bytes, &rs) || oc > SIZE_MAX - tc)
+      !to_size(c->max_result_bytes, &rs) || tc > (SIZE_MAX - oc) / 2U)
     return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
-  hc = oc + tc;
+  hc = oc + 2U * tc;
   st = uim_core_get_state(core, &state);
   if (st != UIM_OK)
     return st;
@@ -223,12 +223,29 @@ uim_status_t uim_core_runtime_open(uim_core_t *core,
                                                 rs, &r->operations));
   if (st != UIM_OK)
     goto fail;
+  {
+    uim_provider_source_status_t ss = uim_provider_source_open(
+        core, r->handles, r->timers, r->events, r->operations, tc, rq, ep,
+        r->domain, r->epoch, &r->sources);
+    if (ss != UIM_PROVIDER_SOURCE_OK) {
+      st = ss == UIM_PROVIDER_SOURCE_BUDGET      ? UIM_ERR_BUDGET_EXCEEDED
+           : ss == UIM_PROVIDER_SOURCE_NO_MEMORY ? UIM_ERR_OUT_OF_MEMORY
+           : ss == UIM_PROVIDER_SOURCE_EXHAUSTED
+               ? UIM_CORE_RUNTIME_ERR_EXHAUSTED
+           : ss == UIM_PROVIDER_SOURCE_BUSY ? UIM_ERR_BUSY
+                                            : UIM_ERR_INTERNAL;
+      goto fail;
+    }
+  }
   core->runtime = r;
   *out = r;
   return UIM_OK;
 fail:
   rollback = UIM_OK;
-  if (uim_operation_manager_close(&r->operations) != UIM_OPERATION_OK)
+  if (uim_provider_source_close(&r->sources) != UIM_PROVIDER_SOURCE_OK)
+    rollback = UIM_ERR_INTERNAL;
+  if (rollback == UIM_OK &&
+      uim_operation_manager_close(&r->operations) != UIM_OPERATION_OK)
     rollback = UIM_ERR_INTERNAL;
   if (rollback == UIM_OK && uim_timer_manager_close(&r->timers) != UIM_TIMER_OK)
     rollback = UIM_ERR_INTERNAL;
@@ -259,10 +276,14 @@ int uim_core_runtime_is_faulted(const uim_core_runtime_t *r) {
 
 uim_status_t uim_core_runtime_stop_preflight(const uim_core_runtime_t *r) {
   int events_pending = 0;
-  if (r == NULL || r->faulted) return UIM_ERR_BUSY;
+  if (r == NULL || r->faulted)
+    return UIM_ERR_BUSY;
   if (!r->quiescing ||
+      uim_provider_source_preflight_close(r->sources) !=
+          UIM_PROVIDER_SOURCE_OK ||
       uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
-      uim_operation_manager_preflight_close(r->operations) != UIM_OPERATION_OK ||
+      uim_operation_manager_preflight_close(r->operations) !=
+          UIM_OPERATION_OK ||
       !uim_event_queue_has_items(r->events, &events_pending) || events_pending)
     return UIM_ERR_BUSY;
   return UIM_OK;
@@ -287,7 +308,8 @@ uim_status_t uim_core_runtime_poll(uim_core_runtime_t *r,
   if (out->next_wake.struct_size != sizeof(out->next_wake) ||
       out->next_wake.abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
     return UIM_ERR_ABI_MISMATCH;
-  if (!zeros(out->next_wake.reserved, 2U)) return UIM_ERR_INVALID_ARGUMENT;
+  if (!zeros(out->next_wake.reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
   if (now->struct_size != sizeof(*now) ||
       now->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
     return UIM_ERR_ABI_MISMATCH;
@@ -306,8 +328,9 @@ uim_status_t uim_core_runtime_poll(uim_core_runtime_t *r,
     return s;
   if (state != UIM_STATE_RUNNING)
     return UIM_ERR_INVALID_STATE;
-  ps = uim_core_poll_step(r->core, r->timers, r->operations, now->nanoseconds,
-                          (size_t)budget, &pr);
+  ps = uim_core_poll_step_with_sources(
+      r->core, r->timers, r->operations, r->sources, now->nanoseconds,
+      (size_t)budget, &r->submit_sequence, r->quiescing == 0U, &pr);
   r->last_now = now->nanoseconds;
   r->has_now = 1U;
   memset(&value, 0, sizeof(value));
@@ -356,6 +379,17 @@ uim_status_t uim_core_runtime_event_pop(uim_core_runtime_t *r,
       return UIM_ERR_INTERNAL;
     if (!has_items)
       return UIM_CORE_RUNTIME_ERR_EMPTY;
+  }
+  {
+    uim_event_view_t head;
+    size_t need = 0U;
+    unsigned char internal_payload[64];
+    uim_event_queue_status_t peek = uim_event_queue_peek(
+        r->events, &head, internal_payload, sizeof(internal_payload), &need);
+    if (peek != UIM_EVENT_QUEUE_OK)
+      return map_event(peek);
+    if (uim_provider_source_event_is_internal(r->sources, &head))
+      return UIM_ERR_INVALID_STATE;
   }
   /* Probe with zero capacity first; this preserves the queue and reports size.
    */
@@ -692,6 +726,8 @@ uim_status_t uim_core_runtime_completion_consume(
   if (os != UIM_OPERATION_OK)
     return map_operation(os);
   *required = sr;
+  uim_provider_source_completion_consumed(r->sources, h, state_public(state),
+                                          r->has_now ? r->last_now : 0U);
   return UIM_OK;
 }
 uim_status_t uim_core_runtime_quiesce(uim_core_runtime_t *r) {
@@ -710,6 +746,8 @@ uim_status_t uim_core_runtime_cancel_timers(uim_core_runtime_t *r,
     return UIM_ERR_INVALID_ARGUMENT;
   if (!r->quiescing || r->faulted)
     return UIM_ERR_INVALID_STATE;
+  if (uim_provider_source_has_armed(r->sources))
+    return UIM_ERR_BUSY;
   status = uim_timer_cancel_all(r->timers, &count);
   if (status == UIM_TIMER_OK) {
     *out = (uint64_t)count;
@@ -726,6 +764,8 @@ uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *r) {
   if (uim_core_get_state(r->core, &state) != UIM_OK)
     return UIM_ERR_INTERNAL;
   if ((state != UIM_STATE_READY && state != UIM_STATE_STOPPED) ||
+      uim_provider_source_preflight_close(r->sources) !=
+          UIM_PROVIDER_SOURCE_OK ||
       uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
       uim_operation_manager_preflight_close(r->operations) !=
           UIM_OPERATION_OK ||
@@ -747,6 +787,10 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
     s = uim_core_runtime_close_preflight(r);
     if (s != UIM_OK)
       return s;
+  }
+  if (uim_provider_source_close(&r->sources) != UIM_PROVIDER_SOURCE_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
   }
   if (uim_operation_manager_close(&r->operations) != UIM_OPERATION_OK) {
     r->faulted = 1U;
@@ -772,4 +816,86 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
     return UIM_ERR_INTERNAL;
   *inout = NULL;
   return uim_pool_close(&pool);
+}
+
+static uim_status_t map_source(uim_provider_source_status_t s) {
+  switch (s) {
+  case UIM_PROVIDER_SOURCE_OK:
+    return UIM_OK;
+  case UIM_PROVIDER_SOURCE_INVALID:
+    return UIM_ERR_INVALID_ARGUMENT;
+  case UIM_PROVIDER_SOURCE_BUSY:
+    return UIM_ERR_BUSY;
+  case UIM_PROVIDER_SOURCE_EXHAUSTED:
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  case UIM_PROVIDER_SOURCE_BUDGET:
+    return UIM_ERR_BUDGET_EXCEEDED;
+  case UIM_PROVIDER_SOURCE_NO_MEMORY:
+    return UIM_ERR_OUT_OF_MEMORY;
+  case UIM_PROVIDER_SOURCE_CONFIG_MISMATCH:
+    return UIM_CORE_RUNTIME_ERR_CONFIG_MISMATCH;
+  case UIM_PROVIDER_SOURCE_ABI_MISMATCH:
+    return UIM_ERR_ABI_MISMATCH;
+  default:
+    return UIM_ERR_INTERNAL;
+  }
+}
+
+uim_status_t
+uim_core_runtime_periodic_source_start(uim_core_runtime_t *r,
+                                       const uim_periodic_source_config_v1_t *c,
+                                       uim_periodic_source_id_v1_t *out) {
+  uim_core_state_t state;
+  if (r == NULL || c == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted || r->quiescing)
+    return UIM_ERR_INVALID_STATE;
+  if (c->struct_size != sizeof(*c) ||
+      c->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1 ||
+      c->first_deadline.struct_size != sizeof(c->first_deadline) ||
+      c->first_deadline.abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (c->first_deadline.time_domain_id != r->domain ||
+      c->first_deadline.epoch_id != r->epoch)
+    return UIM_CORE_RUNTIME_ERR_TIME_DOMAIN_MISMATCH;
+  if (uim_core_get_state(r->core, &state) != UIM_OK ||
+      state != UIM_STATE_RUNNING)
+    return UIM_ERR_INVALID_STATE;
+  {
+    uim_provider_source_status_t ss = uim_provider_source_start(
+        r->sources, c, 1, r->has_now != 0U, r->last_now, out);
+    if (uim_provider_source_is_faulted(r->sources))
+      r->faulted = 1U;
+    return map_source(ss);
+  }
+}
+
+uim_status_t
+uim_core_runtime_periodic_source_stop(uim_core_runtime_t *r,
+                                      const uim_periodic_source_id_v1_t *id) {
+  if (r == NULL || id == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return map_source(uim_provider_source_stop(r->sources, id));
+}
+
+uim_status_t
+uim_core_runtime_periodic_source_status(const uim_core_runtime_t *r,
+                                        const uim_periodic_source_id_v1_t *id,
+                                        uim_periodic_source_view_v1_t *out) {
+  if (r == NULL || id == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return map_source(uim_provider_source_status(r->sources, id, out));
+}
+
+uim_status_t uim_core_runtime_periodic_source_release(
+    uim_core_runtime_t *r, const uim_periodic_source_id_v1_t *id) {
+  if (r == NULL || id == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return map_source(uim_provider_source_release(r->sources, id));
 }

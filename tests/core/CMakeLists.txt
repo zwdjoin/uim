@@ -67,6 +67,10 @@ add_executable(test_core_runtime test_core_runtime.c)
 target_link_libraries(test_core_runtime PRIVATE uim_core)
 add_test(NAME core_runtime COMMAND test_core_runtime)
 
+add_executable(test_core_provider_source test_provider_source.c)
+target_link_libraries(test_core_provider_source PRIVATE uim_core)
+add_test(NAME core_provider_source COMMAND test_core_provider_source)
+
 add_library(test_core_runtime_abi_c_layout OBJECT test_core_runtime_abi.c)
 target_link_libraries(test_core_runtime_abi_c_layout PRIVATE uim_core)
 add_executable(test_core_runtime_abi_cpp test_core_runtime_abi.cpp
