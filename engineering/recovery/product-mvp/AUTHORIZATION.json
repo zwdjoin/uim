@@ -265,12 +265,11 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "feature/sim-001-virtual-clock",
+      "branch": "feature/sim-002-indexed-heap",
       "worktree": "/workspace/uim-core-review",
-      "product_source_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
-      "pr": "https://github.com/zwdjoin/uim/pull/42",
-      "pr_head_at_recording": "10fabad",
-      "next": "Complete PR #42 exact-head CI/review and ordinary integration; then proceed to SIM-002 under its independent approved contract. New-stage deliveries 1/6; expiry 2026-12-27T05:47:25Z."
+      "integrated_main_commit": "649c5f01f7e9e64138e6cb77917026ff074bf79c",
+      "previous_product_delivery": "SIM-001 PR #42 merged ordinarily as 649c5f01f7e9e64138e6cb77917026ff074bf79c; new-stage count 1/6",
+      "next": "Implement SIM-002 only under its independent contract/path; SIM-003, SIM-004 and HAL-001 remain authorized but sequentially pending. Stage expiry 2026-12-27T05:47:25Z."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -539,13 +538,16 @@
         "task": "SIM-001",
         "pr": 42,
         "url": "https://github.com/zwdjoin/uim/pull/42",
-        "status": "OPEN; product PR delivered, awaiting independent final-head review/CI/integration",
-        "approved_head_at_delivery": "10fabad",
+        "status": "MERGED by ordinary GitHub merge after exact-head CI and independent review",
+        "approved_head_at_delivery": "f25be1ae40cf96fc1e84ef3acf82b1fad1c2b666",
         "product_source_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
         "implementation_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
         "verification_record": "engineering/reports/product-mvp/m1-stage/sim-001/RESULT.md",
         "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/sim-001/evidence/",
-        "independent_review": "PASS; no blocking findings"
+        "independent_review": "PASS; no blocking findings",
+        "merge_commit": "649c5f01f7e9e64138e6cb77917026ff074bf79c",
+        "merged_at_utc": "2026-12-13T05:56:21Z",
+        "integrated_main_commit": "649c5f01f7e9e64138e6cb77917026ff074bf79c"
       }
     ]
   }
