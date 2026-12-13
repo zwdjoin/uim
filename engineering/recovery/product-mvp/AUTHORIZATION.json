@@ -265,11 +265,12 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "main",
+      "branch": "feature/sim-001-virtual-clock",
       "worktree": "/workspace/uim-core-review",
-      "integrated_main_commit": "1a521b7e44ecf1bb1d74a0e598eefcf0a44bcab7",
-      "previous_batch": "CORE-007 PR #41 merged as 01af9e2f9f885680ae3cf3e55eb3525998bfbebf; prior M1 local exception ended at 6/6",
-      "next": "New user-authorized stage recorded in next_stage_authorization. SIM-001 is next by authorized implementation sequence. Formal GATE-M0, task DAG/statuses, REQ/TC and M0/M1 acceptance remain unchanged."
+      "product_source_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
+      "pr": "https://github.com/zwdjoin/uim/pull/42",
+      "pr_head_at_recording": "10fabad",
+      "next": "Complete PR #42 exact-head CI/review and ordinary integration; then proceed to SIM-002 under its independent approved contract. New-stage deliveries 1/6; expiry 2026-12-27T05:47:25Z."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -472,7 +473,7 @@
     "effective_at_utc": "2026-12-13T05:47:25Z",
     "expires_at_utc": "2026-12-27T05:47:25Z",
     "ends_earlier_on": "six distinct product PR deliveries; starts at 0/6. Five named slices only; remaining one slot grants no additional task.",
-    "delivery_count": "0/6",
+    "delivery_count": "1/6",
     "allowed_tasks_in_order": [
       "SIM-001",
       "SIM-002",
@@ -532,6 +533,20 @@
     "non_authorized": "HAL-002, Core/public ABI, producer APIs, formal REQ/TC/schema/task/DAG/GATE changes, other tasks, product acceptance, automatic merge, admin/force/bypass.",
     "preserved": "Formal GATE-M0 dependency, DAG, REQ/TC and task state, M0/M1 acceptance remain unchanged. Branch protection and ordinary merge gates apply; exact-head tests and independent technical review required.",
     "pr40_merge": "PR #40 merged normally as 1a521b7e44ecf1bb1d74a0e598eefcf0a44bcab7 with exact approved head. Candidate document SHA256 values above were computed from that exact head and match the authorized values.",
-    "pr_description_difference": "Historical PR description presents candidate status/proposal and earlier stage count; explicit current user decision supersedes those proposal-only statements. Exact approved document contents/hashes are bound above; HAL-002 and Host ABI stay design-only."
+    "pr_description_difference": "Historical PR description presents candidate status/proposal and earlier stage count; explicit current user decision supersedes those proposal-only statements. Exact approved document contents/hashes are bound above; HAL-002 and Host ABI stay design-only.",
+    "deliveries": [
+      {
+        "task": "SIM-001",
+        "pr": 42,
+        "url": "https://github.com/zwdjoin/uim/pull/42",
+        "status": "OPEN; product PR delivered, awaiting independent final-head review/CI/integration",
+        "approved_head_at_delivery": "10fabad",
+        "product_source_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
+        "implementation_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
+        "verification_record": "engineering/reports/product-mvp/m1-stage/sim-001/RESULT.md",
+        "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/sim-001/evidence/",
+        "independent_review": "PASS; no blocking findings"
+      }
+    ]
   }
 }
