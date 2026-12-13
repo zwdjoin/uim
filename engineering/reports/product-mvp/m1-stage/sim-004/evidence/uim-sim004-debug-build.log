@@ -1,0 +1,18 @@
+[  3%] Built target bootstrap_header_cpp
+[  7%] Built target bootstrap_header_c
+[ 23%] Built target uim_core
+[ 33%] Built target uim_sim_kernel
+[ 37%] Built target test_core_lifecycle
+[ 41%] Built target test_core_memory
+[ 47%] Built target test_core_abi_c_layout
+[ 47%] Built target test_core_abi_c
+[ 58%] Built target test_core_handle
+[ 58%] Built target test_core_event_queue
+[ 70%] Built target test_core_operation
+[ 72%] Built target test_core_timer
+[ 80%] Built target test_core_poll
+[ 84%] Built target test_virtual_clock
+[ 88%] Built target test_event_scheduler
+[ 92%] Built target test_indexed_event_heap
+[ 96%] Built target test_des_loop
+[100%] Built target test_core_abi_cpp

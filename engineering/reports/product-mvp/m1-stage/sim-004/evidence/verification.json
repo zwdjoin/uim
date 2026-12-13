@@ -1,0 +1,50 @@
+{
+  "task": "SIM-004 DES Loop",
+  "result": "PASS for implementation tests; not formal task acceptance",
+  "tested_source_commit": "6a83d2515587fddd91d2d94584ecbb2d57468e9a",
+  "contract_head": "17b68d7591b7f2cb0443a7fd9905d310ee3bebc4",
+  "contract_sha256": "0aafe282e48d8291b184fa4df31941bdff8b6201e0c07e2a7494d502bbe3e32e",
+  "toolchain": {
+    "cmake": "4.5.1 installed under /tmp via pip",
+    "compiler": "GNU 14.2.0",
+    "language": "strict C++17",
+    "warnings": "-Wall -Wextra -Wpedantic -Werror"
+  },
+  "configurations": {
+    "debug": "PASS: full CTest 15/15 (Core regression, ABI, Bootstrap, SIM-001..004)",
+    "address_leak_sanitizer": "PASS: full CTest 15/15; -fsanitize=address, frame pointers, no recovery; Linux ASan runtime includes LSan",
+    "undefined_behavior_sanitizer": "PASS: full CTest 15/15; -fsanitize=undefined, frame pointers, no recovery"
+  },
+  "test_log_sha256": {
+    "uim-sim004-asan-build.log": "83ebcc7db4560837510da5ffe44abf06e9cc471f16b44b639a0e1b87e834bf7b",
+    "uim-sim004-asan-configure.log": "35057e6d0d6fc9afe804a5ddaabbf7e866b730b0ba302533235343c61a38a9b4",
+    "uim-sim004-asan-test.log": "54717392c3b3444b6118761c5c4bc72d35f846c26da6653c9a442581697b6c5f",
+    "uim-sim004-debug-build.log": "c905dd5fb497cc84f8075a42ba792790195a9d0e87d111f7f3806a0e4865224c",
+    "uim-sim004-debug-configure.log": "06363ba77529e1f8172adaabc0c5ddd8b9dc280fca5c6d3380853da46156bc0e",
+    "uim-sim004-debug-test.log": "d4198d5a9004e6fe77381b2edc9ec2c3c65c4f203ce2e9caeb9f87c865c105f1",
+    "uim-sim004-ubsan-build.log": "2d2af807d5b4c62acde810a603dba174270e52fb261e6ffcdf74d80c1139f3de",
+    "uim-sim004-ubsan-configure.log": "333deaf1059290b1fd96260f484df503da9f4400aec87cfed86080e69b4616d7",
+    "uim-sim004-ubsan-test.log": "4c6b066bd42c2212831b6808ce2beb3fc0eedd3b6df9182f59804e347e144dcb"
+  },
+  "tested_product_file_sha256": {
+    "simulator/kernel/des_loop.hpp": "dbf5ca96db158132eee991c31cefde7f62f583e038c838cb6f487443b7a1761b",
+    "simulator/kernel/des_loop.cpp": "8b3db0726727b28ff4af3b8b6c0ae0836b65233296791471e4e9381e60269132",
+    "simulator/kernel/CMakeLists.txt": "19864609ea3cdafed973675ad429ab1b237cda767d449e74b358d9cc8f46fce4",
+    "tests/simulator/test_des_loop.cpp": "c806d8beafccadd2d43ed492672c38e4815ce828849d699be1a33532266d0bc9",
+    "tests/simulator/CMakeLists.txt": "23456bc458c2a0e83eb9103ec0d6ebf83236bd2a501ef8c7e2b8d32e9e7a1a5f"
+  },
+  "coverage": [
+    "empty loop and end-time advancement",
+    "deadline at end and future deferral",
+    "budget zero/N/N+1 and retained events",
+    "same-time causal delta dispatch order",
+    "dispatcher failure consumed/counts attempt/no replay",
+    "clock regression without mutation",
+    "stale deadline detected without pop and explicit cancel recovery",
+    "reentrant run rejection",
+    "uint64 maximum timestamp",
+    "null dispatcher rejection"
+  ],
+  "independent_review": "PASS; no blocking findings",
+  "formal_acceptance": "NOT_GRANTED"
+}

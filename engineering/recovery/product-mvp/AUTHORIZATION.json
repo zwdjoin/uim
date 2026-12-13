@@ -265,14 +265,14 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "feature/sim-003-event-scheduler",
+      "branch": "feature/sim-004-des-loop",
       "worktree": "/workspace/uim-core-review",
-      "integrated_main_commit": "3ba5baec6d2389f85fb71f25148932e1d5fcdbd0",
-      "previous_product_delivery": "SIM-002 PR #43 merged ordinarily as 3ba5baec6d2389f85fb71f25148932e1d5fcdbd0",
-      "product_source_commit": "a2273b129aa4471f6b2933fc6c1772020e0efb02",
-      "pr": "https://github.com/zwdjoin/uim/pull/44",
-      "pr_head_at_recording": "63d512f",
-      "next": "Complete PR #44 exact-head review/CI and ordinary merge; then proceed to SIM-004. New-stage product deliveries 3/6; expiry 2026-12-27T05:47:25Z."
+      "integrated_main_commit": "fbe523e4c2749966e02a87dbf92633ee45347559",
+      "previous_product_delivery": "SIM-003 PR #44 merged ordinarily as fbe523e4c2749966e02a87dbf92633ee45347559",
+      "product_source_commit": "6a83d2515587fddd91d2d94584ecbb2d57468e9a",
+      "pr": "https://github.com/zwdjoin/uim/pull/45",
+      "pr_head_at_recording": "ab7ce52",
+      "next": "Complete PR #45 exact-head review/CI and ordinary integration; then proceed to HAL-001. New-stage product deliveries 4/6; expiry 2026-12-27T05:47:25Z."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -475,7 +475,7 @@
     "effective_at_utc": "2026-12-13T05:47:25Z",
     "expires_at_utc": "2026-12-27T05:47:25Z",
     "ends_earlier_on": "six distinct product PR deliveries; starts at 0/6. Five named slices only; remaining one slot grants no additional task.",
-    "delivery_count": "3/6",
+    "delivery_count": "4/6",
     "allowed_tasks_in_order": [
       "SIM-001",
       "SIM-002",
@@ -576,12 +576,27 @@
         "task": "SIM-003",
         "pr": 44,
         "url": "https://github.com/zwdjoin/uim/pull/44",
-        "status": "OPEN; product PR delivered, awaiting exact-head CI/review/integration",
+        "status": "MERGED by ordinary GitHub merge after exact-head CI and independent review",
         "approved_head_at_delivery": "63d512f",
         "product_source_commit": "a2273b129aa4471f6b2933fc6c1772020e0efb02",
         "implementation_commit": "a2273b129aa4471f6b2933fc6c1772020e0efb02",
         "verification_record": "engineering/reports/product-mvp/m1-stage/sim-003/RESULT.md",
         "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/sim-003/evidence/",
+        "independent_review": "PASS; no blocking findings",
+        "merge_commit": "fbe523e4c2749966e02a87dbf92633ee45347559",
+        "merged_at_utc": "2026-12-13T06:23:04Z",
+        "integrated_main_commit": "fbe523e4c2749966e02a87dbf92633ee45347559"
+      },
+      {
+        "task": "SIM-004",
+        "pr": 45,
+        "url": "https://github.com/zwdjoin/uim/pull/45",
+        "status": "OPEN; product PR delivered, awaiting exact-head CI/review/integration",
+        "approved_head_at_delivery": "ab7ce52",
+        "product_source_commit": "6a83d2515587fddd91d2d94584ecbb2d57468e9a",
+        "implementation_commit": "6a83d2515587fddd91d2d94584ecbb2d57468e9a",
+        "verification_record": "engineering/reports/product-mvp/m1-stage/sim-004/RESULT.md",
+        "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/sim-004/evidence/",
         "independent_review": "PASS; no blocking findings"
       }
     ]
