@@ -1,3 +1,17 @@
+## 当前交接（2026-12-13，CORE-007 决策待批）
+
+产品主线 `main` / `origin/main` 为 `e3d52086ddc855a40df4bd908732025e282736bc`；本轮恢复/候选设计位于 worktree `/workspace/uim-core-review`、分支 `docs/core007-review`，基线同为该 SHA。仅有候选设计与状态记录变更，无产品代码。使用 MAEF 0.3.25 原生源码入口 `PYTHONPATH=/workspace/maef/src python3 -m maef` 执行 `progress recover --remote --pr 31 --pr 34 --pr 35 --pr 37 --pr 38 --summary`；当前运行时没有全局 `maef` 命令。远端恢复确认 PR #31 MERGED、PR #34 MERGED、PR #35 MERGED、PR #37 MERGED、PR #38 MERGED，及最新主线、Head 与 CI；旧 revision 7 检查点指向 PR #35 MERGED 前的状态，现按 MAEF `progress record` 更新到 revision 8。自动加载和正式 Runner 不由本次恢复推断。
+
+当前交接的 PR 生命周期：PR #31 MERGED（merge `835d89e52097f89652c1e0182c53e277a49f33a4`）；PR #34 MERGED（merge `072174fd8062cd11a82b001c515d66410fb801f3`）；PR #35 MERGED（merge `eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e`）；PR #37 MERGED（merge `b0408a6e473e049793d73de50c4ba06949e2006f`）；PR #38 MERGED（merge `e3d52086ddc855a40df4bd908732025e282736bc`）。CORE-005 / PR #37 MERGED，实现 `309616c8d742c189c15f1e1578599908223eca53`；CI run `49003177892` 10 项成功；PR 描述记录 strict C11、ASan/LSan、UBSan Core CTest 各 7/7 与独立评审 PASS。CORE-006 / PR #38 MERGED，实现 `fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3`；CI run `49004764503` 10 项成功；PR 描述记录三套 Core CTest 各 8/8 与独立评审 PASS。两 PR 描述可核实测试摘要，但本地原始日志目录未进入 main，也未在现有 worktree 找到；保留此证据缺口，不重跑无关测试、不伪称已归档。源码仅为 CORE-005 Timer 与 CORE-006 Operation 私有原语，不是 Poll/HAL/Simulator 集成，也不是正式验收。
+
+CORE-007 正式任务只有“Poll及唤醒期限”，依赖 CORE-005、CORE-006、GATE-M0，无需求/测试引用，仍 `CREATED / proposed / BLOCKED_PENDING_DEFINITION`。候选文件 `specifications/candidates/core-freeze/CORE-007-POLL-IMPLEMENTATION-CANDIDATE.md`，SHA-256 `76afd02b7f8c31cf698a03947d1e253fa25f18c5d114c96913dd804ff029acde`；独立技术评审 PASS。它建议私有、非阻塞、有界 poll step，将 Timer 到期事件、Event Queue pending 与 Operation 完成 readiness 汇总为 immediate work/next wake；列出 15 条精确候选路径。未获具体批准前不得实施。
+
+M1 阶段交付计数 5/6（PR #31 MERGED、PR #34 MERGED、PR #35 MERGED、PR #37 MERGED、PR #38 MERGED），保守截止 `2026-12-16T16:00:00Z`；现有授权不续期。GATE-M0 与正式 DAG 保持；不把任何 PR、CI 或 sanitizer 结果转成正式验收。产品状态详见 `PROJECT_STATUS.md`，精确 PR/批次结果见 `engineering/recovery/product-mvp/AUTHORIZATION.json` 和 GitHub PR 页面。
+
+**下一步：等待维护者批准 CORE-007 候选契约 SHA 与精确写集（或要求修订）。当前不获授权提交/实现 CORE-007 产品代码。若该 PR 成为阶段第六个产品交付，先进行 M1 复评；未来需要模拟器可运行集成时，按正式 DAG 设计 SIM-001/002→003→004 及 HAL-001/002 的独立契约，不能在本契约内扩入。**
+
+以下此前交接内容为历史快照，保留原文。
+
 ## 2026-12-12 产品恢复：私有安全句柄与有界事件队列
 
 PR33迁移已集成（a2d25cf），CORE003已由PR34合入main（072174f）。CORE004产品源e5dfa76已通过PR35普通合并进入main，合并提交eae23cb；PR35精确Head独立评审、PR CI和主线CI均成功。Debug/ASan+LeakSanitizer/UBSan各8/8；FIFO、payload副本、共享预算、序号耗尽和停止后排空条件见 engineering/reports/product-mvp/m1-stage/core-004/RESULT.md，保留真实失败及修复记录。只实现私有原语，不含Runtime/HAL接线。
