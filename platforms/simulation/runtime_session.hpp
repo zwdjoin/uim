@@ -68,6 +68,12 @@ public:
   [[nodiscard]] RuntimeSessionStatus run_until(std::uint64_t end_ns) noexcept;
   [[nodiscard]] RuntimeSessionStatus request_stop() noexcept;
   [[nodiscard]] RuntimeSessionStats stats() const noexcept;
+  /* False means owner_key is not part of this live Session. */
+  [[nodiscard]] bool host_status(std::uint64_t owner_key,
+                                 RuntimeHostStatus *out) const noexcept;
+  /* Retry service on the original Core/Host; never replaces a failed instance. */
+  [[nodiscard]] RuntimeSessionStatus retry_host(
+      std::uint64_t owner_key) noexcept;
   [[nodiscard]] bool device_metrics(std::size_t device_index,
                                     RuntimeHostMetrics *out) const noexcept;
   [[nodiscard]] bool take_sample(std::size_t device_index,
@@ -91,6 +97,7 @@ private:
   std::vector<std::unique_ptr<VirtualTemperatureProvider>> providers_;
   std::vector<std::unique_ptr<SimulationRuntimeHost>> hosts_;
   std::vector<unsigned char> pending_service_;
+  std::vector<RuntimeHostStatus> host_faults_;
   RuntimeSessionStats counters_{};
   RuntimeHostStatus last_host_status_ = RuntimeHostStatus::Ok;
   std::uint64_t last_time_ns_ = 0;

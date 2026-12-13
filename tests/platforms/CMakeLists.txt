@@ -26,3 +26,15 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_test(NAME simulation_runtime_session COMMAND test_simulation_runtime_session)
+
+add_executable(test_simulation_runtime_lifecycle
+  test_simulation_runtime_lifecycle.cpp)
+target_link_libraries(test_simulation_runtime_lifecycle PRIVATE
+  uim_simulation_runtime_session)
+target_compile_features(test_simulation_runtime_lifecycle PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_simulation_runtime_lifecycle PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME simulation_runtime_lifecycle
+  COMMAND test_simulation_runtime_lifecycle)
