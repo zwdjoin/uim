@@ -64,12 +64,7 @@ test 9
 9: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_timer
 9: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
 9: Test timeout computed to be: 1500
-9: FAIL /workspace/uim-core-review/tests/core/test_timer.c:357: n == 7U && immediate == 7 && valid == 7 && wake == 7U
-9: FAIL /workspace/uim-core-review/tests/core/test_timer.c:416: invalid_outputs_and_config_poison() == 0
-7/9 Test  #9: core_timer .......................***Failed    0.00 sec
-FAIL /workspace/uim-core-review/tests/core/test_timer.c:357: n == 7U && immediate == 7 && valid == 7 && wake == 7U
-FAIL /workspace/uim-core-review/tests/core/test_timer.c:416: invalid_outputs_and_config_poison() == 0
-
+7/9 Test  #9: core_timer .......................   Passed    0.00 sec
 test 10
     Start 10: core_operation
 
@@ -92,13 +87,10 @@ The following tests passed:
 	core_abi_cpp
 	core_handle
 	core_event_queue
+	core_timer
 	core_operation
 	core_poll
 
-89% tests passed, 1 tests failed out of 9
+100% tests passed out of 9
 
 Total Test time (real) =   0.01 sec
-
-The following tests FAILED:
-	  9 - core_timer (Failed)
-Errors while running CTest
