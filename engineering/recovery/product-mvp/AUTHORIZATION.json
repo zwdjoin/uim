@@ -268,9 +268,11 @@
       "branch": "feature/sim-003-event-scheduler",
       "worktree": "/workspace/uim-core-review",
       "integrated_main_commit": "3ba5baec6d2389f85fb71f25148932e1d5fcdbd0",
-      "previous_product_delivery": "SIM-002 PR #43 merged ordinarily as 3ba5baec6d2389f85fb71f25148932e1d5fcdbd0; new-stage count 2/6",
+      "previous_product_delivery": "SIM-002 PR #43 merged ordinarily as 3ba5baec6d2389f85fb71f25148932e1d5fcdbd0",
       "product_source_commit": "a2273b129aa4471f6b2933fc6c1772020e0efb02",
-      "next": "Complete SIM-003 final-head CI/review and ordinary integration; then proceed to SIM-004. New-stage product deliveries 2/6; expiry 2026-12-27T05:47:25Z."
+      "pr": "https://github.com/zwdjoin/uim/pull/44",
+      "pr_head_at_recording": "63d512f",
+      "next": "Complete PR #44 exact-head review/CI and ordinary merge; then proceed to SIM-004. New-stage product deliveries 3/6; expiry 2026-12-27T05:47:25Z."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -473,7 +475,7 @@
     "effective_at_utc": "2026-12-13T05:47:25Z",
     "expires_at_utc": "2026-12-27T05:47:25Z",
     "ends_earlier_on": "six distinct product PR deliveries; starts at 0/6. Five named slices only; remaining one slot grants no additional task.",
-    "delivery_count": "2/6",
+    "delivery_count": "3/6",
     "allowed_tasks_in_order": [
       "SIM-001",
       "SIM-002",
@@ -569,6 +571,18 @@
         "merge_commit": "3ba5baec6d2389f85fb71f25148932e1d5fcdbd0",
         "merged_at_utc": "2026-12-13T06:09:02Z",
         "integrated_main_commit": "3ba5baec6d2389f85fb71f25148932e1d5fcdbd0"
+      },
+      {
+        "task": "SIM-003",
+        "pr": 44,
+        "url": "https://github.com/zwdjoin/uim/pull/44",
+        "status": "OPEN; product PR delivered, awaiting exact-head CI/review/integration",
+        "approved_head_at_delivery": "63d512f",
+        "product_source_commit": "a2273b129aa4471f6b2933fc6c1772020e0efb02",
+        "implementation_commit": "a2273b129aa4471f6b2933fc6c1772020e0efb02",
+        "verification_record": "engineering/reports/product-mvp/m1-stage/sim-003/RESULT.md",
+        "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/sim-003/evidence/",
+        "independent_review": "PASS; no blocking findings"
       }
     ]
   }
