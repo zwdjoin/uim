@@ -22,16 +22,11 @@
 3. 每个 Scheduler 记录当前 timestamp 是否已处理过事件及 `last_processed_delta`。初始时刻尚无已处理 delta，外部 schedule/reschedule 到 `now` 分配 delta 0；正在处理 callback 时，schedule/reschedule 到当前 timestamp 分配 `current_delta+1`；callback 外的 idle 调用若该时刻已处理过事件，分配 `last_processed_delta+1`。目标时间大于 now 的 schedule/reschedule 初始 delta 为 0。delta 溢出显式失败，旧 heap key/token 不变；成功 reschedule 取新的 scheduler_sequence，但 token 身份保持有效。这样新因果事件不会越过当前 delta 尚未执行的事件，同一 delta/priority 内 FIFO。候选 priority 数值越小越早，仍须维护者确认。
 4. Scheduler/Dispatcher 拒绝 `deadline < current_time`，不插入事件、不改输出。VirtualClock 的推进仅由 DES Loop 独占；DES `run_until(end < now)` 返回 `CLOCK_REGRESSION` 且无状态变化。防御性检测到 `heap.peek.time < now` 时，DES 返回 `STALE_EVENT`，不回退时间、不 pop、不消费该事件，保留给 caller 取消/诊断。
 
-### 重要接口决策 OPEN
+### Host-facing 接口契约 OPEN
 
-现有 Core 没有公开 Poll API 或 manager composition/lifecycle API。CORE-007 候选的 `uim_core_poll_step` 是私有符号，依赖内部 Timer、Operation、Handle Registry、Event Queue 对象。让独立 `platforms/simulation` 直接 include `core/runtime/*_internal.h` 并链接私有符号会形成未经确认的内部耦合；反之新增公共 ABI 又属于重大架构/ABI 决策，不属于本候选六个 L-B 切片的默认权限。
+现有 Core 没有公开 Poll API 或 manager composition/lifecycle API。CORE-007 的 `uim_core_poll_step` 仍是私有符号，依赖内部 Timer、Operation、Handle Registry、Event Queue 对象。维护者已选择“稳定、最小的公共 C ABI”作为长期 Host/Core 边界；不采用 Simulator 长期依赖 Core 私有头文件的架构。
 
-因此 HAL-002 候选明确依赖维护者先选定集成 seam：
-
-1. 批准一个稳定、最小的 Host-facing Core 驱动接口及其公共 ABI/兼容策略；或
-2. 批准明确限定于仿真宿主的 private bridge 归属/构建方式及其非稳定性边界。
-
-未作此决定前，HAL-002 可以完成双实例的 lifecycle/clock/scheduler harness 设计验证，但不能声称已驱动 Timer/Operation/Poll 或实现可移植 Runtime Host；任何需要扩写 CORE-007 精确路径或修改 `include/uim/core.h` 的方案都需单独契约与授权。此项是接口决策阻塞，不通过假定、链接技巧或测试替身规避。
+具体 API、时间域、生命周期、资源/失败语义及精确 Core 实施路径仍是未批准候选，单列于 `CORE-HOST-FACING-ABI-CANDIDATE.md`。该候选不改变 CORE-007 私有契约，也不授予 ABI 或产品实现权限。HAL-002 在该候选契约获批并完成独立 Core ABI 实现、实际集成条件明确前继续 BLOCKED；不通过链接技巧、测试替身或把 ABI 实现塞进 HAL-002 文件范围来规避。
 
 ## 1. SIM-001 Virtual Clock
 
@@ -60,7 +55,7 @@
 
 **产品目标/来源：**为有限容量的仿真事件提供可预测排序和按句柄取消，供 SIM-003 调度；来源为正式任务 `SIM-002`、D5 方向与 `SIM-003` 依赖。没有独立 REQ/TC 映射。
 
-**候选接口与行为：**私有 C++17 `IndexedEventHeap(capacity)`；`schedule(order_key, event_key, out_token)`、`reschedule(token, new_order_key)`、`cancel(token)`、只读 `peek()`、`pop()`。`order_key` 为 `(time_ns, delta_cycle, priority, scheduler_sequence)`；Heap 仅按给定完整键排序，不自行生成 delta/sequence，也不读 Clock。reschedule 原位更新、保持 token 有效；stale token 返回 InvalidHandle 且 heap/index 不变。Scheduler 在调用前验证时间/序号，生成完整新键；Scheduler 拒绝重排时旧 key/位置/事件完全不变。取消/弹出后 token 失效；generation 耗尽显式失败，不回绕。容量创建时固定，超容返回 Full。Heap 不调用 callback、不拥有 Core Event/Operation payload。event payload 为不可变 `uint64_t event_key`（由 Scheduler/Host 映射），避免隐藏动态分配和借用指针寿命。
+**候选接口与行为：**私有 C++17 `IndexedEventHeap(capacity)`；`schedule(order_key, event_key, out_token)`、`reschedule(token, new_order_key, new_event_key)`、`cancel(token)`、只读 `peek()`、`pop()`。`order_key` 为 `(time_ns, delta_cycle, priority, scheduler_sequence)`；Heap 仅按给定完整键排序，不自行生成 delta/sequence，也不读 Clock。reschedule 原位原子更新排序键与 event_key、保持 Scheduler token 有效；stale token 返回 InvalidHandle 且 heap/index/payload 不变。Scheduler 在调用前验证时间/序号，生成完整新键和 event_key；拒绝重排时旧 key/位置/event_key 完全不变。取消/弹出后 token 失效；generation 耗尽显式失败，不回绕。容量创建时固定，超容返回 Full。Heap 不调用 callback、不拥有 Core Event/Operation payload。event payload 为不可变 `uint64_t event_key`（由 Scheduler/Host 映射），避免隐藏动态分配和借用指针寿命。
 
 **精确候选写集：**
 
@@ -75,7 +70,7 @@
 
 **资源/生命周期：**在构造时一次性分配恰好 `capacity` 个节点与索引数组（或同等可证明不增长的定长存储）；仅调用 `vector::reserve` 而允许容器后续增长不满足本约束。每个 token/payload 固定宽度；操作最坏 `O(log capacity)`、peek `O(1)`；无增长式容器、无隐藏 payload 分配。容量/字节乘法溢出和分配失败在创建时失败。
 
-**可执行验收：**0/1/N/N+1 容量、order_key 各字段升序、同 timestamp/delta/priority FIFO、原位 reschedule 上调/下调 heap index、stale token 重排失败时旧事件完全不变、已取消/旧 generation token 拒绝、generation 耗尽、重复取消、容量无增长；strict C++17、ASan/LSan、UBSan、确定性重复向量。scheduler_sequence 耗尽测试归 SIM-003。
+**可执行验收：**0/1/N/N+1 容量、order_key 各字段升序、同 timestamp/delta/priority FIFO、原位 reschedule 上调/下调 heap index 并原子替换 event_key、stale token 重排失败时旧事件和 event_key 完全不变、已取消/旧 generation token 拒绝、generation 耗尽、重复取消、容量无增长；strict C++17、ASan/LSan、UBSan、确定性重复向量。scheduler_sequence 耗尽测试归 SIM-003。
 
 **影响/依赖/风险：**不影响 C ABI；依赖 SIM-001 仅由 SIM-003 共同组合，SIM-002 本身不持有 Clock。多维顺序和 delta 因果闭包是重大候选语义，须获维护者批准且与恢复的原规范核对。若来源语义冲突，停止扩展 Scheduler 语义并先解决该决策。
 
@@ -83,7 +78,7 @@
 
 **产品目标/来源：**组合 Virtual Clock 和 Indexed Event Heap，提供确定、有界的 schedule/cancel/peek/pop-due 机制；来源为任务 `SIM-003`、candidate `MVP-REQ-062/TC-CAND-062`（UNVERIFIED/NOT_RUN）、SIM-001/002 直接依赖。
 
-**候选接口与行为：**`EventScheduler(clock, capacity)`；`schedule(time_ns, priority, event_key,out_token)`、`reschedule(token,time_ns,priority)`、`cancel(token)`、`next_deadline()`、`pop_next_due(out_event)`。Scheduler 不执行事件 handler；键按 `(time_ns,delta_cycle,priority,scheduler_sequence)` 升序。同 timestamp/delta/priority 由单调 sequence 保持 FIFO。Scheduler 维护当前 timestamp 的 `has_processed` 与 `last_processed_delta`：初始 `now` 尚未处理时外部 schedule 为 delta 0；callback 内向当前 timestamp schedule 为 `current_delta+1`；callback 外 idle 时若该 timestamp 已处理过事件，则为 `last_processed_delta+1`；未来 timestamp 首次排入为 delta 0。reschedule 使用相同 delta 分配规则，成功时取新 sequence、保留 token 身份；失败完全不改旧事件。SIM-002/003 共享一个 bound Clock，接口只接收裸 `uint64_t` ns，epoch 来源是 caller 前置条件而不做运行时检测。VirtualClock 只在 `[0,UINT64_MAX]` 纳秒域单调推进；该模块不做时间加法，deadline 偏移由调用者 checked-add。Scheduler 拒绝 `time_ns < now`；pop 仅在 `time_ns <= now` 时成功。sequence/delta 不回绕；耗尽时拒绝且不改变现有事件/token。
+**候选接口与行为：**`EventScheduler(clock, capacity)`；`schedule(time_ns, priority, event_key,out_token)`、`reschedule(token,time_ns,priority,event_key)`、`cancel(token)`、`next_deadline()`、`pop_next_due(out_event)`。Scheduler 不执行事件 handler；键按 `(time_ns,delta_cycle,priority,scheduler_sequence)` 升序。同 timestamp/delta/priority 由单调 sequence 保持 FIFO。Scheduler 维护当前 timestamp 的 `has_processed` 与 `last_processed_delta`：初始 `now` 尚未处理时外部 schedule 为 delta 0；callback 内向当前 timestamp schedule 为 `current_delta+1`；callback 外 idle 时若该 timestamp 已处理过事件，则为 `last_processed_delta+1`；未来 timestamp 首次排入为 delta 0。reschedule 使用相同 delta 分配规则，成功时取新 sequence、保留 token 身份；失败完全不改旧事件。SIM-002/003 共享一个 bound Clock，接口只接收裸 `uint64_t` ns，epoch 来源是 caller 前置条件而不做运行时检测。VirtualClock 只在 `[0,UINT64_MAX]` 纳秒域单调推进；该模块不做时间加法，deadline 偏移由调用者 checked-add。Scheduler 拒绝 `time_ns < now`；pop 仅在 `time_ns <= now` 时成功。sequence/delta 不回绕；耗尽时拒绝且不改变现有事件/token。
 
 **精确候选写集：**
 
@@ -121,7 +116,7 @@
 
 **资源/生命周期：**每次运行上限 `max_events`，固定 Heap 容量；无任务创建/动态线程；借用 Scheduler/Clock/dispatcher 的生命周期须覆盖调用。
 
-**可执行验收：**无事件、单事件、边界恰时、多个同刻事件、dispatcher 新增同刻事件进入下一 delta，当前 delta 尾部事件先处理、下一 delta 内 priority/FIFO 正确、预算 0/N/N+1、run_until 终点无事件时推进至 end、预算耗尽保留未弹事件、回调失败事件消费/计数与 clock 状态、重复运行结果、deadline/sequence 边界；strict C++17、Debug、ASan/LSan、UBSan。该任务只验 DES 机制，不声称 100-Core 场景完成。
+**可执行验收：**无事件、单事件、边界恰时、同刻 FIFO 与 delta 因果轮次、dispatcher 新增同刻事件进入下一 delta（当前 delta 未处理项先执行，新增项在目标 delta 内按 priority/FIFO）、预算 0/N/N+1、run_until 终点无事件时推进至 end、预算耗尽保留未弹事件、dispatcher 失败后事件已消费且 attempt 计数增加/clock 留在 deadline，再次 run 不重放、过去 deadline 拒绝、run_until(end<now) 不改 clock/heap、检测 stale heap time<now 时报告 StaleEvent 且不回退/pop/消费并可显式 cancel 后恢复、UINT64_MAX/sequence/delta 边界；strict C++17、Debug、ASan/LSan、UBSan。该任务只验 DES 机制，不声称 100-Core 场景完成.
 
 **影响/依赖/风险：**SIM-003；候选 REQ-061/TC-CAND-061 尚未授权/可执行。callback 失败后不重放语义是重要候选决策，需评审批准；若维护者不接受，应在实施前修订契约。
 
@@ -129,7 +124,11 @@
 
 **产品目标/来源：**为仿真 Host 提供 Virtual Clock 的只读单调时间和有限的唤醒 deadline 接口，使 Host 可把 Core 下一 wake deadline 排入 SIM Scheduler；来源为正式 HAL-001 `MVP-REQ-064/TC-CAND-064`（来源 UNVERIFIED、测试 PROPOSED_NOT_RUN）、D5 与依赖 CORE-007/SIM-004。
 
-**候选接口与行为：**仿真专用 C++ adapter `SimulationClockTimerHal`，借用 VirtualClock 与 EventScheduler；`now_ns()` 只读当前虚拟时间；`arm_wake(deadline_ns, owner_key)` 为指定 Host key 设置/更新一个唯一 wake event；`disarm_wake(owner_key)` 幂等取消；deadline 已到/早于 now 时调度为当前时刻可运行事件，回拨拒绝。它不访问真实 timer/peripheral、不休眠、不调用 Core Poll，不定义公开 C ABI。每 Host 最多一个 wake event；owner key 在 adapter 生命周期内不复用，或若采用 slot generation，则旧 token 必须在失效后拒绝；新 deadline 替换旧事件且旧 token 无效。多个 Core 的 deadline 分别排队，不在 HAL-001 内聚合；由 HAL-002 选择并驱动最早 deadline。
+**候选接口与行为：**仿真专用 C++ adapter `SimulationClockTimerHal`，借用 VirtualClock 与 EventScheduler；`now_ns()` 只读当前虚拟时间；`arm_wake(deadline_ns, owner_key, out_token)` 设置或更新 wake 并返回 HAL 的 `{slot_index,generation}` token；`disarm_wake(owner_key)` 幂等取消；DES 将 Scheduler 弹出的 event key 传给 `consume_wake_event(event_key)`，仅当 slot/generation 与当前 armed 记录匹配时清除该 wake 并返回 owner key。Event key 固定编码 32-bit slot index 与 32-bit generation；最大 Host 槽数受 `UINT32_MAX` 限制，generation 不回绕；slot disarm 后若复用给新 owner，generation 必须递增并保留该 slot 代次，不得重置，以阻止旧已派发 event_key 的 ABA 命中。
+
+新 owner 的 arm 与已消费 wake 后同一 owner 的 re-arm 均先预留 `generation+1`，通过 Scheduler `schedule` 创建新 heap token/event key；只有 schedule 成功后才提交 slot owner、generation、scheduler token 和 armed 状态。当前仍 armed 的同一 owner 更新则用 Scheduler `reschedule` 原子替换排序键及 event key，成功后才提交 generation/token 输出。re-arm/update 的 past deadline、sequence/delta/generation exhaustion、full 等失败不更改 slot 内容或旧 heap 节点；新 owner schedule 失败不占 slot。`consume_wake_event` 成功后将 slot 置为 Idle 并清空已失效 Scheduler token，但保留 owner mapping 与 generation；随后该 owner 的下一次 arm 使用新的 `schedule` token，而不是对已弹出的 token 做 reschedule。
+
+deadline 等于 now 时进入下一可运行 delta；deadline 早于 now 则拒绝且旧状态不变。若 Scheduler 返回 stale token，不能断言旧 heap 节点仍存在；HAL 保留 owner/token 诊断记录、标记 Faulted 并返回 Internal。该状态下旧事件不被声称保留；`disarm_wake` 清除本地 Faulted 记录后，Host 可显式重新 arm。已被 DES 弹出但尚未消费的旧 event key 若 generation 不匹配，返回 StaleEvent 且不能清除新 wake。它不访问真实 timer/peripheral、不休眠、不调用 Core Poll，不定义公开 C ABI。每 Host 最多一个 wake；owner key 在 adapter 生命周期内不复用。多个 Core deadline 分别排队，由 HAL-002 选择最早 deadline.
 
 **精确候选写集：**
 
@@ -142,9 +141,9 @@
 
 **不允许：**修改 `include/uim/core.h`、真实平台 HAL、设备 Core 内部、通用 OS timer、sleep、外部 Runtime Host、Core manager ownership；不将模拟时钟称为真实时钟验证。
 
-**资源/生命周期：**预先配置最大 Host 数；每 Host 最多一个 wake slot，容量耗尽显式返回；持有 Scheduler/Clock 借用引用，Host 生命周期终止时 disarm；无动态扩容。
+**资源/生命周期：**预先配置最大 Host 数且不超过 `UINT32_MAX`；每 Host 最多一个 wake slot，容量耗尽显式返回；slot 固定存储 owner key、scheduler token、HAL generation、状态；slot 复用必须递增 generation 且不回绕；持有 Scheduler/Clock 借用引用，Host 生命周期终止时 disarm；无动态扩容。
 
-**可执行验收：**clock 值与 Scheduler 一致；owner key 在该 HAL 实例中唯一；多 Host 隔离；相同 Host 更新/取消后旧 token 失效，重建时不误命中旧 wake；过期 deadline 立即可调度；容量满、未知 owner、重复 disarm、代次耗尽；同一 timestamp 的多个 Core wake 均保留独立事件；wake 执行/取消只发生一次；不依赖 wall clock；strict C++17 与 sanitizer。
+**可执行验收：**clock 值与 Scheduler 一致；owner key 唯一、多 Host 隔离；event key 的 slot/generation 编码无别名；新 owner 与已消费 owner re-arm 均用 Scheduler schedule，失败不占/不改 slot，成功才提交新 token/generation；armed owner 更新用原位 reschedule，成功无需额外容量且仅新 deadline 生效；past deadline、sequence/delta/generation exhaustion 或 full 时旧 heap node/event key/token/mapping 完全不变；stale Scheduler token 时进入 Faulted，保留诊断记录但不声称事件仍存在，disarm 后显式 re-arm 恢复；slot 复用 generation 不重置；重复 disarm 安全；wake 弹出后仅匹配 generation 可清除记录，旧 generation consume 不影响新 wake，重复/过期 consume 拒绝；同 timestamp 多 Core wake 独立保留且只消费一次；无 wall clock；strict C++17 与 sanitizer.
 
 **影响/依赖/风险：**SIM-004/CORE-007。当前 CORE-007 只定义 private next-wake result，不定义 HAL 的注册/更新调用；如何从 Host 收集每个 Core 的 deadline 仍依赖 HAL-002 接口 seam 决策。HAL-001 单独不构成 Core Timer 驱动或正式 HAL ABI。
 
@@ -152,7 +151,7 @@
 
 **产品目标/来源：**仿真侧以统一所有权管理 Core 实例的创建、同步启动/停止、Poll 调度、事件分发和安全销毁，并由 DES 虚拟时间驱动；来源为正式 HAL-002 `MVP-REQ-065/066` 与 candidate `TC-CAND-065/066`（来源 UNVERIFIED/NOT_RUN）、D3/D5、依赖 CORE-007/SIM-004。目标是最小单机仿真 harness，不宣称生产 Host 或 100 实例验收。
 
-**候选接口与行为：**`SimulationRuntimeHost` 接收已决定的 Core Host seam、`DesLoop` 与 `SimulationClockTimerHal`；`add_instance(config)` 创建一个 Core context；`start/stop` 仅通过批准 seam 调同步生命周期；`run_until(time, budget)` 驱动每个 ready instance 的有限 poll step，将 core wake 纳入 DES scheduler；Core 事件与 Operation completion 由消费方显式 ack，所有调用按实例串行；停止时 disarm wake、取消/排空可安全状态、销毁 manager 与 Core，销毁失败保留对象并返回错误。跨 Core 未定义全序。
+**候选接口与行为：**`SimulationRuntimeHost` 通过已批准的 `include/uim/core_runtime.h` 公共 C ABI 使用 Core，借用 `DesLoop` 与 `SimulationClockTimerHal`；`add_instance(config)` 创建 Core 并事务式打开 manager assembly；`start/quiesce/stop` 调用 ABI 生命周期；`run_until(time,budget)` 推进每个 ready instance 的有界 Poll，并把同 domain/epoch 的 next-wake 纳入 DES；Event 通过显式 pop，Operation completion 通过 peek/consume，由 Host 复制用户数据但不取得 Core manager 所有权。每实例串行调用；停止先 quiesce、取消 timers、保留并排空已生成 Event/Completion，再 stop/close/destroy。失败保留对象供恢复，不静默丢弃或伪报取消。跨 Core 未定义全序。
 
 **精确候选写集：**
 
@@ -165,13 +164,13 @@
 
 如经评审证实该集成必须修改 Core/public ABI 或 CORE-007 列外路径，应停止 HAL-002 实施，另行提交接口决策和授权；不得自行扩大写集。
 
-**不允许：**改 `core/**`/`include/uim/core.h`/Simulator 产品逻辑、增加产品真实异步 worker、硬件操作、网络/Provider/World、绕过 GATE-M0、修改正式 REQ/TC/DAG 或宣称正式验收。
+**不允许：**在 HAL-002 PR 中改 `core/**` 或 `include/uim/**`、依赖 Core 私有头文件、改 Simulator 内核排序契约、增加真实异步 worker、硬件操作、网络/Provider/World、绕过 GATE-M0、修改正式 REQ/TC/DAG 或宣称正式验收。Core ABI 必须先由独立获批并合并的 Core 产品 PR 提供。
 
 **资源/生命周期：**每实例固定配置 memory/manager/event/timer/operation 上限；超过实例数/预算明确失败。Borrow 与 owner 单实例隔离；异常/部分创建按逆序 rollback；关闭/停止不得遗失待处理 completion 或伪报取消成功。Host 不复制 Core-owned payload/result。
 
 **可执行验收：**0/1/多个实例隔离；生命周期正常/部分创建失败/停止后销毁；确定虚拟时钟推进、Timer deadline 驱动 poll；Event/Operation completion 不丢不重复且由显式消费释放；队列满/backpressure；预算耗尽与 next wake；一个实例失败不污染其他；重复相同输入结果一致；无 wall clock/sleep；strict C11 Core + strict C++17 host 集成、Debug Core CTest、ASan/LSan、UBSan、必要 ABI probes、CI 与独立评审。
 
-**依赖/风险：**正式依赖 CORE-007、SIM-004、GATE-M0 保留。现有 Core 无公开运行/poll/manager assembly API，而 CORE-007 是 private helper，因此这是当前六项中唯一已识别的重大阻塞设计问题。HAL-002 在 Host seam、manager 生命周期和错误/回滚行为获维护者决定前为 **CONDITIONAL BLOCKED**，不属于可直接实施的六切片授权集合。不能单凭当前源码证明该接口可在六条候选路径内实现。
+**依赖/风险：**正式依赖 CORE-007、SIM-004、GATE-M0 保留，不增加 DAG 边。现有 Core 无公开运行/Poll/manager assembly API，CORE-007 保持 private；因此 HAL-002 为 **BLOCKED**，直至 Host-facing Core ABI 候选获批准并在独立 Core PR 中实施合并，且本 HAL slice 获精确路径授权。ABI 所需 `include/uim/**` 与 `core/**` 变更不得混入 HAL-002 的 `platforms/simulation/**` 实施。
 
 ## 7. 独立评审与候选验收边界
 
@@ -185,8 +184,9 @@
 | SIM-002 | PASS（候选语义） | 同一 bound Scheduler/Clock 的 epoch caller 前置条件，无运行时检测；delta/sequence 由 Scheduler 定义；正式 write path 不含 tests/root CMake |
 | SIM-003 | PASS（候选语义） | 同刻 delta/FIFO/reschedule 与裸时间 epoch caller 前置条件；仍需维护者批准候选语义；正式 write path 不含 tests/root CMake |
 | SIM-004 | PASS（候选语义） | callback 失败不重放、stale-event 保留供显式取消/诊断、仅 DES Loop 推进时钟；同刻新增事件进入下一 delta，仍须维护者批准候选排序语义；正式 write path 不含 tests/root CMake |
-| HAL-001 | PASS（候选仿真 adapter） | 不构成 Core Timer 驱动；owner deadline 接线取决于 HAL-002 seam；正式 write path 不含 tests/root CMake |
-| HAL-002 | BLOCKED（条件阻塞已识别） | 先选公共 ABI 或仿真限定 private bridge，另补精确接口契约/授权；当前不能承诺 Core+Simulator+HAL 闭环 |
+| HAL-001 | PASS（候选仿真 adapter） | slot复用 generation 不重置；consume 后 re-arm 新建 Scheduler token；不构成 Core Timer 驱动且依赖 HAL-002 seam；正式 write path 不含 tests/root CMake |
+| HAL-002 | BLOCKED | 等待 Host-facing ABI 候选、实现与 producer 行为具备条件；不依赖 Core 私有头文件 |
+| Core Host ABI | BLOCKED_ON_API_COMPLETENESS | 具体 ABI 未批准且缺少 public Timer/Operation producer API，端到端 Host 测试目前不能仅用公共 ABI 生成工作 |
 
 两位评审均未建议修改正式任务依赖、DAG、GATE-M0 或产品 ABI；上述 PASS 不是授权/验收结果。
 
@@ -207,7 +207,7 @@
 - **M0-A01：**15/15 来源文档尚未达到完整原文且批准状态。此为需求定义/产品正确性的直接阻塞。最小做法是先恢复/核验用户原文，或按 D9 对关键目标形成并批准少量替代规范，不批量生成规范。
 - **M0-A03：**80 条需求原文状态为 UNVERIFIED；80 个 candidate TC 均 NOT_RUN、`executable=false`、`expected=null`。这是可验收性缺口，不能据此宣布产品行为正确。最小做法是在批准需求/接口后，为实际纵向切片先建立可运行输入、正反例与独立断言，不批量“补绿”候选测试。
 - **M0-A04：**审计确认正式 `schemas/time.schema.json` 的 20 位数字模式接受超出 `uint64_t` 的十进制值；当前该正式 schema 仍保留此模式。主线另有候选 `engineering/candidates/time.uint64.schema.json` 与 `tests/m0/test_remediation.py`，其中写有边界修正/测试设计，但它们不是正式 schema/正式验收；本轮未运行这些测试。先由维护者批准边界契约，再验证候选覆盖 `UINT64_MAX` 与 `MAX+1` 并修复正式验证路径；本轮不改。
-- **M0-A05：**时间 schema 与 C `uint64_t` 间 clock domain/epoch/uncertainty 映射未知，涉及公开 ABI/跨表示语义；在 HAL/时间扩展前做一个最小 ADR/规范决策，未批前不推断跨重启可比较。
+- **M0-A05：**正式时间 schema 与 C `uint64_t` 间的 clock domain/epoch/uncertainty 语义仍未批准。新 Core Host ABI 候选提出单 domain+epoch、uint64 纳秒绝对值及 `uncertainty_ns=0` 的逻辑时钟边界，但在候选获批/进入正式规范前仍不得作跨 epoch 比较或声明 A05 已关闭。
 - **M0-A11：**Core/DES/HAL 产品运行时缺失，直接影响确认的“真实 C Core 在 C++ 仿真中运行”方向；已批准的 CORE/SIM/HAL slices 可逐步填充，但不能以本地测试替代 100 个实际 Core 实例方向或正式验收。
 - **M0-A02：**任务细化不足首先是工程调度/授权流程缺口；由于具体产品任务缺可核实输入、输出、错误和可执行验收，也会使实现行为不可判定。逐项候选契约可改善所选切片，但不能代替正式任务定义批准或把其余任务批量设为 READY。
 
