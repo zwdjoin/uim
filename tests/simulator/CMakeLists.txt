@@ -1,0 +1,7 @@
+add_executable(test_virtual_clock test_virtual_clock.cpp)
+target_link_libraries(test_virtual_clock PRIVATE uim_sim_kernel)
+target_compile_features(test_virtual_clock PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_virtual_clock PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME simulator_virtual_clock COMMAND test_virtual_clock)

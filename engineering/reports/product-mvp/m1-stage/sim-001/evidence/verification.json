@@ -1,0 +1,37 @@
+{
+  "task": "SIM-001 Virtual Clock",
+  "result": "PASS for implementation tests; not formal task acceptance",
+  "tested_source_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
+  "toolchain": {
+    "cmake": "4.5.1 installed under /tmp via pip",
+    "compiler": "GNU 14.2.0",
+    "language": "strict C++17",
+    "warnings": "-Wall -Wextra -Wpedantic -Werror"
+  },
+  "configurations": {
+    "debug": "PASS: full CTest 12/12 (Core regression, ABI, Bootstrap, VirtualClock)",
+    "address_leak_sanitizer": "PASS: full CTest 12/12; -fsanitize=address, frame pointers, no recovery; Linux ASan runtime includes LSan",
+    "undefined_behavior_sanitizer": "PASS: full CTest 12/12; -fsanitize=undefined, frame pointers, no recovery"
+  },
+  "test_log_sha256": {
+    "uim-sim001-asan-build.log": "e3e80e57dfb926a87d373768f181387fb7a8531f8756d4d439ec9dbfda1475fd",
+    "uim-sim001-asan-configure.log": "e3497fbbbe82cd26b34151cdd263be60191ac33a1522746edb1c41639bfd223c",
+    "uim-sim001-asan-test.log": "ec81411f821bc8cad60a477de476c7c2afef9dd7713f5f88e97d3eb8f4a8e631",
+    "uim-sim001-debug-build.log": "834fbec98d1331131ec1445e2d2cbba5f5a7763519df7bb1177eed44a9cb5830",
+    "uim-sim001-debug-configure.log": "7ea4749e58ce108071b3ae6fc15c701a3139b7d7950de3c89b46f0fbed9bb82e",
+    "uim-sim001-debug-test.log": "dfa4eb1812592de253eb9e1d851e60c9045661c75224920c2ee60c00eebc23fa",
+    "uim-sim001-ubsan-build.log": "84f5240b8ed507f6e9af4646e795e3634520025ffd102504d24dfa9ee546449c",
+    "uim-sim001-ubsan-configure.log": "4d2d6ecbe499d69c66fae0f91872112f5934c39acd9303cf851250dd3b2bebbd",
+    "uim-sim001-ubsan-test.log": "aaf0c4f77b39bc80ec319c63970ed977ca389e823c59d842819c5560447c35ed"
+  },
+  "tested_product_file_sha256": {
+    "CMakeLists.txt": "26fc580b6a9bc069d194222303d2a1811b5368d1eceb5f42307918b47e3eb9d9",
+    "simulator/kernel/CMakeLists.txt": "7d2674cb1e9ab7938edf79d09f83942c8cdd6e6a8cd8a51e08cb4f12b32d0c8b",
+    "simulator/kernel/virtual_clock.hpp": "8273ac63a956ee1c33f6b05f289f9593ecc273340f90144531bd8a06a25de91f",
+    "simulator/kernel/virtual_clock.cpp": "fc75c31b3ae989e917663a1e5ea6e6174147d93f2503ac4533ef250e4f94c17c",
+    "tests/simulator/CMakeLists.txt": "c3b81082b494152701f04cfe0dd24aa6b7319de01c1623fedc48b2548774664d",
+    "tests/simulator/test_virtual_clock.cpp": "69f9bf5c4b1b909a79408194e10f664256285572be8f381dcfe82493983bfcdd"
+  },
+  "scope": "Authorized SIM-001 paths only; recovery authorization and test evidence are recorded in existing recovery/evidence paths. No public ABI, formal task, DAG, GATE-M0, or acceptance status changed.",
+  "formal_acceptance": "NOT_GRANTED"
+}

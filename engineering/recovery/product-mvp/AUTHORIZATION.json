@@ -150,7 +150,7 @@
     "formal_acceptance": "Not granted; no ACCEPTED/M0/M1 claim; no revision/lease/fencing token created"
   },
   "m1_stage": {
-    "status": "APPROVED_STAGE_L_A_EXCEPTION",
+    "status": "ENDED_AT_6_OF_6; prior local M1 exception batch closed after CORE-007 integration",
     "approval_date": "2026-12-03",
     "approval_timezone": "Asia/Shanghai",
     "actual_approval_time": null,
@@ -224,6 +224,20 @@
         "independent_review": "PASS (as recorded in PR description)",
         "formal_acceptance": "Not granted; formal task/Gate unchanged",
         "raw_test_logs": "Not present in current main or available worktrees; PR description and GitHub CI remain evidence sources"
+      },
+      {
+        "pr": 41,
+        "url": "https://github.com/zwdjoin/uim/pull/41",
+        "title": "feat(core): bounded private poll and wake deadline",
+        "status_at_recording": "MERGED by ordinary GitHub merge; no auto-merge/admin/force/bypass",
+        "product_source_commit": "e4c2db7",
+        "approved_head": "55d80440635c43e0a195086743b1247963e90d94",
+        "merge_commit": "01af9e2f9f885680ae3cf3e55eb3525998bfbebf",
+        "delivery_count": 6,
+        "ci_checks": "10/10 SUCCESS on exact approved head",
+        "independent_review": "PASS (previously recorded; no substantive PR head/scope change)",
+        "branch_protection": "Details API returned HTTP 403; not represented as inspected. Ordinary merge accepted by GitHub.",
+        "formal_acceptance": "Not granted; formal tasks, GATE-M0, DAG and M0/M1 acceptance unchanged"
       }
     ],
     "non_product_prs_count_toward_limit": false,
@@ -251,11 +265,12 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "docs/core007-review",
+      "branch": "feature/sim-001-virtual-clock",
       "worktree": "/workspace/uim-core-review",
-      "product_source_commit": "fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3",
-      "integrated_main_commit": "e3d52086ddc855a40df4bd908732025e282736bc",
-      "next": "CORE-007 candidate contract at specifications/candidates/core-freeze/CORE-007-POLL-IMPLEMENTATION-CANDIDATE.md (SHA-256 76afd02b7f8c31cf698a03947d1e253fa25f18c5d114c96913dd804ff029acde) passed independent review and awaits specific maintainer approval. No CORE-007 product implementation authorized. M1 stage delivery count is 5/6; expiry remains 2026-12-16T16:00:00Z. GATE-M0, formal task/DAG and M0/M1 acceptance unchanged."
+      "product_source_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
+      "pr": "https://github.com/zwdjoin/uim/pull/42",
+      "pr_head_at_recording": "10fabad",
+      "next": "Complete PR #42 exact-head CI/review and ordinary integration; then proceed to SIM-002 under its independent approved contract. New-stage deliveries 1/6; expiry 2026-12-27T05:47:25Z."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -448,6 +463,90 @@
       "independent_review": "PASS (recorded in PR description)",
       "raw_test_logs": "Not found in current main or available worktrees; do not claim archived",
       "formal_acceptance": "Not granted; formal task/Gate unchanged"
-    }
+    },
+    "actual_expiry_or_end": "2026-12-13T05:44:44Z",
+    "end_reason": "Sixth distinct product PR #41 merged; no renewal or carryover"
+  },
+  "next_stage_authorization": {
+    "status": "APPROVED_SPECIFIC_LOCAL_IMPLEMENTATION_BATCH",
+    "approval_source": "Current user decision: UIM current-stage review and next-stage continuous product development authorization (2026-12-13 UTC); starts after PR #41 integration.",
+    "effective_at_utc": "2026-12-13T05:47:25Z",
+    "expires_at_utc": "2026-12-27T05:47:25Z",
+    "ends_earlier_on": "six distinct product PR deliveries; starts at 0/6. Five named slices only; remaining one slot grants no additional task.",
+    "delivery_count": "1/6",
+    "allowed_tasks_in_order": [
+      "SIM-001",
+      "SIM-002",
+      "SIM-003",
+      "SIM-004",
+      "HAL-001"
+    ],
+    "approved_pr40_head": "17b68d7591b7f2cb0443a7fd9905d310ee3bebc4",
+    "approved_contract_sha256": {
+      "specifications/candidates/sim-hal/SIM-001-004-HAL-001-002-CONTRACTS-CANDIDATE.md": "0aafe282e48d8291b184fa4df31941bdff8b6201e0c07e2a7494d502bbe3e32e",
+      "specifications/candidates/sim-hal/CORE-HOST-FACING-ABI-CANDIDATE.md": "e3ba19bcf900bdf65affa73e0dd37122814d67fd94552de02e61b6223cf6748b"
+    },
+    "approved_semantics": "uint64 nanosecond virtual time; one bound clock/epoch with caller precondition (no runtime detection); strict monotonic advance under DES control; ordering (time,delta,priority,sequence); same-delta FIFO; causal next-delta same-time scheduling; reject past deadlines without mutation; dispatcher failure consumes once and does not replay; atomic reschedule; HAL wake token slot/generation, ABA-safe generations, schedule for re-arm, atomic replacement for armed update, stale token Faulted/disarm recovery.",
+    "tasks": {
+      "SIM-001": [
+        "simulator/kernel/virtual_clock.hpp",
+        "simulator/kernel/virtual_clock.cpp",
+        "simulator/kernel/CMakeLists.txt",
+        "tests/simulator/test_virtual_clock.cpp",
+        "tests/simulator/CMakeLists.txt",
+        "CMakeLists.txt"
+      ],
+      "SIM-002": [
+        "simulator/kernel/indexed_event_heap.hpp",
+        "simulator/kernel/indexed_event_heap.cpp",
+        "simulator/kernel/CMakeLists.txt",
+        "tests/simulator/test_indexed_event_heap.cpp",
+        "tests/simulator/CMakeLists.txt",
+        "CMakeLists.txt"
+      ],
+      "SIM-003": [
+        "simulator/kernel/event_scheduler.hpp",
+        "simulator/kernel/event_scheduler.cpp",
+        "simulator/kernel/CMakeLists.txt",
+        "tests/simulator/test_event_scheduler.cpp",
+        "tests/simulator/CMakeLists.txt",
+        "CMakeLists.txt"
+      ],
+      "SIM-004": [
+        "simulator/kernel/des_loop.hpp",
+        "simulator/kernel/des_loop.cpp",
+        "simulator/kernel/CMakeLists.txt",
+        "tests/simulator/test_des_loop.cpp",
+        "tests/simulator/CMakeLists.txt",
+        "CMakeLists.txt"
+      ],
+      "HAL-001": [
+        "platforms/simulation/clock_timer_hal.hpp",
+        "platforms/simulation/clock_timer_hal.cpp",
+        "platforms/simulation/CMakeLists.txt",
+        "tests/platforms/test_simulation_clock_timer_hal.cpp",
+        "tests/platforms/CMakeLists.txt",
+        "CMakeLists.txt"
+      ]
+    },
+    "path_scope": "Each task is an independent slice/PR. Exact listed product, test, local CMake, and root CMake paths are maximum scope. Shared CMake changes sequential only. No unrelated refactor; no formal task write permission changes.",
+    "non_authorized": "HAL-002, Core/public ABI, producer APIs, formal REQ/TC/schema/task/DAG/GATE changes, other tasks, product acceptance, automatic merge, admin/force/bypass.",
+    "preserved": "Formal GATE-M0 dependency, DAG, REQ/TC and task state, M0/M1 acceptance remain unchanged. Branch protection and ordinary merge gates apply; exact-head tests and independent technical review required.",
+    "pr40_merge": "PR #40 merged normally as 1a521b7e44ecf1bb1d74a0e598eefcf0a44bcab7 with exact approved head. Candidate document SHA256 values above were computed from that exact head and match the authorized values.",
+    "pr_description_difference": "Historical PR description presents candidate status/proposal and earlier stage count; explicit current user decision supersedes those proposal-only statements. Exact approved document contents/hashes are bound above; HAL-002 and Host ABI stay design-only.",
+    "deliveries": [
+      {
+        "task": "SIM-001",
+        "pr": 42,
+        "url": "https://github.com/zwdjoin/uim/pull/42",
+        "status": "OPEN; product PR delivered, awaiting independent final-head review/CI/integration",
+        "approved_head_at_delivery": "10fabad",
+        "product_source_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
+        "implementation_commit": "9406565a4cffddd926f37a85b3ec0a833e0c7dc5",
+        "verification_record": "engineering/reports/product-mvp/m1-stage/sim-001/RESULT.md",
+        "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/sim-001/evidence/",
+        "independent_review": "PASS; no blocking findings"
+      }
+    ]
   }
 }

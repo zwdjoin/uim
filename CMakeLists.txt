@@ -21,6 +21,9 @@ if(UIM_BUILD_CORE_TESTS)
   add_subdirectory(tests/core)
 endif()
 
+add_subdirectory(simulator/kernel)
+add_subdirectory(tests/simulator)
+
 set(UIM_C_COMPILER_TARGET "${CMAKE_C_COMPILER_TARGET}")
 set(UIM_CXX_COMPILER_TARGET "${CMAKE_CXX_COMPILER_TARGET}")
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND UIM_C_COMPILER_TARGET STREQUAL "")
