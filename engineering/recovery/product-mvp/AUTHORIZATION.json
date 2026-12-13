@@ -492,9 +492,17 @@
         "branch": "feature/hal-001-simulation-clock-timer",
         "base_main_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
         "product_source_commit": "19437fa7affe9d57a5812a187569ec8e6ccca81a",
-        "product_pr": "Pending creation",
+        "product_pr": "https://github.com/zwdjoin/uim/pull/46",
+        "product_pr_head": "4116188d7b55b5c32a5ecd608e77ad1ef61078ce",
+        "product_merge_commit": "c913818ab5524e1914bba936bf5f730ff7b95997",
+        "integrated_main_commit": "c913818ab5524e1914bba936bf5f730ff7b95997",
+        "merged_at_utc": "2026-12-13T06:43:16Z",
+        "stage_delivery_state": "All five specifically approved slices delivered; 5/6 count, remaining slot authorizes no other task.",
         "delivery_count": "5/6",
-        "next": "Complete exact-head review/CI and ordinary integration for HAL-001; no HAL-002, producer, or public ABI code."
+        "ci": "Two latest-head CI runs passed Ubuntu/macOS bootstrap, product-batch, ASan/LSan and UBSan.",
+        "independent_review": "PASS; no blocking findings.",
+        "authorization_expires_at_utc": "2026-12-27T05:47:25Z",
+        "next": "Submit minimal producer/Host ABI design decision. HAL-002 remains BLOCKED; no product code authorized beyond the five delivered slices."
       }
     },
     "allowed_tasks_in_order": [
@@ -626,15 +634,21 @@
       },
       {
         "task": "HAL-001",
-        "pr": "Pending creation",
-        "status": "PRODUCT PR DELIVERED; exact-head review/CI/integration pending",
+        "pr": 46,
+        "url": "https://github.com/zwdjoin/uim/pull/46",
+        "status": "MERGED by ordinary GitHub merge after exact-head CI and independent review",
         "base_main_commit": "b6f2bcde9d66d923c376838b1edca118a7d17044",
+        "approved_head_at_delivery": "4116188d7b55b5c32a5ecd608e77ad1ef61078ce",
         "product_source_commit": "19437fa7affe9d57a5812a187569ec8e6ccca81a",
         "verification_record": "engineering/reports/product-mvp/m1-stage/hal-001/RESULT.md",
         "raw_logs_and_sha256": "engineering/reports/product-mvp/m1-stage/hal-001/evidence/",
         "local_tests": "Strict Debug, ASan/LSan and UBSan full CTest 16/16 each",
         "independent_review": "PASS; no blocking findings",
         "formal_acceptance": "Not granted; formal task/Gate unchanged",
+        "merge_commit": "c913818ab5524e1914bba936bf5f730ff7b95997",
+        "merged_at_utc": "2026-12-13T06:43:16Z",
+        "integrated_main_commit": "c913818ab5524e1914bba936bf5f730ff7b95997",
+        "ci": "Two complete latest-head workflow runs passed all checks.",
         "delivery_count": "5/6"
       }
     ]
