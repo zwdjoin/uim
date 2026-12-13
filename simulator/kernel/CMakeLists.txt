@@ -1,4 +1,4 @@
-add_library(uim_sim_kernel STATIC virtual_clock.cpp)
+add_library(uim_sim_kernel STATIC virtual_clock.cpp indexed_event_heap.cpp)
 target_include_directories(uim_sim_kernel PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(uim_sim_kernel PUBLIC cxx_std_17)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
