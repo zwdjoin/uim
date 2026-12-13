@@ -1,6 +1,6 @@
-[  8%] Built target bootstrap_header_cpp
 [  8%] Built target bootstrap_header_c
-[ 13%] Building CXX object simulator/kernel/CMakeFiles/uim_sim_kernel.dir/indexed_event_heap.cpp.o
+[  8%] Built target bootstrap_header_cpp
+[ 11%] Building CXX object simulator/kernel/CMakeFiles/uim_sim_kernel.dir/indexed_event_heap.cpp.o
 [ 28%] Built target uim_core
 [ 33%] Built target test_core_lifecycle
 [ 37%] Built target test_core_memory
@@ -14,7 +14,7 @@
 [ 86%] Built target test_core_abi_cpp
 [ 88%] Linking CXX static library libuim_sim_kernel.a
 [ 91%] Built target uim_sim_kernel
-[ 93%] Linking CXX executable test_virtual_clock
+[ 95%] Linking CXX executable test_virtual_clock
 [ 95%] Building CXX object tests/simulator/CMakeFiles/test_indexed_event_heap.dir/test_indexed_event_heap.cpp.o
 [ 97%] Built target test_virtual_clock
 [100%] Linking CXX executable test_indexed_event_heap
