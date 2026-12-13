@@ -175,6 +175,20 @@ uim_timer_status_t uim_timer_manager_open(uim_core_t *owner,
   return UIM_TIMER_OK;
 }
 
+int uim_timer_manager_belongs_to(const uim_timer_manager_t *m,
+                                 const uim_core_t *owner) {
+  return m != NULL && owner != NULL &&
+         uim_pool_belongs_to(m->pool, owner) &&
+         uim_handle_registry_belongs_to(m->handles, owner) &&
+         uim_event_queue_belongs_to(m->events, owner);
+}
+
+int uim_timer_manager_has_pending_events(const uim_timer_manager_t *m,
+                                         int *out_pending) {
+  return m != NULL &&
+         uim_event_queue_has_items(m->events, out_pending);
+}
+
 uim_timer_status_t uim_timer_schedule(uim_timer_manager_t *m,
     uint64_t now, uint64_t deadline, uint64_t period, uint32_t type,
     const void *payload, size_t payload_size, uim_timer_handle_t *out) {
@@ -236,6 +250,7 @@ uim_timer_status_t uim_timer_collect_due(uim_timer_manager_t *m,
   size_t sent = 0U, i;
   if (m == NULL || out_count == NULL || out_immediate == NULL ||
       out_valid == NULL || out_wake == NULL) return UIM_TIMER_INVALID;
+  *out_count = 0U;
   poisoned = poison_status(m);
   if (poisoned != UIM_TIMER_OK) return poisoned;
   if (m->has_now != 0U && now < m->last_now)
@@ -271,7 +286,10 @@ uim_timer_status_t uim_timer_collect_due(uim_timer_manager_t *m,
         *out_count = sent; *out_immediate = 0; *out_valid = 0; *out_wake = 0U;
         return UIM_TIMER_CONFIG_MISMATCH;
       }
-      if (qs != UIM_EVENT_QUEUE_OK) return UIM_TIMER_INTERNAL;
+      if (qs != UIM_EVENT_QUEUE_OK) {
+        *out_count = sent;
+        return UIM_TIMER_INTERNAL;
+      }
     }
     ++sent;
     if (best->period == 0U || best->ordinal == UINT64_MAX) {

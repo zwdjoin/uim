@@ -1,0 +1,51 @@
+[  2%] Building C object CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o
+[  5%] Linking C executable bootstrap_header_c
+[  5%] Built target bootstrap_header_c
+[  7%] Building CXX object CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o
+[ 10%] Linking CXX executable bootstrap_header_cpp
+[ 10%] Built target bootstrap_header_cpp
+[ 13%] Building C object core/CMakeFiles/uim_core.dir/runtime/device.c.o
+[ 15%] Building C object core/CMakeFiles/uim_core.dir/runtime/memory.c.o
+[ 18%] Building C object core/CMakeFiles/uim_core.dir/runtime/event_queue.c.o
+[ 21%] Building C object core/CMakeFiles/uim_core.dir/runtime/handle.c.o
+[ 23%] Building C object core/CMakeFiles/uim_core.dir/runtime/timer.c.o
+[ 26%] Building C object core/CMakeFiles/uim_core.dir/runtime/operation.c.o
+[ 28%] Building C object core/CMakeFiles/uim_core.dir/runtime/poll.c.o
+[ 31%] Linking C static library libuim_core.a
+[ 31%] Built target uim_core
+[ 34%] Building C object tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o
+[ 36%] Linking C executable test_core_lifecycle
+[ 36%] Built target test_core_lifecycle
+[ 39%] Building C object tests/core/CMakeFiles/test_core_memory.dir/test_memory.c.o
+[ 42%] Linking C executable test_core_memory
+[ 42%] Built target test_core_memory
+[ 44%] Building C object tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o
+[ 47%] Linking C executable test_core_abi_c
+[ 47%] Built target test_core_abi_c
+[ 50%] Building C object tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o
+[ 50%] Built target test_core_abi_c_layout
+[ 52%] Building CXX object tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o
+[ 55%] Linking CXX executable test_core_abi_cpp
+[ 55%] Built target test_core_abi_cpp
+[ 57%] Building C object tests/core/CMakeFiles/test_core_handle.dir/test_handle.c.o
+[ 60%] Building C object tests/core/CMakeFiles/test_core_handle.dir/__/__/core/runtime/handle.c.o
+[ 63%] Linking C executable test_core_handle
+[ 63%] Built target test_core_handle
+[ 65%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/test_event_queue.c.o
+[ 68%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/__/__/core/runtime/event_queue.c.o
+[ 71%] Linking C executable test_core_event_queue
+[ 71%] Built target test_core_event_queue
+[ 73%] Building C object tests/core/CMakeFiles/test_core_timer.dir/test_timer.c.o
+[ 76%] Building C object tests/core/CMakeFiles/test_core_timer.dir/__/__/core/runtime/timer.c.o
+[ 78%] Building C object tests/core/CMakeFiles/test_core_timer.dir/__/__/core/runtime/event_queue.c.o
+[ 81%] Linking C executable test_core_timer
+[ 81%] Built target test_core_timer
+[ 84%] Building C object tests/core/CMakeFiles/test_core_operation.dir/test_operation.c.o
+[ 86%] Building C object tests/core/CMakeFiles/test_core_operation.dir/__/__/core/runtime/operation.c.o
+[ 89%] Linking C executable test_core_operation
+[ 89%] Built target test_core_operation
+[ 92%] Building C object tests/core/CMakeFiles/test_core_poll.dir/test_poll.c.o
+[ 94%] Building C object tests/core/CMakeFiles/test_core_poll.dir/__/__/core/runtime/timer.c.o
+[ 97%] Building C object tests/core/CMakeFiles/test_core_poll.dir/__/__/core/runtime/event_queue.c.o
+[100%] Linking C executable test_core_poll
+[100%] Built target test_core_poll

@@ -27,6 +27,7 @@ typedef struct uim_memory_stats {
 uim_status_t uim_pool_open(uim_core_t *owner,
                            const uim_pool_config_t *config,
                            uim_pool_t **out_pool);
+int uim_pool_belongs_to(const uim_pool_t *pool, const uim_core_t *owner);
 uim_status_t uim_pool_take(uim_pool_t *pool, void **out_object);
 uim_status_t uim_pool_release(uim_pool_t *pool, void **inout_object);
 uim_status_t uim_pool_close(uim_pool_t **inout_pool);

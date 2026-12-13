@@ -1,0 +1,99 @@
+UpdateCTestConfiguration  from :/tmp/uim-core-007/core007-final/debug/DartConfiguration.tcl
+Parse Config file:/tmp/uim-core-007/core007-final/debug/DartConfiguration.tcl
+Test project /tmp/uim-core-007/core007-final/debug
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: bootstrap_header_c
+
+1: Test command: /tmp/uim-core-007/core007-final/debug/bootstrap_header_c
+1: Working Directory: /tmp/uim-core-007/core007-final/debug
+1: Test timeout computed to be: 1500
+ 1/11 Test  #1: bootstrap_header_c ...............   Passed    0.00 sec
+test 2
+      Start  2: bootstrap_header_cpp
+
+2: Test command: /tmp/uim-core-007/core007-final/debug/bootstrap_header_cpp
+2: Working Directory: /tmp/uim-core-007/core007-final/debug
+2: Test timeout computed to be: 1500
+ 2/11 Test  #2: bootstrap_header_cpp .............   Passed    0.00 sec
+test 3
+      Start  3: core_lifecycle
+
+3: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_lifecycle
+3: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+3: Test timeout computed to be: 1500
+3: PASS C1/C3/C4/C6 lifecycle isolation, failure outputs, state transitions, budget and allocator pairing
+3: N/A C2 init allocation failure: no CORE-001 init allocation exists
+3: N/A C5 FAILED cleanup/recreate: no reachable init failure source exists
+3: N/A C6 init-failure isolation: no CORE-001 init allocation exists
+ 3/11 Test  #3: core_lifecycle ...................   Passed    0.00 sec
+test 4
+      Start  4: core_memory
+
+4: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_memory
+4: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+4: Test timeout computed to be: 1500
+4: PASS core_memory: capacity/reuse, checked layout, budget, failures, isolation and atomic destroy preflight
+ 4/11 Test  #4: core_memory ......................   Passed    0.00 sec
+test 5
+      Start  5: core_abi_c
+
+5: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_abi_c
+5: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+5: Test timeout computed to be: 1500
+5: PASS C11 ABI smoke; status=4 state=4 allocator=56/8 config=32/8 pointer=8
+ 5/11 Test  #5: core_abi_c .......................   Passed    0.00 sec
+test 6
+      Start  6: core_abi_cpp
+
+6: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_abi_cpp
+6: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+6: Test timeout computed to be: 1500
+6: PASS C++17 calls C ABI and matches C11 layout: pointer=8 allocator=56/8 config=32/8
+ 6/11 Test  #6: core_abi_cpp .....................   Passed    0.00 sec
+test 7
+      Start  7: core_handle
+
+7: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_handle
+7: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+7: Test timeout computed to be: 1500
+7: CORE-003 handle contract checks passed
+ 7/11 Test  #7: core_handle ......................   Passed    0.00 sec
+test 8
+      Start  8: core_event_queue
+
+8: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_event_queue
+8: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+8: Test timeout computed to be: 1500
+8: PASS core_event_queue
+ 8/11 Test  #8: core_event_queue .................   Passed    0.00 sec
+test 9
+      Start  9: core_timer
+
+9: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_timer
+9: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+9: Test timeout computed to be: 1500
+ 9/11 Test  #9: core_timer .......................   Passed    0.00 sec
+test 10
+      Start 10: core_operation
+
+10: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_operation
+10: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+10: Test timeout computed to be: 1500
+10/11 Test #10: core_operation ...................   Passed    0.00 sec
+test 11
+      Start 11: core_poll
+
+11: Test command: /tmp/uim-core-007/core007-final/debug/tests/core/test_core_poll
+11: Working Directory: /tmp/uim-core-007/core007-final/debug/tests/core
+11: Test timeout computed to be: 1500
+11/11 Test #11: core_poll ........................   Passed    0.00 sec
+
+100% tests passed out of 11
+
+Total Test time (real) =   0.01 sec

@@ -225,6 +225,13 @@ uim_operation_status_t uim_operation_manager_open(uim_core_t *owner,
   return UIM_OPERATION_OK;
 }
 
+int uim_operation_manager_belongs_to(const uim_operation_manager_t *m,
+                                    const uim_core_t *owner) {
+  return m != NULL && owner != NULL &&
+         uim_pool_belongs_to(m->pool, owner) &&
+         uim_handle_registry_belongs_to(m->handles, owner);
+}
+
 uim_operation_status_t uim_operation_submit(uim_operation_manager_t *m,
     uint32_t kind, const void *request, size_t request_size,
     uim_operation_handle_t *out_handle) {

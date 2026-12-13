@@ -1,0 +1,56 @@
+[  2%] Building CXX object CMakeFiles/s4_runtime.dir/workspace/uim-core-review/experiments/mvp-s1/sim/runtime.cpp.o
+[  5%] Building C object CMakeFiles/s4_core.dir/workspace/uim-core-review/experiments/mvp-s1/core/core.c.o
+[  7%] Linking C static library libs4_core.a
+[  7%] Built target s4_core
+[ 10%] Building CXX object CMakeFiles/s4_energy_router.dir/energy_router.cpp.o
+[ 13%] Linking CXX static library libs4_runtime.a
+[ 13%] Built target s4_runtime
+[ 15%] Linking CXX static library libs4_energy_router.a
+[ 15%] Built target s4_energy_router
+[ 18%] Building CXX object CMakeFiles/s4_engine.dir/engine.cpp.o
+[ 21%] Building CXX object CMakeFiles/s4_engine.dir/workspace/uim-core-review/experiments/mvp-s3/mesh.cpp.o
+[ 23%] Building CXX object CMakeFiles/s4_engine.dir/workspace/uim-core-review/simulator/models/energy/ledger.cpp.o
+[ 26%] Linking CXX static library libs4_engine.a
+[ 26%] Built target s4_engine
+[ 28%] Building CXX object CMakeFiles/uim-s4-partial-demo.dir/demo.cpp.o
+[ 31%] Building CXX object CMakeFiles/uim-s4-energy-routing-demo.dir/energy_routing_demo.cpp.o
+[ 34%] Linking CXX executable uim-s4-partial-demo
+[ 34%] Built target uim-s4-partial-demo
+[ 36%] Building CXX object CMakeFiles/uim-s4-energy-routing-100-demo.dir/energy_routing_100_demo.cpp.o
+[ 39%] Linking CXX executable uim-s4-energy-routing-demo
+[ 39%] Built target uim-s4-energy-routing-demo
+[ 42%] Building CXX object CMakeFiles/uim-s4-autonomous-routing-demo.dir/autonomous_routing_demo.cpp.o
+[ 44%] Linking CXX executable uim-s4-energy-routing-100-demo
+[ 47%] Linking CXX executable uim-s4-autonomous-routing-demo
+[ 47%] Built target uim-s4-energy-routing-100-demo
+[ 50%] Building CXX object CMakeFiles/uim-s4-routing-strategy-comparison.dir/distributed_routing_comparison_demo.cpp.o
+[ 50%] Built target uim-s4-autonomous-routing-demo
+[ 52%] Building CXX object CMakeFiles/uim-s4-routing-lifetime-experiment.dir/lifetime_experiment.cpp.o
+[ 55%] Linking CXX executable uim-s4-routing-strategy-comparison
+[ 55%] Built target uim-s4-routing-strategy-comparison
+[ 57%] Building CXX object CMakeFiles/uim-s4-low-power-matrix.dir/low_power_matrix.cpp.o
+[ 60%] Linking CXX executable uim-s4-routing-lifetime-experiment
+[ 60%] Built target uim-s4-routing-lifetime-experiment
+[ 63%] Building CXX object CMakeFiles/uim-s4-partition-recovery.dir/partition_recovery.cpp.o
+[ 65%] Linking CXX executable uim-s4-low-power-matrix
+[ 65%] Built target uim-s4-low-power-matrix
+[ 68%] Building CXX object tests/CMakeFiles/s4_partial_tests.dir/test_engine.cpp.o
+[ 71%] Linking CXX executable uim-s4-partition-recovery
+[ 71%] Built target uim-s4-partition-recovery
+[ 73%] Building CXX object tests/CMakeFiles/s4_energy_tests.dir/test_energy.cpp.o
+[ 76%] Linking CXX executable s4_partial_tests
+[ 76%] Built target s4_partial_tests
+[ 78%] Building CXX object tests/CMakeFiles/s4_energy_routing_tests.dir/test_energy_routing.cpp.o
+[ 81%] Linking CXX executable s4_energy_tests
+[ 81%] Built target s4_energy_tests
+[ 84%] Building CXX object tests/CMakeFiles/s4_distributed_routing_tests.dir/test_distributed_routing.cpp.o
+[ 86%] Linking CXX executable s4_energy_routing_tests
+[ 86%] Built target s4_energy_routing_tests
+[ 89%] Building CXX object tests/CMakeFiles/s4_sleep_wake_tests.dir/test_sleep_wake.cpp.o
+[ 92%] Linking CXX executable s4_distributed_routing_tests
+[ 92%] Built target s4_distributed_routing_tests
+[ 94%] Building CXX object tests/CMakeFiles/s4_network_sleep_coordination_tests.dir/test_network_sleep_coordination.cpp.o
+[ 97%] Linking CXX executable s4_sleep_wake_tests
+[ 97%] Built target s4_sleep_wake_tests
+[100%] Linking CXX executable s4_network_sleep_coordination_tests
+[100%] Built target s4_network_sleep_coordination_tests

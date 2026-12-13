@@ -46,6 +46,8 @@ uim_operation_status_t uim_operation_manager_open(uim_core_t *owner,
     uim_handle_registry_t *handles, size_t operation_capacity,
     size_t completion_capacity, size_t max_request_bytes,
     size_t max_result_bytes, uim_operation_manager_t **out);
+int uim_operation_manager_belongs_to(const uim_operation_manager_t *,
+                                    const uim_core_t *);
 uim_operation_status_t uim_operation_submit(uim_operation_manager_t *manager,
     uint32_t kind, const void *request, size_t request_size,
     uim_operation_handle_t *out_handle);

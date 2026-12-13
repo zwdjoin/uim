@@ -52,3 +52,13 @@ target_compile_definitions(test_core_operation PRIVATE UIM_OPERATION_TESTING=1)
 target_link_libraries(test_core_operation PRIVATE uim_core)
 target_include_directories(test_core_operation PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
 add_test(NAME core_operation COMMAND test_core_operation)
+
+# Poll tests compile timer/queue injection hooks only into this test executable.
+add_executable(test_core_poll test_poll.c
+  ${PROJECT_SOURCE_DIR}/core/runtime/timer.c
+  ${PROJECT_SOURCE_DIR}/core/runtime/event_queue.c)
+target_compile_definitions(test_core_poll PRIVATE
+  UIM_TIMER_TESTING=1 UIM_EVENT_QUEUE_TESTING=1)
+target_link_libraries(test_core_poll PRIVATE uim_core)
+target_include_directories(test_core_poll PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
+add_test(NAME core_poll COMMAND test_core_poll)

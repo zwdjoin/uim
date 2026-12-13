@@ -1,0 +1,16 @@
+[ 18%] Building C object CMakeFiles/s3_core.dir/workspace/uim-core-review/experiments/mvp-s1/core/core.c.o
+[ 18%] Building CXX object CMakeFiles/s3_runtime.dir/workspace/uim-core-review/experiments/mvp-s1/sim/runtime.cpp.o
+[ 27%] Linking C static library libs3_core.a
+[ 27%] Built target s3_core
+[ 36%] Linking CXX static library libs3_runtime.a
+[ 36%] Built target s3_runtime
+[ 45%] Building CXX object CMakeFiles/s3_mesh.dir/workspace/uim-core-review/simulator/models/energy/ledger.cpp.o
+[ 54%] Building CXX object CMakeFiles/s3_mesh.dir/mesh.cpp.o
+[ 63%] Linking CXX static library libs3_mesh.a
+[ 63%] Built target s3_mesh
+[ 72%] Building CXX object tests/CMakeFiles/s3_mesh_tests.dir/test_mesh.cpp.o
+[ 81%] Building CXX object CMakeFiles/uim-s3-demo.dir/demo.cpp.o
+[ 90%] Linking CXX executable uim-s3-demo
+[ 90%] Built target uim-s3-demo
+[100%] Linking CXX executable s3_mesh_tests
+[100%] Built target s3_mesh_tests
