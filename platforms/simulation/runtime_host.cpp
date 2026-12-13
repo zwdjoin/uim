@@ -1,0 +1,643 @@
+#include "runtime_host.hpp"
+
+#include <exception>
+#include <limits>
+#include <new>
+
+namespace uim::platforms::simulation {
+
+struct SimulationRuntimeHost::AllocatorContext {
+  std::uint64_t budget;
+};
+
+namespace {
+constexpr unsigned char kTemperatureRequest = static_cast<unsigned char>('T');
+
+bool same_operation(const uim_operation_id_v1_t &a,
+                    const uim_operation_id_v1_t &b) noexcept {
+  return a.opaque[0] == b.opaque[0] && a.opaque[1] == b.opaque[1];
+}
+
+std::int32_t decode_i32_le(const unsigned char *bytes) noexcept {
+  const std::uint32_t raw = static_cast<std::uint32_t>(bytes[0]) |
+                            (static_cast<std::uint32_t>(bytes[1]) << 8U) |
+                            (static_cast<std::uint32_t>(bytes[2]) << 16U) |
+                            (static_cast<std::uint32_t>(bytes[3]) << 24U);
+  if (raw <=
+      static_cast<std::uint32_t>(std::numeric_limits<std::int32_t>::max()))
+    return static_cast<std::int32_t>(raw);
+  const std::uint32_t magnitude =
+      std::numeric_limits<std::uint32_t>::max() - raw;
+  return static_cast<std::int32_t>(-1 - static_cast<std::int64_t>(magnitude));
+}
+} // namespace
+
+SimulationRuntimeHost::SimulationRuntimeHost(
+    SimulationClockTimerHal &hal, VirtualTemperatureProvider &provider,
+    RuntimeHostConfig config) noexcept
+    : hal_(hal), provider_(provider), config_(config) {}
+
+SimulationRuntimeHost::~SimulationRuntimeHost() noexcept {
+  if (core_ != nullptr && close() != RuntimeHostStatus::Ok)
+    std::terminate();
+}
+
+void *SimulationRuntimeHost::allocate_core(void *, std::size_t size,
+                                           std::size_t alignment) {
+  if (alignment < __STDCPP_DEFAULT_NEW_ALIGNMENT__)
+    alignment = __STDCPP_DEFAULT_NEW_ALIGNMENT__;
+  return ::operator new(size, std::align_val_t(alignment), std::nothrow);
+}
+
+void SimulationRuntimeHost::deallocate_core(void *, void *pointer, std::size_t,
+                                            std::size_t alignment) {
+  if (pointer == nullptr)
+    return;
+  if (alignment < __STDCPP_DEFAULT_NEW_ALIGNMENT__)
+    alignment = __STDCPP_DEFAULT_NEW_ALIGNMENT__;
+  ::operator delete(pointer, std::align_val_t(alignment));
+}
+
+RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
+  if (opened_)
+    return RuntimeHostStatus::InvalidState;
+  if (config_.owner_key == 0U || config_.time_domain_id == 0U ||
+      config_.epoch_id == 0U || provider_.provider_id() == 0U ||
+      config_.allocator_budget_bytes == 0U || config_.period_ns == 0U ||
+      config_.event_capacity == 0U || config_.timer_capacity == 0U ||
+      config_.operation_capacity == 0U || config_.completion_capacity == 0U ||
+      config_.max_request_bytes < 1U || config_.max_result_bytes < 4U ||
+      config_.max_event_payload_bytes < 64U ||
+      config_.max_timer_events_per_poll == 0U ||
+      config_.sample_capacity == 0U || config_.service_iteration_limit == 0U ||
+      config_.max_request_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
+      config_.max_result_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
+      config_.sample_capacity > SIZE_MAX / sizeof(TemperatureSample)) {
+    return RuntimeHostStatus::InvalidArgument;
+  }
+  try {
+    request_buffer_.resize(static_cast<std::size_t>(config_.max_request_bytes));
+    result_buffer_.resize(static_cast<std::size_t>(config_.max_result_bytes));
+    samples_.resize(config_.sample_capacity);
+    allocator_context_ = std::make_unique<AllocatorContext>();
+  } catch (...) {
+    return RuntimeHostStatus::Capacity;
+  }
+  allocator_context_->budget = config_.allocator_budget_bytes;
+
+  uim_core_config_v1_t core_config{};
+  core_config.struct_size = sizeof(core_config);
+  core_config.abi_version = UIM_ABI_VERSION_1;
+  uim_allocator_v1_t allocator{};
+  allocator.struct_size = sizeof(allocator);
+  allocator.abi_version = UIM_ABI_VERSION_1;
+  allocator.context = allocator_context_.get();
+  allocator.allocate = &SimulationRuntimeHost::allocate_core;
+  allocator.deallocate = &SimulationRuntimeHost::deallocate_core;
+  allocator.instance_budget_bytes = config_.allocator_budget_bytes;
+  uim_status_t status = uim_core_create(&core_config, &allocator, &core_);
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    allocator_context_.reset();
+    return map_core_status(status);
+  }
+  status = uim_core_init(core_);
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    (void)uim_core_destroy(&core_);
+    allocator_context_.reset();
+    return map_core_status(status);
+  }
+
+  uim_core_runtime_config_v1_t runtime_config{};
+  runtime_config.struct_size = sizeof(runtime_config);
+  runtime_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  runtime_config.event_capacity = config_.event_capacity;
+  runtime_config.max_event_payload_bytes = config_.max_event_payload_bytes;
+  runtime_config.timer_capacity = config_.timer_capacity;
+  runtime_config.operation_capacity = config_.operation_capacity;
+  runtime_config.completion_capacity = config_.completion_capacity;
+  runtime_config.max_request_bytes = config_.max_request_bytes;
+  runtime_config.max_result_bytes = config_.max_result_bytes;
+  runtime_config.time_domain_id = config_.time_domain_id;
+  runtime_config.epoch_id = config_.epoch_id;
+  status = uim_core_runtime_open(core_, &runtime_config, &runtime_);
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    if (runtime_ == nullptr) {
+      (void)uim_core_destroy(&core_);
+      allocator_context_.reset();
+    }
+    return map_core_status(status);
+  }
+  opened_ = true;
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::start() noexcept {
+  if (!opened_ || runtime_ == nullptr || started_)
+    return RuntimeHostStatus::InvalidState;
+  uim_status_t status = uim_core_start(core_);
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    return map_core_status(status);
+  }
+  started_ = true;
+  uim_core_poll_result_v1_t poll{};
+  RuntimeHostStatus host_status = poll_core(hal_.now_ns(), &poll);
+  if (host_status != RuntimeHostStatus::Ok)
+    return host_status;
+
+  uim_periodic_source_config_v1_t source_config{};
+  source_config.struct_size = sizeof(source_config);
+  source_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  source_config.provider_id = provider_.provider_id();
+  source_config.operation_kind = config_.operation_kind;
+  source_config.period_ns = config_.period_ns;
+  source_config.first_deadline =
+      time_point(hal_.now_ns(), config_.time_domain_id, config_.epoch_id);
+  source_config.first_deadline.nanoseconds = config_.first_deadline_ns;
+  source_config.template_size = 1U;
+  source_config.template_bytes = &kTemperatureRequest;
+  status = uim_core_runtime_periodic_source_start(runtime_, &source_config,
+                                                  &source_id_);
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    return map_core_status(status);
+  }
+  source_active_ = true;
+  return service();
+}
+
+RuntimeHostStatus SimulationRuntimeHost::service() noexcept {
+  if (!opened_ || runtime_ == nullptr)
+    return RuntimeHostStatus::InvalidState;
+  return service_at(hal_.now_ns());
+}
+
+RuntimeHostStatus SimulationRuntimeHost::on_wake() noexcept {
+  return service();
+}
+
+RuntimeHostStatus
+SimulationRuntimeHost::poll_core(std::uint64_t now_ns,
+                                 uim_core_poll_result_v1_t *out) noexcept {
+  if (runtime_ == nullptr || out == nullptr)
+    return RuntimeHostStatus::InvalidState;
+  uim_core_poll_result_v1_t result{};
+  result.struct_size = sizeof(result);
+  result.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  result.next_wake.struct_size = sizeof(result.next_wake);
+  result.next_wake.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  const uim_time_point_v1_t now =
+      time_point(now_ns, config_.time_domain_id, config_.epoch_id);
+  const uim_status_t status = uim_core_runtime_poll(
+      runtime_, &now, config_.max_timer_events_per_poll, &result);
+  last_core_status_ = status;
+  if (status != UIM_OK && status != UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
+    return map_core_status(status);
+  core_wake_valid_ = (result.flags & UIM_CORE_POLL_NEXT_WAKE_VALID) != 0U;
+  core_wake_ns_ = core_wake_valid_ ? result.next_wake.nanoseconds : 0U;
+  *out = result;
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus
+SimulationRuntimeHost::service_at(std::uint64_t now_ns) noexcept {
+  if (!opened_ || runtime_ == nullptr || !started_)
+    return RuntimeHostStatus::InvalidState;
+  for (std::size_t iteration = 0U; iteration < config_.service_iteration_limit;
+       ++iteration) {
+    uim_core_poll_result_v1_t poll{};
+    RuntimeHostStatus status = poll_core(now_ns, &poll);
+    if (status != RuntimeHostStatus::Ok)
+      return status;
+    bool progress = false;
+    status = deliver_pending_response(now_ns, &progress);
+    if (status != RuntimeHostStatus::Ok)
+      return status;
+    if (!quiescing_) {
+      status = drain_requests(now_ns, &progress);
+      if (status != RuntimeHostStatus::Ok)
+        return status;
+    }
+    status = drain_cancellations(now_ns, &progress);
+    if (status != RuntimeHostStatus::Ok)
+      return status;
+    status = drain_completions(&progress);
+    if (status != RuntimeHostStatus::Ok)
+      return status;
+    status = release_terminal_source();
+    if (status != RuntimeHostStatus::Ok)
+      return status;
+    if (!progress && (poll.flags & UIM_CORE_POLL_IMMEDIATE_WORK) == 0U)
+      break;
+  }
+  return arm_next_wake();
+}
+
+RuntimeHostStatus
+SimulationRuntimeHost::drain_requests(std::uint64_t now_ns,
+                                      bool *out_progress) noexcept {
+  if (out_progress == nullptr)
+    return RuntimeHostStatus::InvalidArgument;
+  for (std::uint64_t i = 0U; i < config_.operation_capacity; ++i) {
+    uim_provider_request_v1_t request{};
+    request.struct_size = sizeof(request);
+    request.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    std::uint64_t required = 0U;
+    const uim_status_t status = uim_core_runtime_provider_request_next(
+        runtime_, &request, request_buffer_.data(), request_buffer_.size(),
+        &required);
+    if (status == UIM_CORE_RUNTIME_ERR_EMPTY)
+      break;
+    if (status != UIM_OK) {
+      last_core_status_ = status;
+      return map_core_status(status);
+    }
+    TemperatureResponsePlan plan{};
+    const bool planned = provider_.plan_response(
+        request.provider_id, request.sequence, request_buffer_.data(),
+        static_cast<std::size_t>(request.request_size), &plan);
+    if (!planned) {
+      plan.outcome = UIM_PROVIDER_OUTCOME_FAILURE;
+      plan.result_code = 0x50524f56U;
+      plan.result_size = 0U;
+      plan.delay_ns = 0U;
+    }
+    if (plan.silent) {
+      const uim_status_t unknown = uim_core_runtime_operation_mark_unknown(
+          runtime_, &request.operation_id, UIM_OPERATION_UNKNOWN_REASON_HOST);
+      if (unknown != UIM_OK) {
+        last_core_status_ = unknown;
+        return map_core_status(unknown);
+      }
+      *out_progress = true;
+      continue;
+    }
+    if (plan.delay_ns != 0U) {
+      RuntimeHostStatus scheduled = schedule_response(
+          request.operation_id, request.sequence, plan, now_ns);
+      if (scheduled == RuntimeHostStatus::TimeOverflow) {
+        const uim_status_t unknown = uim_core_runtime_operation_mark_unknown(
+            runtime_, &request.operation_id, UIM_OPERATION_UNKNOWN_REASON_HOST);
+        if (unknown != UIM_OK)
+          return map_core_status(unknown);
+      } else if (scheduled != RuntimeHostStatus::Ok) {
+        return scheduled;
+      }
+      *out_progress = true;
+      break;
+    }
+    const uim_status_t response = uim_core_runtime_provider_respond(
+        runtime_, &request.operation_id, plan.outcome, plan.result_code,
+        plan.result_size == 0U ? nullptr : plan.result.data(),
+        plan.result_size);
+    if (response != UIM_OK) {
+      last_core_status_ = response;
+      return map_core_status(response);
+    }
+    if (plan.duplicate) {
+      last_duplicate_response_status_ = uim_core_runtime_provider_respond(
+          runtime_, &request.operation_id, plan.outcome, plan.result_code,
+          plan.result_size == 0U ? nullptr : plan.result.data(),
+          plan.result_size);
+    }
+    *out_progress = true;
+  }
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus
+SimulationRuntimeHost::drain_cancellations(std::uint64_t now_ns,
+                                           bool *out_progress) noexcept {
+  if (out_progress == nullptr)
+    return RuntimeHostStatus::InvalidArgument;
+  uim_provider_cancel_v1_t cancel{};
+  cancel.struct_size = sizeof(cancel);
+  cancel.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  const uim_status_t status =
+      uim_core_runtime_provider_cancel_next(runtime_, &cancel);
+  if (status == UIM_CORE_RUNTIME_ERR_EMPTY)
+    return RuntimeHostStatus::Ok;
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    return map_core_status(status);
+  }
+  const bool already_unknown =
+      pending_response_.active &&
+      same_operation(pending_response_.operation_id, cancel.operation_id) &&
+      pending_response_.plan.outcome == UIM_PROVIDER_OUTCOME_CANCELLED;
+  if (already_unknown)
+    return RuntimeHostStatus::Ok;
+  if (pending_response_.active &&
+      same_operation(pending_response_.operation_id, cancel.operation_id)) {
+    const ClockTimerStatus disarmed = hal_.disarm_wake(config_.owner_key);
+    if (disarmed != ClockTimerStatus::Ok)
+      return RuntimeHostStatus::HalError;
+    pending_response_.active = false;
+  }
+  uim_operation_view_v1_t operation{};
+  operation.struct_size = sizeof(operation);
+  operation.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  uim_status_t op_status = uim_core_runtime_operation_status(
+      runtime_, &cancel.operation_id, &operation);
+  if (op_status != UIM_OK)
+    return map_core_status(op_status);
+  if (operation.state != UIM_OPERATION_STATE_OUTCOME_UNKNOWN) {
+    op_status = uim_core_runtime_operation_mark_unknown(
+        runtime_, &cancel.operation_id, UIM_OPERATION_UNKNOWN_REASON_HOST);
+    if (op_status != UIM_OK && op_status != UIM_ERR_INVALID_STATE)
+      return map_core_status(op_status);
+  }
+  TemperatureCancelPlan plan{};
+  if (!provider_.plan_cancel(cancel.sequence, &plan))
+    return RuntimeHostStatus::ProviderError;
+  if (plan.silent) {
+    if (plan.delay_ns == 0U)
+      *out_progress = false;
+    else {
+      TemperatureResponsePlan late_ack{};
+      late_ack.outcome = UIM_PROVIDER_OUTCOME_CANCELLED;
+      late_ack.delay_ns = plan.delay_ns;
+      RuntimeHostStatus scheduled = schedule_response(
+          cancel.operation_id, cancel.sequence, late_ack, now_ns);
+      if (scheduled != RuntimeHostStatus::Ok)
+        return scheduled;
+      *out_progress = true;
+    }
+    return RuntimeHostStatus::Ok;
+  }
+  TemperatureResponsePlan response{};
+  response.outcome = UIM_PROVIDER_OUTCOME_CANCELLED;
+  response.delay_ns = plan.delay_ns;
+  if (response.delay_ns != 0U) {
+    RuntimeHostStatus scheduled = schedule_response(
+        cancel.operation_id, cancel.sequence, response, now_ns);
+    if (scheduled != RuntimeHostStatus::Ok)
+      return scheduled;
+  } else {
+    op_status = uim_core_runtime_provider_respond(
+        runtime_, &cancel.operation_id, UIM_PROVIDER_OUTCOME_CANCELLED, 0U,
+        nullptr, 0U);
+    if (op_status != UIM_OK)
+      return map_core_status(op_status);
+  }
+  *out_progress = true;
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus
+SimulationRuntimeHost::drain_completions(bool *out_progress) noexcept {
+  if (out_progress == nullptr)
+    return RuntimeHostStatus::InvalidArgument;
+  for (std::uint64_t i = 0U; i < config_.completion_capacity; ++i) {
+    uim_completion_view_v1_t completion{};
+    completion.struct_size = sizeof(completion);
+    completion.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    const uim_status_t peek =
+        uim_core_runtime_completion_peek(runtime_, &completion);
+    if (peek == UIM_CORE_RUNTIME_ERR_EMPTY)
+      break;
+    if (peek != UIM_OK)
+      return map_core_status(peek);
+    uim_operation_view_v1_t operation{};
+    operation.struct_size = sizeof(operation);
+    operation.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    const uim_status_t op_status =
+        uim_core_runtime_operation_status(runtime_, &completion.id, &operation);
+    if (op_status != UIM_OK)
+      return map_core_status(op_status);
+    if (completion.terminal_state == UIM_OPERATION_STATE_SUCCEEDED) {
+      if (completion.result_size != sizeof(std::int32_t) ||
+          sample_count_ == samples_.size())
+        return RuntimeHostStatus::Capacity;
+    }
+    if (completion.result_size > result_buffer_.size())
+      return RuntimeHostStatus::Capacity;
+    std::uint64_t required = 0U;
+    const uim_status_t consumed = uim_core_runtime_completion_consume(
+        runtime_, &completion.id, result_buffer_.data(), result_buffer_.size(),
+        &required);
+    if (consumed != UIM_OK)
+      return map_core_status(consumed);
+    if (completion.terminal_state == UIM_OPERATION_STATE_SUCCEEDED) {
+      samples_[sample_tail_] = TemperatureSample{
+          operation.sequence, decode_i32_le(result_buffer_.data())};
+      sample_tail_ = (sample_tail_ + 1U) % samples_.size();
+      ++sample_count_;
+    }
+    *out_progress = true;
+  }
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus
+SimulationRuntimeHost::deliver_pending_response(std::uint64_t now_ns,
+                                                bool *out_progress) noexcept {
+  if (!pending_response_.active || pending_response_.deadline_ns > now_ns)
+    return RuntimeHostStatus::Ok;
+  const PendingResponse response = pending_response_;
+  pending_response_.active = false;
+  const uim_status_t status = uim_core_runtime_provider_respond(
+      runtime_, &response.operation_id, response.plan.outcome,
+      response.plan.result_code,
+      response.plan.result_size == 0U ? nullptr : response.plan.result.data(),
+      response.plan.result_size);
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    return map_core_status(status);
+  }
+  if (response.plan.duplicate) {
+    last_duplicate_response_status_ = uim_core_runtime_provider_respond(
+        runtime_, &response.operation_id, response.plan.outcome,
+        response.plan.result_code,
+        response.plan.result_size == 0U ? nullptr : response.plan.result.data(),
+        response.plan.result_size);
+  }
+  *out_progress = true;
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::schedule_response(
+    const uim_operation_id_v1_t &operation_id, std::uint64_t sequence,
+    const TemperatureResponsePlan &plan, std::uint64_t now_ns) noexcept {
+  if (pending_response_.active)
+    return RuntimeHostStatus::Busy;
+  if (plan.delay_ns > std::numeric_limits<std::uint64_t>::max() - now_ns)
+    return RuntimeHostStatus::TimeOverflow;
+  pending_response_.operation_id = operation_id;
+  pending_response_.operation_sequence = sequence;
+  pending_response_.deadline_ns = now_ns + plan.delay_ns;
+  pending_response_.plan = plan;
+  pending_response_.active = true;
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::arm_next_wake() noexcept {
+  bool valid = core_wake_valid_;
+  std::uint64_t deadline = core_wake_ns_;
+  if (pending_response_.active &&
+      (!valid || pending_response_.deadline_ns < deadline)) {
+    valid = true;
+    deadline = pending_response_.deadline_ns;
+  }
+  if (!valid) {
+    return hal_.disarm_wake(config_.owner_key) == ClockTimerStatus::Ok
+               ? RuntimeHostStatus::Ok
+               : RuntimeHostStatus::HalError;
+  }
+  WakeToken token{};
+  const ClockTimerStatus status =
+      hal_.arm_wake(deadline, config_.owner_key, &token);
+  if (status == ClockTimerStatus::Ok)
+    return RuntimeHostStatus::Ok;
+  if (status == ClockTimerStatus::Full)
+    return RuntimeHostStatus::Capacity;
+  if (status == ClockTimerStatus::PastDeadline)
+    return RuntimeHostStatus::TimeOverflow;
+  return RuntimeHostStatus::HalError;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::release_terminal_source() noexcept {
+  if (!source_active_)
+    return RuntimeHostStatus::Ok;
+  uim_periodic_source_view_v1_t view{};
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  const uim_status_t status =
+      uim_core_runtime_periodic_source_status(runtime_, &source_id_, &view);
+  if (status != UIM_OK)
+    return map_core_status(status);
+  if (!source_is_terminal(view.state))
+    return RuntimeHostStatus::Ok;
+  const uim_status_t released =
+      uim_core_runtime_periodic_source_release(runtime_, &source_id_);
+  if (released != UIM_OK)
+    return map_core_status(released);
+  source_active_ = false;
+  return RuntimeHostStatus::Ok;
+}
+
+bool SimulationRuntimeHost::source_is_terminal(
+    std::uint32_t state) const noexcept {
+  return state == UIM_PERIODIC_SOURCE_STATE_STOPPED ||
+         state == UIM_PERIODIC_SOURCE_STATE_FAILED ||
+         state == UIM_PERIODIC_SOURCE_STATE_EXHAUSTED;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::stop() noexcept {
+  if (!opened_ || runtime_ == nullptr)
+    return RuntimeHostStatus::Ok;
+  if (!quiescing_) {
+    const uim_status_t status = uim_core_runtime_quiesce(runtime_);
+    if (status != UIM_OK)
+      return map_core_status(status);
+    quiescing_ = true;
+  }
+  if (source_active_) {
+    const uim_status_t status =
+        uim_core_runtime_periodic_source_stop(runtime_, &source_id_);
+    if (status != UIM_OK)
+      return map_core_status(status);
+  }
+  if (started_) {
+    RuntimeHostStatus serviced = service_at(hal_.now_ns());
+    if (serviced != RuntimeHostStatus::Ok)
+      return serviced;
+  }
+  std::uint64_t cancelled = 0U;
+  const uim_status_t timer_status =
+      uim_core_runtime_cancel_timers(runtime_, &cancelled);
+  if (timer_status != UIM_OK && timer_status != UIM_ERR_INVALID_STATE)
+    return map_core_status(timer_status);
+  RuntimeHostStatus release_status = release_terminal_source();
+  if (release_status != RuntimeHostStatus::Ok)
+    return release_status;
+  return source_active_ || pending_response_.active ? RuntimeHostStatus::Busy
+                                                    : RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
+  if (core_ == nullptr)
+    return RuntimeHostStatus::Ok;
+  if (runtime_ != nullptr) {
+    RuntimeHostStatus stopped = stop();
+    if (stopped != RuntimeHostStatus::Ok)
+      return stopped;
+    if (core_wake_valid_) {
+      const ClockTimerStatus disarmed = hal_.disarm_wake(config_.owner_key);
+      if (disarmed != ClockTimerStatus::Ok)
+        return RuntimeHostStatus::HalError;
+      core_wake_valid_ = false;
+    }
+    if (started_) {
+      const uim_status_t stop_status = uim_core_request_stop(core_);
+      if (stop_status != UIM_OK)
+        return map_core_status(stop_status);
+      started_ = false;
+    }
+    const uim_status_t closed = uim_core_runtime_close(&runtime_);
+    if (closed != UIM_OK)
+      return map_core_status(closed);
+  }
+  const uim_status_t destroyed = uim_core_destroy(&core_);
+  if (destroyed != UIM_OK)
+    return map_core_status(destroyed);
+  allocator_context_.reset();
+  opened_ = false;
+  return RuntimeHostStatus::Ok;
+}
+
+bool SimulationRuntimeHost::take_sample(TemperatureSample *out) noexcept {
+  if (out == nullptr || sample_count_ == 0U)
+    return false;
+  *out = samples_[sample_head_];
+  sample_head_ = (sample_head_ + 1U) % samples_.size();
+  --sample_count_;
+  return true;
+}
+
+std::uint64_t SimulationRuntimeHost::owner_key() const noexcept {
+  return config_.owner_key;
+}
+bool SimulationRuntimeHost::is_open() const noexcept { return opened_; }
+std::int32_t SimulationRuntimeHost::last_core_status() const noexcept {
+  return last_core_status_;
+}
+std::int32_t
+SimulationRuntimeHost::last_duplicate_response_status() const noexcept {
+  return last_duplicate_response_status_;
+}
+
+RuntimeHostStatus
+SimulationRuntimeHost::map_core_status(uim_status_t status) noexcept {
+  if (status == UIM_OK)
+    return RuntimeHostStatus::Ok;
+  if (status == UIM_ERR_BUSY)
+    return RuntimeHostStatus::Busy;
+  if (status == UIM_ERR_INVALID_STATE)
+    return RuntimeHostStatus::InvalidState;
+  if (status == UIM_ERR_INVALID_ARGUMENT || status == UIM_ERR_ABI_MISMATCH ||
+      status == UIM_ERR_OUTPUT_NOT_EMPTY)
+    return RuntimeHostStatus::InvalidArgument;
+  if (status == UIM_ERR_OUT_OF_MEMORY || status == UIM_ERR_BUDGET_EXCEEDED ||
+      status == UIM_CORE_RUNTIME_ERR_EXHAUSTED ||
+      status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
+    return RuntimeHostStatus::Capacity;
+  return RuntimeHostStatus::CoreError;
+}
+
+uim_time_point_v1_t
+SimulationRuntimeHost::time_point(std::uint64_t now, std::uint64_t domain,
+                                  std::uint64_t epoch) noexcept {
+  uim_time_point_v1_t point{};
+  point.struct_size = sizeof(point);
+  point.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  point.time_domain_id = domain;
+  point.epoch_id = epoch;
+  point.nanoseconds = now;
+  return point;
+}
+
+} // namespace uim::platforms::simulation

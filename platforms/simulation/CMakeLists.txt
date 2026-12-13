@@ -5,3 +5,16 @@ target_compile_features(uim_simulation_clock_timer_hal PUBLIC cxx_std_17)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(uim_simulation_clock_timer_hal PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
+
+add_library(uim_simulation_runtime_host STATIC
+  runtime_host.cpp
+  virtual_temperature_provider.cpp)
+target_include_directories(uim_simulation_runtime_host
+  PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(uim_simulation_runtime_host
+  PUBLIC uim_simulation_clock_timer_hal uim_core)
+target_compile_features(uim_simulation_runtime_host PUBLIC cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(uim_simulation_runtime_host PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
