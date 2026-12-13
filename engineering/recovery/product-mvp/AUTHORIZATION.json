@@ -167,10 +167,11 @@
         "pr": 31,
         "url": "https://github.com/zwdjoin/uim/pull/31",
         "title": "Add bounded per-instance Core pools",
-        "status_at_recording": "OPEN; not merged",
+        "status_at_recording": "MERGED; merge 835d89e52097f89652c1e0182c53e277a49f33a4",
         "product_source_commit": "3606f766efcedd12541384e2ea832a73a1081870",
         "delivery_count": 1,
-        "note": "One product PR delivery (count 1/6). Implementation 55e2f13, memory portability correction 7301cb79, and approved-path test portability correction 3606f766. Run 47128769897 checked out PR head ea3da975 and failed on tests/core/test_memory.c including uchar.h; corrected in 3606f766. PR remains open until latest-head CI, independent review and normal integration conditions pass."
+        "note": "One product PR delivery (count 1/6). Implementation 55e2f13, memory portability correction 7301cb79, and approved-path test portability correction 3606f766. Run 47128769897 checked out PR head ea3da975 and failed on tests/core/test_memory.c including uchar.h; corrected in 3606f766. PR remains open until latest-head CI, independent review and normal integration conditions pass.",
+        "merge_commit": "835d89e52097f89652c1e0182c53e277a49f33a4"
       },
       {
         "pr": 34,
@@ -179,7 +180,9 @@
         "product_source_commit": "fa10bf68e52e8f1ac19429113fb9bcd1a055eebb",
         "delivery_count": 2,
         "scope_source": "PR32 approved §§2/5/6; current maintainer restore-development instruction",
-        "formal_acceptance": "Not granted; no formal task/Gate changes"
+        "formal_acceptance": "Not granted; no formal task/Gate changes",
+        "status_at_recording": "MERGED",
+        "merge_commit": "072174fd8062cd11a82b001c515d66410fb801f3"
       },
       {
         "pr": 35,
@@ -188,7 +191,39 @@
         "product_source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
         "delivery_count": 3,
         "scope_source": "PR32 approved §§3/5/6 and current maintainer instruction",
-        "formal_acceptance": "Not granted; formal task/Gate unchanged"
+        "formal_acceptance": "Not granted; formal task/Gate unchanged",
+        "status_at_recording": "MERGED",
+        "merge_commit": "eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e"
+      },
+      {
+        "pr": 37,
+        "url": "https://github.com/zwdjoin/uim/pull/37",
+        "title": "CORE-005: add bounded Timer Manager",
+        "status_at_recording": "MERGED",
+        "product_source_commit": "309616c8d742c189c15f1e1578599908223eca53",
+        "merge_commit": "b0408a6e473e049793d73de50c4ba06949e2006f",
+        "delivery_count": 4,
+        "github_ci_run": 49003177892,
+        "ci_checks": "10/10 success on exact PR head",
+        "local_tests": "Strict C11 Core CTest 7/7; ASan/LSan 7/7; UBSan 7/7 (as recorded in PR description)",
+        "independent_review": "PASS (as recorded in PR description)",
+        "formal_acceptance": "Not granted; formal task/Gate unchanged",
+        "raw_test_logs": "Not present in current main or available worktrees; PR description and GitHub CI remain evidence sources"
+      },
+      {
+        "pr": 38,
+        "url": "https://github.com/zwdjoin/uim/pull/38",
+        "title": "CORE-006: add bounded Async Operation manager",
+        "status_at_recording": "MERGED",
+        "product_source_commit": "fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3",
+        "merge_commit": "e3d52086ddc855a40df4bd908732025e282736bc",
+        "delivery_count": 5,
+        "github_ci_run": 49004764503,
+        "ci_checks": "10/10 success on exact PR head",
+        "local_tests": "Strict C11 Core CTest 8/8; ASan/LSan 8/8; UBSan 8/8 (as recorded in PR description)",
+        "independent_review": "PASS (as recorded in PR description)",
+        "formal_acceptance": "Not granted; formal task/Gate unchanged",
+        "raw_test_logs": "Not present in current main or available worktrees; PR description and GitHub CI remain evidence sources"
       }
     ],
     "non_product_prs_count_toward_limit": false,
@@ -216,11 +251,11 @@
     "records_and_candidates": "existing historical decision / authorization / evidence mechanisms and contract candidates only; no formal requirement/task/source_manifest/gate changes",
     "core_001_previous_batch": "ENDED_ON_PRODUCT_PR_DELIVERY; cannot be reused",
     "current_checkpoint": {
-      "branch": "design/core-005-006-contracts",
-      "worktree": "/workspace/uim",
-      "product_source_commit": "e5dfa76bc43aa153c46adf9f406fe8c36a54adb1",
-      "integrated_main_commit": "eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e",
-      "next": "Both independent CORE-005/006 candidate contracts and exact path scopes approved on 2026-12-12 under the existing M1 L-A exception. Begin CORE-005 in an isolated feature worktree, then CORE-006 as a separate product slice; preserve GATE-M0, DAG, formal task and acceptance states. Product PR count remains 3/6 until delivery; expiry remains 2026-12-16T16:00:00Z."
+      "branch": "docs/core007-review",
+      "worktree": "/workspace/uim-core-review",
+      "product_source_commit": "fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3",
+      "integrated_main_commit": "e3d52086ddc855a40df4bd908732025e282736bc",
+      "next": "CORE-007 candidate contract at specifications/candidates/core-freeze/CORE-007-POLL-IMPLEMENTATION-CANDIDATE.md (SHA-256 76afd02b7f8c31cf698a03947d1e253fa25f18c5d114c96913dd804ff029acde) passed independent review and awaits specific maintainer approval. No CORE-007 product implementation authorized. M1 stage delivery count is 5/6; expiry remains 2026-12-16T16:00:00Z. GATE-M0, formal task/DAG and M0/M1 acceptance unchanged."
     },
     "host_skill_loading": "UNKNOWN; explicit reads recorded separately",
     "core_002_batch": {
@@ -358,7 +393,17 @@
         "UIM-ENG-CORE-004",
         "UIM-ENG-GATE-M0"
       ],
-      "gate_exception_scope": "Product implementation may proceed under existing M1 L-A local exception while the formal GATE-M0 dependency remains BLOCKED; no DAG edge is removed."
+      "gate_exception_scope": "Product implementation may proceed under existing M1 L-A local exception while the formal GATE-M0 dependency remains BLOCKED; no DAG edge is removed.",
+      "delivery_status": "PRODUCT_PR_MERGED; batch ended on delivery",
+      "product_pr": 37,
+      "product_source_commit": "309616c8d742c189c15f1e1578599908223eca53",
+      "merge_commit": "b0408a6e473e049793d73de50c4ba06949e2006f",
+      "github_ci_run": 49003177892,
+      "ci_checks": "10/10 success on exact PR head",
+      "test_summary_from_pr_description": "Core CTest 7/7 in strict C11, ASan/LSan, UBSan",
+      "independent_review": "PASS (recorded in PR description)",
+      "raw_test_logs": "Not found in current main or available worktrees; do not claim archived",
+      "formal_acceptance": "Not granted; formal task/Gate unchanged"
     },
     "core_006_batch": {
       "status": "APPROVED_SPECIFIC_L_B_BATCH",
@@ -392,7 +437,17 @@
         "UIM-ENG-GATE-M0"
       ],
       "gate_exception_scope": "Product implementation may proceed under existing M1 L-A local exception while the formal GATE-M0 dependency remains BLOCKED; no DAG edge is removed.",
-      "independent_of": "UIM-ENG-CORE-005; CORE-006 implementation approval does not depend on or imply CORE-005 approval."
+      "independent_of": "UIM-ENG-CORE-005; CORE-006 implementation approval does not depend on or imply CORE-005 approval.",
+      "delivery_status": "PRODUCT_PR_MERGED; batch ended on delivery",
+      "product_pr": 38,
+      "product_source_commit": "fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3",
+      "merge_commit": "e3d52086ddc855a40df4bd908732025e282736bc",
+      "github_ci_run": 49004764503,
+      "ci_checks": "10/10 success on exact PR head",
+      "test_summary_from_pr_description": "Core CTest 8/8 in strict C11, ASan/LSan, UBSan",
+      "independent_review": "PASS (recorded in PR description)",
+      "raw_test_logs": "Not found in current main or available worktrees; do not claim archived",
+      "formal_acceptance": "Not granted; formal task/Gate unchanged"
     }
   }
 }

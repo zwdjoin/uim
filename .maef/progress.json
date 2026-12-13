@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 7,
+  "revision": 8,
   "history": [
     {
       "revision": 1,
@@ -235,6 +235,49 @@
             "完整M0/M1未验收，正式任务/REQ/TC/DAG/Gate不变；不生成调度凭据。",
             "新宿主只读FS初始化失败，自动加载UNKNOWN；正式Runner/adapter unverified，MAEF111保留原生桥接。",
             "CORE005/006无具体实施授权，且各自任务继续依赖正式GATE-M0。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 8,
+      "note": "CORE-005/006已主线合并；更新CORE-007设计评审与实施授权待批检查点，保留M1期限、正式GATE/DAG/验收及历史测试事实",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "core007-contract-review-20261213",
+          "head_commit": "e3d52086ddc855a40df4bd908732025e282736bc",
+          "current_task": null,
+          "next_action": "CORE-007候选契约 specifications/candidates/core-freeze/CORE-007-POLL-IMPLEMENTATION-CANDIDATE.md（SHA-256 76afd02b7f8c31cf698a03947d1e253fa25f18c5d114c96913dd804ff029acde）已通过独立技术评审，等待维护者批准其精确契约及写集；未经批准不实施产品代码。CORE-005 PR37 与 CORE-006 PR38 已普通合并到 main e3d52086；M1阶段交付计数5/6，截止2026-12-16T16:00:00Z。",
+          "blockers": [
+            "GATE-M0仍未满足；CORE-007正式任务继续依赖GATE-M0，局部实施例外不修改DAG或正式验收。",
+            "CORE-007无具体实施授权，任务仍CREATED/proposed/BLOCKED_PENDING_DEFINITION；需求与测试引用为空。",
+            "CORE-005/006本地原始测试日志目录不在main且未在现有worktree找到；PR描述与精确Head GitHub CI仍可核验，未重跑无关测试。",
+            "MAEF正式Runner未验证；宿主Skill自动加载/运行器状态不由本次progress恢复推断。"
           ]
         }
       }

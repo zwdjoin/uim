@@ -1,12 +1,14 @@
 # 项目状态
 
-## 2026-12-12 产品主线与下一授权边界
+## 2026-12-13 Core 集成与 M1 复评准备
 
-main 已同步至 `eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e`。PR #35 将 CORE-004 产品源 `e5dfa76bc43aa153c46adf9f406fe8c36a54adb1` 普通合并；独立评审、PR CI 与主线 CI 均通过。CORE-004 Debug、ASan/LeakSanitizer、UBSan 各 8/8 的原始日志及失败修复记录保留于 `engineering/reports/product-mvp/m1-stage/core-004/`，未重跑无关迁移套件。MAEF 0.3.25 progress revision 7 对账当前源代码检查点；progress check 为 VALID，acceptance 仍 NOT_ASSESSED。部署审计 CLEAN，MAEF #111 的原生引用桥接限制保留。
+当前 main / origin/main 为 `e3d52086ddc855a40df4bd908732025e282736bc`。CORE-005 实现 `309616c8d742c189c15f1e1578599908223eca53` 经 PR #37 普通合并，merge `b0408a6e473e049793d73de50c4ba06949e2006f`；CORE-006 实现 `fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3` 经 PR #38 普通合并，merge `e3d52086ddc855a40df4bd908732025e282736bc`。两 PR 的精确 Head GitHub Actions 各 10 项成功；PR 描述记录严格 C11、ASan/LSan、UBSan Core CTest 分别 7/7 与 8/8、生产归档不含测试注入符号及独立只读评审 PASS。PR/GitHub 为当前验证证据入口；CORE-005/006 原始本地日志目录在当前 main 不存在，未从其它 worktree 找到，因此不声称原始日志已归档，也未重跑无关测试。
 
-M1 交付计数 3/6，截止 `2026-12-16T16:00:00Z`。下一候选 CORE-005/006 均无本轮具体实施批准，且任务定义仍 proposed/BLOCKED_PENDING_DEFINITION、正式 GATE-M0 依赖保留；具体决策项汇总于当前交接后续报告。未变更正式任务、需求、门禁或验收。
+M1 阶段产品 PR 计数 5/6，截止 `2026-12-16T16:00:00Z` 或第六个交付孰先；PR #31/#34/#35/#37/#38 按阶段授权记录计数。CORE-005/006 仍为独立私有原语，未接入 Poll、HAL 或 Simulator；代码合并及组件测试不代表需求验收。M0 的现有审计记录仍为 BLOCKED：15/15 原规范缺失或未批准、80 个候选测试不可执行，sources/baseline/contract review/task definitions/executable acceptance/MAEF/Runner/framework E2E/independent review、M0-A01–A10 及 G0–G11 均未满足；`strict` 门禁维持阻塞退出 2。此为已保存门禁证据，未在本轮重跑。
 
-2-12：迁移PR33、CORE003 PR34已主线；CORE004源已完成，PR35为实时交付入口。恢复、测试与下一授权边界见HANDOVER首节及core-004/RESULT.md；以下旧快照保留。
+CORE-007 正式任务为“Poll及唤醒期限”，依赖 CORE-005、CORE-006、GATE-M0，需求/测试引用为空，仍 `CREATED / proposed / BLOCKED_PENDING_DEFINITION`，无具体实施授权。候选契约 `specifications/candidates/core-freeze/CORE-007-POLL-IMPLEMENTATION-CANDIDATE.md` SHA-256 `76afd02b7f8c31cf698a03947d1e253fa25f18c5d114c96913dd804ff029acde` 已通过独立技术评审；候选仍需用户批准后才可实施。MAEF 0.3.25 progress checkpoint 由旧 PR #35 更新；PR/CI、测试、门禁与产品验收分别保持其事实层次。正式任务 DAG、GATE-M0、M0/M1 验收状态及期限未改变。
+
+以下 2026-12-12 及更早内容保留为历史快照，不代表当前状态。
 
 > 2026-12-12：PR33已集成；CORE003私有句柄PR34已交付、待最终门禁，测试及授权边界见HANDOVER首节与core-003/RESULT.md；下方旧记录保留。
 
