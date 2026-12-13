@@ -1,16 +1,24 @@
-## 当前交接（2026-12-13，CORE-007 决策待批）
+## 当前交接（2026-12-13，规模化与设备能力阶段提案）
 
-产品主线 `main` / `origin/main` 为 `e3d52086ddc855a40df4bd908732025e282736bc`；本轮恢复/候选设计位于 worktree `/workspace/uim-core-review`、分支 `docs/core007-review`，基线同为该 SHA。仅有候选设计与状态记录变更，无产品代码。使用 MAEF 0.3.25 原生源码入口 `PYTHONPATH=/workspace/maef/src python3 -m maef` 执行 `progress recover --remote --pr 31 --pr 34 --pr 35 --pr 37 --pr 38 --summary`；当前运行时没有全局 `maef` 命令。远端恢复确认 PR #31 MERGED、PR #34 MERGED、PR #35 MERGED、PR #37 MERGED、PR #38 MERGED，及最新主线、Head 与 CI；旧 revision 7 检查点指向 PR #35 MERGED 前的状态，现按 MAEF `progress record` 更新到 revision 8。自动加载和正式 Runner 不由本次恢复推断。
+当前 UIM `main` / `origin/main` 为 `b618a5e041a2879d1759baa4e3656e6567da64fa`。PR #49、#50、#51 三个真实 Core/Simulator 产品切片均已合并，本阶段交付 3/3 并已结束；不续期、不结转。PR #49 的精确 Head/merge 为 `9a76ab6bdd95081ff42cf324e1844eb5b9265cd6` / `f3e0853e1b7388a6fde47cb62ff3212bdc19fc62`；PR #50 为 `d63e9ef86a335698169d3a33ea641f4cc7039578` / `00f6c3db31d1690bf301e3a31d9dab85775c13ef`；PR #51 为 `0c5c7b551940466f52f45dd250a84b3d97408ae3` / `b618a5e041a2879d1759baa4e3656e6567da64fa`。PR #49/#50 描述保存各自 Debug/ASan-LSan/UBSan 测试摘要、独立评审结论与日志校验和；PR #51 评论 [issuecomment-7669790344](https://github.com/zwdjoin/uim/pull/51#issuecomment-7669790344)保留精确提交的原始 CTest 输出及哈希。本轮未重跑已充分留证的完整测试。
 
-当前交接的 PR 生命周期：PR #31 MERGED（merge `835d89e52097f89652c1e0182c53e277a49f33a4`）；PR #34 MERGED（merge `072174fd8062cd11a82b001c515d66410fb801f3`）；PR #35 MERGED（merge `eae23cb207a3c7135f5ec57bbc1ed3a3cdf4a79e`）；PR #37 MERGED（merge `b0408a6e473e049793d73de50c4ba06949e2006f`）；PR #38 MERGED（merge `e3d52086ddc855a40df4bd908732025e282736bc`）。CORE-005 / PR #37 MERGED，实现 `309616c8d742c189c15f1e1578599908223eca53`；CI run `49003177892` 10 项成功；PR 描述记录 strict C11、ASan/LSan、UBSan Core CTest 各 7/7 与独立评审 PASS。CORE-006 / PR #38 MERGED，实现 `fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3`；CI run `49004764503` 10 项成功；PR 描述记录三套 Core CTest 各 8/8 与独立评审 PASS。两 PR 描述可核实测试摘要，但本地原始日志目录未进入 main，也未在现有 worktree 找到；保留此证据缺口，不重跑无关测试、不伪称已归档。源码仅为 CORE-005 Timer 与 CORE-006 Operation 私有原语，不是 Poll/HAL/Simulator 集成，也不是正式验收。
+五项独立候选契约（各自精确最大路径、测试验收、资源/生命周期行为、真实依赖与独立评审）及 SHA-256：
 
-CORE-007 正式任务只有“Poll及唤醒期限”，依赖 CORE-005、CORE-006、GATE-M0，无需求/测试引用，仍 `CREATED / proposed / BLOCKED_PENDING_DEFINITION`。候选文件 `specifications/candidates/core-freeze/CORE-007-POLL-IMPLEMENTATION-CANDIDATE.md`，SHA-256 `76afd02b7f8c31cf698a03947d1e253fa25f18c5d114c96913dd804ff029acde`；独立技术评审 PASS。它建议私有、非阻塞、有界 poll step，将 Timer 到期事件、Event Queue pending 与 Operation 完成 readiness 汇总为 immediate work/next wake；列出 15 条精确候选路径。未获具体批准前不得实施。
+- [Simulation Session / 独立 Demo](specifications/candidates/sim-hal/SIMULATION-SESSION-DEMO-CANDIDATE.md)：`2b8fc116d6d61a97324aff07dba75199f11588cc1af0d757d70c9dbd1931f06e`
+- [Host 生命周期安全与故障隔离](specifications/candidates/sim-hal/SIMULATION-HOST-LIFECYCLE-CANDIDATE.md)：`e1a9228dc76619b6c61e3a8cb48e3626604b851f830072b1c7f93094b13cebe3`
+- [1/2/10/100 真实 Core 规模验证](specifications/candidates/sim-hal/SIMULATION-REAL-CORE-SCALE-CANDIDATE.md)：`4ca07cdc1d7cd6f7c8c2a4b7193adcea8f539dbd59ed66c7513f1352e24aa4af`
+- [CORE-008 Provider Registry](specifications/candidates/sim-hal/CORE-008-PROVIDER-REGISTRY-CANDIDATE.md)：`05b85823b579c2d0627a9e90041d5773b69fa3ec2786dff41438609ffc98c17c`
+- [CAP-001 Capability 实例](specifications/candidates/sim-hal/CAP-001-CAPABILITY-INSTANCES-CANDIDATE.md)：`e1b5871db11f1afe646fea60caf68b2e0fd6d71514266e4b4c4ef38c35d1dc0a`
 
-M1 阶段交付计数 5/6（PR #31 MERGED、PR #34 MERGED、PR #35 MERGED、PR #37 MERGED、PR #38 MERGED），保守截止 `2026-12-16T16:00:00Z`；现有授权不续期。GATE-M0 与正式 DAG 保持；不把任何 PR、CI 或 sanitizer 结果转成正式验收。产品状态详见 `PROJECT_STATUS.md`，精确 PR/批次结果见 `engineering/recovery/product-mvp/AUTHORIZATION.json` 和 GitHub PR 页面。
+建议顺序为 Demo/Session → Host 生命周期 → 规模实测 → CORE-008 → CAP-001；全部仍是候选，当前没有实施授权。
 
-**下一步：等待维护者批准 CORE-007 候选契约 SHA 与精确写集（或要求修订）。当前不获授权提交/实现 CORE-007 产品代码。若该 PR 成为阶段第六个产品交付，先进行 M1 复评；未来需要模拟器可运行集成时，按正式 DAG 设计 SIM-001/002→003→004 及 HAL-001/002 的独立契约，不能在本契约内扩入。**
+独立只读评审确认没有非 CTest 的真实产品仿真入口；已有两 Host 验证不证明 10/100 Core；当前 Host 析构保护避免释放 UNKNOWN 资源但单 Host 故障可能停止 DES；共享 DES 的 domain/epoch 一致性仍靠调用方。CORE-008/CAP-001 的原始规范缺失，MVP-REQ-014/008 及 TC-CAND-014/008 尚未冻结/不可执行。候选文档列出待决问题，不把建议说成正式需求。
 
-以下此前交接内容为历史快照，保留原文。
+MAEF 0.3.25 progress revision 10 为 `VALID`，远端 recover 保留 `NEEDS_REVALIDATION`（checkpoint freshness 原因 `NO_EXPLICIT_PR_REFERENCE_FOR_CHECKPOINT`）。已独立重现：UIM checkpoint/main/PR #51 merge SHA 相同；GitHub `GET /repos/zwdjoin/uim/commits/b618a5e041a2879d1759baa4e3656e6567da64fa/pulls` 唯一返回 PR #51，但 recover 不从 merge SHA 反查 PR。MAEF 上游已存在的 Issue #48 是恢复一致性总项，关闭的 #95 只涉及 task implementation SHA 的候选 PR 关联，与本例 checkpoint merge SHA 不同。本轮已将最小复现与预期结果登记到新的 MAEF [Issue #117](https://github.com/zwdjoin/maef/issues/117)；UIM 保留 `NEEDS_REVALIDATION`，无框架 workaround。
+
+当前授权记录 `engineering/recovery/product-mvp/AUTHORIZATION.json` 将记载本阶段已结束与下一阶段仅为提案；MAEF progress checkpoint 仍指向 UIM main `b618a5e...`。建议新阶段为明确生效后 14 天或 5 个独立产品 PR 孰先，初始 0/5。PR 创建后回填当前候选 PR 链接；此建议不是授权。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
+
+本次仅整理设计与恢复记录、创建设计评审 PR，并向 MAEF 上游提交最小缺陷复现；不实施产品代码或测试程序、不改变正式需求/验收、不更新 MAEF 框架代码。
 
 ## 2026-12-12 产品恢复：私有安全句柄与有界事件队列
 

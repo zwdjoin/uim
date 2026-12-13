@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 8,
+  "revision": 11,
   "history": [
     {
       "revision": 1,
@@ -278,6 +278,153 @@
             "CORE-007无具体实施授权，任务仍CREATED/proposed/BLOCKED_PENDING_DEFINITION；需求与测试引用为空。",
             "CORE-005/006本地原始测试日志目录不在main且未在现有worktree找到；PR描述与精确Head GitHub CI仍可核验，未重跑无关测试。",
             "MAEF正式Runner未验证；宿主Skill自动加载/运行器状态不由本次progress恢复推断。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 9,
+      "note": "2026-12-13：核对 PR49/50/51 合并与精确Head测试证据，更新阶段结束检查点；只读准备Demo/Session、生命周期、真实Core规模、CORE-008/CAP-001候选方案，保存独立评审结论，不实施产品代码或新增测试。",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "sim-scale-stage-review-20261213",
+          "head_commit": "b618a5e041a2879d1759baa4e3656e6567da64fa",
+          "current_task": null,
+          "next_action": "上一真实 Core / Simulator 阶段已交付 3/3：PR49/50/51 均合并。等待维护者对 Demo/Session、Host 生命周期、1/2/10/100 Core 验证、CORE-008、CAP-001 的下一阶段精确授权。现阶段不开始产品代码或测试程序；不得更改正式 GATE-M0、DAG、REQ/TC、任务状态或 M0/M1 验收。详细候选路径及验收见 HANDOVER.md 当前交接。",
+          "blockers": [
+            "正式 GATE-M0 仍未满足；CORE-008 依赖 CORE-001/003/GATE-M0，CAP-001 依赖 CORE-008/GATE-M0。任何局部实现例外需新的明确授权，不能改变正式状态。",
+            "CORE-008/CAP-001 对应原规范未恢复，REQ-014/008 仍 proposed，TC-CAND-014/008 不可执行，候选契约不能冒充冻结需求。",
+            "Runtime Host UNKNOWN 时安全关闭语义与共享 DES 的 domain/epoch 一致性仍需设计；单 Host dispatcher 故障当前会使 DES 停止。",
+            "无独立产品仿真 CLI；无 10 或 100 个真实 Core 的规模证据。当前 1/2/10/100 场景 YAML 仍是 NET candidate，未验证 Core 数。",
+            "本轮未运行产品测试，MAEF 正式 Runner 与 Skill 自动加载未验证。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 10,
+      "note": "2026-12-13：整理五项规模化/设备能力候选契约到现有候选体系，更新授权提案及恢复入口；向 MAEF Issue #117 提交 progress recover merge-checkpoint 最小复现；不实施产品代码或测试。",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "scale-capability-design-pr-20261213",
+          "head_commit": "b618a5e041a2879d1759baa4e3656e6567da64fa",
+          "current_task": null,
+          "next_action": "候选设计 PR 内容已拆分为五份独立契约，见 specifications/candidates/sim-hal/SIMULATION-SESSION-DEMO-CANDIDATE.md, SIMULATION-HOST-LIFECYCLE-CANDIDATE.md, SIMULATION-REAL-CORE-SCALE-CANDIDATE.md, CORE-008-PROVIDER-REGISTRY-CANDIDATE.md, CAP-001-CAPABILITY-INSTANCES-CANDIDATE.md；SHA256 映射在 engineering/recovery/product-mvp/AUTHORIZATION.json。当前仅整理记录并创建设计评审 PR，等待维护者批准五项契约精确正文/路径和新阶段期限/PR数，不得先行实施产品代码。MAEF 上游恢复问题最小复现已登记 Issue #117。正式 GATE-M0/DAG/REQ/TC/M0/M1 不变。",
+          "blockers": [
+            "下一阶段产品实施未获授权；当前仅授权候选设计 PR、只读验证与记录整理。",
+            "CORE-008/CAP-001 原始规范未恢复，REQ-014/008 proposed，TC-CAND-014/008 不可执行；正式依赖及 GATE-M0 状态保持。",
+            "Host UNKNOWN 资源与 Session 进程关闭语义需维护者对候选契约作最终批准；不释放未静默资源。",
+            "无独立产品仿真 CLI，未运行 10/100 个真实 Core；不得声称规模通过。",
+            "MAEF progress recover 对 merge checkpoint 返回 NEEDS_REVALIDATION，复现已提交 MAEF Issue #117；无 UIM workaround。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 11,
+      "note": "2026-12-13：提交五项独立候选契约及授权/恢复交接，保留产品实现未授权状态；MAEF progress recover 缺陷已提 Issue #117。",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "scale-capability-design-pr-20261213",
+          "head_commit": "b618a5e041a2879d1759baa4e3656e6567da64fa",
+          "current_task": null,
+          "next_action": "候选设计 PR 已整理为五项独立契约，见 specifications/candidates/sim-hal/SIMULATION-SESSION-DEMO-CANDIDATE.md, SIMULATION-HOST-LIFECYCLE-CANDIDATE.md, SIMULATION-REAL-CORE-SCALE-CANDIDATE.md, CORE-008-PROVIDER-REGISTRY-CANDIDATE.md, CAP-001-CAPABILITY-INSTANCES-CANDIDATE.md；文件 SHA256 映射在 engineering/recovery/product-mvp/AUTHORIZATION.json。仅创建设计评审 PR，不开始产品代码或产品测试；等待维护者批准精确契约/路径及新阶段期限/PR数。MAEF recover 问题已提交上游 Issue #117；正式 GATE-M0/DAG/REQ/TC/M0/M1 不变。",
+          "blockers": [
+            "下一阶段产品实施未获授权；当前仅授权候选设计 PR、只读验证与记录整理。",
+            "CORE-008/CAP-001 原始规范未恢复，REQ-014/008 proposed，TC-CAND-014/008 不可执行；正式依赖及 GATE-M0 状态保持。",
+            "Host UNKNOWN 资源与 Session 进程关闭语义需维护者对候选契约作最终批准；不释放未静默资源。",
+            "无独立产品仿真 CLI，未运行 10/100 个真实 Core；不得声称规模通过。",
+            "MAEF progress recover 对 merge checkpoint 返回 NEEDS_REVALIDATION，复现已提交 MAEF Issue #117；无 UIM workaround。"
           ]
         }
       }

@@ -652,5 +652,88 @@
         "delivery_count": "5/6"
       }
     ]
+  },
+  "core_simulator_closed_loop_stage": {
+    "status": "ENDED_AFTER_3_OF_3_PRODUCT_PR_DELIVERIES",
+    "decision_source": "Current maintainer decision (2026-12-13): acknowledges the three product slices and ends the prior stage; no automatic renewal.",
+    "integrated_baseline": "b618a5e041a2879d1759baa4e3656e6567da64fa",
+    "delivery_count": "3/3",
+    "deliveries": [
+      {
+        "pr": 49,
+        "url": "https://github.com/zwdjoin/uim/pull/49",
+        "head": "9a76ab6bdd95081ff42cf324e1844eb5b9265cd6",
+        "merge_commit": "f3e0853e1b7388a6fde47cb62ff3212bdc19fc62",
+        "status": "MERGED",
+        "validation_source": "PR description and GitHub Actions; strict C11/C++17 Debug/ASan-LSan/UBSan 18/18 each; independent technical review PASS."
+      },
+      {
+        "pr": 50,
+        "url": "https://github.com/zwdjoin/uim/pull/50",
+        "head": "d63e9ef86a335698169d3a33ea641f4cc7039578",
+        "merge_commit": "00f6c3db31d1690bf301e3a31d9dab85775c13ef",
+        "status": "MERGED",
+        "validation_source": "PR description and GitHub Actions; Debug/ASan-LSan/UBSan 19/19 each; independent technical review PASS."
+      },
+      {
+        "pr": 51,
+        "url": "https://github.com/zwdjoin/uim/pull/51",
+        "head": "0c5c7b551940466f52f45dd250a84b3d97408ae3",
+        "merge_commit": "b618a5e041a2879d1759baa4e3656e6567da64fa",
+        "status": "MERGED",
+        "validation_source": "PR description and GitHub Actions; Debug/ASan-LSan/UBSan 20/20 each; raw CTest output and SHA256 at https://github.com/zwdjoin/uim/pull/51#issuecomment-7669790344; independent technical review PASS."
+      }
+    ],
+    "formal_acceptance": "Not granted by product PR merge or tests; GATE-M0, formal task status and M0/M1 acceptance remain unchanged.",
+    "automatic_renewal": false,
+    "remaining_delivery_credit": "None; prior stage ended at 3/3."
+  },
+  "scale_capability_stage_proposal": {
+    "status": "DESIGN_PROPOSAL_ONLY_NOT_AUTHORIZED",
+    "proposal_source": "Current maintainer decision (2026-12-13): principle-level agreement to five independent slice division/order; requests candidate contracts and review PR; explicitly does not approve product code.",
+    "proposed_sequence": [
+      "Simulation Session / standalone Demo",
+      "Host lifecycle safety and device-level fault isolation",
+      "1/2/10/100 real Core measurement",
+      "CORE-008 Provider Registry",
+      "CAP-001 Capability instances"
+    ],
+    "proposed_duration": "14 days from an explicit effective authorization OR five independent product PRs, whichever comes first.",
+    "proposed_initial_count": "0/5 only if a new authorization is explicitly granted.",
+    "effective_at_utc": null,
+    "expires_at_utc": null,
+    "product_code_authorized": false,
+    "product_tests_authorized": false,
+    "formal_gate_or_dag_changes": false,
+    "preserved_formal_dependencies": {
+      "UIM-ENG-CORE-008": [
+        "UIM-ENG-CORE-001",
+        "UIM-ENG-CORE-003",
+        "UIM-ENG-GATE-M0"
+      ],
+      "UIM-ENG-CAP-001": [
+        "UIM-ENG-CORE-008",
+        "UIM-ENG-GATE-M0"
+      ]
+    },
+    "upstream_progress_recover_issue": "https://github.com/zwdjoin/maef/issues/117",
+    "pending_maintainer_approval": "All five exact candidate contract bodies and path lists, any local implementation exceptions, and the new phase duration/count/start time. No product implementation or product tests begin before explicit decision.",
+    "candidate_contracts": {
+      "specifications/candidates/sim-hal/SIMULATION-SESSION-DEMO-CANDIDATE.md": {
+        "sha256": "2b8fc116d6d61a97324aff07dba75199f11588cc1af0d757d70c9dbd1931f06e"
+      },
+      "specifications/candidates/sim-hal/SIMULATION-HOST-LIFECYCLE-CANDIDATE.md": {
+        "sha256": "e1a9228dc76619b6c61e3a8cb48e3626604b851f830072b1c7f93094b13cebe3"
+      },
+      "specifications/candidates/sim-hal/SIMULATION-REAL-CORE-SCALE-CANDIDATE.md": {
+        "sha256": "4ca07cdc1d7cd6f7c8c2a4b7193adcea8f539dbd59ed66c7513f1352e24aa4af"
+      },
+      "specifications/candidates/sim-hal/CORE-008-PROVIDER-REGISTRY-CANDIDATE.md": {
+        "sha256": "05b85823b579c2d0627a9e90041d5773b69fa3ec2786dff41438609ffc98c17c"
+      },
+      "specifications/candidates/sim-hal/CAP-001-CAPABILITY-INSTANCES-CANDIDATE.md": {
+        "sha256": "e1b5871db11f1afe646fea60caf68b2e0fd6d71514266e4b4c4ef38c35d1dc0a"
+      }
+    }
   }
 }

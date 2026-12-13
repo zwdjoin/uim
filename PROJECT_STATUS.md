@@ -1,13 +1,14 @@
 # 项目状态
 
-## 2026-12-13 Core 集成与 M1 复评准备
+## 2026-12-13 真实 Core / Simulator 阶段复评
 
-当前 main / origin/main 为 `e3d52086ddc855a40df4bd908732025e282736bc`。CORE-005 实现 `309616c8d742c189c15f1e1578599908223eca53` 经 PR #37 普通合并，merge `b0408a6e473e049793d73de50c4ba06949e2006f`；CORE-006 实现 `fdcdb40bc87fcd5c5105a8dfaf0444cd84d3cfe3` 经 PR #38 普通合并，merge `e3d52086ddc855a40df4bd908732025e282736bc`。两 PR 的精确 Head GitHub Actions 各 10 项成功；PR 描述记录严格 C11、ASan/LSan、UBSan Core CTest 分别 7/7 与 8/8、生产归档不含测试注入符号及独立只读评审 PASS。PR/GitHub 为当前验证证据入口；CORE-005/006 原始本地日志目录在当前 main 不存在，未从其它 worktree 找到，因此不声称原始日志已归档，也未重跑无关测试。
+当前 `main` / `origin/main` 为 `b618a5e041a2879d1759baa4e3656e6567da64fa`。新集成阶段产品 PR 计数 3/3，阶段已结束，不自动续期。PR #49/#50/#51 均普通合并；实现 Head 分别为 `9a76ab6bdd95081ff42cf324e1844eb5b9265cd6`、`d63e9ef86a335698169d3a33ea641f4cc7039578`、`0c5c7b551940466f52f45dd250a84b3d97408ae3`；合并提交分别为 `f3e0853e1b7388a6fde47cb62ff3212bdc19fc62`、`00f6c3db31d1690bf301e3a31d9dab85775c13ef`、当前 HEAD。三项精确 Head 的 Debug/ASan-LSan/UBSan 测试记录与独立评审均在各自 PR；PR #51 原始 CTest 输出及校验和见评论 `issuecomment-7669790344`。本轮未重跑无关全量测试。
 
-M1 阶段产品 PR 计数 5/6，截止 `2026-12-16T16:00:00Z` 或第六个交付孰先；PR #31/#34/#35/#37/#38 按阶段授权记录计数。CORE-005/006 仍为独立私有原语，未接入 Poll、HAL 或 Simulator；代码合并及组件测试不代表需求验收。M0 的现有审计记录仍为 BLOCKED：15/15 原规范缺失或未批准、80 个候选测试不可执行，sources/baseline/contract review/task definitions/executable acceptance/MAEF/Runner/framework E2E/independent review、M0-A01–A10 及 G0–G11 均未满足；`strict` 门禁维持阻塞退出 2。此为已保存门禁证据，未在本轮重跑。
+产品主线现有真实 C11 Core、Provider Operation ABI、周期 Producer、C++17 Runtime Host、DES、HAL-001 和虚拟温度 Provider。当前没有非 CTest 的独立产品仿真 CLI；现有 acceptance 场景仍是 candidate/unfrozen 的网络场景，节点数量不是实际 Core 数。两 Host 已有集成验证，10/100 个真实 Core 尚无测量证据。下一阶段五项独立候选契约、各自精确最大路径、行为、验收和独立评审见 `specifications/candidates/sim-hal/{SIMULATION-SESSION-DEMO,SIMULATION-HOST-LIFECYCLE,SIMULATION-REAL-CORE-SCALE,CORE-008-PROVIDER-REGISTRY,CAP-001-CAPABILITY-INSTANCES}-CANDIDATE.md`。授权记录登记最终 SHA-256 映射。顺序为 Demo/Session → Host 生命周期 → 1/2/10/100 实测 → CORE-008 → CAP-001；全部待集中批准，不授权产品代码。
 
-CORE-007 正式任务为“Poll及唤醒期限”，依赖 CORE-005、CORE-006、GATE-M0，需求/测试引用为空，仍 `CREATED / proposed / BLOCKED_PENDING_DEFINITION`，无具体实施授权。候选契约 `specifications/candidates/core-freeze/CORE-007-POLL-IMPLEMENTATION-CANDIDATE.md` SHA-256 `76afd02b7f8c31cf698a03947d1e253fa25f18c5d114c96913dd804ff029acde` 已通过独立技术评审；候选仍需用户批准后才可实施。MAEF 0.3.25 progress checkpoint 由旧 PR #35 更新；PR/CI、测试、门禁与产品验收分别保持其事实层次。正式任务 DAG、GATE-M0、M0/M1 验收状态及期限未改变。
+CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。两任务的 REQ/TC 仍为 proposed、不可执行；不增加正式 DAG 边、不修改任务写入范围，不将局部实现等同正式验收。M0/M1 状态保持。保存的 2026-11-28 M0 审计仍显示规范缺失、候选 TC 不可执行及 uint64 Schema 越界、时间域映射缺口；本轮未重复审计。
 
+本轮 MAEF 原生 `progress record` 将 `.maef/progress.json` 更新至 revision 9 且账本 `VALID`；远端 `progress recover` 仍报告 `NEEDS_REVALIDATION`，因为其 checkpoint freshness 无法将 main merge commit 唯一匹配到单个 PR 历史（`NO_EXPLICIT_PR_REFERENCE_FOR_CHECKPOINT`）。远端 main 与本地 HEAD 一致，三项 PR merge 已独立核实；未知状态未伪称通过。MAEF 正式 Runner/Skill 自动加载未验证。本轮未开始产品代码、未新增测试文件、未开 PR；下一阶段需新的明确授权，建议生效后 14 天或 5 个独立产品 PR 孰先，计数从 0/5 开始。
 以下 2026-12-12 及更早内容保留为历史快照，不代表当前状态。
 
 > 2026-12-12：PR33已集成；CORE003私有句柄PR34已交付、待最终门禁，测试及授权边界见HANDOVER首节与core-003/RESULT.md；下方旧记录保留。
