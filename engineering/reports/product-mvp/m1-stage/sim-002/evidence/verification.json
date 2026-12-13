@@ -1,0 +1,47 @@
+{
+  "task": "SIM-002 Indexed Event Heap",
+  "result": "PASS for implementation tests; not formal task acceptance",
+  "tested_source_commit": "02f067b62274ebb527d037d4243873784ee48cc4",
+  "toolchain": {
+    "cmake": "4.5.1 installed under /tmp via pip",
+    "compiler": "GNU 14.2.0",
+    "language": "strict C++17",
+    "warnings": "-Wall -Wextra -Wpedantic -Werror"
+  },
+  "configurations": {
+    "debug": "PASS: full CTest 13/13 (Core regression, ABI, Bootstrap, SIM-001, SIM-002)",
+    "address_leak_sanitizer": "PASS: full CTest 13/13; -fsanitize=address, frame pointers, no recovery; Linux ASan runtime includes LSan",
+    "undefined_behavior_sanitizer": "PASS: full CTest 13/13; -fsanitize=undefined, frame pointers, no recovery"
+  },
+  "test_log_sha256": {
+    "uim-sim002-asan-build.log": "23f704d5ebede1056f6c550933b1ecaa3adfb7dd243b5771ad58bd4d47580cea",
+    "uim-sim002-asan-configure.log": "b0cd8b29083a3f3aa5fbaffb53f2af322b2ef3033a82b39d5f07997b422b2375",
+    "uim-sim002-asan-test.log": "7380898c042fcbba18c712e48a18190782a2a5e485f6e59f073817acc911a235",
+    "uim-sim002-debug-build.log": "407ec81a7c9482a5f6b05fd178f09030170bc7d21c343c3b5845e23a66c2916c",
+    "uim-sim002-debug-configure.log": "de21e9a00af45538c265c6e754bfc4c53e15c1ebc61bd28d3337e7854622478e",
+    "uim-sim002-debug-test.log": "05ff9ceec84f4acf9612d06d2e31aa824bb2f9012d26757ea3fd8001ac0aaf5f",
+    "uim-sim002-ubsan-build.log": "f3b288796c3865d50cd60db59be3428acaca7c32b36508aaddedc7819817b827",
+    "uim-sim002-ubsan-configure.log": "27d9b20e57af7bc56167833322e74a6c1c1181fb0284ae19f3961d6128bc2b3d",
+    "uim-sim002-ubsan-test.log": "5a7d01050338cbf704a826dd6296b36c2d7889ce90e08796955fe1aa81b637b8"
+  },
+  "tested_product_file_sha256": {
+    "simulator/kernel/CMakeLists.txt": "25f55ec203357fb66050d6beac48747776644fc6c90b238a71d90a56635aa9ee",
+    "simulator/kernel/indexed_event_heap.hpp": "77be50ada0c4c99ef5b2187ab49033e639c063e3bc2f8936c66013f232754fdd",
+    "simulator/kernel/indexed_event_heap.cpp": "bb768bb373b19b27383facb9e6b79e6630e4e6be8a578f8a698da501bc4ed4c4",
+    "tests/simulator/CMakeLists.txt": "58cfb27704c4b7437d76f4b65078f2c525becb6bef2cbd3493c794af109e5c2d",
+    "tests/simulator/test_indexed_event_heap.cpp": "59181026f1fabaea0201665fbed9ef71f1737884e5b927ef56e8360eda65358a"
+  },
+  "coverage": [
+    "0/1/N/N+1 capacity",
+    "full tuple ordering and same-key FIFO",
+    "up/down atomic reschedule and event-key replacement",
+    "stale token and generation reuse",
+    "duplicate cancel",
+    "generation exhaustion without wrap",
+    "fixed backing sizes",
+    "output stability",
+    "capacity multiplication overflow",
+    "aggregate backing-storage byte-count overflow"
+  ],
+  "formal_acceptance": "NOT_GRANTED"
+}
