@@ -53,6 +53,13 @@ struct TemperatureSample {
 
 class SimulationRuntimeHost final {
 public:
+  /*
+   * The HAL is shared infrastructure: every host using the same DES clock
+   * must be configured with the same time_domain_id and epoch_id. Call close()
+   * and obtain Ok before destroying a host; Busy means its Core remains live
+   * and the host must stay available for further servicing. The destructor
+   * attempts graceful close and terminates if a live Core remains.
+   */
   SimulationRuntimeHost(SimulationClockTimerHal &hal,
                         VirtualTemperatureProvider &provider,
                         RuntimeHostConfig config) noexcept;

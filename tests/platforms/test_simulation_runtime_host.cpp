@@ -126,7 +126,7 @@ void test_two_instance_isolation() {
   VirtualTemperatureProvider a_provider(a_config);
   VirtualTemperatureProvider b_provider(b_config);
   SimulationRuntimeHost a(hal, a_provider, host_config(21U, 5U, 8U));
-  SimulationRuntimeHost b(hal, b_provider, host_config(22U, 6U, 9U));
+  SimulationRuntimeHost b(hal, b_provider, host_config(22U, 5U, 8U));
   assert(a.open() == RuntimeHostStatus::Ok);
   assert(b.open() == RuntimeHostStatus::Ok);
   assert(a.start() == RuntimeHostStatus::Ok);

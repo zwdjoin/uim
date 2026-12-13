@@ -1,7 +1,6 @@
 #include "runtime_host.hpp"
 
-#include <algorithm>
-#include <cstring>
+#include <exception>
 #include <limits>
 #include <new>
 
@@ -39,14 +38,8 @@ SimulationRuntimeHost::SimulationRuntimeHost(
     : hal_(hal), provider_(provider), config_(config) {}
 
 SimulationRuntimeHost::~SimulationRuntimeHost() noexcept {
-  if (core_ != nullptr) {
-    if (close() != RuntimeHostStatus::Ok) {
-      /* A live/UNKNOWN Core must not outlive its allocator callback context. */
-      (void)allocator_context_.release();
-      core_ = nullptr;
-      runtime_ = nullptr;
-    }
-  }
+  if (core_ != nullptr && close() != RuntimeHostStatus::Ok)
+    std::terminate();
 }
 
 void *SimulationRuntimeHost::allocate_core(void *, std::size_t size,
