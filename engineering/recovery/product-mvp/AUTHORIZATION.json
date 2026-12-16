@@ -931,7 +931,7 @@
     "current_checkpoint": {
       "branch": "feature/identity-neighbor-discovery",
       "base_main": "67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588",
-      "product_pr_status": "PR #62 OPEN; latest Head 27d3556e8f1ec7373fd9c39d9203b2b7bde28618; CI running; no merge.",
+      "product_pr_status": "PR #62 OPEN; current Head 8462641e3f821e5b50516044f3b6fdba804268fd; CI running; no merge. Product code commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618.",
       "validation_status": "At implementation commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618: Debug, strict C11/C++17, ASan+LSan, UBSan full repository CTest 40/40 each; independent security/API review PASS. PR exact-Head CI is running.",
       "test_evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
       "review_findings": "Broadcast sentinel local-address ambiguity fixed and targeted independent re-review PASS; reject non-identity broadcast send; cleanse private seed on configuration failure.",
@@ -962,7 +962,8 @@
       "independent_review": "PASS. Broadcast sentinel local-address ambiguity found and fixed; targeted follow-up review PASS. Review was source-only and did not independently execute tests.",
       "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
       "product_pr": 62,
-      "product_pr_url": "https://github.com/zwdjoin/uim/pull/62"
+      "product_pr_url": "https://github.com/zwdjoin/uim/pull/62",
+      "current_pr_head": "8462641e3f821e5b50516044f3b6fdba804268fd"
     },
     "deliveries": [
       {
@@ -985,7 +986,8 @@
         "independent_review": "PASS; broadcast sentinel fix and seed cleanup targeted follow-up PASS.",
         "local_validation": "Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 40/40; two-real-Core authenticated discovery demo.",
         "evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
-        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
+        "current_pr_head": "8462641e3f821e5b50516044f3b6fdba804268fd"
       }
     ]
   }

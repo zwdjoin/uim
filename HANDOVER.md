@@ -4,7 +4,7 @@
 
 第二项“设备身份绑定与邻居发现”当前分支 `feature/identity-neighbor-discovery`，基于 PR #61 合并主线。实现采用 OpenSSL EVP Ed25519、预配置仿真信任表、Core 签名 Hello、64 序号重放窗口和有界邻居租约；Simulator 仅把广播按直连链路扇出，不向 Core 暴露拓扑。身份启用时应用消息必须发往已发现邻居并通过签名验证；租约使用接收 Core 本地时钟。模拟凭据是固定测试域派生数据，与生产凭据隔离。
 
-第二项 PR #62 已创建，当前 Head `27d3556e8f1ec7373fd9c39d9203b2b7bde28618`，CI 正在运行；阶段计数 2/4。该精确代码提交本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40，Demo 与原始日志 SHA 位于 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。独立安全/API 评审及广播哨兵修复复核通过。PR 仍未合并，最终 Head CI/实际合并条件需核实。
+第二项 PR #62 已创建，当前 PR Head `8462641e3f821e5b50516044f3b6fdba804268fd`（产品实现提交 `27d3556e8f1ec7373fd9c39d9203b2b7bde28618`），CI 正在运行；阶段计数 2/4。该产品实现提交本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40，Demo 与原始日志 SHA 位于 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。独立安全/API 评审及广播哨兵修复复核通过。PR 仍未合并，最终 Head CI/实际合并条件需核实。
 
 后续顺序为远程只读受限 Capability、真实 1/2/10/100 Core 网络闭环。多跳、真实无线、生产密钥、不可逆远程执行不在授权范围。
 
