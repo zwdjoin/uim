@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 11,
+  "revision": 12,
   "history": [
     {
       "revision": 1,
@@ -425,6 +425,59 @@
             "Host UNKNOWN 资源与 Session 进程关闭语义需维护者对候选契约作最终批准；不释放未静默资源。",
             "无独立产品仿真 CLI，未运行 10/100 个真实 Core；不得声称规模通过。",
             "MAEF progress recover 对 merge checkpoint 返回 NEEDS_REVALIDATION，复现已提交 MAEF Issue #117；无 UIM workaround。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 12,
+      "note": "更新已批准的 3/5 产品阶段、本地限定实施例外、PR54-56 合并事实及 PR53 最终契约；正式任务和验收状态不变",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "core008-capability-implementation-20261216",
+          "head_commit": "6ee3eacb4e9c0139086112f054c647f14a1ab3a4",
+          "current_task": null,
+          "next_action": "PR #53 最终契约已经普通合并至 main。维护者批准的局部产品例外当前为 3/5；按 19 条授权路径实现 CORE-008，完成精确测试、独立评审、CI 和普通合并；集成后以独立 PR 开始 CAP-001（10 条授权路径）。14 天原期限不延期或重算；准确的原始有效/截止 UTC 时间未记录，不得补造。",
+          "blockers": [
+            "正式 GATE-M0、DAG、REQ/TC、UIM-ENG-CORE-008/CAP-001 状态及 M0/M1 验收保持不变；本例外不构成正式验收。",
+            "MAEF 正式调度当前不可用；本地执行按明确维护者限定例外，不生成或声明 MAEF lease/revision/fencing。",
+            "原授权时间戳在历史记录中缺失，保留 14 天期限约束但不推算或延期。",
+            "MAEF progress recover 的 merge-checkpoint 问题已记录在 MAEF #117；UIM 不加 workaround。"
           ]
         }
       }

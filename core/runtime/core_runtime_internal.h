@@ -8,6 +8,7 @@
 #include "operation_internal.h"
 #include "poll_internal.h"
 #include "provider_source_internal.h"
+#include "provider_registry_internal.h"
 #include "timer_internal.h"
 #include "uim/core_runtime.h"
 
@@ -18,6 +19,7 @@ struct uim_core_runtime {
   uim_event_queue_t *events;
   uim_timer_manager_t *timers;
   uim_operation_manager_t *operations;
+  uim_provider_registry_t *providers;
   uim_provider_source_manager_t *sources;
   uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
       cancel_cursor;

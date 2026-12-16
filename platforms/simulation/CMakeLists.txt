@@ -29,3 +29,6 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(uim_simulation_runtime_session PRIVATE
     -Wall -Wextra -Wpedantic -Werror)
 endif()
+
+# CORE-008: the fixed Host route table is compiled into the Runtime Host.
+target_sources(uim_simulation_runtime_host PRIVATE provider_route_table.cpp)

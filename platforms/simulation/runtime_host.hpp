@@ -2,8 +2,11 @@
 #define UIM_SIMULATION_RUNTIME_HOST_HPP
 
 #include "clock_timer_hal.hpp"
+#include "provider_endpoint.hpp"
+#include "provider_route_table.hpp"
 #include "uim/core.h"
 #include "uim/core_runtime.h"
+#include "uim/core_provider_registry.h"
 #include "virtual_temperature_provider.hpp"
 
 #include <array>
@@ -86,6 +89,10 @@ public:
   [[nodiscard]] RuntimeHostStatus on_wake() noexcept;
   [[nodiscard]] RuntimeHostStatus stop() noexcept;
   [[nodiscard]] RuntimeHostStatus close() noexcept;
+  /* Serial, quiescent route replacement: Core commits first; the prevalidated
+     fixed route slot then commits without allocation or failure. */
+  [[nodiscard]] RuntimeHostStatus replace_provider_endpoint(
+      std::uint32_t operation_kind, ProviderEndpoint *endpoint) noexcept;
   [[nodiscard]] bool take_sample(TemperatureSample *out) noexcept;
   [[nodiscard]] std::size_t pending_samples() const noexcept;
   [[nodiscard]] std::uint64_t owner_key() const noexcept;
@@ -100,7 +107,7 @@ private:
     uim_operation_id_v1_t operation_id{};
     std::uint64_t operation_sequence = 0;
     std::uint64_t deadline_ns = 0;
-    TemperatureResponsePlan plan{};
+    ProviderResponsePlan plan{};
     bool active = false;
   };
 
@@ -119,7 +126,7 @@ private:
   deliver_pending_response(std::uint64_t now_ns, bool *out_progress) noexcept;
   [[nodiscard]] RuntimeHostStatus
   schedule_response(const uim_operation_id_v1_t &, std::uint64_t,
-                    const TemperatureResponsePlan &,
+                    const ProviderResponsePlan &,
                     std::uint64_t now_ns) noexcept;
   [[nodiscard]] RuntimeHostStatus arm_next_wake() noexcept;
   [[nodiscard]] RuntimeHostStatus release_terminal_source() noexcept;
@@ -130,6 +137,8 @@ private:
 
   SimulationClockTimerHal &hal_;
   VirtualTemperatureProvider &provider_;
+  VirtualTemperatureEndpoint endpoint_;
+  ProviderRouteTable routes_;
   RuntimeHostConfig config_;
   std::unique_ptr<AllocatorContext> allocator_context_;
   uim_core_t *core_ = nullptr;
@@ -148,6 +157,7 @@ private:
   bool opened_ = false;
   bool started_ = false;
   bool quiescing_ = false;
+  bool provider_registered_ = false;
   std::int32_t last_core_status_ = UIM_OK;
   std::int32_t last_duplicate_response_status_ = UIM_OK;
   RuntimeHostMetrics metrics_{};

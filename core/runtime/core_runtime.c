@@ -148,6 +148,112 @@ uint32_t uim_core_runtime_abi_version(void) {
   return UIM_CORE_RUNTIME_ABI_VERSION_1;
 }
 
+uint32_t uim_provider_registry_abi_version(void) {
+  return UIM_PROVIDER_REGISTRY_ABI_VERSION_1;
+}
+
+uim_status_t uim_core_runtime_provider_registry_configure(
+    uim_core_runtime_t *r, const uim_provider_registry_config_v1_t *c) {
+  uim_core_state_t state;
+  size_t capacity;
+  uim_provider_registry_t *registry = NULL;
+  uim_status_t s;
+  if (r == NULL || c == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (c->struct_size != sizeof(*c) ||
+      c->abi_version != UIM_PROVIDER_REGISTRY_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(c->reserved, 2U) || c->capacity == 0U)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(c->capacity, &capacity)) return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (r->faulted || r->providers != NULL) return UIM_ERR_INVALID_STATE;
+  s = uim_core_get_state(r->core, &state);
+  if (s != UIM_OK) return s;
+  if (state != UIM_STATE_READY) return UIM_ERR_INVALID_STATE;
+  s = uim_provider_registry_open(r->core, capacity, &registry);
+  if (s == UIM_OK) r->providers = registry;
+  return s;
+}
+
+static uim_status_t runtime_registry_mutable(uim_core_runtime_t *r,
+                                             int allow_stopped) {
+  uim_core_state_t state;
+  uim_status_t s;
+  if (r == NULL || r->providers == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  s = uim_core_get_state(r->core, &state);
+  if (s != UIM_OK) return s;
+  if (state != UIM_STATE_READY && state != UIM_STATE_RUNNING &&
+      state != UIM_STATE_QUIESCING && !(allow_stopped && state == UIM_STATE_STOPPED))
+    return UIM_ERR_INVALID_STATE;
+  return UIM_OK;
+}
+
+static int descriptor_valid_for_replace(uint64_t id,
+    const uim_provider_descriptor_v1_t *d) {
+  return d != NULL && d->logical_provider_id == id;
+}
+
+uim_status_t uim_core_runtime_provider_register(
+    uim_core_runtime_t *r, const uim_provider_descriptor_v1_t *d) {
+  uim_status_t s = runtime_registry_mutable(r, 0);
+  uim_core_state_t state;
+  if (s != UIM_OK) return s;
+  if (uim_core_get_state(r->core, &state) != UIM_OK || state != UIM_STATE_READY)
+    return UIM_ERR_INVALID_STATE;
+  return uim_provider_registry_register(r->providers, d);
+}
+
+uim_status_t uim_core_runtime_provider_query(
+    const uim_core_runtime_t *r, uint64_t id, uim_provider_view_v1_t *out) {
+  uim_core_state_t state;
+  if (r == NULL || r->providers == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted || uim_core_get_state(r->core, &state) != UIM_OK)
+    return UIM_ERR_INVALID_STATE;
+  return uim_provider_registry_query(r->providers, id, out);
+}
+
+uim_status_t uim_core_runtime_provider_replace(
+    uim_core_runtime_t *r, uint64_t id,
+    const uim_provider_descriptor_v1_t *d) {
+  uim_provider_operation_refs_t refs;
+  uim_status_t s = runtime_registry_mutable(r, 0);
+  if (s != UIM_OK) return s;
+  if (!descriptor_valid_for_replace(id, d)) return UIM_ERR_INVALID_ARGUMENT;
+  if (uim_provider_source_preflight_close(r->sources) !=
+      UIM_PROVIDER_SOURCE_OK) return UIM_ERR_BUSY;
+  uim_operation_provider_refs(r->operations, id, &refs);
+  if (refs.active != 0U || refs.request_pending != 0U ||
+      refs.cancel_pending != 0U || refs.completion_pending != 0U ||
+      refs.outcome_unknown != 0U) return UIM_ERR_BUSY;
+  return uim_provider_registry_replace(r->providers, id, d);
+}
+
+uim_status_t uim_core_runtime_provider_unregister(uim_core_runtime_t *r,
+                                                   uint64_t id) {
+  uim_provider_operation_refs_t refs;
+  uim_status_t s = runtime_registry_mutable(r, 0);
+  if (s != UIM_OK) return s;
+  if (uim_provider_source_preflight_close(r->sources) !=
+      UIM_PROVIDER_SOURCE_OK) return UIM_ERR_BUSY;
+  uim_operation_provider_refs(r->operations, id, &refs);
+  if (refs.active != 0U || refs.request_pending != 0U ||
+      refs.cancel_pending != 0U || refs.completion_pending != 0U ||
+      refs.outcome_unknown != 0U) return UIM_ERR_BUSY;
+  return uim_provider_registry_unregister(r->providers, id);
+}
+
+uim_status_t uim_core_runtime_provider_registry_close(uim_core_runtime_t *r) {
+  uim_core_state_t state;
+  uim_status_t s;
+  if (r == NULL || r->providers == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  s = uim_core_get_state(r->core, &state);
+  if (s != UIM_OK) return s;
+  if (state != UIM_STATE_STOPPED) return UIM_ERR_INVALID_STATE;
+  return uim_provider_registry_close(&r->providers);
+}
+
 uim_status_t uim_core_runtime_open(uim_core_t *core,
                                    const uim_core_runtime_config_v1_t *c,
                                    uim_core_runtime_t **out) {
@@ -435,6 +541,10 @@ uim_status_t uim_core_runtime_operation_submit(uim_core_runtime_t *r,
   if (uim_core_get_state(r->core, &state) != UIM_OK ||
       state != UIM_STATE_RUNNING)
     return UIM_ERR_INVALID_STATE;
+  /* An unconfigured Runtime retains the historical explicit-provider mode. */
+  if (r->providers != NULL &&
+      !uim_provider_registry_supports(r->providers, provider, kind))
+    return UIM_PROVIDER_REGISTRY_ERR_NOT_FOUND;
   st = map_operation(uim_operation_submit_provider(
       r->operations, provider, kind, r->submit_sequence + 1U, request, n, &h));
   if (st == UIM_OK)
@@ -761,6 +871,8 @@ uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *r) {
     return UIM_ERR_INVALID_ARGUMENT;
   if (!r->quiescing)
     return UIM_ERR_BUSY;
+  if (r->providers != NULL)
+    return UIM_ERR_BUSY;
   if (uim_core_get_state(r->core, &state) != UIM_OK)
     return UIM_ERR_INTERNAL;
   if ((state != UIM_STATE_READY && state != UIM_STATE_STOPPED) ||
@@ -783,6 +895,8 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
   r = *inout;
   if (r == NULL)
     return UIM_OK;
+  if (r->providers != NULL)
+    return UIM_ERR_BUSY;
   if (!r->faulted) {
     s = uim_core_runtime_close_preflight(r);
     if (s != UIM_OK)
@@ -861,6 +975,10 @@ uim_core_runtime_periodic_source_start(uim_core_runtime_t *r,
   if (uim_core_get_state(r->core, &state) != UIM_OK ||
       state != UIM_STATE_RUNNING)
     return UIM_ERR_INVALID_STATE;
+  if (r->providers != NULL &&
+      !uim_provider_registry_supports(r->providers, c->provider_id,
+                                      c->operation_kind))
+    return UIM_PROVIDER_REGISTRY_ERR_NOT_FOUND;
   {
     uim_provider_source_status_t ss = uim_provider_source_start(
         r->sources, c, 1, r->has_now != 0U, r->last_now, out);

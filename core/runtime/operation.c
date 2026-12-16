@@ -666,6 +666,31 @@ uim_operation_status_t uim_operation_consume_completion(
   return UIM_OPERATION_OK;
 }
 
+void uim_operation_provider_refs(const uim_operation_manager_t *m,
+                                uint64_t provider_id,
+                                uim_provider_operation_refs_t *out) {
+  size_t i;
+  if (out == NULL)
+    return;
+  memset(out, 0, sizeof(*out));
+  if (m == NULL || provider_id == 0U)
+    return;
+  for (i = 0U; i < m->operation_capacity; ++i) {
+    const operation_slot_t *s = const_slot_at(m, i);
+    if (s->active == 0U || s->provider_id != provider_id)
+      continue;
+    ++out->active;
+    if (s->request_delivered == 0U)
+      ++out->request_pending;
+    if (s->cancel_pending != 0U)
+      ++out->cancel_pending;
+    if (s->completion_pending != 0U)
+      ++out->completion_pending;
+    if (s->state == UIM_OPERATION_OUTCOME_UNKNOWN)
+      ++out->outcome_unknown;
+  }
+}
+
 #ifdef UIM_OPERATION_TESTING
 int uim_operation_test_sequence(uim_operation_manager_t *m, uint64_t value) {
   size_t i;
