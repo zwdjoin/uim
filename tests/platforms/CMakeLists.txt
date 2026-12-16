@@ -49,3 +49,17 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_test(NAME simulation_runtime_scale COMMAND test_simulation_runtime_scale)
+
+add_executable(test_simulation_provider_routes
+  test_simulation_provider_routes.cpp
+  ${PROJECT_SOURCE_DIR}/platforms/simulation/provider_route_table.cpp)
+target_include_directories(test_simulation_provider_routes PRIVATE
+  ${PROJECT_SOURCE_DIR}/platforms/simulation)
+target_link_libraries(test_simulation_provider_routes PRIVATE
+  uim_simulation_runtime_host)
+target_compile_features(test_simulation_provider_routes PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_simulation_provider_routes PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME simulation_provider_routes COMMAND test_simulation_provider_routes)

@@ -1,5 +1,14 @@
 # 项目状态
 
+## 2026-12-16 CORE-008 / CAP-001 实施阶段
+
+当前 `main`：`6ee3eacb4e9c0139086112f054c647f14a1ab3a4`（PR #53 普通合并）。最终设计契约 Head：`f6135497a7ab28c1169bbf4bb7b5263b2cd246c6`；SHA256：`a9d32ba50df38b331149fcf58751425585579bcaa80c4b61419c00580395dd9a`。独立定向评审通过，PR #53 CI 全检查通过。
+
+当前授权阶段 3/5：PR #54 独立 Demo/Session、#55 Host 生命周期安全、#56 1/2/10/100 个真实 Core 规模验证均已合并。CORE-008 Provider Registry 与 CAP-001 Capability 实例获准为两个独立局部产品切片，先后实施，各自精确最大路径见 `engineering/recovery/product-mvp/AUTHORIZATION.json#scale_capability_stage_authorization`。MAEF 正式调度不可用时按本次明确批准的限定例外执行；不声明或伪造 MAEF lease/revision/fencing，不改正式任务定义、依赖、GATE-M0、REQ/TC 或 M0/M1 状态。
+
+原授权期限为 14 天或第 5 个产品 PR 孰先，不延期、不重计时。准确原始生效/截止 UTC 时间未保存在现有资料，本文件不推算或伪造。CORE-008 当前使用分支 `feature/core008-provider-registry`，worktree `/workspace/uim-core008-work`；完成和集成后执行 CAP-001。百 Core 规模数据已在 PR #56 实测，仍属局部产品测试证据，不等于正式验收。
+
+
 ## 2026-12-13 真实 Core / Simulator 阶段复评
 
 当前 `main` / `origin/main` 为 `b618a5e041a2879d1759baa4e3656e6567da64fa`。新集成阶段产品 PR 计数 3/3，阶段已结束，不自动续期。PR #49/#50/#51 均普通合并；实现 Head 分别为 `9a76ab6bdd95081ff42cf324e1844eb5b9265cd6`、`d63e9ef86a335698169d3a33ea641f4cc7039578`、`0c5c7b551940466f52f45dd250a84b3d97408ae3`；合并提交分别为 `f3e0853e1b7388a6fde47cb62ff3212bdc19fc62`、`00f6c3db31d1690bf301e3a31d9dab85775c13ef`、当前 HEAD。三项精确 Head 的 Debug/ASan-LSan/UBSan 测试记录与独立评审均在各自 PR；PR #51 原始 CTest 输出及校验和见评论 `issuecomment-7669790344`。本轮未重跑无关全量测试。

@@ -2,6 +2,7 @@
 #define UIM_CORE_OPERATION_INTERNAL_H
 
 #include "handle_internal.h"
+#include "provider_registry_internal.h"
 
 typedef struct uim_operation_manager uim_operation_manager_t;
 typedef uim_handle_t uim_operation_handle_t;
@@ -95,6 +96,8 @@ uim_operation_status_t uim_operation_manager_close(
     uim_operation_manager_t **manager);
 uim_operation_status_t uim_operation_manager_preflight_close(
     const uim_operation_manager_t *manager);
+void uim_operation_provider_refs(const uim_operation_manager_t *, uint64_t,
+                                 uim_provider_operation_refs_t *);
 uim_operation_status_t uim_operation_consume_completion(
     uim_operation_manager_t *, uim_operation_handle_t, void *, size_t, size_t *);
 

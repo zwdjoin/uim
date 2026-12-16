@@ -42,7 +42,7 @@ std::int32_t decode_i32_le(const unsigned char *bytes) noexcept {
 SimulationRuntimeHost::SimulationRuntimeHost(
     SimulationClockTimerHal &hal, VirtualTemperatureProvider &provider,
     RuntimeHostConfig config) noexcept
-    : hal_(hal), provider_(provider), config_(config) {}
+    : hal_(hal), provider_(provider), endpoint_(provider), config_(config) {}
 
 SimulationRuntimeHost::~SimulationRuntimeHost() noexcept {
   if (core_ != nullptr && close() != RuntimeHostStatus::Ok)
@@ -112,6 +112,9 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
   } catch (...) {
     return RuntimeHostStatus::Capacity;
   }
+  if (!routes_.configure(1U) ||
+      !routes_.add(provider_.provider_id(), config_.operation_kind, &endpoint_))
+    return RuntimeHostStatus::Capacity;
   allocator_context_->budget = config_.allocator_budget_bytes;
 
   uim_core_config_v1_t core_config{};
@@ -128,6 +131,7 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
   if (status != UIM_OK) {
     last_core_status_ = status;
     allocator_context_.reset();
+    (void)routes_.remove(provider_.provider_id());
     return map_core_status(status);
   }
   status = uim_core_init(core_);
@@ -135,6 +139,7 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     last_core_status_ = status;
     (void)uim_core_destroy(&core_);
     allocator_context_.reset();
+    (void)routes_.remove(provider_.provider_id());
     return map_core_status(status);
   }
 
@@ -157,8 +162,45 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
       (void)uim_core_destroy(&core_);
       allocator_context_.reset();
     }
+    if (runtime_ == nullptr) (void)routes_.remove(provider_.provider_id());
     return map_core_status(status);
   }
+  uim_provider_registry_config_v1_t registry_config{};
+  registry_config.struct_size = sizeof(registry_config);
+  registry_config.abi_version = UIM_PROVIDER_REGISTRY_ABI_VERSION_1;
+  registry_config.capacity = 1U;
+  status = uim_core_runtime_provider_registry_configure(runtime_,
+                                                         &registry_config);
+  const bool registry_configured = status == UIM_OK;
+  if (status == UIM_OK) {
+    uim_provider_descriptor_v1_t descriptor{};
+    descriptor.struct_size = sizeof(descriptor);
+    descriptor.abi_version = UIM_PROVIDER_REGISTRY_ABI_VERSION_1;
+    descriptor.logical_provider_id = provider_.provider_id();
+    descriptor.operation_kind_count = 1U;
+    descriptor.operation_kinds[0] = config_.operation_kind;
+    status = uim_core_runtime_provider_register(runtime_, &descriptor);
+  }
+  if (status != UIM_OK) {
+    last_core_status_ = status;
+    if (registry_configured) {
+      const uim_status_t started = uim_core_start(core_);
+      if (started == UIM_OK) {
+        (void)uim_core_runtime_quiesce(runtime_);
+        if (uim_core_request_stop(core_) == UIM_OK)
+          (void)uim_core_runtime_provider_registry_close(runtime_);
+      }
+    } else {
+      (void)uim_core_runtime_quiesce(runtime_);
+    }
+    if (runtime_ != nullptr && uim_core_runtime_close(&runtime_) == UIM_OK) {
+      (void)uim_core_destroy(&core_);
+      allocator_context_.reset();
+      (void)routes_.remove(provider_.provider_id());
+    }
+    return map_core_status(status);
+  }
+  provider_registered_ = true;
   opened_ = true;
   return RuntimeHostStatus::Ok;
 }
@@ -285,10 +327,13 @@ SimulationRuntimeHost::drain_requests(std::uint64_t now_ns,
       return map_core_status(status);
     }
     increment(&metrics_.provider_requests);
-    TemperatureResponsePlan plan{};
-    const bool planned = provider_.plan_response(
-        request.provider_id, request.sequence, request_buffer_.data(),
-        static_cast<std::size_t>(request.request_size), &plan);
+    ProviderResponsePlan plan{};
+    ProviderEndpoint *endpoint = routes_.resolve(request.provider_id,
+                                                  request.operation_kind);
+    const bool planned = endpoint != nullptr && endpoint->plan_response(
+        request.provider_id, request.operation_kind, request.sequence,
+        request_buffer_.data(), static_cast<std::size_t>(request.request_size),
+        &plan);
     if (!planned) {
       plan.outcome = UIM_PROVIDER_OUTCOME_FAILURE;
       plan.result_code = 0x50524f56U;
@@ -381,14 +426,17 @@ SimulationRuntimeHost::drain_cancellations(std::uint64_t now_ns,
     if (op_status != UIM_OK && op_status != UIM_ERR_INVALID_STATE)
       return map_core_status(op_status);
   }
-  TemperatureCancelPlan plan{};
-  if (!provider_.plan_cancel(cancel.sequence, &plan))
+  ProviderCancelPlan plan{};
+  ProviderEndpoint *endpoint = routes_.resolve(cancel.provider_id,
+                                                cancel.operation_kind);
+  if (endpoint == nullptr || !endpoint->plan_cancel(
+          cancel.provider_id, cancel.operation_kind, cancel.sequence, &plan))
     return RuntimeHostStatus::ProviderError;
   if (plan.silent) {
     if (plan.delay_ns == 0U)
       *out_progress = false;
     else {
-      TemperatureResponsePlan late_ack{};
+      ProviderResponsePlan late_ack{};
       late_ack.outcome = UIM_PROVIDER_OUTCOME_CANCELLED;
       late_ack.delay_ns = plan.delay_ns;
       RuntimeHostStatus scheduled = schedule_response(
@@ -399,7 +447,7 @@ SimulationRuntimeHost::drain_cancellations(std::uint64_t now_ns,
     }
     return RuntimeHostStatus::Ok;
   }
-  TemperatureResponsePlan response{};
+  ProviderResponsePlan response{};
   response.outcome = UIM_PROVIDER_OUTCOME_CANCELLED;
   response.delay_ns = plan.delay_ns;
   if (response.delay_ns != 0U) {
@@ -497,7 +545,7 @@ SimulationRuntimeHost::deliver_pending_response(std::uint64_t now_ns,
 
 RuntimeHostStatus SimulationRuntimeHost::schedule_response(
     const uim_operation_id_v1_t &operation_id, std::uint64_t sequence,
-    const TemperatureResponsePlan &plan, std::uint64_t now_ns) noexcept {
+    const ProviderResponsePlan &plan, std::uint64_t now_ns) noexcept {
   if (pending_response_.active)
     return RuntimeHostStatus::Busy;
   if (plan.delay_ns > std::numeric_limits<std::uint64_t>::max() - now_ns)
@@ -590,8 +638,17 @@ RuntimeHostStatus SimulationRuntimeHost::stop() noexcept {
   RuntimeHostStatus release_status = release_terminal_source();
   if (release_status != RuntimeHostStatus::Ok)
     return release_status;
-  return source_active_ || pending_response_.active ? RuntimeHostStatus::Busy
-                                                    : RuntimeHostStatus::Ok;
+  if (source_active_ || pending_response_.active)
+    return RuntimeHostStatus::Busy;
+  if (provider_registered_) {
+    const uim_status_t unregistered = uim_core_runtime_provider_unregister(
+        runtime_, provider_.provider_id());
+    if (unregistered != UIM_OK)
+      return unregistered == UIM_ERR_BUSY ? RuntimeHostStatus::Busy
+                                          : map_core_status(unregistered);
+    provider_registered_ = false;
+  }
+  return RuntimeHostStatus::Ok;
 }
 
 RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
@@ -607,12 +664,19 @@ RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
         return RuntimeHostStatus::HalError;
       core_wake_valid_ = false;
     }
-    if (started_) {
-      const uim_status_t stop_status = uim_core_request_stop(core_);
-      if (stop_status != UIM_OK)
-        return map_core_status(stop_status);
-      started_ = false;
+    if (!started_) {
+      const uim_status_t start_status = uim_core_start(core_);
+      if (start_status != UIM_OK)
+        return map_core_status(start_status);
     }
+    const uim_status_t stop_status = uim_core_request_stop(core_);
+    if (stop_status != UIM_OK)
+      return map_core_status(stop_status);
+    started_ = false;
+    const uim_status_t registry_closed =
+        uim_core_runtime_provider_registry_close(runtime_);
+    if (registry_closed != UIM_OK)
+      return map_core_status(registry_closed);
     const uim_status_t closed = uim_core_runtime_close(&runtime_);
     if (closed != UIM_OK)
       return map_core_status(closed);
@@ -625,7 +689,37 @@ RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
     metrics_.core_allocator_peak_bytes = allocator_context_->peak_bytes;
   }
   allocator_context_.reset();
+  (void)routes_.remove(provider_.provider_id());
   opened_ = false;
+  return RuntimeHostStatus::Ok;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::replace_provider_endpoint(
+    std::uint32_t operation_kind, ProviderEndpoint *endpoint) noexcept {
+  if (!opened_ || runtime_ == nullptr || !provider_registered_ ||
+      endpoint == nullptr || operation_kind == 0U ||
+      routes_.resolve(provider_.provider_id(), config_.operation_kind) == nullptr)
+    return RuntimeHostStatus::InvalidState;
+  uim_provider_descriptor_v1_t descriptor{};
+  descriptor.struct_size = sizeof(descriptor);
+  descriptor.abi_version = UIM_PROVIDER_REGISTRY_ABI_VERSION_1;
+  descriptor.logical_provider_id = provider_.provider_id();
+  descriptor.operation_kind_count = 1U;
+  descriptor.operation_kinds[0] = operation_kind;
+  const uim_status_t core_status = uim_core_runtime_provider_replace(
+      runtime_, provider_.provider_id(), &descriptor);
+  if (core_status != UIM_OK) {
+    last_core_status_ = core_status;
+    return core_status == UIM_ERR_BUSY ? RuntimeHostStatus::Busy
+                                       : map_core_status(core_status);
+  }
+  /* Existing route slot and valid inputs make this allocation-free commit
+     deterministic under the Host's documented external serialization. */
+  if (!routes_.replace(provider_.provider_id(), operation_kind, endpoint)) {
+    last_core_status_ = UIM_ERR_INTERNAL;
+    return RuntimeHostStatus::CoreError;
+  }
+  config_.operation_kind = operation_kind;
   return RuntimeHostStatus::Ok;
 }
 

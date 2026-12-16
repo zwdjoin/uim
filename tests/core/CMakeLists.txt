@@ -77,3 +77,11 @@ add_executable(test_core_runtime_abi_cpp test_core_runtime_abi.cpp
   $<TARGET_OBJECTS:test_core_runtime_abi_c_layout>)
 target_link_libraries(test_core_runtime_abi_cpp PRIVATE uim_core)
 add_test(NAME core_runtime_abi_cpp COMMAND test_core_runtime_abi_cpp)
+
+add_executable(test_core_provider_registry test_provider_registry.c)
+target_link_libraries(test_core_provider_registry PRIVATE uim_core)
+add_test(NAME core_provider_registry COMMAND test_core_provider_registry)
+
+add_executable(test_core_provider_registry_abi test_provider_registry_abi.c)
+target_link_libraries(test_core_provider_registry_abi PRIVATE uim_core)
+add_test(NAME core_provider_registry_abi COMMAND test_core_provider_registry_abi)
