@@ -878,12 +878,13 @@
       "independent_review": "Completed; no blocking findings. Reviewer noted operation-reference checks are conservatively Provider-wide because Operation ABI does not carry Capability ID; this matches the contract-wide stop/drain-before-release rule.",
       "delivery_count": "4/5 until CAP-001 product PR is merged.",
       "raw_log_sha256": {
-        "debug_ctest": "cf7a4fa21522cd33d1042e3e66564f3f6b2ac356ef4c36f96549ed9fef06911b",
-        "asan_lsan_ctest": "7d77f9bd6171f363d9af971d76415476895bcb126ec695985e105c552be1eb8e",
-        "ubsan_ctest": "5511caf931ffaa2e2a51e9736a8f10e290fa37baf8c020a3429bb3c7087092d9",
-        "real_core_scale": "d0e6799b2375237da31876b24154f9e7b4f49a466fdd2552e7058cd5d5acfe15"
+        "debug_ctest": "9a49ec07059da7f3f390d6f27f113a22792368c20b212ae4424fe6248f2b5c1c",
+        "asan_lsan_ctest": "3a449e1803681957200147beb6c2a33bb42fa6dc4549fedd40ec1e038f5f6c01",
+        "ubsan_ctest": "40bd1dbe148e212860ef7dcba784d55a81e1dc9f964f2f7a92fc346cb28f3a37",
+        "real_core_scale": "ae406b51bb5844693ee378d83949dceeafc052e7d562c6cd9c7a3d46f693b3d5"
       },
-      "log_location": "Temporary local evidence under /tmp/uim-cap001-evidence for this run; exact-head GitHub CI is still required and will persist with the PR."
+      "log_location": "Temporary local evidence under /tmp/uim-cap001-evidence; exact-head GitHub CI is still required and will persist with the PR.",
+      "implementation_commit": "27f057410b86fd2cfd79c13176f169107ad432f9"
     }
   }
 }

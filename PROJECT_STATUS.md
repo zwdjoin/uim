@@ -4,7 +4,7 @@
 
 维护者批准 STOPPED 后只读查询及满足完整资源安全条件的 Provider unregister 清理；禁止 STOPPED 后 register、replace 或恢复生产。活动 Capability、Source/queued Trigger、Operation、未消费 completion、Provider request/cancel、UNKNOWN/未确认静默或 endpoint 在途访问时注销返回 BUSY，状态保持不变。候选契约修正 SHA256 为 `88096ab10f21c4af5037d0956e72a8a11cbf1e18be99852454435a6902833fde`；原 PR #53 基线仍保留在 AUTHORIZATION.json。
 
-本地 Debug、ASan+LSan、UBSan 全仓 CTest 各 31/31；真实 1/2/10/100 Core 仿真规模测试重复执行并成功停止、排空和关闭。独立技术评审未发现阻断问题。结果属于当前产品切片验证，不改变正式任务、DAG、GATE-M0、REQ/TC 或 M0/M1 验收状态。Host route table 未修改。CAP-001 PR 尚待提交、CI 和普通合并；合并后才记录 5/5 阶段终止。MAEF progress recover 对历史 merge checkpoint 的 NEEDS_REVALIDATION 保持原状，MAEF #117 在上游处理。
+实现提交 `27f057410b86fd2cfd79c13176f169107ad432f9` 的本地 Debug、ASan+LSan、UBSan 全仓 CTest 各 31/31；真实 1/2/10/100 Core 仿真规模测试重复执行并成功停止、排空和关闭。MAEF progress revision 14 VALID；测试日志 SHA 在 AUTHORIZATION.json 中。独立技术评审未发现阻断问题。结果属于当前产品切片验证，不改变正式任务、DAG、GATE-M0、REQ/TC 或 M0/M1 验收状态。Host route table 未修改。CAP-001 PR 尚待提交、CI 和普通合并；合并后才记录 5/5 阶段终止。MAEF progress recover 对历史 merge checkpoint 的 NEEDS_REVALIDATION 保持原状，MAEF #117 在上游处理。
 
 ## 2026-12-13 真实 Core / Simulator 阶段复评
 
