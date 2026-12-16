@@ -66,6 +66,7 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
     providers_.reserve(config.device_count);
     hosts_.reserve(config.device_count);
     pending_service_.resize(config.device_count, 0U);
+    host_faults_.resize(config.device_count, RuntimeHostStatus::Ok);
   } catch (...) {
     clear_closed_resources();
     return RuntimeSessionStatus::Capacity;
@@ -136,14 +137,18 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
   if (end_ns < des_->clock().now_ns())
     return RuntimeSessionStatus::ClockRegression;
   for (std::size_t i = 0U; i < hosts_.size(); ++i) {
-    if (pending_service_[i] == 0U)
+    if (pending_service_[i] == 0U || host_faults_[i] != RuntimeHostStatus::Capacity)
       continue;
     const RuntimeHostStatus status = hosts_[i]->service();
-    if (status != RuntimeHostStatus::Ok) {
+    if (status == RuntimeHostStatus::Ok) {
+      pending_service_[i] = 0U;
+      host_faults_[i] = RuntimeHostStatus::Ok;
+    } else {
+      host_faults_[i] = status;
       last_host_status_ = status;
-      return map_host_status(status);
+      if (status == RuntimeHostStatus::HalError)
+        return map_host_status(status);
     }
-    pending_service_[i] = 0U;
   }
   last_host_status_ = RuntimeHostStatus::Ok;
   const uim::sim::RunResult result = des_->run_until(
@@ -154,6 +159,10 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
   last_time_ns_ = des_->clock().now_ns();
   switch (result.status) {
   case uim::sim::DesStatus::Ok:
+    for (const RuntimeHostStatus fault : host_faults_) {
+      if (fault != RuntimeHostStatus::Ok)
+        return map_host_status(fault);
+    }
     return RuntimeSessionStatus::Ok;
   case uim::sim::DesStatus::ClockRegression:
     return RuntimeSessionStatus::ClockRegression;
@@ -209,6 +218,43 @@ RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
                    metrics.core_allocator_peak_bytes);
   }
   return result;
+}
+
+bool SimulationRuntimeSession::host_status(
+    std::uint64_t owner_key, RuntimeHostStatus *out) const noexcept {
+  if (out == nullptr || owner_key == 0U)
+    return false;
+  for (std::size_t i = 0U; i < hosts_.size(); ++i) {
+    if (hosts_[i]->owner_key() != owner_key)
+      continue;
+    *out = host_faults_[i];
+    return true;
+  }
+  return false;
+}
+
+RuntimeSessionStatus SimulationRuntimeSession::retry_host(
+    std::uint64_t owner_key) noexcept {
+  if (!opened_ || owner_key == 0U)
+    return RuntimeSessionStatus::InvalidState;
+  for (std::size_t i = 0U; i < hosts_.size(); ++i) {
+    if (hosts_[i]->owner_key() != owner_key)
+      continue;
+    if (host_faults_[i] == RuntimeHostStatus::Ok)
+      return RuntimeSessionStatus::InvalidState;
+    const RuntimeHostStatus status = hosts_[i]->service();
+    if (status == RuntimeHostStatus::Ok) {
+      host_faults_[i] = RuntimeHostStatus::Ok;
+      pending_service_[i] = 0U;
+      last_host_status_ = RuntimeHostStatus::Ok;
+      return RuntimeSessionStatus::Ok;
+    }
+    host_faults_[i] = status;
+    pending_service_[i] = status == RuntimeHostStatus::Capacity ? 1U : 0U;
+    last_host_status_ = status;
+    return map_host_status(status);
+  }
+  return RuntimeSessionStatus::InvalidArgument;
 }
 
 bool SimulationRuntimeSession::device_metrics(
@@ -301,6 +347,8 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
     const auto &host = session->hosts_[i];
     if (host->owner_key() != owner)
       continue;
+    if (session->host_faults_[i] != RuntimeHostStatus::Ok)
+      return uim::sim::DispatchStatus::Ok;
     const RuntimeHostStatus status = host->on_wake();
     if (status == RuntimeHostStatus::Ok) {
       session->pending_service_[i] = 0U;
@@ -309,8 +357,11 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
     }
     if (status == RuntimeHostStatus::Capacity)
       session->pending_service_[i] = 1U;
+    session->host_faults_[i] = status;
     session->last_host_status_ = status;
-    return uim::sim::DispatchStatus::Failed;
+    if (status == RuntimeHostStatus::HalError)
+      return uim::sim::DispatchStatus::Failed;
+    return uim::sim::DispatchStatus::Ok;
   }
   session->last_host_status_ = RuntimeHostStatus::InvalidState;
   return uim::sim::DispatchStatus::Failed;
@@ -338,6 +389,7 @@ RuntimeSessionStatus SimulationRuntimeSession::map_host_status(
 void SimulationRuntimeSession::clear_closed_resources() noexcept {
   hosts_.clear();
   pending_service_.clear();
+  host_faults_.clear();
   providers_.clear();
   hal_.reset();
   if (des_)
