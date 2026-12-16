@@ -40,7 +40,8 @@ public:
                               bool connected) noexcept;
   [[nodiscard]] VirtualNetworkStatus pump(
       const std::vector<SimulationRuntimeHost *> &, std::uint64_t now_ns) noexcept;
-  [[nodiscard]] VirtualNetworkStatus dispatch(std::uint64_t event_key) noexcept;
+  [[nodiscard]] VirtualNetworkStatus dispatch(std::uint64_t event_key,
+                                               const uim_time_point_v1_t &now) noexcept;
   [[nodiscard]] VirtualNetworkMetrics metrics() const noexcept;
   [[nodiscard]] bool empty() const noexcept;
 

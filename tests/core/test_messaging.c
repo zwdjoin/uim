@@ -124,6 +124,10 @@ int main(void) {
   bad_config.max_payload_bytes = UIM_CORE_MESSAGE_MAX_PAYLOAD_V1 + 1U;
   CHECK(uim_core_runtime_messaging_configure(sender_runtime, &bad_config) ==
         UIM_ERR_INVALID_ARGUMENT);
+  bad_config = sender_config;
+  bad_config.local_address = UIM_CORE_MESSAGE_BROADCAST_ADDRESS;
+  CHECK(uim_core_runtime_messaging_configure(sender_runtime, &bad_config) ==
+        UIM_ERR_INVALID_ARGUMENT);
   CHECK(uim_core_runtime_messaging_configure(sender_runtime, &sender_config) ==
         UIM_OK);
   CHECK(uim_core_runtime_messaging_configure(receiver_runtime,
@@ -132,6 +136,9 @@ int main(void) {
         UIM_ERR_INVALID_STATE);
   CHECK(uim_core_start(sender) == UIM_OK);
   CHECK(uim_core_start(receiver) == UIM_OK);
+  CHECK(uim_core_runtime_message_send(
+            sender_runtime, UIM_CORE_MESSAGE_BROADCAST_ADDRESS, 7U, "x", 1U,
+            &id) == UIM_ERR_INVALID_ARGUMENT);
 
   memset(&id, 0, sizeof(id));
   CHECK(uim_core_runtime_message_send(sender_runtime, 22U, 7U, "hello", 5U,

@@ -1,0 +1,6 @@
+cmake version 4.5.1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+cc (Debian 14.2.0-19) 14.2.0
+c++ (Debian 14.2.0-19) 14.2.0
+OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)

@@ -25,6 +25,7 @@ enum class RuntimeSessionStatus {
   ClockRegression,
   EventBudgetExhausted,
   DispatchError,
+  NotNeighbor,
   HostError,
 };
 
@@ -40,6 +41,9 @@ struct RuntimeSessionConfig {
   std::size_t max_events_per_run = 1000000;
   std::uint64_t allocator_budget_bytes = UINT64_C(1) << 20;
   bool network_enabled = false;
+  bool identity_enabled = false;
+  std::uint64_t identity_hello_interval_ns = 10;
+  std::uint64_t identity_neighbor_lease_ns = 30;
   std::uint64_t network_latency_ns = 1;
   /* Caller-chosen nonzero generation for this Core messaging session; it is
      separate from the DES time epoch and is carried in each message ID. */
@@ -97,6 +101,15 @@ public:
       std::size_t device_index, uim_core_message_view_v1_t *out_view,
       void *payload, std::uint64_t payload_capacity,
       std::uint64_t *out_required) noexcept;
+  [[nodiscard]] uim_status_t identity_neighbor_count(
+      std::size_t device_index, std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t identity_neighbor_at(
+      std::size_t device_index, std::uint64_t index,
+      uim_core_identity_neighbor_v1_t *out_neighbor) const noexcept;
+  [[nodiscard]] uim_status_t receive_authenticated_message(
+      std::size_t device_index,
+      uim_core_authenticated_message_view_v1_t *out_view, void *payload,
+      std::uint64_t payload_capacity, std::uint64_t *out_required) noexcept;
   [[nodiscard]] bool set_link(std::size_t source_device,
                               std::size_t destination_device,
                               bool connected) noexcept;
@@ -112,6 +125,7 @@ public:
 private:
   static uim::sim::DispatchStatus dispatch(std::uint64_t event_key,
                                            void *context) noexcept;
+  [[nodiscard]] uim::sim::DispatchStatus dispatch_identity_tick() noexcept;
   [[nodiscard]] VirtualNetworkStatus pump_network() noexcept;
   [[nodiscard]] RuntimeSessionStatus map_host_status(
       RuntimeHostStatus) const noexcept;
@@ -128,6 +142,8 @@ private:
   std::vector<unsigned char> pending_service_;
   std::vector<RuntimeHostStatus> host_faults_;
   RuntimeSessionStats counters_{};
+  uim::sim::EventToken identity_tick_token_{};
+  bool identity_tick_scheduled_ = false;
   RuntimeHostStatus last_host_status_ = RuntimeHostStatus::Ok;
   std::uint64_t last_time_ns_ = 0;
   bool opened_ = false;

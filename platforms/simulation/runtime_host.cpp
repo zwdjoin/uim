@@ -1,5 +1,8 @@
 #include "runtime_host.hpp"
 
+#include <openssl/crypto.h>
+
+#include <algorithm>
 #include <exception>
 #include <limits>
 #include <new>
@@ -107,6 +110,15 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
         config_.message_max_payload_bytes == 0U ||
         config_.message_max_payload_bytes >
             UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)) ||
+      (config_.identity_enabled &&
+       (!config_.messaging_enabled || config_.identity_hello_interval_ns == 0U ||
+        config_.identity_neighbor_lease_ns <
+            config_.identity_hello_interval_ns ||
+        config_.identity_max_neighbors > config_.trusted_devices.size() ||
+        config_.message_max_payload_bytes <
+            UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1 ||
+        config_.trusted_devices.size() >
+            UIM_CORE_IDENTITY_MAX_TRUSTED_DEVICES_V1)) ||
       config_.max_request_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.max_result_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.sample_capacity > SIZE_MAX / sizeof(TemperatureSample)) {
@@ -193,6 +205,36 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
         (void)routes_.remove(provider_.provider_id());
       }
       return map_core_status(status);
+    }
+    if (config_.identity_enabled) {
+      uim_core_identity_config_v1_t identity_config{};
+      identity_config.struct_size = sizeof(identity_config);
+      identity_config.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+      std::copy(config_.device_id.begin(), config_.device_id.end(),
+                identity_config.local_device_id);
+      std::copy(config_.private_seed.begin(), config_.private_seed.end(),
+                identity_config.local_private_seed);
+      identity_config.max_neighbors = config_.identity_max_neighbors;
+      identity_config.hello_interval_ns = config_.identity_hello_interval_ns;
+      identity_config.neighbor_lease_ns = config_.identity_neighbor_lease_ns;
+      status = uim_core_runtime_identity_configure(
+          runtime_, &identity_config, config_.trusted_devices.data(),
+          config_.trusted_devices.size());
+      OPENSSL_cleanse(identity_config.local_private_seed,
+                      sizeof(identity_config.local_private_seed));
+      if (status != UIM_OK) {
+        OPENSSL_cleanse(config_.private_seed.data(),
+                        config_.private_seed.size());
+        last_core_status_ = status;
+        if (uim_core_runtime_quiesce(runtime_) == UIM_OK &&
+            uim_core_runtime_close(&runtime_) == UIM_OK) {
+          (void)uim_core_destroy(&core_);
+          allocator_context_.reset();
+          (void)routes_.remove(provider_.provider_id());
+        }
+        return map_core_status(status);
+      }
+      OPENSSL_cleanse(config_.private_seed.data(), config_.private_seed.size());
     }
   }
   uim_provider_registry_config_v1_t registry_config{};
@@ -820,6 +862,47 @@ uim_status_t SimulationRuntimeHost::deliver_message(
   if (runtime_ == nullptr || !config_.messaging_enabled)
     return UIM_ERR_INVALID_STATE;
   return uim_core_runtime_message_deliver(runtime_, frame, frame_size);
+}
+
+uim_status_t SimulationRuntimeHost::deliver_message_at(
+    const void *frame, std::uint64_t frame_size,
+    const uim_time_point_v1_t *received_at) noexcept {
+  if (runtime_ == nullptr || !config_.messaging_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_message_deliver_at(runtime_, frame, frame_size,
+                                             received_at);
+}
+
+uim_status_t SimulationRuntimeHost::identity_poll(
+    const uim_time_point_v1_t *now) noexcept {
+  if (runtime_ == nullptr || !config_.identity_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_identity_poll(runtime_, now);
+}
+
+uim_status_t SimulationRuntimeHost::identity_neighbor_count(
+    const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept {
+  if (runtime_ == nullptr || !config_.identity_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_identity_neighbor_count(runtime_, now, out_count);
+}
+
+uim_status_t SimulationRuntimeHost::identity_neighbor_at(
+    const uim_time_point_v1_t *now, std::uint64_t index,
+    uim_core_identity_neighbor_v1_t *out_neighbor) const noexcept {
+  if (runtime_ == nullptr || !config_.identity_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_identity_neighbor_at(runtime_, now, index,
+                                               out_neighbor);
+}
+
+uim_status_t SimulationRuntimeHost::receive_authenticated_message(
+    uim_core_authenticated_message_view_v1_t *out_view, void *payload,
+    std::uint64_t payload_capacity, std::uint64_t *out_required) noexcept {
+  if (runtime_ == nullptr || !config_.identity_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_authenticated_message_receive(
+      runtime_, out_view, payload, payload_capacity, out_required);
 }
 
 uim_status_t SimulationRuntimeHost::receive_message(

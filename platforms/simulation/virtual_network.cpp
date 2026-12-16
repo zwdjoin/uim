@@ -2,6 +2,7 @@
 
 #include <limits>
 #include <stdexcept>
+#include <vector>
 
 namespace uim::platforms::simulation {
 namespace {
@@ -63,131 +64,155 @@ bool VirtualNetwork::set_link(std::uint64_t source, std::uint64_t destination,
 VirtualNetworkStatus VirtualNetwork::pump(
     const std::vector<SimulationRuntimeHost *> &hosts,
     std::uint64_t now_ns) noexcept {
+  if (hosts.empty()) return VirtualNetworkStatus::Ok;
   while (true) {
-   bool progressed = false;
-   const std::size_t round_start = next_host_;
-   for (std::size_t offset = 0U; offset < hosts.size(); ++offset) {
-    const std::size_t host_index = (round_start + offset) % hosts.size();
-    SimulationRuntimeHost *host = hosts[host_index];
-    if (host == nullptr || !host->messaging_enabled())
-      continue;
-    std::array<unsigned char, UIM_CORE_MESSAGE_MAX_FRAME_V1> frame{};
-    uim_core_message_view_v1_t view{};
-    view.struct_size = sizeof(view);
-    view.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
-    std::uint64_t required = 0U;
-    const uim_status_t peek = host->peek_message(&view, frame.data(), frame.size(),
-                                                 &required);
-    if (peek == UIM_CORE_RUNTIME_ERR_EMPTY)
-      continue;
-    if (peek != UIM_OK)
-      return VirtualNetworkStatus::Internal;
-    progressed = true;
-    if (required > frame.size() || required < UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1)
-      return VirtualNetworkStatus::Internal;
-    uim_core_message_id_v1_t id{};
-    id.source_address = view.source_address;
-    id.session_generation = view.session_generation;
-    id.sequence = view.sequence;
-    id.reserved = 0U;
-    SimulationRuntimeHost *source = find_endpoint(view.source_address);
-    if (source != host)
-      return VirtualNetworkStatus::Internal;
-    if (find_endpoint(view.destination_address) == nullptr) {
-      if (host->consume_message(&id) != UIM_OK)
+    bool progressed = false;
+    const std::size_t round_start = next_host_;
+    for (std::size_t offset = 0U; offset < hosts.size(); ++offset) {
+      const std::size_t host_index = (round_start + offset) % hosts.size();
+      SimulationRuntimeHost *host = hosts[host_index];
+      if (host == nullptr || !host->messaging_enabled()) continue;
+      std::array<unsigned char, UIM_CORE_MESSAGE_MAX_FRAME_V1> frame{};
+      uim_core_message_view_v1_t view{};
+      view.struct_size = sizeof(view);
+      view.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
+      std::uint64_t required = 0U;
+      const uim_status_t peek = host->peek_message(
+          &view, frame.data(), frame.size(), &required);
+      if (peek == UIM_CORE_RUNTIME_ERR_EMPTY) continue;
+      if (peek != UIM_OK || required > frame.size() ||
+          required < UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1)
         return VirtualNetworkStatus::Internal;
-      next_host_ = (host_index + 1U) % hosts.size();
-      if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
-        ++frames_dropped_;
-      continue;
-    }
-    if (transmission_sequence_ == std::numeric_limits<std::uint64_t>::max())
-      return VirtualNetworkStatus::Capacity;
-    const std::uint64_t sequence = transmission_sequence_ + 1U;
-    const bool drop = drop_every_n_ != 0U && sequence % drop_every_n_ == 0U;
-    const bool duplicate = duplicate_every_n_ != 0U &&
-                           sequence % duplicate_every_n_ == 0U;
-    std::array<std::size_t, 2U> slot_indices{packets_.size(), packets_.size()};
-    const std::size_t copies = duplicate && !drop ? 2U : (drop ? 0U : 1U);
-    for (std::size_t copy = 0U; copy < copies; ++copy) {
-      for (std::size_t i = 0U; i < packets_.size(); ++i) {
-        bool already_selected = false;
-        for (std::size_t j = 0U; j < copy; ++j)
-          if (slot_indices[j] == i) already_selected = true;
-        if (!packets_[i].active && !already_selected &&
-            packets_[i].generation != std::numeric_limits<std::uint32_t>::max()) {
-          slot_indices[copy] = i;
-          break;
+      progressed = true;
+      uim_core_message_id_v1_t id{};
+      id.source_address = view.source_address;
+      id.session_generation = view.session_generation;
+      id.sequence = view.sequence;
+      const std::uint64_t source_address = view.source_address;
+      const bool broadcast = view.destination_address ==
+                             UIM_CORE_MESSAGE_BROADCAST_ADDRESS;
+      if (find_endpoint(source_address) != host)
+        return VirtualNetworkStatus::Internal;
+      std::vector<std::uint64_t> recipients;
+      std::vector<std::size_t> slots;
+      std::vector<uim::sim::EventToken> tokens;
+      try {
+        recipients.reserve(broadcast ? endpoints_.size() : 1U);
+        if (broadcast) {
+          for (const Endpoint &endpoint : endpoints_)
+            if (endpoint.address != source_address &&
+                link_connected(source_address, endpoint.address))
+              recipients.push_back(endpoint.address);
+        } else if (find_endpoint(view.destination_address) != nullptr) {
+          recipients.push_back(view.destination_address);
         }
-      }
-      if (slot_indices[copy] == packets_.size())
+      } catch (...) {
         return VirtualNetworkStatus::Capacity;
-    }
-    if (drop) {
-      if (host->consume_message(&id) != UIM_OK)
+      }
+      if (!broadcast && recipients.empty()) {
+        if (host->consume_message(&id) != UIM_OK)
+          return VirtualNetworkStatus::Internal;
+        next_host_ = (host_index + 1U) % hosts.size();
+        if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
+          ++frames_dropped_;
+        continue;
+      }
+      if (transmission_sequence_ == std::numeric_limits<std::uint64_t>::max())
+        return VirtualNetworkStatus::Capacity;
+      const std::uint64_t sequence = transmission_sequence_ + 1U;
+      const bool drop = drop_every_n_ != 0U && sequence % drop_every_n_ == 0U;
+      const bool duplicate = duplicate_every_n_ != 0U &&
+                             sequence % duplicate_every_n_ == 0U;
+      if (drop || recipients.empty()) {
+        if (host->consume_message(&id) != UIM_OK)
+          return VirtualNetworkStatus::Internal;
+        next_host_ = (host_index + 1U) % hosts.size();
+        transmission_sequence_ = sequence;
+        if (frames_accepted_ != std::numeric_limits<std::uint64_t>::max())
+          ++frames_accepted_;
+        if (drop && frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
+          ++frames_dropped_;
+        continue;
+      }
+      if (latency_ns_ > std::numeric_limits<std::uint64_t>::max() - now_ns ||
+          ((sequence & 1U) != 0U &&
+           reorder_delay_ns_ > std::numeric_limits<std::uint64_t>::max() -
+                                   now_ns - latency_ns_))
+        return VirtualNetworkStatus::Capacity;
+      const std::uint64_t due = now_ns + latency_ns_ +
+          (((sequence & 1U) != 0U) ? reorder_delay_ns_ : 0U);
+      const std::size_t copies = duplicate ? 2U : 1U;
+      const std::size_t packet_count = recipients.size() * copies;
+      try {
+        slots.reserve(packet_count);
+        tokens.resize(packet_count);
+        for (std::size_t n = 0U; n < packet_count; ++n) {
+          for (std::size_t i = 0U; i < packets_.size(); ++i) {
+            bool selected = false;
+            for (const std::size_t slot : slots)
+              if (slot == i) { selected = true; break; }
+            if (!selected && !packets_[i].active &&
+                packets_[i].generation !=
+                    std::numeric_limits<std::uint32_t>::max()) {
+              slots.push_back(i);
+              break;
+            }
+          }
+          if (slots.size() != n + 1U) return VirtualNetworkStatus::Capacity;
+        }
+      } catch (...) {
+        return VirtualNetworkStatus::Capacity;
+      }
+      std::size_t scheduled = 0U;
+      for (std::size_t n = 0U; n < packet_count; ++n) {
+        const std::size_t recipient_index = n / copies;
+        const std::size_t slot_index = slots[n];
+        Packet &packet = packets_[slot_index];
+        packet.frame = frame;
+        packet.size = static_cast<std::size_t>(required);
+        packet.source = source_address;
+        packet.destination = recipients[recipient_index];
+        const auto result = scheduler_.schedule(
+            due, 0, event_key(slot_index, packet.generation + 1U), &tokens[n]);
+        const VirtualNetworkStatus mapped = map_schedule(result);
+        if (mapped != VirtualNetworkStatus::Ok) {
+          for (std::size_t prior = 0U; prior < scheduled; ++prior)
+            (void)scheduler_.cancel(tokens[prior]);
+          return mapped;
+        }
+        ++scheduled;
+      }
+      if (host->consume_message(&id) != UIM_OK) {
+        for (std::size_t n = 0U; n < scheduled; ++n)
+          (void)scheduler_.cancel(tokens[n]);
         return VirtualNetworkStatus::Internal;
-      next_host_ = (host_index + 1U) % hosts.size();
+      }
       transmission_sequence_ = sequence;
+      next_host_ = (host_index + 1U) % hosts.size();
+      for (std::size_t n = 0U; n < packet_count; ++n) {
+        Packet &packet = packets_[slots[n]];
+        ++packet.generation;
+        packet.token = tokens[n];
+        packet.active = true;
+      }
       if (frames_accepted_ != std::numeric_limits<std::uint64_t>::max())
         ++frames_accepted_;
-      if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
-        ++frames_dropped_;
-      continue;
-    }
-    if (latency_ns_ > std::numeric_limits<std::uint64_t>::max() - now_ns ||
-        ((sequence & 1U) != 0U &&
-         reorder_delay_ns_ > std::numeric_limits<std::uint64_t>::max() -
-                                 now_ns - latency_ns_))
-      return VirtualNetworkStatus::Capacity;
-    const std::uint64_t delay = latency_ns_ +
-        (((sequence & 1U) != 0U) ? reorder_delay_ns_ : 0U);
-    std::array<uim::sim::EventToken, 2U> tokens{};
-    std::size_t scheduled_count = 0U;
-    for (std::size_t copy = 0U; copy < copies; ++copy) {
-      Packet &packet = packets_[slot_indices[copy]];
-      const std::uint32_t generation = packet.generation + 1U;
-      packet.frame = frame;
-      packet.size = static_cast<std::size_t>(required);
-      packet.source = view.source_address;
-      packet.destination = view.destination_address;
-      const auto scheduled = scheduler_.schedule(
-          now_ns + delay, 0, event_key(slot_indices[copy], generation),
-          &tokens[copy]);
-      const VirtualNetworkStatus scheduled_status = map_schedule(scheduled);
-      if (scheduled_status != VirtualNetworkStatus::Ok) {
-        for (std::size_t prior = 0U; prior < scheduled_count; ++prior)
-          (void)scheduler_.cancel(tokens[prior]);
-        return scheduled_status;
+      if (duplicate && duplicate_copies_ !=
+                           std::numeric_limits<std::uint64_t>::max()) {
+        const std::uint64_t amount = static_cast<std::uint64_t>(recipients.size());
+        duplicate_copies_ = amount >
+                std::numeric_limits<std::uint64_t>::max() - duplicate_copies_
+            ? std::numeric_limits<std::uint64_t>::max()
+            : duplicate_copies_ + amount;
       }
-      ++scheduled_count;
     }
-    const uim_status_t consumed = host->consume_message(&id);
-    if (consumed != UIM_OK) {
-      for (std::size_t copy = 0U; copy < scheduled_count; ++copy)
-        (void)scheduler_.cancel(tokens[copy]);
-      return VirtualNetworkStatus::Internal;
-    }
-    transmission_sequence_ = sequence;
-    next_host_ = (host_index + 1U) % hosts.size();
-    for (std::size_t copy = 0U; copy < copies; ++copy) {
-      Packet &packet = packets_[slot_indices[copy]];
-      ++packet.generation;
-      packet.token = tokens[copy];
-      packet.active = true;
-    }
-    if (frames_accepted_ != std::numeric_limits<std::uint64_t>::max())
-      ++frames_accepted_;
-    if (duplicate && duplicate_copies_ !=
-                         std::numeric_limits<std::uint64_t>::max())
-      ++duplicate_copies_;
-   }
-   if (!progressed)
-     break;
+    if (!progressed) break;
   }
   return VirtualNetworkStatus::Ok;
 }
 
-VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key) noexcept {
+VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
+                                               const uim_time_point_v1_t &now) noexcept {
   if ((key & kNetworkKeyBit) == 0U)
     return VirtualNetworkStatus::InvalidArgument;
   const std::size_t index = static_cast<std::size_t>((key >> 32U) & kNetworkSlotMask);
@@ -199,7 +224,8 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key) noexcept {
     return VirtualNetworkStatus::InvalidArgument;
   SimulationRuntimeHost *destination = find_endpoint(packet.destination);
   if (destination == nullptr || !link_connected(packet.source, packet.destination) ||
-      destination->deliver_message(packet.frame.data(), packet.size) != UIM_OK) {
+      destination->deliver_message_at(
+          packet.frame.data(), packet.size, &now) != UIM_OK) {
     if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
       ++frames_dropped_;
   } else if (frames_delivered_ != std::numeric_limits<std::uint64_t>::max()) {

@@ -5,6 +5,7 @@
 #include "capability_registry_internal.h"
 #include "event_queue_internal.h"
 #include "handle_internal.h"
+#include "identity_internal.h"
 #include "memory_internal.h"
 #include "operation_internal.h"
 #include "poll_internal.h"
@@ -24,6 +25,7 @@ struct uim_core_runtime {
   uim_capability_registry_t *capabilities;
   uim_provider_source_manager_t *sources;
   uim_event_queue_t *message_outbox, *message_inbox;
+  uim_core_identity_manager_t *identity;
   uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
       cancel_cursor, message_local_address, message_session_generation,
       message_next_sequence;
