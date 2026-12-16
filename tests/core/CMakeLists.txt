@@ -85,3 +85,21 @@ add_test(NAME core_provider_registry COMMAND test_core_provider_registry)
 add_executable(test_core_provider_registry_abi test_provider_registry_abi.c)
 target_link_libraries(test_core_provider_registry_abi PRIVATE uim_core)
 add_test(NAME core_provider_registry_abi COMMAND test_core_provider_registry_abi)
+
+add_executable(test_core_capability_registry test_capability_registry.c)
+target_link_libraries(test_core_capability_registry PRIVATE uim_core)
+add_test(NAME core_capability_registry COMMAND test_core_capability_registry)
+
+add_executable(test_core_capability_abi test_capability_abi.c)
+target_link_libraries(test_core_capability_abi PRIVATE uim_core)
+add_test(NAME core_capability_abi COMMAND test_core_capability_abi)
+
+# Recompile the same public ABI assertions as C++ without adding a parallel
+# source path to the approved implementation set.
+configure_file(test_capability_abi.c
+  ${CMAKE_CURRENT_BINARY_DIR}/test_capability_abi_cpp.cpp COPYONLY)
+add_executable(test_core_capability_abi_cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/test_capability_abi_cpp.cpp)
+target_link_libraries(test_core_capability_abi_cpp PRIVATE uim_core)
+target_compile_features(test_core_capability_abi_cpp PRIVATE cxx_std_17)
+add_test(NAME core_capability_abi_cpp COMMAND test_core_capability_abi_cpp)

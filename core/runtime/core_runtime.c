@@ -232,7 +232,7 @@ uim_status_t uim_core_runtime_provider_replace(
 uim_status_t uim_core_runtime_provider_unregister(uim_core_runtime_t *r,
                                                    uint64_t id) {
   uim_provider_operation_refs_t refs;
-  uim_status_t s = runtime_registry_mutable(r, 0);
+  uim_status_t s = runtime_registry_mutable(r, 1);
   if (s != UIM_OK) return s;
   if (uim_provider_source_preflight_close(r->sources) !=
       UIM_PROVIDER_SOURCE_OK) return UIM_ERR_BUSY;
@@ -252,6 +252,82 @@ uim_status_t uim_core_runtime_provider_registry_close(uim_core_runtime_t *r) {
   if (s != UIM_OK) return s;
   if (state != UIM_STATE_STOPPED) return UIM_ERR_INVALID_STATE;
   return uim_provider_registry_close(&r->providers);
+}
+
+uim_status_t uim_core_capability_registry_configure(
+    uim_core_runtime_t *r, const uim_capability_registry_config_v1_t *c) {
+  uim_core_state_t state;
+  size_t capacity, parameter_budget;
+  uim_capability_registry_t *registry = NULL;
+  uim_status_t s;
+  if (r == NULL || c == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (c->struct_size != sizeof(*c) ||
+      c->abi_version != UIM_CAPABILITY_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(c->reserved, 2U) || c->capacity == 0U)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(c->capacity, &capacity) ||
+      !to_size(c->parameter_byte_budget, &parameter_budget))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (r->faulted || r->capabilities != NULL || r->providers == NULL)
+    return UIM_ERR_INVALID_STATE;
+  s = uim_core_get_state(r->core, &state);
+  if (s != UIM_OK) return s;
+  if (state != UIM_STATE_READY) return UIM_ERR_INVALID_STATE;
+  s = uim_capability_registry_open(r->core, r->handles, r->providers,
+                                   capacity, parameter_budget, &registry);
+  if (s == UIM_OK) r->capabilities = registry;
+  return s;
+}
+
+uim_status_t uim_core_capability_create(
+    uim_core_runtime_t *r, const uim_capability_descriptor_v1_t *d,
+    uim_capability_id_v1_t *out) {
+  uim_core_state_t state;
+  uim_status_t s;
+  if (r == NULL || d == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->capabilities == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  s = uim_core_get_state(r->core, &state);
+  if (s != UIM_OK) return s;
+  if (state != UIM_STATE_READY) return UIM_ERR_INVALID_STATE;
+  return uim_capability_registry_create(r->capabilities, d, out);
+}
+
+uim_status_t uim_core_capability_query(
+    const uim_core_runtime_t *r, const uim_capability_id_v1_t *id,
+    uim_capability_view_v1_t *out) {
+  if (r == NULL || id == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->capabilities == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return uim_capability_registry_query(r->capabilities, id, out);
+}
+
+uim_status_t uim_core_capability_release(
+    uim_core_runtime_t *r, const uim_capability_id_v1_t *id) {
+  uim_core_state_t state;
+  uim_capability_view_v1_t view = {0};
+  uim_status_t s;
+  if (r == NULL || id == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (r->capabilities == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  s = uim_core_get_state(r->core, &state);
+  if (s != UIM_OK) return s;
+  if (state != UIM_STATE_STOPPED) return UIM_ERR_INVALID_STATE;
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
+  s = uim_capability_registry_query(r->capabilities, id, &view);
+  if (s != UIM_OK) return s;
+  /* The approved release contract requires a Runtime-wide drain: Operation
+     records do not carry Capability IDs, so Provider-local accounting cannot
+     prove that unrelated UNKNOWN/completion state is absent. */
+  if (uim_provider_source_preflight_close(r->sources) !=
+          UIM_PROVIDER_SOURCE_OK ||
+      uim_operation_manager_preflight_close(r->operations) != UIM_OPERATION_OK)
+    return UIM_ERR_BUSY;
+  return uim_capability_registry_release(r->capabilities, id);
 }
 
 uim_status_t uim_core_runtime_open(uim_core_t *core,
@@ -876,6 +952,9 @@ uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *r) {
   if (uim_core_get_state(r->core, &state) != UIM_OK)
     return UIM_ERR_INTERNAL;
   if ((state != UIM_STATE_READY && state != UIM_STATE_STOPPED) ||
+      (r->capabilities != NULL &&
+       (state != UIM_STATE_STOPPED ||
+        uim_capability_registry_preflight_close(r->capabilities) != UIM_OK)) ||
       uim_provider_source_preflight_close(r->sources) !=
           UIM_PROVIDER_SOURCE_OK ||
       uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
@@ -897,10 +976,24 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
     return UIM_OK;
   if (r->providers != NULL)
     return UIM_ERR_BUSY;
+  if (r->capabilities != NULL) {
+    uim_core_state_t state;
+    if (uim_core_get_state(r->core, &state) != UIM_OK)
+      return UIM_ERR_INTERNAL;
+    if (state != UIM_STATE_STOPPED ||
+        uim_capability_registry_preflight_close(r->capabilities) != UIM_OK)
+      return UIM_ERR_BUSY;
+  }
   if (!r->faulted) {
     s = uim_core_runtime_close_preflight(r);
     if (s != UIM_OK)
       return s;
+  }
+  if (r->capabilities != NULL) {
+    if (uim_capability_registry_close(&r->capabilities) != UIM_OK) {
+      r->faulted = 1U;
+      return UIM_ERR_INTERNAL;
+    }
   }
   if (uim_provider_source_close(&r->sources) != UIM_PROVIDER_SOURCE_OK) {
     r->faulted = 1U;

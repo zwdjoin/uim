@@ -1,14 +1,12 @@
-## 当前交接（2026-12-16：CORE-008 / CAP-001 已获局部实施例外）
+## 当前交接（2026-12-16：CAP-001 限定产品实施）
 
-当前 `main` / `origin/main` 为 `6ee3eacb4e9c0139086112f054c647f14a1ab3a4`，PR #53 普通合并，最终契约 Head `f6135497a7ab28c1169bbf4bb7b5263b2cd246c6`，文件 SHA256 `a9d32ba50df38b331149fcf58751425585579bcaa80c4b61419c00580395dd9a`。契约在 PR #53 设计评审、CI 和独立针对性复核后进入 main；kind 上限 8、Capability 参数上限 128 B、跨 Core instance domain+序号 ID、STOPPED 查询/释放语义、Provider replace kind 兼容及 19/10 条精确路径已落正文。
+当前 `main` / `origin/main` 为 `67efb143de7148ec5ff8041fef17d675731220ab`；CORE-008 PR #57 已普通合并，阶段计数 4/5。当前分支 `feature/cap001-capability-instances`，基础为该 main；CAP-001 仍是本阶段最后一个已单独授权的产品切片。MAEF 正式任务调度不可用时，按维护者明确批准的限定实施例外执行；不伪造 lease/revision/fencing，不改任务 YAML、DAG、REQ/TC、GATE-M0 或 M0/M1 结论。
 
-新阶段计数 3/5。PR #54 Demo/Session（Head `f2b8f18fc1e3b83d424ae12d6d38b1c5cad3e332`，merge `96e13aa8b7f3dc3c14ee2a3ad5b469a2c2a72a62`）、PR #55 Host 生命周期（Head `be6f40592be0e45bb222eeb6a3e74365ae9f278a`，merge `a468304dfaaf166897274ea5c90fc4ce5959f3f7`）和 PR #56 1/2/10/100 真实 Core 规模（Head `00adfcd2822a82f9a057c265eb84cf307c299516`，merge `10e8141983ffac0125b80087e85ee7d1bc72134b`）均已合并；精确 Head 测试、评审与数据以对应 PR 描述/评论为准。百 Core 记录是本地实测，不代表正式验收或性能门槛通过。
+维护者另批准最小生命周期修正：Core STOPPED 后允许只读查询及满足完整安全条件的 Provider unregister 清理；STOPPED 后仍禁止 register、replace 和生产重启。注销遇到 Capability/Source/queued Trigger/Operation/completion/request/cancel/UNKNOWN/未确认静默/Host endpoint 在途引用时必须 BUSY 且不改变状态。候选正文已修正，当前文件 SHA256 `88096ab10f21c4af5037d0956e72a8a11cbf1e18be99852454435a6902833fde`；PR #53 最终合并契约原始 SHA 和批准基线保留在授权 JSON。Host route 代码未改动。
 
-维护者已明确批准：MAEF 正式调度不可用时，CORE-008 与 CAP-001 沿用限定产品实施例外，且仅覆盖已批准的 19/10 条路径；不伪造 lease/revision/fencing，不创建 `.maef/project.json`，不修改 MAEF 状态数据库、正式任务 YAML、DAG、REQ/TC、GATE-M0 或 M0/M1 结论。CORE-008 在 `/workspace/uim-core008-work`、分支 `feature/core008-provider-registry` 开发；完成其独立 PR 并集成后再开始 CAP-001。
+CAP-001 实现按原十条路径进行；STOPPED unregister 兼容修正只涉及获批的 `core/runtime/core_runtime.c` 和 `tests/core/test_provider_registry.c`。实现提交 `c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841` 已通过独立评审；PR #58 已创建并保持 OPEN，最新 Head 需实时核对。MAEF progress revision 15 VALID。该精确实现提交的本地 Debug、ASan+LSan、UBSan 全仓 CTest 各 31/31；已有真实 1/2/10/100 Core scale 测试重复运行、各实例完成并关闭，数据仍属局部产品验证而非正式验收。日志 SHA 在 AUTHORIZATION.json 中。评审发现的 Provider-local drain 缺口已修为 Runtime-wide Operation/completion drain；精确 Head GitHub CI 尚在运行。
 
-授权原期限为 14 天或 5 个独立产品 PR 孰先，当前计数 3/5，不延期或重新起算。原授权生效/截止精确 UTC 时刻未保存在现有授权文件；本更新明确保留原期限，不补造日期。阶段到 5/5 或原期限到达时复评。正式 UIM-ENG-CORE-008/CAP-001 仍为 CREATED/proposed/BLOCKED_PENDING_DEFINITION；局部产品授权不改变该事实或正式验收。
-
-MAEF 0.3.25 progress revision 11 之前仍可用于恢复，远端恢复因旧 checkpoint 得到 NEEDS_REVALIDATION（MAEF #117）；本次正常记录更新将校准现有 progress checkpoint。工作树初始干净，main 已同步；当前实现尚待本批开始，暂无新测试结果。
+阶段仍为 4/5，原 14 天期限不延长；确切原始生效/截止 UTC 未记录，不推算。CAP-001 合并后计数才更新为 5/5 并结束本阶段。MAEF #117 恢复问题继续在上游处理；progress recover 仍保留 NEEDS_REVALIDATION，不增加 UIM workaround。下方内容为历史状态，仅供追溯。
 
 ## 2026-12-12 产品恢复：私有安全句柄与有界事件队列
 

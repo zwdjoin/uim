@@ -1,13 +1,10 @@
-# 项目状态
+## 2026-12-16 CAP-001 限定产品实施
 
-## 2026-12-16 CORE-008 / CAP-001 实施阶段
+主线为 `67efb143de7148ec5ff8041fef17d675731220ab`，CORE-008 PR #57 已普通合并，当前阶段 4/5。CAP-001 在分支 `feature/cap001-capability-instances` 开发，使用已批准的十条产品路径；STOPPED Provider unregister 的最小兼容修正限于 `core/runtime/core_runtime.c` 与 `tests/core/test_provider_registry.c`。原授权期限保持不变，当前阶段没有延期。
 
-当前 `main`：`6ee3eacb4e9c0139086112f054c647f14a1ab3a4`（PR #53 普通合并）。最终设计契约 Head：`f6135497a7ab28c1169bbf4bb7b5263b2cd246c6`；SHA256：`a9d32ba50df38b331149fcf58751425585579bcaa80c4b61419c00580395dd9a`。独立定向评审通过，PR #53 CI 全检查通过。
+维护者批准 STOPPED 后只读查询及满足完整资源安全条件的 Provider unregister 清理；禁止 STOPPED 后 register、replace 或恢复生产。活动 Capability、Source/queued Trigger、Operation、未消费 completion、Provider request/cancel、UNKNOWN/未确认静默或 endpoint 在途访问时注销返回 BUSY，状态保持不变。候选契约修正 SHA256 为 `88096ab10f21c4af5037d0956e72a8a11cbf1e18be99852454435a6902833fde`；原 PR #53 基线仍保留在 AUTHORIZATION.json。
 
-当前授权阶段 3/5：PR #54 独立 Demo/Session、#55 Host 生命周期安全、#56 1/2/10/100 个真实 Core 规模验证均已合并。CORE-008 Provider Registry 与 CAP-001 Capability 实例获准为两个独立局部产品切片，先后实施，各自精确最大路径见 `engineering/recovery/product-mvp/AUTHORIZATION.json#scale_capability_stage_authorization`。MAEF 正式调度不可用时按本次明确批准的限定例外执行；不声明或伪造 MAEF lease/revision/fencing，不改正式任务定义、依赖、GATE-M0、REQ/TC 或 M0/M1 状态。
-
-原授权期限为 14 天或第 5 个产品 PR 孰先，不延期、不重计时。准确原始生效/截止 UTC 时间未保存在现有资料，本文件不推算或伪造。CORE-008 当前使用分支 `feature/core008-provider-registry`，worktree `/workspace/uim-core008-work`；完成和集成后执行 CAP-001。百 Core 规模数据已在 PR #56 实测，仍属局部产品测试证据，不等于正式验收。
-
+实现提交 `c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841` 的本地 Debug、ASan+LSan、UBSan 全仓 CTest 各 31/31；真实 1/2/10/100 Core 仿真规模测试重复执行并成功停止、排空和关闭。MAEF progress revision 15 VALID；测试日志 SHA 在 AUTHORIZATION.json 中。独立技术评审在精确实现提交上 PASS；Runtime-wide drain 缺口已修复。PR #58 已创建、OPEN，精确 Head CI 仍运行。结果属于当前产品切片验证，不改变正式任务、DAG、GATE-M0、REQ/TC 或 M0/M1 验收状态。Host route table 未修改。合并后才记录 5/5 阶段终止。MAEF progress recover 对历史 merge checkpoint 的 NEEDS_REVALIDATION 保持原状，MAEF #117 在上游处理。
 
 ## 2026-12-13 真实 Core / Simulator 阶段复评
 

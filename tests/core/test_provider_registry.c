@@ -23,6 +23,10 @@ int main(void) {
   uim_provider_descriptor_v1_t replacement = {0};
   uim_operation_id_v1_t operation_id = {{0U, 0U}};
   uim_provider_request_v1_t request = {0};
+  uim_periodic_source_config_v1_t source_config = {0};
+  uim_periodic_source_id_v1_t source_id = {{0U, 0U}};
+  uim_time_point_v1_t now = {0};
+  uim_core_poll_result_v1_t poll = {0};
   uint64_t required = 0U;
   unsigned char request_bytes[8] = {0U};
   uim_core_t *core = NULL;
@@ -69,6 +73,30 @@ int main(void) {
   CHECK(v.logical_provider_id == 42 && v.operation_kind_count == 8 &&
         v.operation_kinds[0] == 1 && v.operation_kinds[7] == 8);
   CHECK(uim_core_start(core) == UIM_OK);
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = 1U;
+  now.epoch_id = 1U;
+  poll.struct_size = sizeof(poll);
+  poll.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  poll.next_wake.struct_size = sizeof(poll.next_wake);
+  poll.next_wake.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  CHECK(uim_core_runtime_poll(rt, &now, 1U, &poll) == UIM_OK);
+  source_config.struct_size = sizeof(source_config);
+  source_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  source_config.provider_id = 42U;
+  source_config.operation_kind = 3U;
+  source_config.period_ns = 10U;
+  source_config.first_deadline.struct_size = sizeof(source_config.first_deadline);
+  source_config.first_deadline.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  source_config.first_deadline.time_domain_id = 1U;
+  source_config.first_deadline.epoch_id = 1U;
+  source_config.first_deadline.nanoseconds = 10U;
+  CHECK(uim_core_runtime_periodic_source_start(rt, &source_config, &source_id) ==
+        UIM_OK);
+  CHECK(uim_core_runtime_provider_unregister(rt, 42U) == UIM_ERR_BUSY);
+  CHECK(uim_core_runtime_periodic_source_stop(rt, &source_id) == UIM_OK);
+  CHECK(uim_core_runtime_periodic_source_release(rt, &source_id) == UIM_OK);
   CHECK(uim_core_runtime_operation_submit(rt, 42, 99U, NULL, 0U,
                                           &operation_id) ==
         UIM_PROVIDER_REGISTRY_ERR_NOT_FOUND);
@@ -85,19 +113,27 @@ int main(void) {
   CHECK(uim_core_runtime_operation_mark_unknown(rt, &operation_id,
       UIM_OPERATION_UNKNOWN_REASON_HOST) == UIM_OK);
   CHECK(uim_core_runtime_provider_replace(rt, 42, &replacement) == UIM_ERR_BUSY);
+  CHECK(uim_core_runtime_provider_unregister(rt, 42) == UIM_ERR_BUSY);
   CHECK(uim_core_runtime_provider_respond(rt, &operation_id,
       UIM_PROVIDER_OUTCOME_SUCCESS, 0U, NULL, 0U) == UIM_OK);
   CHECK(uim_core_runtime_provider_replace(rt, 42, &replacement) == UIM_ERR_BUSY);
+  CHECK(uim_core_runtime_provider_unregister(rt, 42) == UIM_ERR_BUSY);
   CHECK(uim_core_runtime_completion_consume(rt, &operation_id, NULL, 0U,
                                              &required) == UIM_OK);
   CHECK(uim_core_runtime_provider_replace(rt, 42, &replacement) == UIM_OK);
   v.struct_size = sizeof(v); v.abi_version = UIM_PROVIDER_REGISTRY_ABI_VERSION_1;
   CHECK(uim_core_runtime_provider_query(rt, 42, &v) == UIM_OK &&
         v.operation_kinds[0] == 9U && v.logical_provider_id == 42U);
-  CHECK(uim_core_runtime_provider_unregister(rt, 42) == UIM_OK);
-  CHECK(uim_core_runtime_provider_query(rt, 42, &v) == UIM_PROVIDER_REGISTRY_ERR_NOT_FOUND);
   CHECK(uim_core_runtime_quiesce(rt) == UIM_OK);
   CHECK(uim_core_request_stop(core) == UIM_OK);
+  v.struct_size = sizeof(v); v.abi_version = UIM_PROVIDER_REGISTRY_ABI_VERSION_1;
+  CHECK(uim_core_runtime_provider_query(rt, 42, &v) == UIM_OK &&
+        v.logical_provider_id == 42U);
+  CHECK(uim_core_runtime_provider_register(rt, &d) == UIM_ERR_INVALID_STATE);
+  CHECK(uim_core_runtime_provider_replace(rt, 42, &replacement) ==
+        UIM_ERR_INVALID_STATE);
+  CHECK(uim_core_runtime_provider_unregister(rt, 42) == UIM_OK);
+  CHECK(uim_core_runtime_provider_query(rt, 42, &v) == UIM_PROVIDER_REGISTRY_ERR_NOT_FOUND);
   CHECK(uim_core_runtime_close(&rt) == UIM_ERR_BUSY && rt != NULL);
   CHECK(uim_core_runtime_provider_registry_close(rt) == UIM_OK);
   CHECK(uim_core_runtime_close(&rt) == UIM_OK);
