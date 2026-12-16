@@ -308,8 +308,7 @@ uim_status_t uim_core_capability_query(
 uim_status_t uim_core_capability_release(
     uim_core_runtime_t *r, const uim_capability_id_v1_t *id) {
   uim_core_state_t state;
-  uim_provider_operation_refs_t refs;
-  uint64_t provider_id = 0U;
+  uim_capability_view_v1_t view = {0};
   uim_status_t s;
   if (r == NULL || id == NULL) return UIM_ERR_INVALID_ARGUMENT;
   if (r->capabilities == NULL || r->faulted)
@@ -317,14 +316,17 @@ uim_status_t uim_core_capability_release(
   s = uim_core_get_state(r->core, &state);
   if (s != UIM_OK) return s;
   if (state != UIM_STATE_STOPPED) return UIM_ERR_INVALID_STATE;
-  s = uim_capability_registry_get_provider(r->capabilities, id, &provider_id);
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
+  s = uim_capability_registry_query(r->capabilities, id, &view);
   if (s != UIM_OK) return s;
+  /* The approved release contract requires a Runtime-wide drain: Operation
+     records do not carry Capability IDs, so Provider-local accounting cannot
+     prove that unrelated UNKNOWN/completion state is absent. */
   if (uim_provider_source_preflight_close(r->sources) !=
-      UIM_PROVIDER_SOURCE_OK) return UIM_ERR_BUSY;
-  uim_operation_provider_refs(r->operations, provider_id, &refs);
-  if (refs.active != 0U || refs.request_pending != 0U ||
-      refs.cancel_pending != 0U || refs.completion_pending != 0U ||
-      refs.outcome_unknown != 0U) return UIM_ERR_BUSY;
+          UIM_PROVIDER_SOURCE_OK ||
+      uim_operation_manager_preflight_close(r->operations) != UIM_OPERATION_OK)
+    return UIM_ERR_BUSY;
   return uim_capability_registry_release(r->capabilities, id);
 }
 

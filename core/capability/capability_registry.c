@@ -197,16 +197,6 @@ uim_status_t uim_capability_registry_query(const uim_capability_registry_t *r,
   *out = view;
   return UIM_OK;
 }
-uim_status_t uim_capability_registry_get_provider(
-    const uim_capability_registry_t *r, const uim_capability_id_v1_t *id,
-    uint64_t *provider) {
-  capability_slot_t *slot;
-  if (r == NULL || id == NULL || provider == NULL) return UIM_ERR_INVALID_ARGUMENT;
-  slot = find(r, id);
-  if (slot == NULL) return UIM_CAPABILITY_ERR_NOT_FOUND;
-  *provider = slot->descriptor.logical_provider_id;
-  return UIM_OK;
-}
 uim_status_t uim_capability_registry_release(uim_capability_registry_t *r,
     const uim_capability_id_v1_t *id) {
   size_t i;
