@@ -17,6 +17,8 @@
 - uim_core_runtime_provider_unregister(runtime, logical_id)
 - uim_core_runtime_provider_registry_close(runtime)
 
+函数签名固定为：`uim_status_t uim_core_runtime_provider_registry_configure(uim_core_runtime_t *, const uim_provider_registry_config_v1_t *)`；`register/replace` 接收 `const uim_provider_descriptor_v1_t *`；`query` 接收 `uint64_t logical_provider_id` 和 `uim_provider_view_v1_t *`；`unregister` 接收 `uint64_t logical_provider_id`；`registry_close` 接收 `uim_core_runtime_t *`。所有结构体指针均不得为 NULL。状态码使用 `int32_t` 的 `uim_status_t`；模块新增 `NOT_FOUND=17`、`DUPLICATE=18`，并复用 Core 现有 0–16 状态值，不更改它们。
+
 v1 ABI 布局明确如下（成员按列出顺序，C11/C++17 默认 ABI 对齐）：`uim_provider_registry_config_v1_t` 为 32 B：`uint32_t struct_size, abi_version`、`uint64_t capacity`、`uint64_t reserved[2]`；`uim_provider_descriptor_v1_t` 为 72 B：`uint32_t struct_size, abi_version`、`uint64_t logical_provider_id`、`uint32_t operation_kind_count, flags`、`uint32_t operation_kinds[8]`、`uint64_t reserved[2]`。`uim_provider_view_v1_t` 使用相同 72 B 布局。Provider kind 仍用既有 ABI 的 `uint32_t`，非零且 descriptor 内不得重复；最大集合为 8 项，count 为 1–8，未使用 kind 项和 reserved 必须为零。descriptor 按值复制，包含非零稳定 logical_provider_id；不保存 endpoint 地址、函数指针、C++ 对象或外部 buffer。容量是独立显式固定值，不从 operation_capacity 派生；容量、索引和 descriptor 存储由 Core allocator 支付，并以 checked arithmetic 计算。运行时容量或 Core budget 不足时返回既有 BUSY/BUDGET_EXCEEDED/OUT_OF_MEMORY/EXHAUSTED 状态，并回滚，不留下半配置状态。
 
 Registry 只能在 Runtime open 且 Core start 前配置。每次 Operation submit 和 periodic source start 必须检查 Provider ID 已注册且允许该 kind；未知 ID/kind 失败时不创建部分 Operation、Timer 或 Event。logical ID 是稳定逻辑路由键，不是 provider incarnation。
@@ -93,18 +95,20 @@ Simulator/测试 8 条路径为：
 
 在单 Core Runtime 内创建、查询多个 Capability 实例，并在停止后显式释放。正式依赖仍为 CORE-008、GATE-M0；复用 Core allocator、Runtime lifecycle、Handle 和稳定 Provider ID，不增 DAG 边。排除自动发现、Manifest、网络、Sensor、跨设备持久 ID、运行期动态 add/remove。
 
-新增 additive `include/uim/core_capability.h`，不改现有公开 ABI。v1 ABI 布局明确如下：`uim_capability_id_v1_t` 为 16 B，由 `uint64_t instance_domain` 与 `uint64_t sequence` 组成（成员以 `opaque[2]` 表示）；`uim_capability_registry_config_v1_t` 为 32 B：`uint32_t struct_size, abi_version`、`uint64_t capacity, parameter_byte_budget, reserved[2]`；`uim_capability_descriptor_v1_t` 和 `uim_capability_view_v1_t` 均为 208 B：`uint32_t struct_size, abi_version, capability_kind, operation_kind_count`、`uint64_t logical_provider_id`、`uint32_t operation_kinds[8]`、`uint32_t parameter_size, flags`、`uint8_t parameter_bytes[128]`、`uint64_t reserved[2]`。均用自然 ABI 对齐、不打包、reserved 和未使用数组/尾部字节置零。Provider kind 沿用 `uint32_t`；配置时提供最大实例容量及所有实例参数字节总预算，单实例参数长度 0–128 B。
+新增 additive `include/uim/core_capability.h`，不改现有公开 ABI。v1 ABI 布局明确如下：`uim_capability_id_v1_t` 为 16 B，由 `uint64_t instance_domain` 与 `uint64_t sequence` 组成（成员以 `opaque[2]` 表示）；`uim_capability_registry_config_v1_t` 为 40 B：`uint32_t struct_size, abi_version`、`uint64_t capacity, parameter_byte_budget, reserved[2]`；`uim_capability_descriptor_v1_t` 和 `uim_capability_view_v1_t` 均为 208 B：`uint32_t struct_size, abi_version, capability_kind, operation_kind_count`、`uint64_t logical_provider_id`、`uint32_t operation_kinds[8]`、`uint32_t parameter_size, flags`、`uint8_t parameter_bytes[128]`、`uint64_t reserved[2]`。均用自然 ABI 对齐、不打包、reserved 和未使用数组/尾部字节置零。Provider kind 沿用 `uint32_t`；配置时提供最大实例容量及所有实例参数字节总预算，单实例参数长度 0–128 B。
 
 - uim_core_capability_registry_configure(runtime, config)
 - uim_core_capability_create(runtime, descriptor, out_id)
 - uim_core_capability_query(runtime, id, out_view)
 - uim_core_capability_release(runtime, id)
 
+函数签名固定为：`uim_status_t uim_core_capability_registry_configure(uim_core_runtime_t *, const uim_capability_registry_config_v1_t *)`；`create` 接收 `const uim_capability_descriptor_v1_t *` 和 `uim_capability_id_v1_t *`；`query` 接收 `const uim_capability_id_v1_t *` 与 `uim_capability_view_v1_t *`；`release` 接收 `const uim_capability_id_v1_t *`。新增 `UIM_CAPABILITY_ERR_NOT_FOUND=19`，foreign/zero/stale/released ID 统一返回该状态；其它错误复用既有 `uim_status_t` 值，不修改现有 ABI。
+
 配置、descriptor、view 均带 size/version/reserved 字段。Descriptor 按值复制 capability_kind、稳定 logical provider_id、operation-kind 集合及限长参数字节。不持有用户指针、回调、C++ 对象或外部 buffer。Capacity 和 descriptor bytes 固定并计入 Core allocator budget，创建事务化。
 
 ID 的 `opaque[0]` 为 Core Handle registry 在当前进程分配的非零 `instance_domain`，`opaque[1]` 为该 Runtime 单调递增的非零 Capability 序号。domain 复用 Handle registry 已有进程级唯一域分配，不新增全局设备状态；序号 release 后永不复用。查找须同时匹配 domain 与序号，foreign Core ID 即使 local sequence 相同也拒绝。序号溢出返回 `UIM_CORE_RUNTIME_ERR_EXHAUSTED`。相同 kind 可有多个不同 ID；不承诺 Core/runtime 销毁后或跨进程稳定性。
 
-配置和实例创建只允许 Core READY/start 前；start 后 create/reconfigure 返回 `UIM_ERR_INVALID_STATE`，运行期及 STOPPED 后 query 只读。查询仅在 Runtime 存活时可用，包括 STOPPED 状态；STOPPED 不允许配置、创建或释放实例。配置容量和参数字节总预算分别固定；存储按 `capacity * sizeof(slot)` checked arithmetic 预分配并由 Core allocator 计费，参数预算是累计上限，超过 128 B/实例或总预算时 create 返回 INVALID_ARGUMENT/BUSY 且不改变输出或引用。Stop/quiesce 且 Operation completion 已消费、无 UNKNOWN/静默资源后，调用方必须逐个显式 release；若仍有这些资源，release 返回 BUSY，保留 Capability、Provider 引用和底层资源。存在任一 live 实例时 Runtime close/Core destroy 返回 BUSY 并保留对象；foreign/zero/released ID 返回确定错误且不改状态。Capability 引用 Provider 不可 unregister；replace 必须保留每个绑定 Capability 要求的 kind 且不改变 Provider logical ID 与 binding。
+配置和实例创建只允许 Core READY/start 前；start 后 create/reconfigure 返回 `UIM_ERR_INVALID_STATE`。query 在 Runtime 存活期间可用，包括 STOPPED，且始终只读；release 只允许 Core STOPPED 后执行，作为显式 teardown 操作，不可在运行期改变 Capability 集合。配置容量和参数字节总预算分别固定；存储按 `capacity * sizeof(slot)` checked arithmetic 预分配并由 Core allocator 计费，参数预算是累计上限，超过 128 B/实例或总预算时 create 返回 INVALID_ARGUMENT/BUSY 且不改变输出或引用。Core stop/quiesce 后，调用方须确认所有 Operation completion 已消费且无 UNKNOWN/未静默资源，再逐个 release；若仍有这些资源，release 返回 BUSY，保留 Capability、Provider 引用和底层资源。存在任一 live 实例时 Runtime close/Core destroy 返回 BUSY 并保留对象；foreign/zero/released ID 返回确定错误且不改状态。Capability 引用 Provider 不可 unregister；replace 必须保留每个绑定 Capability 要求的 kind 且不改变 Provider logical ID 与 binding。
 
 ### CAP-001 精确候选最大写集
 
@@ -128,7 +132,7 @@ CAP-001 精确最大写集为上述 10 条路径。局部最大写集不扩展�
 1. 多个相同 kind 实例产生不同非零 ID，查询返回按值且精确的 descriptor/Provider/kind。
 2. start 前配置/创建成功；start 后创建/重配拒绝；运行期 query 不改状态。
 3. 同 Core ID 唯一、跨 Core 隔离；zero/foreign/stale/released ID 拒绝；release 后不复用。
-4. Stop 后未释放实例使 close/destroy BUSY；所有实例显式释放且其他资源排空后可关闭。
+4. STOPPED 后 query 仍成功且不改变状态；未释放实例使 close/destroy BUSY；排空后允许 teardown-only release，所有实例显式释放后可关闭。
 5. UNKNOWN 或未消费 completion 时 release/close 保留资源；静默确认/消费后再允许释放。
 6. Provider 未注册/kind 不支持时 binding 失败；有 Capability 引用时 unregister BUSY；Provider replace 后 binding logical ID 不变。
 7. capacity/descriptor-byte/budget 耗尽及构建中失败事务回滚，ID 输出按约定不变。
