@@ -753,7 +753,7 @@
     "duration": "Original 14-day bound remains unchanged; no extension or restart.",
     "expires_at_utc": null,
     "expiry_status": "Exact expiry timestamp is not recorded in the source artifact; preserve the original bound and do not fabricate a timestamp.",
-    "delivery_count": "4/5",
+    "delivery_count": "5/5 (stage ended upon delivery/merge of PR #58)",
     "delivery_rule": "CORE-008 and CAP-001 are separate product PR deliveries, yielding 4/5 and 5/5; earlier of five deliveries or original 14-day expiry ends this stage.",
     "prior_stage_deliveries": [
       {
@@ -813,7 +813,7 @@
         "merge_commit": "67efb143de7148ec5ff8041fef17d675731220ab"
       },
       "CAP-001": {
-        "status": "IMPLEMENTED_OPEN_PR",
+        "status": "DELIVERED_MERGED",
         "paths": [
           "include/uim/core_capability.h",
           "core/capability/capability_registry.c",
@@ -826,7 +826,10 @@
           "tests/core/test_capability_abi.c",
           "tests/core/CMakeLists.txt"
         ],
-        "next": "PR #58 open at exact implementation Head c27dd33; independent review passed; exact-head CI is running. Ordinary merge only after actual conditions are met."
+        "next": "Integrated on main. This stage is ended at 5/5; any additional product work requires a new explicit authorization.",
+        "delivered_pr": 58,
+        "pr_head": "965c6e1ea7d84826af630778cdbb2d8a1063b944",
+        "merge_commit": "c6d64406a62e1d30b6cbc716b37e3453d955acaa"
       }
     },
     "execution_mode": "Limited local product implementation exception because MAEF formal scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
@@ -870,13 +873,13 @@
       "host_route_path_change": "None. STOPPED and drained Core has no related requests accessing the retained Host endpoint; route table code was not changed."
     },
     "CAP-001_delivery": {
-      "status": "IMPLEMENTED_OPEN_PR_PENDING_CI_AND_MERGE",
+      "status": "MERGED",
       "branch": "feature/cap001-capability-instances",
       "base_main": "67efb143de7148ec5ff8041fef17d675731220ab",
       "approved_paths": "Original CAP-001 10 paths; minimum STOPPED-unregister compatibility is in core/runtime/core_runtime.c and tests/core/test_provider_registry.c, both expressly permitted.",
       "local_validation": "On exact implementation commit c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841: Debug full CTest 31/31; ASan+LSan full CTest 31/31; UBSan full CTest 31/31; real 1/2/10/100 Core scale test repeated, including 100 real instances, clean stop/close and deterministic duplicate/loss-free sample ledger. Local results do not constitute formal acceptance.",
-      "independent_review": "PASS on exact implementation commit c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841. Reviewer found no blockers and confirmed runtime-wide Operation/completion drain matches amended contract. Earlier blocker was corrected in c27dd33.",
-      "delivery_count": "4/5 until CAP-001 product PR #58 is merged.",
+      "independent_review": "PASS: exact implementation commit c27dd33 confirmed runtime-wide drain; final PR Head 965c6e1 adds only authorized recovery/authorization records.",
+      "delivery_count": "5/5; stage ended on this product delivery. The original 14-day bound was not extended.",
       "raw_log_sha256": {
         "debug_ctest": "b94fc5fa047596edc47c3f59406ac59b96c5c17a5b467e7d45b5d26bf1d20c0f",
         "asan_lsan_ctest": "592e97237811cba90a0f7077a5347aa875583b80784fca48edeaef0fe70c24fc",
@@ -886,7 +889,12 @@
       "log_location": "Temporary local evidence under /tmp/uim-cap001-evidence; exact-head GitHub CI is required and is running for the PR.",
       "implementation_commit": "c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841",
       "pr": 58,
-      "pr_head": "c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841"
-    }
+      "pr_head": "965c6e1ea7d84826af630778cdbb2d8a1063b944",
+      "merge_commit": "c6d64406a62e1d30b6cbc716b37e3453d955acaa",
+      "merged_at_utc": "2026-12-16T14:49:34Z",
+      "ci": "Latest pull_request workflow run 49823357014 passed product-batch, Ubuntu/macOS structural checks, Address/LeakSanitizer and UBSan. Ordinary GitHub merge succeeded; branch-protection details API was 403, and no bypass/admin/auto-merge option was used.",
+      "duplicate_push_ci_note": "A duplicate push-triggered run 49823341588 had its macOS job queued when recorded; PR-triggered final-head run 49823357014 was fully green and ordinary merge was accepted by GitHub."
+    },
+    "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   }
 }
