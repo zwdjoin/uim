@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_IN_PROGRESS",
+    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_PR_OPEN",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -908,14 +908,14 @@
     "conservative_expiry_bound_utc": "2026-12-30T00:00:00Z",
     "expiry_basis": "Conservative bound no later than 14 calendar days from any approval time on 2026-12-16; it may shorten the stage but cannot extend it.",
     "approval_baseline_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-    "delivery_count": "0/4; increment upon each independent product PR delivery.",
+    "delivery_count": "1/4; first independent product PR created.",
     "authorized_slices_in_order": [
       "Deterministic virtual direct network and bounded message transport.",
       "Device identity binding and neighbor discovery.",
       "Remote Capability query and restricted invocation.",
       "1/2/10/100 real Core network closed-loop validation."
     ],
-    "current_slice": "Slice 1, implemented on feature/direct-core-messaging; not yet delivered as a PR.",
+    "current_slice": "Slice 1, PR #61 open; implementation commit 316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5.",
     "execution_mode": "Explicit limited local product implementation exception; do not fabricate MAEF lease, revision, fencing, or Runner credentials.",
     "architecture_constraints": [
       "C11 Device Core owns message, identity, neighbor, and remote Capability business logic.",
@@ -931,7 +931,7 @@
     "current_checkpoint": {
       "branch": "feature/direct-core-messaging",
       "base_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-      "product_pr_status": "NOT_CREATED",
+      "product_pr_status": "PULL_REQUEST_CREATED; CI_IN_PROGRESS",
       "validation_status": "Independent technical review PASS; local full Debug and ASan/LSan/UBSan CTest pass; product PR not yet created.",
       "test_evidence_directory": "engineering/reports/product-mvp/network-stage/direct-core-messaging/",
       "raw_evidence_sha256": {
@@ -944,7 +944,23 @@
         "tool_versions": "8a2f8d71954a4af587b670745836892ca948d860339b6e8d9d034ca7b52eb111"
       },
       "results": "Debug full CTest 35/35; ASan+LSan+UBSan combined full CTest 35/35; two-real-Core virtual direct-message demo succeeded.",
-      "independent_review": "PASS on current final worktree: no blocker in ABI, Core queue/lifecycle, event-key namespace, fairness, session close, or independent transport-address mapping."
-    }
+      "independent_review": "PASS on current final worktree: no blocker in ABI, Core queue/lifecycle, event-key namespace, fairness, session close, or independent transport-address mapping.",
+      "product_pr": 61,
+      "product_pr_url": "https://github.com/zwdjoin/uim/pull/61",
+      "implementation_commit": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5",
+      "pr_head_at_creation": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5"
+    },
+    "deliveries": [
+      {
+        "slice": "Deterministic virtual direct network and bounded message transport",
+        "pr": 61,
+        "url": "https://github.com/zwdjoin/uim/pull/61",
+        "implementation_commit": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5",
+        "status": "OPEN; exact PR Head CI in progress; no merge yet.",
+        "independent_review": "PASS on final implementation worktree.",
+        "local_validation": "Debug full CTest 35/35; ASan+LSan+UBSan combined full CTest 35/35; strict C11 messaging test; two-real-Core demo.",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
+      }
+    ]
   }
 }

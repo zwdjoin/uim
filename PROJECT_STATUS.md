@@ -31,9 +31,9 @@ CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。�
 
 ## 当前阶段检查点（2026-12-16，多设备网络互联）
 
-主线基线及 `origin/main` 为 `87594431e22ae85dae7805b462de19105bcffe5b`。维护者已批准 14 天或 4 个独立产品 PR 孰先的多设备网络研发阶段，授权日期为 2026-12-16；原始消息精确时间未暴露，AUTHORIZATION.json 记录了这一精度限制及不晚于 `2026-12-30T00:00:00Z` 的保守截止。当前计数 0/4；正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收结论不变，未创建 MAEF lease/revision/fencing 凭据。
+主线基线及 `origin/main` 为 `87594431e22ae85dae7805b462de19105bcffe5b`。维护者已批准 14 天或 4 个独立产品 PR 孰先的多设备网络研发阶段，授权日期为 2026-12-16；原始消息精确时间未暴露，AUTHORIZATION.json 记录了这一精度限制及不晚于 `2026-12-30T00:00:00Z` 的保守截止。当前计数 1/4；正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收结论不变，未创建 MAEF lease/revision/fencing 凭据。
 
-第一切片在 `feature/direct-core-messaging` 基于上述主线开发，尚未形成产品 PR。内容为新增版本化 Core 公共消息 C ABI、Core-owned 有界出入队列、确定性 DES 直连介质、固定延迟/故障注入和双真实 Core CLI 演示。Debug 全仓 CTest 35/35；ASan+LSan+UBSan 组合全仓 CTest 35/35。原始构建、测试日志及 SHA256 位于 `engineering/reports/product-mvp/network-stage/direct-core-messaging/`。独立技术评审 PASS。该分支验证不构成正式需求验收或主线交付。
+第一切片在 `feature/direct-core-messaging` 基于上述主线开发，已创建 PR #61（当前 CI 运行中），实现提交 `316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5`。内容为新增版本化 Core 公共消息 C ABI、Core-owned 有界出入队列、确定性 DES 直连介质、固定延迟/故障注入和双真实 Core CLI 演示。Debug 全仓 CTest 35/35；ASan+LSan+UBSan 组合全仓 CTest 35/35。原始构建、测试日志及 SHA256 位于 `engineering/reports/product-mvp/network-stage/direct-core-messaging/`。独立技术评审 PASS。该分支验证不构成正式需求验收或主线交付。
 
 ## 2026-12-16 多设备网络阶段交接
 
