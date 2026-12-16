@@ -45,10 +45,12 @@ typedef struct uim_provider_view_v1 {
  * periodic sources must reference a registered logical ID and advertised
  * kind. Replace/unregister fail BUSY while Operations, completions, UNKNOWN
  * outcomes, periodic sources, or Capability references remain. Query is
- * read-only and remains available after Core reaches STOPPED. Unregister must
- * happen before STOPPED; registry_close then requires STOPPED and an empty
- * registry. If no registry is configured, the legacy explicit Provider ABI
- * remains available unchanged. */
+ * read-only and remains available after Core reaches STOPPED. Unregister is
+ * allowed after STOPPED only when all references and outstanding work have
+ * been drained; otherwise it returns BUSY without changing registry state.
+ * Register and replace remain unavailable after STOPPED. registry_close
+ * requires STOPPED and an empty registry. If no registry is configured, the
+ * legacy explicit Provider ABI remains available unchanged. */
 uint32_t uim_provider_registry_abi_version(void);
 uim_status_t uim_core_runtime_provider_registry_configure(
     uim_core_runtime_t *runtime,
