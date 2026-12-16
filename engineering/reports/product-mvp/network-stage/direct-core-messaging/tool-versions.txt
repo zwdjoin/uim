@@ -1,0 +1,5 @@
+CMake version: cmake version 4.5.1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+gcc (Debian 14.2.0-19) 14.2.0
+g++ (Debian 14.2.0-19) 14.2.0

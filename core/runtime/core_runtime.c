@@ -463,6 +463,7 @@ uim_status_t uim_core_runtime_stop_preflight(const uim_core_runtime_t *r) {
   if (!r->quiescing ||
       uim_provider_source_preflight_close(r->sources) !=
           UIM_PROVIDER_SOURCE_OK ||
+      uim_core_runtime_message_preflight_close(r) != UIM_OK ||
       uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
       uim_operation_manager_preflight_close(r->operations) !=
           UIM_OPERATION_OK ||
@@ -957,6 +958,7 @@ uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *r) {
         uim_capability_registry_preflight_close(r->capabilities) != UIM_OK)) ||
       uim_provider_source_preflight_close(r->sources) !=
           UIM_PROVIDER_SOURCE_OK ||
+      uim_core_runtime_message_preflight_close(r) != UIM_OK ||
       uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
       uim_operation_manager_preflight_close(r->operations) !=
           UIM_OPERATION_OK ||
@@ -988,6 +990,10 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
     s = uim_core_runtime_close_preflight(r);
     if (s != UIM_OK)
       return s;
+  }
+  if (uim_core_runtime_message_close(r) != UIM_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
   }
   if (r->capabilities != NULL) {
     if (uim_capability_registry_close(&r->capabilities) != UIM_OK) {

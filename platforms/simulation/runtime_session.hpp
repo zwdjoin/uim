@@ -2,6 +2,7 @@
 #define UIM_SIMULATION_RUNTIME_SESSION_HPP
 
 #include "runtime_host.hpp"
+#include "virtual_network.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -38,6 +39,17 @@ struct RuntimeSessionConfig {
   std::size_t sample_capacity_per_device = 1024;
   std::size_t max_events_per_run = 1000000;
   std::uint64_t allocator_budget_bytes = UINT64_C(1) << 20;
+  bool network_enabled = false;
+  std::uint64_t network_latency_ns = 1;
+  /* Caller-chosen nonzero generation for this Core messaging session; it is
+     separate from the DES time epoch and is carried in each message ID. */
+  std::uint64_t network_session_generation = 1;
+  std::size_t network_packet_capacity = 256;
+  std::uint64_t message_queue_capacity_per_core = 8;
+  std::uint64_t message_max_payload_bytes = 256;
+  std::uint64_t network_drop_every_n = 0;
+  std::uint64_t network_duplicate_every_n = 0;
+  std::uint64_t network_reorder_delay_ns = 0;
 };
 
 struct RuntimeSessionStats {
@@ -52,6 +64,7 @@ struct RuntimeSessionStats {
   std::uint64_t samples_produced = 0;
   std::uint64_t core_allocator_current_bytes = 0;
   std::uint64_t sum_core_allocator_peak_bytes = 0;
+  VirtualNetworkMetrics network{};
 };
 
 /* Owns one DES clock/scheduler, its HAL, and a bounded set of real Core hosts. */
@@ -74,6 +87,19 @@ public:
   /* Retry service on the original Core/Host; never replaces a failed instance. */
   [[nodiscard]] RuntimeSessionStatus retry_host(
       std::uint64_t owner_key) noexcept;
+  /* Ok means Core copied the payload into its bounded outbox. Transport
+     acceptance and destination-Core inbox acceptance are separate metrics. */
+  [[nodiscard]] RuntimeSessionStatus send_message(
+      std::size_t source_device, std::size_t destination_device,
+      std::uint32_t message_type, const void *payload,
+      std::uint64_t payload_size) noexcept;
+  [[nodiscard]] uim_status_t receive_message(
+      std::size_t device_index, uim_core_message_view_v1_t *out_view,
+      void *payload, std::uint64_t payload_capacity,
+      std::uint64_t *out_required) noexcept;
+  [[nodiscard]] bool set_link(std::size_t source_device,
+                              std::size_t destination_device,
+                              bool connected) noexcept;
   [[nodiscard]] bool device_metrics(std::size_t device_index,
                                     RuntimeHostMetrics *out) const noexcept;
   [[nodiscard]] bool take_sample(std::size_t device_index,
@@ -86,6 +112,7 @@ public:
 private:
   static uim::sim::DispatchStatus dispatch(std::uint64_t event_key,
                                            void *context) noexcept;
+  [[nodiscard]] VirtualNetworkStatus pump_network() noexcept;
   [[nodiscard]] RuntimeSessionStatus map_host_status(
       RuntimeHostStatus) const noexcept;
   void clear_closed_resources() noexcept;
@@ -94,8 +121,10 @@ private:
   /* Declaration order makes destruction Hosts -> Providers -> HAL -> DES. */
   std::unique_ptr<uim::sim::DesLoop> des_;
   std::unique_ptr<SimulationClockTimerHal> hal_;
+  std::unique_ptr<VirtualNetwork> network_;
   std::vector<std::unique_ptr<VirtualTemperatureProvider>> providers_;
   std::vector<std::unique_ptr<SimulationRuntimeHost>> hosts_;
+  std::vector<SimulationRuntimeHost *> network_hosts_;
   std::vector<unsigned char> pending_service_;
   std::vector<RuntimeHostStatus> host_faults_;
   RuntimeSessionStats counters_{};

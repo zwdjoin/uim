@@ -9,6 +9,9 @@
 namespace uim::platforms::simulation {
 namespace {
 constexpr std::size_t kMaximumDevices = 100U;
+static_assert(kMaximumDevices < (std::size_t{1U} << 31U),
+              "Session HAL event keys must not use the network event tag bit");
+constexpr std::uint64_t kNetworkAddressBase = UINT64_C(0x100000000);
 constexpr std::size_t kMaximumBufferedSamples = 1000000U;
 constexpr std::size_t kMaximumEventsPerRun = 1000100U;
 constexpr std::uint64_t kHostEventCapacity = 8U;
@@ -47,6 +50,16 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       config.max_events_per_run == 0U ||
       config.max_events_per_run > kMaximumEventsPerRun ||
       config.allocator_budget_bytes == 0U ||
+      (config.network_enabled &&
+       (config.network_packet_capacity == 0U ||
+        config.network_session_generation == 0U ||
+        config.network_packet_capacity >
+            std::numeric_limits<std::size_t>::max() - config.device_count ||
+        (config.network_duplicate_every_n != 0U &&
+         config.network_packet_capacity < 2U) ||
+        config.message_queue_capacity_per_core == 0U ||
+        config.message_max_payload_bytes == 0U ||
+        config.message_max_payload_bytes > UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)) ||
       config.initial_time_ns >
           std::numeric_limits<std::uint64_t>::max() - config.period_ns ||
       config.device_count >
@@ -59,12 +72,22 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
   metrics_absorbed_ = false;
   counters_.configured_devices = config.device_count;
   try {
+    const std::size_t scheduler_capacity = config.device_count +
+        (config.network_enabled ? config.network_packet_capacity : 0U);
     des_ = std::make_unique<uim::sim::DesLoop>(
-        config.initial_time_ns, config.device_count);
+        config.initial_time_ns, scheduler_capacity);
     hal_ = std::make_unique<SimulationClockTimerHal>(
         des_->clock(), des_->scheduler(), config.device_count);
     providers_.reserve(config.device_count);
     hosts_.reserve(config.device_count);
+    network_hosts_.reserve(config.device_count);
+    if (config.network_enabled)
+      network_ = std::make_unique<VirtualNetwork>(
+          des_->scheduler(), config.network_latency_ns,
+          config.network_packet_capacity, config.device_count,
+          config.network_drop_every_n,
+          config.network_duplicate_every_n,
+          config.network_reorder_delay_ns);
     pending_service_.resize(config.device_count, 0U);
     host_faults_.resize(config.device_count, RuntimeHostStatus::Ok);
   } catch (...) {
@@ -76,16 +99,16 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
   const std::uint64_t first_deadline =
       config.initial_time_ns + config.period_ns;
   for (std::size_t i = 0U; i < config.device_count; ++i) {
-    const std::uint64_t identity = static_cast<std::uint64_t>(i) + 1U;
+    const std::uint64_t instance_ordinal = static_cast<std::uint64_t>(i) + 1U;
     VirtualTemperatureProviderConfig provider_config{};
-    provider_config.provider_id = identity;
+    provider_config.provider_id = instance_ordinal;
     provider_config.initial_milli_celsius = config.initial_milli_celsius;
     provider_config.step_milli_celsius = config.step_milli_celsius;
     try {
       providers_.push_back(std::make_unique<VirtualTemperatureProvider>(
           provider_config));
       RuntimeHostConfig host_config{};
-      host_config.owner_key = identity;
+      host_config.owner_key = instance_ordinal;
       host_config.time_domain_id = config.time_domain_id;
       host_config.epoch_id = config.epoch_id;
       host_config.allocator_budget_bytes = config.allocator_budget_bytes;
@@ -102,6 +125,17 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.sample_capacity = config.sample_capacity_per_device;
       host_config.service_iteration_limit = kServiceIterations;
       host_config.operation_kind = kTemperatureOperation;
+      host_config.messaging_enabled = config.network_enabled;
+      /* Network locator uses a disjoint numeric namespace from local IDs. */
+      host_config.network_address = kNetworkAddressBase + i;
+      host_config.network_session_generation =
+          config.network_session_generation;
+      host_config.message_outbound_capacity =
+          config.message_queue_capacity_per_core;
+      host_config.message_inbound_capacity =
+          config.message_queue_capacity_per_core;
+      host_config.message_max_payload_bytes =
+          config.message_max_payload_bytes;
       hosts_.push_back(std::make_unique<SimulationRuntimeHost>(
           *hal_, *providers_.back(), host_config));
     } catch (...) {
@@ -116,6 +150,14 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       return map_host_status(host_opened);
     }
     ++counters_.cores_created;
+    if (network_) {
+      if (!network_->add_endpoint(kNetworkAddressBase + i,
+                                  hosts_.back().get())) {
+        (void)close();
+        return RuntimeSessionStatus::Capacity;
+      }
+      network_hosts_.push_back(hosts_.back().get());
+    }
   }
 
   for (const auto &host : hosts_) {
@@ -136,6 +178,10 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
     return RuntimeSessionStatus::InvalidState;
   if (end_ns < des_->clock().now_ns())
     return RuntimeSessionStatus::ClockRegression;
+  const VirtualNetworkStatus network_status = pump_network();
+  if (network_status != VirtualNetworkStatus::Ok &&
+      network_status != VirtualNetworkStatus::Capacity)
+    return RuntimeSessionStatus::DispatchError;
   for (std::size_t i = 0U; i < hosts_.size(); ++i) {
     if (pending_service_[i] == 0U || host_faults_[i] != RuntimeHostStatus::Capacity)
       continue;
@@ -182,6 +228,8 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
 RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
   if (!opened_)
     return RuntimeSessionStatus::InvalidState;
+  if (network_ && !network_->empty())
+    return RuntimeSessionStatus::Busy;
   stopping_ = true;
   RuntimeSessionStatus result = RuntimeSessionStatus::Ok;
   for (std::size_t i = 0U; i < hosts_.size(); ++i) {
@@ -203,6 +251,8 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
 
 RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
   RuntimeSessionStats result = counters_;
+  if (network_)
+    result.network = network_->metrics();
   if (metrics_absorbed_)
     return result;
   for (const auto &host : hosts_) {
@@ -265,6 +315,54 @@ bool SimulationRuntimeSession::device_metrics(
   return true;
 }
 
+RuntimeSessionStatus SimulationRuntimeSession::send_message(
+    std::size_t source_device, std::size_t destination_device,
+    std::uint32_t message_type, const void *payload,
+    std::uint64_t payload_size) noexcept {
+  if (!opened_ || !network_ || source_device >= hosts_.size() ||
+      destination_device >= hosts_.size() || source_device == destination_device)
+    return RuntimeSessionStatus::InvalidArgument;
+  const std::uint64_t now = des_->clock().now_ns();
+  if (config_.network_latency_ns >
+          std::numeric_limits<std::uint64_t>::max() - now ||
+      config_.network_reorder_delay_ns >
+          std::numeric_limits<std::uint64_t>::max() - now -
+              config_.network_latency_ns)
+    return RuntimeSessionStatus::InvalidArgument;
+  uim_core_message_id_v1_t id{};
+  const uim_status_t status = hosts_[source_device]->send_message(
+      kNetworkAddressBase + destination_device, message_type,
+      payload, payload_size, &id);
+  if (status == UIM_OK)
+    return RuntimeSessionStatus::Ok;
+  if (status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
+    return RuntimeSessionStatus::Capacity;
+  return status == UIM_ERR_INVALID_ARGUMENT
+             ? RuntimeSessionStatus::InvalidArgument
+             : RuntimeSessionStatus::HostError;
+}
+
+uim_status_t SimulationRuntimeSession::receive_message(
+    std::size_t device_index, uim_core_message_view_v1_t *out_view,
+    void *payload, std::uint64_t payload_capacity,
+    std::uint64_t *out_required) noexcept {
+  if (!opened_ || !network_ || device_index >= hosts_.size())
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->receive_message(out_view, payload,
+                                                payload_capacity, out_required);
+}
+
+bool SimulationRuntimeSession::set_link(std::size_t source_device,
+                                        std::size_t destination_device,
+                                        bool connected) noexcept {
+  if (!opened_ || !network_ || source_device >= hosts_.size() ||
+      destination_device >= hosts_.size())
+    return false;
+  return network_->set_link(kNetworkAddressBase + source_device,
+                            kNetworkAddressBase + destination_device,
+                            connected);
+}
+
 bool SimulationRuntimeSession::take_sample(
     std::size_t device_index, TemperatureSample *out) noexcept {
   return device_index < hosts_.size() &&
@@ -322,6 +420,8 @@ RuntimeSessionStatus SimulationRuntimeSession::close() noexcept {
     }
     metrics_absorbed_ = true;
   }
+  if (network_)
+    counters_.network = network_->metrics();
   clear_closed_resources();
   opened_ = false;
   stopping_ = false;
@@ -337,6 +437,21 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
   auto *session = static_cast<SimulationRuntimeSession *>(context);
   if (session == nullptr || !session->hal_)
     return uim::sim::DispatchStatus::Failed;
+  /* Session HAL slot indexes are limited to [0, 99], so its
+     (slot_index << 32) | generation keys cannot set bit 63. Network events
+     reserve that bit as a disjoint type tag. */
+  if ((event_key & (UINT64_C(1) << 63U)) != 0U) {
+    if (!session->network_ ||
+        session->network_->dispatch(event_key) != VirtualNetworkStatus::Ok) {
+      session->last_host_status_ = RuntimeHostStatus::HalError;
+      return uim::sim::DispatchStatus::Failed;
+    }
+    const VirtualNetworkStatus pumped = session->pump_network();
+    return pumped == VirtualNetworkStatus::Ok ||
+                   pumped == VirtualNetworkStatus::Capacity
+               ? uim::sim::DispatchStatus::Ok
+               : uim::sim::DispatchStatus::Failed;
+  }
   std::uint64_t owner = 0U;
   if (session->hal_->consume_wake_event(event_key, &owner) !=
       ClockTimerStatus::Ok) {
@@ -353,7 +468,11 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
     if (status == RuntimeHostStatus::Ok) {
       session->pending_service_[i] = 0U;
       session->last_host_status_ = RuntimeHostStatus::Ok;
-      return uim::sim::DispatchStatus::Ok;
+      const VirtualNetworkStatus pumped = session->pump_network();
+      return pumped == VirtualNetworkStatus::Ok ||
+                     pumped == VirtualNetworkStatus::Capacity
+                 ? uim::sim::DispatchStatus::Ok
+                 : uim::sim::DispatchStatus::Failed;
     }
     if (status == RuntimeHostStatus::Capacity)
       session->pending_service_[i] = 1U;
@@ -386,11 +505,19 @@ RuntimeSessionStatus SimulationRuntimeSession::map_host_status(
   return RuntimeSessionStatus::HostError;
 }
 
+VirtualNetworkStatus SimulationRuntimeSession::pump_network() noexcept {
+  if (!network_)
+    return VirtualNetworkStatus::Ok;
+  return network_->pump(network_hosts_, des_->clock().now_ns());
+}
+
 void SimulationRuntimeSession::clear_closed_resources() noexcept {
   hosts_.clear();
+  network_hosts_.clear();
   pending_service_.clear();
   host_faults_.clear();
   providers_.clear();
+  network_.reset();
   hal_.reset();
   if (des_)
     last_time_ns_ = des_->clock().now_ns();

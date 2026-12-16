@@ -1,0 +1,75 @@
+Test project /tmp/uim-net-cmake-debug
+      Start  1: bootstrap_header_c
+ 1/35 Test  #1: bootstrap_header_c ..................................   Passed    0.00 sec
+      Start  2: bootstrap_header_cpp
+ 2/35 Test  #2: bootstrap_header_cpp ................................   Passed    0.00 sec
+      Start  3: core_lifecycle
+ 3/35 Test  #3: core_lifecycle ......................................   Passed    0.00 sec
+      Start  4: core_memory
+ 4/35 Test  #4: core_memory .........................................   Passed    0.00 sec
+      Start  5: core_abi_c
+ 5/35 Test  #5: core_abi_c ..........................................   Passed    0.00 sec
+      Start  6: core_abi_cpp
+ 6/35 Test  #6: core_abi_cpp ........................................   Passed    0.00 sec
+      Start  7: core_handle
+ 7/35 Test  #7: core_handle .........................................   Passed    0.00 sec
+      Start  8: core_event_queue
+ 8/35 Test  #8: core_event_queue ....................................   Passed    0.00 sec
+      Start  9: core_timer
+ 9/35 Test  #9: core_timer ..........................................   Passed    0.00 sec
+      Start 10: core_operation
+10/35 Test #10: core_operation ......................................   Passed    0.00 sec
+      Start 11: core_poll
+11/35 Test #11: core_poll ...........................................   Passed    0.00 sec
+      Start 12: core_runtime
+12/35 Test #12: core_runtime ........................................   Passed    0.00 sec
+      Start 13: core_provider_source
+13/35 Test #13: core_provider_source ................................   Passed    0.00 sec
+      Start 14: core_runtime_abi_cpp
+14/35 Test #14: core_runtime_abi_cpp ................................   Passed    0.00 sec
+      Start 15: core_provider_registry
+15/35 Test #15: core_provider_registry ..............................   Passed    0.00 sec
+      Start 16: core_provider_registry_abi
+16/35 Test #16: core_provider_registry_abi ..........................   Passed    0.00 sec
+      Start 17: core_capability_registry
+17/35 Test #17: core_capability_registry ............................   Passed    0.00 sec
+      Start 18: core_capability_abi
+18/35 Test #18: core_capability_abi .................................   Passed    0.00 sec
+      Start 19: core_capability_abi_cpp
+19/35 Test #19: core_capability_abi_cpp .............................   Passed    0.00 sec
+      Start 20: core_messaging
+20/35 Test #20: core_messaging ......................................   Passed    0.00 sec
+      Start 21: core_messaging_abi_c
+21/35 Test #21: core_messaging_abi_c ................................   Passed    0.00 sec
+      Start 22: core_messaging_abi_cpp
+22/35 Test #22: core_messaging_abi_cpp ..............................   Passed    0.00 sec
+      Start 23: temperature_sampling_demo_smoke
+23/35 Test #23: temperature_sampling_demo_smoke .....................   Passed    0.00 sec
+      Start 24: temperature_sampling_demo_rejects_invalid_devices
+24/35 Test #24: temperature_sampling_demo_rejects_invalid_devices ...   Passed    0.00 sec
+      Start 25: two_core_message_demo_smoke
+25/35 Test #25: two_core_message_demo_smoke .........................   Passed    0.00 sec
+      Start 26: simulator_virtual_clock
+26/35 Test #26: simulator_virtual_clock .............................   Passed    0.00 sec
+      Start 27: simulator_indexed_event_heap
+27/35 Test #27: simulator_indexed_event_heap ........................   Passed    0.00 sec
+      Start 28: simulator_event_scheduler
+28/35 Test #28: simulator_event_scheduler ...........................   Passed    0.00 sec
+      Start 29: simulator_des_loop
+29/35 Test #29: simulator_des_loop ..................................   Passed    0.00 sec
+      Start 30: simulation_clock_timer_hal
+30/35 Test #30: simulation_clock_timer_hal ..........................   Passed    0.00 sec
+      Start 31: simulation_runtime_host
+31/35 Test #31: simulation_runtime_host .............................   Passed    0.00 sec
+      Start 32: simulation_runtime_session
+32/35 Test #32: simulation_runtime_session ..........................   Passed    0.00 sec
+      Start 33: simulation_runtime_lifecycle
+33/35 Test #33: simulation_runtime_lifecycle ........................   Passed    0.00 sec
+      Start 34: simulation_runtime_scale
+34/35 Test #34: simulation_runtime_scale ............................   Passed    0.03 sec
+      Start 35: simulation_provider_routes
+35/35 Test #35: simulation_provider_routes ..........................   Passed    0.00 sec
+
+100% tests passed out of 35
+
+Total Test time (real) =   0.08 sec

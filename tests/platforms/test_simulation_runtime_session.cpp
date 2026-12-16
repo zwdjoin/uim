@@ -1,7 +1,9 @@
 #include "runtime_session.hpp"
 
 #include <cassert>
+#include <array>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 
 namespace {
@@ -148,6 +150,172 @@ void test_close_requires_samples_to_be_drained() {
   assert(session.close() == RuntimeSessionStatus::Ok);
   assert(session.stats().cores_closed == 1U);
 }
+
+void test_two_core_virtual_message_delivery_and_safe_close() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 2U;
+  config.period_ns = 100U;
+  config.network_enabled = true;
+  config.network_latency_ns = 4U;
+  config.network_session_generation = 77U;
+  config.network_packet_capacity = 2U;
+  config.message_queue_capacity_per_core = 1U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  constexpr char text[] = "packet";
+  assert(session.send_message(0U, 1U, 7U, text, sizeof(text) - 1U) ==
+         RuntimeSessionStatus::Ok);
+  assert(session.send_message(0U, 1U, 7U, text, sizeof(text) - 1U) ==
+         RuntimeSessionStatus::Capacity);
+  assert(session.run_until(3U) == RuntimeSessionStatus::Ok);
+  assert(session.stats().network.frames_accepted == 1U);
+  assert(session.stats().network.frames_delivered == 0U);
+  assert(session.request_stop() == RuntimeSessionStatus::Busy);
+  assert(session.run_until(4U) == RuntimeSessionStatus::Ok);
+  assert(session.stats().network.frames_delivered == 1U);
+  std::array<unsigned char, 16U> payload{};
+  uim_core_message_view_v1_t view{};
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
+  std::uint64_t required = 0U;
+  assert(session.receive_message(1U, &view, payload.data(), payload.size(),
+                                 &required) == UIM_OK);
+  assert(required == sizeof(text) - 1U);
+  assert(std::memcmp(payload.data(), text, sizeof(text) - 1U) == 0);
+  assert(view.source_address == UINT64_C(0x100000000) &&
+         view.destination_address == UINT64_C(0x100000001));
+  assert(view.session_generation == 77U);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+}
+
+void test_virtual_network_drop_duplicate_reorder_and_disconnect() {
+  using uim::platforms::simulation::VirtualNetworkMetrics;
+  std::array<unsigned char, 16U> received{};
+  uim_core_message_view_v1_t view{};
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
+  std::uint64_t required = 0U;
+  constexpr char data[] = "x";
+
+  {
+    SimulationRuntimeSession session;
+    RuntimeSessionConfig config{};
+    config.device_count = 2U;
+    config.period_ns = 100U;
+    config.network_enabled = true;
+    config.network_drop_every_n = 1U;
+    assert(session.open(config) == RuntimeSessionStatus::Ok);
+    assert(session.send_message(0U, 1U, 9U, data, 1U) == RuntimeSessionStatus::Ok);
+    assert(session.run_until(1U) == RuntimeSessionStatus::Ok);
+    const VirtualNetworkMetrics metrics = session.stats().network;
+    assert(metrics.frames_accepted == 1U && metrics.frames_dropped == 1U);
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) == UIM_CORE_RUNTIME_ERR_EMPTY);
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+    assert(session.close() == RuntimeSessionStatus::Ok);
+    assert(session.stats().network.frames_accepted == 1U);
+    assert(session.stats().network.frames_delivered == 0U);
+    assert(session.stats().network.frames_dropped == 1U);
+  }
+  {
+    SimulationRuntimeSession session;
+    RuntimeSessionConfig config{};
+    config.device_count = 2U;
+    config.period_ns = 100U;
+    config.network_enabled = true;
+    config.network_duplicate_every_n = 1U;
+    config.message_queue_capacity_per_core = 4U;
+    assert(session.open(config) == RuntimeSessionStatus::Ok);
+    assert(session.send_message(0U, 1U, 9U, data, 1U) == RuntimeSessionStatus::Ok);
+    assert(session.run_until(1U) == RuntimeSessionStatus::Ok);
+    const VirtualNetworkMetrics metrics = session.stats().network;
+    assert(metrics.duplicate_copies == 1U && metrics.frames_delivered == 2U);
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) == UIM_OK);
+    const std::uint64_t first_sequence = view.sequence;
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) == UIM_OK);
+    assert(view.sequence == first_sequence);
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+    assert(session.close() == RuntimeSessionStatus::Ok);
+    assert(session.stats().network.frames_delivered == 2U);
+    assert(session.stats().network.frames_dropped == 0U);
+  }
+  {
+    SimulationRuntimeSession session;
+    RuntimeSessionConfig config{};
+    config.device_count = 2U;
+    config.period_ns = 100U;
+    config.network_enabled = true;
+    config.network_latency_ns = 1U;
+    config.network_reorder_delay_ns = 4U;
+    config.message_queue_capacity_per_core = 4U;
+    assert(session.open(config) == RuntimeSessionStatus::Ok);
+    assert(session.send_message(0U, 1U, 9U, "a", 1U) == RuntimeSessionStatus::Ok);
+    assert(session.send_message(0U, 1U, 9U, "b", 1U) == RuntimeSessionStatus::Ok);
+    assert(session.run_until(1U) == RuntimeSessionStatus::Ok);
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) == UIM_OK);
+    assert(received[0] == static_cast<unsigned char>('b'));
+    assert(session.run_until(5U) == RuntimeSessionStatus::Ok);
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) == UIM_OK);
+    assert(received[0] == static_cast<unsigned char>('a'));
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+    assert(session.close() == RuntimeSessionStatus::Ok);
+  }
+  {
+    SimulationRuntimeSession session;
+    RuntimeSessionConfig config{};
+    config.device_count = 2U;
+    config.period_ns = 100U;
+    config.network_enabled = true;
+    config.network_latency_ns = 2U;
+    assert(session.open(config) == RuntimeSessionStatus::Ok);
+    assert(session.send_message(0U, 1U, 9U, data, 1U) == RuntimeSessionStatus::Ok);
+    assert(session.set_link(0U, 1U, false));
+    assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
+    assert(session.stats().network.frames_dropped == 1U);
+    assert(session.set_link(0U, 1U, true));
+    assert(session.send_message(0U, 1U, 9U, data, 1U) == RuntimeSessionStatus::Ok);
+    assert(session.run_until(4U) == RuntimeSessionStatus::Ok);
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) == UIM_OK);
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+    assert(session.close() == RuntimeSessionStatus::Ok);
+  }
+  {
+    SimulationRuntimeSession session;
+    RuntimeSessionConfig config{};
+    config.device_count = 2U;
+    config.period_ns = 100U;
+    config.network_enabled = true;
+    config.network_packet_capacity = 1U;
+    config.network_latency_ns = 1U;
+    assert(session.open(config) == RuntimeSessionStatus::Ok);
+    assert(session.send_message(0U, 1U, 9U, "a", 1U) == RuntimeSessionStatus::Ok);
+    assert(session.send_message(1U, 0U, 9U, "b", 1U) == RuntimeSessionStatus::Ok);
+    assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) == UIM_OK);
+    assert(received[0] == static_cast<unsigned char>('a'));
+    assert(session.receive_message(0U, &view, received.data(), received.size(),
+                                   &required) == UIM_OK);
+    assert(received[0] == static_cast<unsigned char>('b'));
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+    assert(session.close() == RuntimeSessionStatus::Ok);
+  }
+  {
+    SimulationRuntimeSession invalid;
+    RuntimeSessionConfig config{};
+    config.device_count = 2U;
+    config.network_enabled = true;
+    config.network_packet_capacity = 1U;
+    config.network_duplicate_every_n = 1U;
+    assert(invalid.open(config) == RuntimeSessionStatus::InvalidArgument);
+  }
+}
 } // namespace
 
 int main() {
@@ -156,4 +324,6 @@ int main() {
   test_rejects_invalid_and_regressing_time();
   test_full_sample_ring_recovers_on_next_run();
   test_close_requires_samples_to_be_drained();
+  test_two_core_virtual_message_delivery_and_safe_close();
+  test_virtual_network_drop_duplicate_reorder_and_disconnect();
 }

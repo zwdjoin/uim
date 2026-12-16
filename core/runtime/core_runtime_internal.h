@@ -23,13 +23,20 @@ struct uim_core_runtime {
   uim_provider_registry_t *providers;
   uim_capability_registry_t *capabilities;
   uim_provider_source_manager_t *sources;
+  uim_event_queue_t *message_outbox, *message_inbox;
   uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
-      cancel_cursor;
-  unsigned char has_now, quiescing, faulted;
+      cancel_cursor, message_local_address, message_session_generation,
+      message_next_sequence;
+  size_t message_max_payload;
+  unsigned char has_now, quiescing, faulted, messaging_configured,
+      message_sequence_exhausted;
 };
 
 uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *);
 int uim_core_runtime_is_faulted(const uim_core_runtime_t *);
 uim_status_t uim_core_runtime_stop_preflight(const uim_core_runtime_t *);
+uim_status_t uim_core_runtime_message_preflight_close(
+    const uim_core_runtime_t *);
+uim_status_t uim_core_runtime_message_close(uim_core_runtime_t *);
 
 #endif

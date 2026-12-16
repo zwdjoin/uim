@@ -1,0 +1,50 @@
+[  1%] Built target bootstrap_header_c
+[  3%] Built target bootstrap_header_cpp
+[ 15%] Built target uim_core
+[ 20%] Built target uim_sim_kernel
+[ 22%] Built target test_core_lifecycle
+[ 24%] Built target test_core_memory
+[ 26%] Built target test_core_abi_c
+[ 27%] Built target test_core_abi_c_layout
+[ 29%] Built target test_core_handle
+[ 32%] Built target test_core_event_queue
+[ 36%] Built target test_core_timer
+[ 39%] Built target test_core_operation
+[ 43%] Built target test_core_poll
+[ 45%] Built target test_core_runtime
+[ 47%] Built target test_core_provider_source
+[ 48%] Built target test_core_runtime_abi_c_layout
+[ 50%] Built target test_core_provider_registry
+[ 51%] Built target test_core_provider_registry_abi
+[ 53%] Built target test_core_capability_registry
+[ 55%] Built target test_core_capability_abi
+[ 57%] Built target test_core_capability_abi_cpp
+[ 59%] Built target test_core_messaging
+[ 61%] Built target test_core_messaging_abi_c
+[ 63%] Built target test_core_messaging_abi_cpp
+[ 65%] Built target uim_simulation_clock_timer_hal
+[ 67%] Built target test_virtual_clock
+[ 69%] Built target test_indexed_event_heap
+[ 71%] Built target test_event_scheduler
+[ 73%] Built target test_des_loop
+[ 75%] Built target test_simulation_clock_timer_hal
+[ 77%] Built target test_core_abi_cpp
+[ 79%] Built target test_core_runtime_abi_cpp
+[ 83%] Built target uim_simulation_runtime_host
+[ 85%] Built target test_simulation_runtime_host
+[ 86%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_session.dir/runtime_session.cpp.o
+[ 88%] Built target test_simulation_provider_routes
+[ 89%] Linking CXX static library libuim_simulation_runtime_session.a
+[ 90%] Built target uim_simulation_runtime_session
+[ 91%] Building CXX object simulator/apps/CMakeFiles/two_core_message_demo.dir/two_core_message_demo.cpp.o
+[ 92%] Linking CXX executable temperature_sampling_demo
+[ 93%] Built target temperature_sampling_demo
+[ 94%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_session.dir/test_simulation_runtime_session.cpp.o
+[ 95%] Linking CXX executable two_core_message_demo
+[ 95%] Built target two_core_message_demo
+[ 96%] Linking CXX executable test_simulation_runtime_lifecycle
+[ 97%] Linking CXX executable test_simulation_runtime_session
+[ 98%] Built target test_simulation_runtime_lifecycle
+[ 99%] Linking CXX executable test_simulation_runtime_scale
+[ 99%] Built target test_simulation_runtime_session
+[100%] Built target test_simulation_runtime_scale

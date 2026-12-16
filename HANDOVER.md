@@ -1,3 +1,15 @@
+## 当前交接（2026-12-16：多设备网络互联研发）
+
+主线基线 `87594431e22ae85dae7805b462de19105bcffe5b` 已同步。当前授权为 14 天或 4 个独立产品 PR 孰先；授权日期为 2026-12-16，精确消息时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`。当前产品 PR 计数 0/4。局部产品例外不创建 MAEF 正式调度凭据，不改变正式 GATE-M0、DAG、REQ/TC、任务状态或 M0/M1 验收结论。
+
+第一项“确定性虚拟直连网络与有界消息传输”在分支 `feature/direct-core-messaging` 开发。Core 新增版本化 C 消息 API、Core-owned 有界出入队列和显式 wire frame；Simulator 通过 DES 投递不透明帧，支持固定延迟、确定性丢包/重复/乱序及直连链路断开/恢复。双 Core CLI 使用真实 C Core、Runtime Host、DES 和 Virtual HAL。地址是传输 locator，不是身份；当前不含认证、防重放、邻居发现或远程 Capability。
+
+当前 Debug 全仓 CTest 35/35，ASan+LSan+UBSan 组合全仓 CTest 35/35；双 Core Demo 实际输出与原始日志 SHA 位于 `engineering/reports/product-mvp/network-stage/direct-core-messaging/`。独立只读技术评审 PASS；网络事件槽 generation 耗尽、公平轮转和地址/身份隔离问题已复核。最终代码已重跑 Debug 35/35、ASan+LSan+UBSan 35/35；下一步创建产品 PR并等待精确 Head CI。项目恢复/授权记录位于 `engineering/recovery/product-mvp/AUTHORIZATION.json` 和本文件首节；能力地图已注明分支状态，不能将本地结果当作主线或正式验收。
+
+下一步：完成第一项评审与 PR/普通集成；随后继续已授权的身份绑定与邻居发现、远程只读受限 Capability 调用及 1/2/10/100 个真实 Core 网络闭环。不要扩展到多跳、真实无线、生产凭据、不可逆远程控制或未授权框架工作。
+
+---
+
 ## 当前交接（2026-12-16：CAP-001 限定产品实施）
 
 当前 `main` / `origin/main` 为 `67efb143de7148ec5ff8041fef17d675731220ab`；CORE-008 PR #57 已普通合并，阶段计数 4/5。当前分支 `feature/cap001-capability-instances`，基础为该 main；CAP-001 仍是本阶段最后一个已单独授权的产品切片。MAEF 正式任务调度不可用时，按维护者明确批准的限定实施例外执行；不伪造 lease/revision/fencing，不改任务 YAML、DAG、REQ/TC、GATE-M0 或 M0/M1 结论。

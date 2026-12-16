@@ -103,3 +103,18 @@ add_executable(test_core_capability_abi_cpp
 target_link_libraries(test_core_capability_abi_cpp PRIVATE uim_core)
 target_compile_features(test_core_capability_abi_cpp PRIVATE cxx_std_17)
 add_test(NAME core_capability_abi_cpp COMMAND test_core_capability_abi_cpp)
+
+add_executable(test_core_messaging test_messaging.c)
+target_link_libraries(test_core_messaging PRIVATE uim_core)
+add_test(NAME core_messaging COMMAND test_core_messaging)
+
+add_executable(test_core_messaging_abi_c test_messaging_abi.c)
+target_link_libraries(test_core_messaging_abi_c PRIVATE uim_core)
+add_test(NAME core_messaging_abi_c COMMAND test_core_messaging_abi_c)
+configure_file(test_messaging_abi.c
+  ${CMAKE_CURRENT_BINARY_DIR}/test_messaging_abi_cpp.cpp COPYONLY)
+add_executable(test_core_messaging_abi_cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/test_messaging_abi_cpp.cpp)
+target_link_libraries(test_core_messaging_abi_cpp PRIVATE uim_core)
+target_compile_features(test_core_messaging_abi_cpp PRIVATE cxx_std_17)
+add_test(NAME core_messaging_abi_cpp COMMAND test_core_messaging_abi_cpp)

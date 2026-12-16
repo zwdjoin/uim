@@ -99,6 +99,14 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
       config_.max_event_payload_bytes < 64U ||
       config_.max_timer_events_per_poll == 0U ||
       config_.sample_capacity == 0U || config_.service_iteration_limit == 0U ||
+      (config_.messaging_enabled &&
+       (config_.network_address == 0U ||
+        config_.network_session_generation == 0U ||
+        config_.message_outbound_capacity == 0U ||
+        config_.message_inbound_capacity == 0U ||
+        config_.message_max_payload_bytes == 0U ||
+        config_.message_max_payload_bytes >
+            UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)) ||
       config_.max_request_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.max_result_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.sample_capacity > SIZE_MAX / sizeof(TemperatureSample)) {
@@ -164,6 +172,28 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     }
     if (runtime_ == nullptr) (void)routes_.remove(provider_.provider_id());
     return map_core_status(status);
+  }
+  if (config_.messaging_enabled) {
+    uim_core_messaging_config_v1_t messaging_config{};
+    messaging_config.struct_size = sizeof(messaging_config);
+    messaging_config.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
+    messaging_config.local_address = config_.network_address;
+    messaging_config.session_generation =
+        config_.network_session_generation;
+    messaging_config.outbound_capacity = config_.message_outbound_capacity;
+    messaging_config.inbound_capacity = config_.message_inbound_capacity;
+    messaging_config.max_payload_bytes = config_.message_max_payload_bytes;
+    status = uim_core_runtime_messaging_configure(runtime_, &messaging_config);
+    if (status != UIM_OK) {
+      last_core_status_ = status;
+      if (uim_core_runtime_quiesce(runtime_) == UIM_OK &&
+          uim_core_runtime_close(&runtime_) == UIM_OK) {
+        (void)uim_core_destroy(&core_);
+        allocator_context_.reset();
+        (void)routes_.remove(provider_.provider_id());
+      }
+      return map_core_status(status);
+    }
   }
   uim_provider_registry_config_v1_t registry_config{};
   registry_config.struct_size = sizeof(registry_config);
@@ -754,6 +784,51 @@ RuntimeHostMetrics SimulationRuntimeHost::metrics() const noexcept {
     result.core_allocator_peak_bytes = allocator_context_->peak_bytes;
   }
   return result;
+}
+
+bool SimulationRuntimeHost::messaging_enabled() const noexcept {
+  return config_.messaging_enabled && runtime_ != nullptr;
+}
+
+uim_status_t SimulationRuntimeHost::send_message(
+    std::uint64_t destination, std::uint32_t type, const void *payload,
+    std::uint64_t payload_size, uim_core_message_id_v1_t *out_id) noexcept {
+  if (runtime_ == nullptr || !config_.messaging_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_message_send(runtime_, destination, type, payload,
+                                       payload_size, out_id);
+}
+
+uim_status_t SimulationRuntimeHost::peek_message(
+    uim_core_message_view_v1_t *out_view, void *frame,
+    std::uint64_t frame_capacity, std::uint64_t *out_required) const noexcept {
+  if (runtime_ == nullptr || !config_.messaging_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_message_outbound_peek(
+      runtime_, out_view, frame, frame_capacity, out_required);
+}
+
+uim_status_t SimulationRuntimeHost::consume_message(
+    const uim_core_message_id_v1_t *id) noexcept {
+  if (runtime_ == nullptr || !config_.messaging_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_message_outbound_consume(runtime_, id);
+}
+
+uim_status_t SimulationRuntimeHost::deliver_message(
+    const void *frame, std::uint64_t frame_size) noexcept {
+  if (runtime_ == nullptr || !config_.messaging_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_message_deliver(runtime_, frame, frame_size);
+}
+
+uim_status_t SimulationRuntimeHost::receive_message(
+    uim_core_message_view_v1_t *out_view, void *payload,
+    std::uint64_t payload_capacity, std::uint64_t *out_required) noexcept {
+  if (runtime_ == nullptr || !config_.messaging_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_message_receive(runtime_, out_view, payload,
+                                          payload_capacity, out_required);
 }
 
 RuntimeHostStatus

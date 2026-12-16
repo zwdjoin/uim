@@ -19,7 +19,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     -Wall -Wextra -Wpedantic -Werror)
 endif()
 
-add_library(uim_simulation_runtime_session STATIC runtime_session.cpp)
+add_library(uim_simulation_runtime_session STATIC
+  runtime_session.cpp virtual_network.cpp)
 target_include_directories(uim_simulation_runtime_session
   PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(uim_simulation_runtime_session
