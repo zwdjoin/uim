@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 15,
+  "revision": 16,
   "history": [
     {
       "revision": 1,
@@ -636,6 +636,59 @@
             "PR #58 exact-head GitHub CI and normal merge conditions are pending.",
             "The original 14-day authorization effective/expiry timestamps are not retained; do not infer, reset, or extend the deadline.",
             "Formal GATE-M0, DAG, REQ/TC, task states and M0/M1 acceptance remain unchanged; no MAEF lease/revision/fencing is claimed.",
+            "MAEF progress recover issue #117 remains upstream; preserve NEEDS_REVALIDATION and do not add a UIM workaround."
+          ]
+        }
+      }
+    },
+    {
+      "revision": 16,
+      "note": "2026-12-16：CAP-001 PR #58 已普通合并；产品 PR 计数达到5/5，结束本阶段授权。主线与恢复记录对账；正式验收状态不变。",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "core008-capability-implementation-20261216",
+          "head_commit": "c6d64406a62e1d30b6cbc716b37e3453d955acaa",
+          "current_task": null,
+          "next_action": "CAP-001 delivered as PR #58, final PR Head 965c6e1ea7d84826af630778cdbb2d8a1063b944, ordinary merge c6d64406a62e1d30b6cbc716b37e3453d955acaa. Local main worktree is fast-forwarded to the merge. Independent review passed; PR-triggered CI run 49823357014 passed all jobs. Local Debug/ASan+LSan/UBSan full CTest each 31/31; real 1/2/10/100 Core scale regression ran. Product stage delivery count is 5/5 and has ended; do not extend or presume new authorization. Any next product work requires a new explicit authorization. Formal task records, DAG, GATE-M0, REQ/TC and M0/M1 acceptance remain unchanged; no MAEF lease/revision/fencing or formal acceptance is claimed.",
+          "blockers": [
+            "Current limited product authorization stage ended at 5/5; no additional product implementation is authorized without a new explicit stage approval.",
+            "Exact original 14-day authorization timestamps were not retained; no extension or inferred expiry was added.",
+            "Formal GATE-M0, DAG, REQ/TC, task states and M0/M1 acceptance remain unchanged; local verification is not formal acceptance.",
             "MAEF progress recover issue #117 remains upstream; preserve NEEDS_REVALIDATION and do not add a UIM workaround."
           ]
         }
