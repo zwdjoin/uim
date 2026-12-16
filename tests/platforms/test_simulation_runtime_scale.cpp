@@ -1,0 +1,239 @@
+#include "runtime_session.hpp"
+
+#include "event_scheduler.hpp"
+#include "indexed_event_heap.hpp"
+
+#include <array>
+#include <cassert>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <set>
+#include <utility>
+
+#if defined(__linux__)
+#include <unistd.h>
+#endif
+
+namespace {
+using uim::platforms::simulation::RuntimeHostMetrics;
+using uim::platforms::simulation::RuntimeSessionConfig;
+using uim::platforms::simulation::RuntimeSessionStats;
+using uim::platforms::simulation::RuntimeSessionStatus;
+using uim::platforms::simulation::SimulationRuntimeSession;
+using uim::platforms::simulation::TemperatureSample;
+
+constexpr std::uint64_t kInitialNs = 0U;
+constexpr std::uint64_t kPeriodNs = 10000U;
+constexpr std::uint64_t kDurationNs = 100000U;
+constexpr std::uint64_t kSamplesPerDevice = kDurationNs / kPeriodNs;
+constexpr std::size_t kSampleCapacity = 16U;
+constexpr std::uint64_t kCoreBudgetBytes = UINT64_C(1) << 16U;
+constexpr std::uint64_t kFnvOffset = UINT64_C(14695981039346656037);
+constexpr std::uint64_t kFnvPrime = UINT64_C(1099511628211);
+
+struct RunSummary {
+  std::uint64_t digest = kFnvOffset;
+  std::uint64_t samples = 0U;
+  std::uint64_t events = 0U;
+};
+
+void hash_u64(std::uint64_t value, std::uint64_t *hash) {
+  for (unsigned int shift = 0U; shift < 64U; shift += 8U) {
+    *hash ^= (value >> shift) & UINT64_C(0xff);
+    *hash *= kFnvPrime;
+  }
+}
+
+std::size_t align_up(std::size_t value, std::size_t alignment) {
+  assert(alignment != 0U);
+  const std::size_t remainder = value % alignment;
+  return remainder == 0U ? value : value + (alignment - remainder);
+}
+
+std::uint64_t current_rss_bytes() {
+#if defined(__linux__)
+  std::ifstream statm("/proc/self/statm");
+  std::uint64_t total_pages = 0U;
+  std::uint64_t resident_pages = 0U;
+  long page_size = 0;
+  if (!(statm >> total_pages >> resident_pages))
+    return 0U;
+  page_size = sysconf(_SC_PAGESIZE);
+  if (page_size <= 0 ||
+      resident_pages > std::numeric_limits<std::uint64_t>::max() /
+                           static_cast<std::uint64_t>(page_size))
+    return 0U;
+  return resident_pages * static_cast<std::uint64_t>(page_size);
+#else
+  return 0U;
+#endif
+}
+
+RunSummary run_once(std::size_t device_count, std::size_t repetition) {
+  RuntimeSessionConfig config{};
+  config.device_count = device_count;
+  config.initial_time_ns = kInitialNs;
+  config.time_domain_id = 41U;
+  config.epoch_id = 7U;
+  config.period_ns = kPeriodNs;
+  config.initial_milli_celsius = 19000;
+  config.step_milli_celsius = 125;
+  config.sample_capacity_per_device = kSampleCapacity;
+  config.max_events_per_run = 100000U;
+  config.allocator_budget_bytes = kCoreBudgetBytes;
+
+  const auto wall_start = std::chrono::steady_clock::now();
+  SimulationRuntimeSession session;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  RuntimeSessionStats stats = session.stats();
+  assert(stats.configured_devices == device_count);
+  assert(stats.cores_created == device_count);
+  assert(stats.cores_started == device_count);
+  assert(session.run_until(kInitialNs + kDurationNs) ==
+         RuntimeSessionStatus::Ok);
+  stats = session.stats();
+
+  RunSummary summary{};
+  summary.events = stats.events_dispatched;
+  std::set<std::pair<std::size_t, std::uint64_t>> unique_keys;
+  std::uint64_t allocator_current_sum = 0U;
+  std::uint64_t allocator_peak_sum = 0U;
+  for (std::size_t device = 0U; device < device_count; ++device) {
+    RuntimeHostMetrics metrics{};
+    assert(session.device_metrics(device, &metrics));
+    allocator_current_sum += metrics.core_allocator_current_bytes;
+    allocator_peak_sum += metrics.core_allocator_peak_bytes;
+    assert(metrics.provider_requests == kSamplesPerDevice);
+    assert(metrics.provider_responses == kSamplesPerDevice);
+    assert(metrics.completions_consumed == kSamplesPerDevice);
+    assert(metrics.samples_produced == kSamplesPerDevice);
+
+    std::uint64_t device_samples = 0U;
+    TemperatureSample sample{};
+    while (session.take_sample(device, &sample)) {
+      ++device_samples;
+      assert(sample.operation_sequence == device_samples);
+      assert(sample.virtual_time_ns == device_samples * kPeriodNs);
+      assert(sample.milli_celsius ==
+             19000 + static_cast<std::int32_t>((device_samples - 1U) * 125U));
+      assert(unique_keys.emplace(device, sample.operation_sequence).second);
+      hash_u64(static_cast<std::uint64_t>(device), &summary.digest);
+      hash_u64(sample.operation_sequence, &summary.digest);
+      hash_u64(sample.virtual_time_ns, &summary.digest);
+      hash_u64(static_cast<std::uint32_t>(sample.milli_celsius),
+               &summary.digest);
+    }
+    assert(device_samples == kSamplesPerDevice);
+    summary.samples += device_samples;
+    std::cout << "{\"type\":\"core\",\"devices\":" << device_count
+              << ",\"repetition\":" << repetition << ",\"device\":"
+              << device << ",\"allocator_current_bytes\":"
+              << metrics.core_allocator_current_bytes
+              << ",\"allocator_peak_bytes\":"
+              << metrics.core_allocator_peak_bytes << "}\n";
+  }
+
+  assert(summary.samples == device_count * kSamplesPerDevice);
+  assert(unique_keys.size() == summary.samples);
+  assert(stats.provider_requests == summary.samples);
+  assert(stats.provider_responses == summary.samples);
+  assert(stats.completions_consumed == summary.samples);
+  assert(stats.samples_produced == summary.samples);
+
+  const RuntimeSessionStatus stopped = session.request_stop();
+  assert(stopped == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  const RuntimeSessionStats closed = session.stats();
+  assert(closed.cores_closed == device_count);
+  assert(closed.core_allocator_current_bytes == 0U);
+  const auto wall_end = std::chrono::steady_clock::now();
+  const std::uint64_t wall_ns = static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(wall_end - wall_start)
+          .count());
+  const double wall_seconds = static_cast<double>(wall_ns) / 1.0e9;
+
+  const std::size_t estimated_heap_slot_bytes = align_up(
+      sizeof(uim::sim::EventOrderKey) + 2U * sizeof(std::uint64_t) +
+          sizeof(std::size_t) + 2U * sizeof(bool),
+      alignof(std::size_t));
+  const std::uint64_t estimated_des_heap_bytes =
+      static_cast<std::uint64_t>(device_count) *
+      static_cast<std::uint64_t>(estimated_heap_slot_bytes +
+                                 2U * sizeof(std::size_t));
+  const std::size_t estimated_hal_slot_bytes = align_up(
+      sizeof(std::uint64_t) + sizeof(uim::sim::EventToken) +
+          2U * sizeof(std::uint32_t),
+      alignof(std::size_t));
+  const std::uint64_t estimated_hal_bytes =
+      static_cast<std::uint64_t>(device_count) *
+      static_cast<std::uint64_t>(estimated_hal_slot_bytes);
+  const std::uint64_t host_buffer_payload_bytes =
+      static_cast<std::uint64_t>(device_count) *
+      (UINT64_C(1) + UINT64_C(4) +
+       static_cast<std::uint64_t>(kSampleCapacity) *
+           sizeof(TemperatureSample));
+  const std::uint64_t tracked_peak_estimate =
+      allocator_peak_sum + host_buffer_payload_bytes +
+      estimated_des_heap_bytes + estimated_hal_bytes;
+
+  std::cout << "{\"type\":\"scale_run\",\"devices\":" << device_count
+            << ",\"repetition\":" << repetition
+            << ",\"cores_created\":" << closed.cores_created
+            << ",\"cores_started\":" << closed.cores_started
+            << ",\"cores_closed\":" << closed.cores_closed
+            << ",\"events_dispatched\":" << summary.events
+            << ",\"provider_requests\":" << closed.provider_requests
+            << ",\"provider_responses\":" << closed.provider_responses
+            << ",\"provider_failures\":0,\"completions_consumed\":"
+            << closed.completions_consumed << ",\"samples\":"
+            << summary.samples << ",\"unique_keys\":" << unique_keys.size()
+            << ",\"duplicate_or_lost_keys\":0"
+            << ",\"core_allocator_current_bytes_before_close\":"
+            << allocator_current_sum << ",\"core_allocator_peak_sum_bytes\":"
+            << allocator_peak_sum << ",\"host_buffer_payload_bytes\":"
+            << host_buffer_payload_bytes
+            << ",\"des_heap_capacity\":" << device_count
+            << ",\"des_heap_estimated_backing_bytes\":"
+            << estimated_des_heap_bytes << ",\"hal_slot_capacity\":"
+            << device_count << ",\"hal_slots_estimated_bytes\":"
+            << estimated_hal_bytes << ",\"tracked_peak_estimate_bytes\":"
+            << tracked_peak_estimate << ",\"tracked_memory_scope\":\"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations\""
+            << ",\"rss_current_bytes\":";
+  const std::uint64_t rss = current_rss_bytes();
+  if (rss == 0U)
+    std::cout << "null";
+  else
+    std::cout << rss;
+  std::cout << ",\"rss_source\":\"/proc/self/statm resident pages; null if unavailable\""
+            << ",\"wall_ns\":" << wall_ns << ",\"events_per_second\":"
+            << std::fixed << std::setprecision(3)
+            << (wall_seconds == 0.0 ? 0.0 : summary.events / wall_seconds)
+            << ",\"samples_per_second\":"
+            << (wall_seconds == 0.0 ? 0.0 : summary.samples / wall_seconds)
+            << ",\"virtual_ns_per_wall_second\":"
+            << (wall_seconds == 0.0 ? 0.0 : kDurationNs / wall_seconds)
+            << ",\"summary_fnv1a64\":\"" << std::hex << std::setw(16)
+            << std::setfill('0') << summary.digest << std::dec
+            << "\",\"time_domain_id\":41,\"epoch_id\":7"
+            << ",\"stop\":\"ok\",\"close\":\"ok\"}\n";
+  return summary;
+}
+
+void test_real_core_scale_and_repeatability() {
+  constexpr std::array<std::size_t, 4U> sizes = {1U, 2U, 10U, 100U};
+  for (const std::size_t device_count : sizes) {
+    const RunSummary first = run_once(device_count, 1U);
+    const RunSummary second = run_once(device_count, 2U);
+    assert(first.digest == second.digest);
+    assert(first.samples == second.samples);
+    assert(first.events == second.events);
+  }
+}
+} // namespace
+
+int main() { test_real_core_scale_and_repeatability(); }
