@@ -896,5 +896,71 @@
       "duplicate_push_ci_note": "A duplicate push-triggered run 49823341588 had its macOS job queued when recorded; PR-triggered final-head run 49823357014 was fully green and ordinary merge was accepted by GitHub."
     },
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
+  },
+  "network_interconnect_stage_authorization": {
+    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_PR_OPEN",
+    "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
+    "approval_date_utc": "2026-12-16",
+    "effective_at_utc": null,
+    "effective_time_status": "The exact message timestamp is not exposed to this environment; do not infer it.",
+    "first_observed_after_approval_utc": "2026-12-16T15:13:17Z",
+    "duration": "14 days or four independent product PRs, whichever occurs first; no extension.",
+    "conservative_expiry_bound_utc": "2026-12-30T00:00:00Z",
+    "expiry_basis": "Conservative bound no later than 14 calendar days from any approval time on 2026-12-16; it may shorten the stage but cannot extend it.",
+    "approval_baseline_main": "87594431e22ae85dae7805b462de19105bcffe5b",
+    "delivery_count": "1/4; first independent product PR created.",
+    "authorized_slices_in_order": [
+      "Deterministic virtual direct network and bounded message transport.",
+      "Device identity binding and neighbor discovery.",
+      "Remote Capability query and restricted invocation.",
+      "1/2/10/100 real Core network closed-loop validation."
+    ],
+    "current_slice": "Slice 1, PR #61 open; implementation commit 316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5.",
+    "execution_mode": "Explicit limited local product implementation exception; do not fabricate MAEF lease, revision, fencing, or Runner credentials.",
+    "architecture_constraints": [
+      "C11 Device Core owns message, identity, neighbor, and remote Capability business logic.",
+      "C++17 Simulator owns virtual medium, topology, latency, loss, disconnect, and deterministic event dispatch.",
+      "Core depends only on public C ABI and does not access Simulator-private topology.",
+      "Simulation credentials are isolated from production credentials; no self-designed cryptography.",
+      "No multihop, radio hardware, production key lifecycle, irreversible remote operation, task scheduler, GUI, cloud, database, or MAEF framework work."
+    ],
+    "preserved_formal_state": "GATE-M0, DAG, REQ/TC, formal task states, and M0/M1 acceptance conclusions remain unchanged.",
+    "merge_policy": "Separate PR per slice; independent review, exact-Head CI and actual branch protection; ordinary merge only, no bypass.",
+    "automatic_renewal": false,
+    "revocation": "Maintainer may revoke; stop new work and preserve current checkpoint.",
+    "current_checkpoint": {
+      "branch": "feature/direct-core-messaging",
+      "base_main": "87594431e22ae85dae7805b462de19105bcffe5b",
+      "product_pr_status": "PULL_REQUEST_CREATED; CI_IN_PROGRESS",
+      "validation_status": "Independent technical review PASS; local full Debug and ASan/LSan/UBSan CTest pass; product PR not yet created.",
+      "test_evidence_directory": "engineering/reports/product-mvp/network-stage/direct-core-messaging/",
+      "raw_evidence_sha256": {
+        "asan_lsan_ubsan_ctest": "34a4ff3b2373743b2d9831a33d8fe157527ff44d2ddab85a9ffef7d4c3f878f5",
+        "asan_ubsan_build": "00f107418b74f5e6e51f4eddf6e88dd757e04f1b28836c1953176ba467f0b472",
+        "debug_build": "33ed68474ee7bdae37fa9c76cae1db6c50e7686154f4a0fb32f43b576234ce18",
+        "debug_ctest": "9c3fd1b99a0bca3183d89ed28e59556afc9f4650561c4109067db32b313a01a5",
+        "two_core_demo_json": "fe537e3061232a842dc997ed9c85350b978512d512f84806825c764a47770887",
+        "strict_c11_build": "586d5ba3da12b7993075650264cf4a6185a02fa85847ef419e70d66689552aa2",
+        "tool_versions": "8a2f8d71954a4af587b670745836892ca948d860339b6e8d9d034ca7b52eb111"
+      },
+      "results": "Debug full CTest 35/35; ASan+LSan+UBSan combined full CTest 35/35; two-real-Core virtual direct-message demo succeeded.",
+      "independent_review": "PASS on current final worktree: no blocker in ABI, Core queue/lifecycle, event-key namespace, fairness, session close, or independent transport-address mapping.",
+      "product_pr": 61,
+      "product_pr_url": "https://github.com/zwdjoin/uim/pull/61",
+      "implementation_commit": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5",
+      "pr_head_at_creation": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5"
+    },
+    "deliveries": [
+      {
+        "slice": "Deterministic virtual direct network and bounded message transport",
+        "pr": 61,
+        "url": "https://github.com/zwdjoin/uim/pull/61",
+        "implementation_commit": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5",
+        "status": "OPEN; exact PR Head CI in progress; no merge yet.",
+        "independent_review": "PASS on final implementation worktree.",
+        "local_validation": "Debug full CTest 35/35; ASan+LSan+UBSan combined full CTest 35/35; strict C11 messaging test; two-real-Core demo.",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
+      }
+    ]
   }
 }

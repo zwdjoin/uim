@@ -7,6 +7,7 @@
 #include "uim/core.h"
 #include "uim/core_runtime.h"
 #include "uim/core_provider_registry.h"
+#include "uim/core_messaging.h"
 #include "virtual_temperature_provider.hpp"
 
 #include <array>
@@ -47,6 +48,12 @@ struct RuntimeHostConfig {
   std::size_t sample_capacity = 16;
   std::size_t service_iteration_limit = 8;
   std::uint32_t operation_kind = 1;
+  bool messaging_enabled = false;
+  std::uint64_t network_address = 0;
+  std::uint64_t network_session_generation = 0;
+  std::uint64_t message_outbound_capacity = 4;
+  std::uint64_t message_inbound_capacity = 4;
+  std::uint64_t message_max_payload_bytes = 256;
 };
 
 struct TemperatureSample {
@@ -100,6 +107,22 @@ public:
   [[nodiscard]] std::int32_t last_core_status() const noexcept;
   [[nodiscard]] std::int32_t last_duplicate_response_status() const noexcept;
   [[nodiscard]] RuntimeHostMetrics metrics() const noexcept;
+  [[nodiscard]] bool messaging_enabled() const noexcept;
+  [[nodiscard]] uim_status_t send_message(
+      std::uint64_t destination, std::uint32_t type, const void *payload,
+      std::uint64_t payload_size,
+      uim_core_message_id_v1_t *out_id) noexcept;
+  [[nodiscard]] uim_status_t peek_message(
+      uim_core_message_view_v1_t *out_view, void *frame,
+      std::uint64_t frame_capacity, std::uint64_t *out_required) const noexcept;
+  [[nodiscard]] uim_status_t consume_message(
+      const uim_core_message_id_v1_t *id) noexcept;
+  [[nodiscard]] uim_status_t deliver_message(
+      const void *frame, std::uint64_t frame_size) noexcept;
+  [[nodiscard]] uim_status_t receive_message(
+      uim_core_message_view_v1_t *out_view, void *payload,
+      std::uint64_t payload_capacity,
+      std::uint64_t *out_required) noexcept;
 
 private:
   struct AllocatorContext;

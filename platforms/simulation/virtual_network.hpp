@@ -1,0 +1,83 @@
+#ifndef UIM_SIMULATION_VIRTUAL_NETWORK_HPP
+#define UIM_SIMULATION_VIRTUAL_NETWORK_HPP
+
+#include "runtime_host.hpp"
+#include "event_scheduler.hpp"
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace uim::platforms::simulation {
+
+enum class VirtualNetworkStatus { Ok, Busy, NoRoute, Capacity, InvalidArgument, Internal };
+
+struct VirtualNetworkMetrics {
+  std::uint64_t frames_accepted = 0;
+  std::uint64_t frames_delivered = 0;
+  std::uint64_t frames_dropped = 0;
+  std::uint64_t duplicate_copies = 0;
+  std::uint64_t transmissions = 0;
+  std::size_t frames_pending = 0;
+};
+
+/* Deterministic one-hop datagram medium. It sees opaque versioned frames only;
+ * endpoint application state remains behind the public Core C ABI. */
+class VirtualNetwork final {
+public:
+  VirtualNetwork(uim::sim::EventScheduler &, std::uint64_t latency_ns,
+                 std::size_t packet_capacity, std::size_t endpoint_capacity,
+                 std::uint64_t drop_every_n = 0,
+                 std::uint64_t duplicate_every_n = 0,
+                 std::uint64_t reorder_delay_ns = 0);
+  VirtualNetwork(const VirtualNetwork &) = delete;
+  VirtualNetwork &operator=(const VirtualNetwork &) = delete;
+
+  [[nodiscard]] bool add_endpoint(std::uint64_t address,
+                                  SimulationRuntimeHost *) noexcept;
+  [[nodiscard]] bool set_link(std::uint64_t source, std::uint64_t destination,
+                              bool connected) noexcept;
+  [[nodiscard]] VirtualNetworkStatus pump(
+      const std::vector<SimulationRuntimeHost *> &, std::uint64_t now_ns) noexcept;
+  [[nodiscard]] VirtualNetworkStatus dispatch(std::uint64_t event_key) noexcept;
+  [[nodiscard]] VirtualNetworkMetrics metrics() const noexcept;
+  [[nodiscard]] bool empty() const noexcept;
+
+private:
+  struct Endpoint { std::uint64_t address = 0; SimulationRuntimeHost *host = nullptr; };
+  struct Packet {
+    std::array<unsigned char, UIM_CORE_MESSAGE_MAX_FRAME_V1> frame{};
+    std::size_t size = 0;
+    std::uint32_t generation = 0;
+    std::uint64_t source = 0;
+    std::uint64_t destination = 0;
+    uim::sim::EventToken token{};
+    bool active = false;
+  };
+  [[nodiscard]] SimulationRuntimeHost *find_endpoint(std::uint64_t) const noexcept;
+  [[nodiscard]] bool link_connected(std::uint64_t, std::uint64_t) const noexcept;
+  [[nodiscard]] static std::uint64_t event_key(std::size_t,
+                                                std::uint32_t) noexcept;
+  [[nodiscard]] VirtualNetworkStatus map_schedule(uim::sim::SchedulerStatus) const noexcept;
+
+  uim::sim::EventScheduler &scheduler_;
+  std::uint64_t latency_ns_;
+  std::uint64_t drop_every_n_;
+  std::uint64_t duplicate_every_n_;
+  std::uint64_t reorder_delay_ns_;
+  std::uint64_t transmission_sequence_ = 0;
+  std::size_t endpoint_capacity_;
+  std::size_t next_host_ = 0;
+  std::vector<Endpoint> endpoints_;
+  std::vector<unsigned char> links_;
+  std::vector<Packet> packets_;
+  std::uint64_t frames_accepted_ = 0;
+  std::uint64_t frames_delivered_ = 0;
+  std::uint64_t frames_dropped_ = 0;
+  std::uint64_t duplicate_copies_ = 0;
+};
+
+} // namespace uim::platforms::simulation
+
+#endif
