@@ -813,7 +813,7 @@
         "merge_commit": "67efb143de7148ec5ff8041fef17d675731220ab"
       },
       "CAP-001": {
-        "status": "IMPLEMENTATION_IN_PROGRESS",
+        "status": "IMPLEMENTED_OPEN_PR",
         "paths": [
           "include/uim/core_capability.h",
           "core/capability/capability_registry.c",
@@ -826,7 +826,7 @@
           "tests/core/test_capability_abi.c",
           "tests/core/CMakeLists.txt"
         ],
-        "next": "Implement on feature/cap001-capability-instances; retain the approved 10 paths and the explicitly approved lifecycle compatibility test path; do not expand to other CORE-008 files."
+        "next": "PR #58 open at exact implementation Head c27dd33; independent review passed; exact-head CI is running. Ordinary merge only after actual conditions are met."
       }
     },
     "execution_mode": "Limited local product implementation exception because MAEF formal scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
@@ -870,21 +870,23 @@
       "host_route_path_change": "None. STOPPED and drained Core has no related requests accessing the retained Host endpoint; route table code was not changed."
     },
     "CAP-001_delivery": {
-      "status": "IMPLEMENTATION_IN_PROGRESS",
+      "status": "IMPLEMENTED_OPEN_PR_PENDING_CI_AND_MERGE",
       "branch": "feature/cap001-capability-instances",
       "base_main": "67efb143de7148ec5ff8041fef17d675731220ab",
       "approved_paths": "Original CAP-001 10 paths; minimum STOPPED-unregister compatibility is in core/runtime/core_runtime.c and tests/core/test_provider_registry.c, both expressly permitted.",
-      "local_validation": "Debug full CTest 31/31; ASan+LSan full CTest 31/31; UBSan full CTest 31/31; repeated real 1/2/10/100 Core scale run all instances, 1,000 samples per 100-Core run, duplicate/loss-free deterministic ledger and clean stop/close. Results are local product evidence, not formal acceptance.",
-      "independent_review": "Completed; no blocking findings. Reviewer noted operation-reference checks are conservatively Provider-wide because Operation ABI does not carry Capability ID; this matches the contract-wide stop/drain-before-release rule.",
-      "delivery_count": "4/5 until CAP-001 product PR is merged.",
+      "local_validation": "On exact implementation commit c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841: Debug full CTest 31/31; ASan+LSan full CTest 31/31; UBSan full CTest 31/31; real 1/2/10/100 Core scale test repeated, including 100 real instances, clean stop/close and deterministic duplicate/loss-free sample ledger. Local results do not constitute formal acceptance.",
+      "independent_review": "PASS on exact implementation commit c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841. Reviewer found no blockers and confirmed runtime-wide Operation/completion drain matches amended contract. Earlier blocker was corrected in c27dd33.",
+      "delivery_count": "4/5 until CAP-001 product PR #58 is merged.",
       "raw_log_sha256": {
-        "debug_ctest": "9a49ec07059da7f3f390d6f27f113a22792368c20b212ae4424fe6248f2b5c1c",
-        "asan_lsan_ctest": "3a449e1803681957200147beb6c2a33bb42fa6dc4549fedd40ec1e038f5f6c01",
-        "ubsan_ctest": "40bd1dbe148e212860ef7dcba784d55a81e1dc9f964f2f7a92fc346cb28f3a37",
-        "real_core_scale": "ae406b51bb5844693ee378d83949dceeafc052e7d562c6cd9c7a3d46f693b3d5"
+        "debug_ctest": "b94fc5fa047596edc47c3f59406ac59b96c5c17a5b467e7d45b5d26bf1d20c0f",
+        "asan_lsan_ctest": "592e97237811cba90a0f7077a5347aa875583b80784fca48edeaef0fe70c24fc",
+        "ubsan_ctest": "5511caf931ffaa2e2a51e9736a8f10e290fa37baf8c020a3429bb3c7087092d9",
+        "real_core_scale": "e96dd9330f3e9ed9ca48d4cc2f169242de4697db9b06d660c6256fe59e51585d"
       },
-      "log_location": "Temporary local evidence under /tmp/uim-cap001-evidence; exact-head GitHub CI is still required and will persist with the PR.",
-      "implementation_commit": "27f057410b86fd2cfd79c13176f169107ad432f9"
+      "log_location": "Temporary local evidence under /tmp/uim-cap001-evidence; exact-head GitHub CI is required and is running for the PR.",
+      "implementation_commit": "c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841",
+      "pr": 58,
+      "pr_head": "c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841"
     }
   }
 }

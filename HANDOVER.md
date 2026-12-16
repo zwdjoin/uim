@@ -4,7 +4,7 @@
 
 维护者另批准最小生命周期修正：Core STOPPED 后允许只读查询及满足完整安全条件的 Provider unregister 清理；STOPPED 后仍禁止 register、replace 和生产重启。注销遇到 Capability/Source/queued Trigger/Operation/completion/request/cancel/UNKNOWN/未确认静默/Host endpoint 在途引用时必须 BUSY 且不改变状态。候选正文已修正，当前文件 SHA256 `88096ab10f21c4af5037d0956e72a8a11cbf1e18be99852454435a6902833fde`；PR #53 最终合并契约原始 SHA 和批准基线保留在授权 JSON。Host route 代码未改动。
 
-CAP-001 实现按原十条路径进行；STOPPED unregister 兼容修正只涉及获批的 `core/runtime/core_runtime.c` 和 `tests/core/test_provider_registry.c`。实现提交 `27f057410b86fd2cfd79c13176f169107ad432f9` 已创建；产品 PR 尚待推送和创建。MAEF progress revision 14 VALID。该精确产品提交的本地 Debug、ASan+LSan、UBSan 全仓 CTest 各 31/31；已有真实 1/2/10/100 Core scale 测试重复运行、各实例完成并关闭，数据仍属局部产品验证而非正式验收。日志 SHA 在 AUTHORIZATION.json 中。独立评审无阻断；Provider operation 资源检查使用保守的 Provider-wide drain，因为当前 Operation ABI 不带 Capability ID，符合先整体停止并排空后释放的契约。
+CAP-001 实现按原十条路径进行；STOPPED unregister 兼容修正只涉及获批的 `core/runtime/core_runtime.c` 和 `tests/core/test_provider_registry.c`。实现提交 `c27dd33f7aabc00d5b2e79e81f6a6e58bf05f841` 已通过独立评审；PR #58 已创建并保持 OPEN，最新 Head 需实时核对。MAEF progress revision 15 VALID。该精确实现提交的本地 Debug、ASan+LSan、UBSan 全仓 CTest 各 31/31；已有真实 1/2/10/100 Core scale 测试重复运行、各实例完成并关闭，数据仍属局部产品验证而非正式验收。日志 SHA 在 AUTHORIZATION.json 中。评审发现的 Provider-local drain 缺口已修为 Runtime-wide Operation/completion drain；精确 Head GitHub CI 尚在运行。
 
 阶段仍为 4/5，原 14 天期限不延长；确切原始生效/截止 UTC 未记录，不推算。CAP-001 合并后计数才更新为 5/5 并结束本阶段。MAEF #117 恢复问题继续在上游处理；progress recover 仍保留 NEEDS_REVALIDATION，不增加 UIM workaround。下方内容为历史状态，仅供追溯。
 
