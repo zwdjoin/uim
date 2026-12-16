@@ -33,7 +33,7 @@ CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。�
 
 主线及 `origin/main` 为 PR #61 普通合并提交 `67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588`。授权为 14 天或 4 个独立产品 PR 孰先；确切原始消息时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`。产品 PR 计数 1/4，第一切片 PR #61 已合并，第二切片在 `feature/identity-neighbor-discovery` 开发。局部实施不创建 MAEF lease/revision/fencing，正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 结论不变。
 
-第二切片新增 Core Identity C ABI 与 Ed25519 签名/验证、可信身份表、签名 Hello 邻居发现、64 位重放窗口及邻居租约；VirtualNetwork 将广播帧按直连边定序扇出，Core 只处理经过认证的逻辑消息，不依赖拓扑。Session 使用隔离的仿真测试凭据。Debug 与 strict C11/C++17 全仓 CTest 40/40；独立安全/API 评审和广播哨兵修复复核通过。ASan/LSan、UBSan、精确提交证据和 PR #62 尚待完成。
+第二切片新增 Core Identity C ABI 与 Ed25519 签名/验证、可信身份表、签名 Hello 邻居发现、64 位重放窗口及邻居租约；VirtualNetwork 将广播帧按直连边定序扇出，Core 只处理经过认证的逻辑消息，不依赖拓扑。Session 使用隔离的仿真测试凭据。PR #62 已创建，Head `27d3556e8f1ec7373fd9c39d9203b2b7bde28618`，CI 运行中，阶段计数 2/4。该实现提交本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40；独立安全/API 评审及广播哨兵修复复核通过。原始证据及 SHA 位于 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`；PR 未合并，正式验收未发生。
 
 ## 2026-12-16 多设备网络阶段交接
 

@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_MERGED; SLICE_2_IN_PROGRESS",
+    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_MERGED; SLICE_2_PR_OPEN",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -908,14 +908,14 @@
     "conservative_expiry_bound_utc": "2026-12-30T00:00:00Z",
     "expiry_basis": "Conservative bound no later than 14 calendar days from any approval time on 2026-12-16; it may shorten the stage but cannot extend it.",
     "approval_baseline_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-    "delivery_count": "1/4; PR #61 merged, second independent product slice in progress.",
+    "delivery_count": "2/4; PR #61 merged and PR #62 created as the second independent product slice.",
     "authorized_slices_in_order": [
       "Deterministic virtual direct network and bounded message transport.",
       "Device identity binding and neighbor discovery.",
       "Remote Capability query and restricted invocation.",
       "1/2/10/100 real Core network closed-loop validation."
     ],
-    "current_slice": "Slice 2, device identity binding and neighbor discovery; branch feature/identity-neighbor-discovery.",
+    "current_slice": "Slice 2, device identity binding and neighbor discovery; PR #62 OPEN.",
     "execution_mode": "Explicit limited local product implementation exception; do not fabricate MAEF lease, revision, fencing, or Runner credentials.",
     "architecture_constraints": [
       "C11 Device Core owns message, identity, neighbor, and remote Capability business logic.",
@@ -931,8 +931,8 @@
     "current_checkpoint": {
       "branch": "feature/identity-neighbor-discovery",
       "base_main": "67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588",
-      "product_pr_status": "NOT_CREATED; implementation and review in progress",
-      "validation_status": "Debug, strict C11/C++17, ASan+LSan, and UBSan full repository builds and CTest pass 40/40 each; independent security/API review PASS; two-real-Core identity demo PASS.",
+      "product_pr_status": "PR #62 OPEN; latest Head 27d3556e8f1ec7373fd9c39d9203b2b7bde28618; CI running; no merge.",
+      "validation_status": "At implementation commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618: Debug, strict C11/C++17, ASan+LSan, UBSan full repository CTest 40/40 each; independent security/API review PASS. PR exact-Head CI is running.",
       "test_evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
       "review_findings": "Broadcast sentinel local-address ambiguity fixed and targeted independent re-review PASS; reject non-identity broadcast send; cleanse private seed on configuration failure.",
       "previous_delivery": {
@@ -959,7 +959,10 @@
         "tool-versions.txt": "dbfc6ca936fd56f2dadb72c6cf6102706b3eda974654efa9c987903166295ed6"
       },
       "results": "Debug 40/40; strict C11/C++17 40/40; ASan+LSan 40/40; UBSan 40/40; two real Core neighbors and authenticated message exchanged at 2 ns virtual latency, then closed.",
-      "independent_review": "PASS. Broadcast sentinel local-address ambiguity found and fixed; targeted follow-up review PASS. Review was source-only and did not independently execute tests."
+      "independent_review": "PASS. Broadcast sentinel local-address ambiguity found and fixed; targeted follow-up review PASS. Review was source-only and did not independently execute tests.",
+      "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
+      "product_pr": 62,
+      "product_pr_url": "https://github.com/zwdjoin/uim/pull/62"
     },
     "deliveries": [
       {
@@ -972,6 +975,17 @@
         "local_validation": "Debug and ASan+LSan+UBSan full CTest 35/35; two-real-Core direct-message CLI demo.",
         "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
         "product_pr_url": "https://github.com/zwdjoin/uim/pull/61"
+      },
+      {
+        "slice": "Device identity binding and neighbor discovery",
+        "pr": 62,
+        "url": "https://github.com/zwdjoin/uim/pull/62",
+        "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
+        "status": "OPEN; exact PR Head CI running; no merge yet.",
+        "independent_review": "PASS; broadcast sentinel fix and seed cleanup targeted follow-up PASS.",
+        "local_validation": "Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 40/40; two-real-Core authenticated discovery demo.",
+        "evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
       }
     ]
   }
