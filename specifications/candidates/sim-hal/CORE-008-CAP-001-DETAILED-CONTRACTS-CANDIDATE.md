@@ -25,7 +25,7 @@ Registry 只能在 Runtime open 且 Core start 前配置。每次 Operation subm
 
 ### Replace、错误及资源语义
 
-Replace 仅当该 logical ID 下所有 Operation 已终态且 completion 已消费、无 Provider request/cancel 项、无 UNKNOWN 或未静默资源时允许；且新 descriptor 必须继续包含所有当前绑定 Capability 所要求的 operation kind。删去任何被引用 kind 时返回 BUSY，旧 descriptor、结果、状态及 Host route 均不变。活动、取消中、UNKNOWN、静默未确认或终态但 completion 未消费时，replace/unregister 均返回 BUSY。Unregister 还要求无 Capability 引用、无活动或历史未消费 completion、无 Provider request/cancel 项、无 UNKNOWN 且所有相关底层资源已静默。成功替换只按值替换 descriptor/kind 集合，logical ID 与 Capability 引用保持不变。STOPPED 后查询仍可用且只读；STOPPED 后不允许 register/replace/unregister。未停止前仍可按上述安全条件 unregister。运行期串行调用，不承诺并发安全。
+Replace 仅当该 logical ID 下所有 Operation 已终态且 completion 已消费、无 Provider request/cancel 项、无 UNKNOWN 或未静默资源时允许；且新 descriptor 必须继续包含所有当前绑定 Capability 所要求的 operation kind。删去任何被引用 kind 时返回 BUSY，旧 descriptor、结果、状态及 Host route 均不变。活动、取消中、UNKNOWN、静默未确认或终态但 completion 未消费时，replace/unregister 均返回 BUSY。Unregister 还要求无 Capability 引用、无周期 Source 或排队 Trigger 引用、无活动或未消费 Completion、无 Provider request/cancel 项、无 UNKNOWN 且所有相关底层资源已静默，并保证 Host endpoint 不再被相关请求访问。成功替换只按值替换 descriptor/kind 集合，logical ID 与 Capability 引用保持不变。STOPPED 后查询仍可用且只读；STOPPED 后仍禁止 register/replace。Provider unregister 可在 STOPPED 后作为限定停机清理操作执行，但须继续满足以上全部安全条件；任一条件不满足时返回 BUSY 且 Core、资源、引用及 Host route 状态不变。运行期串行调用，不承诺并发安全。
 
 错误语义：参数/保留字段错误为 `UIM_ERR_INVALID_ARGUMENT`，layout/version 不匹配为 `UIM_ERR_ABI_MISMATCH`，未找到为模块 `NOT_FOUND`，重复 ID 为模块 `DUPLICATE`，有引用或资源未清理为 `UIM_ERR_BUSY`，固定容量耗尽为 `UIM_CORE_RUNTIME_ERR_QUEUE_FULL`，算术/序号耗尽为 `UIM_CORE_RUNTIME_ERR_EXHAUSTED`，预算失败使用 `UIM_ERR_BUDGET_EXCEEDED`，分配失败用 `UIM_ERR_OUT_OF_MEMORY`。输出参数失败时保持原值。Registry close 在 Core STOPPED 且无注册项/引用时允许；Runtime close/Core destroy 在 Registry 未关闭、仍有引用或 UNKNOWN Operation 时 BUSY 并保留对象。
 

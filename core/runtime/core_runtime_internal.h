@@ -2,6 +2,7 @@
 #define UIM_CORE_RUNTIME_INTERNAL_H
 
 #include "device_internal.h"
+#include "capability_registry_internal.h"
 #include "event_queue_internal.h"
 #include "handle_internal.h"
 #include "memory_internal.h"
@@ -20,6 +21,7 @@ struct uim_core_runtime {
   uim_timer_manager_t *timers;
   uim_operation_manager_t *operations;
   uim_provider_registry_t *providers;
+  uim_capability_registry_t *capabilities;
   uim_provider_source_manager_t *sources;
   uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
       cancel_cursor;

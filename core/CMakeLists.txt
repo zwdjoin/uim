@@ -1,6 +1,7 @@
-add_library(uim_core STATIC runtime/device.c runtime/memory.c runtime/event_queue.c runtime/handle.c runtime/timer.c runtime/operation.c runtime/provider_source.c runtime/provider_registry.c runtime/poll.c runtime/core_runtime.c)
+add_library(uim_core STATIC runtime/device.c runtime/memory.c runtime/event_queue.c runtime/handle.c runtime/timer.c runtime/operation.c runtime/provider_source.c runtime/provider_registry.c capability/capability_registry.c runtime/poll.c runtime/core_runtime.c)
 target_include_directories(uim_core
   PUBLIC ${PROJECT_SOURCE_DIR}/include
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/runtime)
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/runtime
+          ${CMAKE_CURRENT_SOURCE_DIR}/capability)
 target_link_libraries(uim_core PUBLIC uim_contracts)
 target_compile_features(uim_core PUBLIC c_std_11)

@@ -753,7 +753,7 @@
     "duration": "Original 14-day bound remains unchanged; no extension or restart.",
     "expires_at_utc": null,
     "expiry_status": "Exact expiry timestamp is not recorded in the source artifact; preserve the original bound and do not fabricate a timestamp.",
-    "delivery_count": "3/5",
+    "delivery_count": "4/5",
     "delivery_rule": "CORE-008 and CAP-001 are separate product PR deliveries, yielding 4/5 and 5/5; earlier of five deliveries or original 14-day expiry ends this stage.",
     "prior_stage_deliveries": [
       {
@@ -786,7 +786,7 @@
     ],
     "authorized_slices_in_order": {
       "CORE-008": {
-        "status": "AUTHORIZED_LOCAL_PRODUCT_SLICE",
+        "status": "DELIVERED_MERGED",
         "paths": [
           "include/uim/core_provider_registry.h",
           "core/runtime/provider_registry.c",
@@ -808,10 +808,12 @@
           "platforms/simulation/CMakeLists.txt",
           "tests/platforms/CMakeLists.txt"
         ],
-        "next": "Implement, test, fix, independently review, create product PR, and ordinary merge within these paths."
+        "next": "Integrated on main; no more CORE-008 implementation is authorized outside its accepted PR.",
+        "delivered_pr": 57,
+        "merge_commit": "67efb143de7148ec5ff8041fef17d675731220ab"
       },
       "CAP-001": {
-        "status": "AUTHORIZED_LOCAL_PRODUCT_SLICE_AFTER_CORE008_INTEGRATION",
+        "status": "IMPLEMENTATION_IN_PROGRESS",
         "paths": [
           "include/uim/core_capability.h",
           "core/capability/capability_registry.c",
@@ -824,13 +826,64 @@
           "tests/core/test_capability_abi.c",
           "tests/core/CMakeLists.txt"
         ],
-        "next": "Begin only after CORE-008 is integrated; use a separate product PR."
+        "next": "Implement on feature/cap001-capability-instances; retain the approved 10 paths and the explicitly approved lifecycle compatibility test path; do not expand to other CORE-008 files."
       }
     },
     "execution_mode": "Limited local product implementation exception because MAEF formal scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
     "formal_task_status_unchanged": true,
     "formal_gate_dag_req_tc_m0_m1_unchanged": true,
     "not_authorized": "No other tasks, no path expansion, no formal task edits, no M0/M1 acceptance, no force/admin/bypass merge, no automatic extension.",
-    "merge_policy": "Each product PR requires exact-head CI, independent technical review and normal protected-branch merge conditions."
+    "merge_policy": "Each product PR requires exact-head CI, independent technical review and normal protected-branch merge conditions.",
+    "CORE-008_delivery": {
+      "status": "MERGED",
+      "pr": 57,
+      "head": "4c25ff9703e358654e9c80bcb96879205ad0e2ce",
+      "implementation_commit": "8406165ee5a3555a89e853d97cdfce436b27a9ce",
+      "test_coverage_commit": "b129e6fb2644bfc00fcc713ac2892ed2196301d8",
+      "rollback_test_commit": "4c25ff9703e358654e9c80bcb96879205ad0e2ce",
+      "merge_commit": "67efb143de7148ec5ff8041fef17d675731220ab",
+      "merged_at_utc": "2026-12-16T14:08:25Z",
+      "independent_review": "PASS on exact Head; no substantive blockers",
+      "ci_run": "https://github.com/zwdjoin/uim/actions/runs/49814450954",
+      "ci": "Ubuntu/macOS structural checks, product-batch, ASan/LSan, UBSan all succeeded",
+      "local_tests": "Debug, ASan/LSan and UBSan full CTest 28/28 each on exact Head; repeated 1/2/10/100 real Core scale test. 100-device runs each reconciled 1,000 requests/responses/completions/samples with zero duplicate/lost keys; 382,900-byte tracked estimate excludes allocator metadata and other process allocations; observations are not formal acceptance.",
+      "raw_log_sha256": {
+        "debug": "c877c2df1211684a74ff4ca5b056e6f7e46592989c8d2a6edd79a498f5bea3e6",
+        "asan_lsan": "c71463b1ac0d18f78417759d90de1a737532c4e698400c2bbea44ca1c8033b2a",
+        "ubsan": "ee659ed4435b9431592a929fa6bd37a78f4801a46589d0a050e1a642207bf218",
+        "scale": "b2ded4d5778017b39a1196d32d000909b5ad7d83babe4cd50591620067a972e9"
+      }
+    },
+    "authorized_lifecycle_compatibility_addendum": {
+      "source": "Explicit current maintainer decision approving STOPPED-only Provider unregister as teardown cleanup and the minimum CAP-001 lifecycle compatibility fix; exact message timestamp unavailable.",
+      "candidate_contract_sha256_after_correction": "88096ab10f21c4af5037d0956e72a8a11cbf1e18be99852454435a6902833fde",
+      "behavior": [
+        "After STOPPED, Provider and Capability queries remain read-only and available.",
+        "After STOPPED, Provider register, replace, and production restart remain forbidden.",
+        "Provider unregister is permitted only when there are no Capability refs, periodic Source/queued Trigger refs, active/pending/unknown Operations, unconsumed completions, pending Provider requests/cancels, UNKNOWN/unconfirmed silence resources, or endpoint access by related requests.",
+        "Any unmet condition returns BUSY without changing resources, references, or routing state."
+      ],
+      "code_paths": [
+        "core/runtime/core_runtime.c",
+        "tests/core/test_provider_registry.c"
+      ],
+      "host_route_path_change": "None. STOPPED and drained Core has no related requests accessing the retained Host endpoint; route table code was not changed."
+    },
+    "CAP-001_delivery": {
+      "status": "IMPLEMENTATION_IN_PROGRESS",
+      "branch": "feature/cap001-capability-instances",
+      "base_main": "67efb143de7148ec5ff8041fef17d675731220ab",
+      "approved_paths": "Original CAP-001 10 paths; minimum STOPPED-unregister compatibility is in core/runtime/core_runtime.c and tests/core/test_provider_registry.c, both expressly permitted.",
+      "local_validation": "Debug full CTest 31/31; ASan+LSan full CTest 31/31; UBSan full CTest 31/31; repeated real 1/2/10/100 Core scale run all instances, 1,000 samples per 100-Core run, duplicate/loss-free deterministic ledger and clean stop/close. Results are local product evidence, not formal acceptance.",
+      "independent_review": "Completed; no blocking findings. Reviewer noted operation-reference checks are conservatively Provider-wide because Operation ABI does not carry Capability ID; this matches the contract-wide stop/drain-before-release rule.",
+      "delivery_count": "4/5 until CAP-001 product PR is merged.",
+      "raw_log_sha256": {
+        "debug_ctest": "cf7a4fa21522cd33d1042e3e66564f3f6b2ac356ef4c36f96549ed9fef06911b",
+        "asan_lsan_ctest": "7d77f9bd6171f363d9af971d76415476895bcb126ec695985e105c552be1eb8e",
+        "ubsan_ctest": "5511caf931ffaa2e2a51e9736a8f10e290fa37baf8c020a3429bb3c7087092d9",
+        "real_core_scale": "d0e6799b2375237da31876b24154f9e7b4f49a466fdd2552e7058cd5d5acfe15"
+      },
+      "log_location": "Temporary local evidence under /tmp/uim-cap001-evidence for this run; exact-head GitHub CI is still required and will persist with the PR."
+    }
   }
 }
