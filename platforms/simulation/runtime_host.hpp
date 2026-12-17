@@ -13,6 +13,7 @@
 #include "uim/core_capability.h"
 #include "uim/core_remote_capability.h"
 #include "uim/core_resource.h"
+#include "uim/core_task.h"
 #include "virtual_temperature_provider.hpp"
 
 #include <array>
@@ -85,6 +86,9 @@ struct RuntimeHostConfig {
   std::uint64_t resource_cache_capacity = 16;
   std::uint64_t resource_cache_ttl_ns = 1000;
   std::uint64_t resource_request_timeout_ns = 1000;
+  bool task_management_enabled = false;
+  std::uint64_t task_capacity = 16;
+  std::uint64_t task_max_description_bytes = 1;
 };
 
 struct TemperatureSample {
@@ -199,6 +203,19 @@ public:
       std::uint64_t *out_count) const noexcept;
   [[nodiscard]] uim_status_t resource_cache_at(
       std::uint64_t index, uim_core_resource_cache_entry_v1_t *out_entry) const noexcept;
+  [[nodiscard]] uim_status_t task_submit(
+      const uim_task_descriptor_v1_t *, uim_task_id_v1_t *) noexcept;
+  [[nodiscard]] uim_status_t task_query(
+      const uim_task_id_v1_t *, uim_task_view_v1_t *) const noexcept;
+  [[nodiscard]] uim_status_t task_assign_remote(
+      const uim_task_id_v1_t *, uim_task_assignment_v1_t *) noexcept;
+  [[nodiscard]] uim_status_t task_assignment_query(
+      const uim_task_id_v1_t *, uim_task_assignment_v1_t *) const noexcept;
+  [[nodiscard]] uim_status_t task_cancel(const uim_task_id_v1_t *) noexcept;
+  [[nodiscard]] uim_status_t task_result_consume(
+      const uim_task_id_v1_t *, void *, std::uint64_t,
+      std::uint64_t *) noexcept;
+  [[nodiscard]] uim_status_t task_release(const uim_task_id_v1_t *) noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_count(
       const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_at(

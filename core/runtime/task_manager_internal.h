@@ -5,6 +5,7 @@
 #include "event_queue_internal.h"
 #include "handle_internal.h"
 #include "operation_internal.h"
+#include "uim/core_remote_capability.h"
 #include "timer_internal.h"
 #include "uim/core_task.h"
 
@@ -25,6 +26,16 @@ uim_status_t uim_task_description_read(const uim_task_manager_t *,
     const uim_task_id_v1_t *, void *, size_t, size_t *);
 uim_status_t uim_task_dispatch_local(uim_task_manager_t *, uim_core_runtime_t *,
     const uim_task_id_v1_t *);
+uim_status_t uim_task_assign_remote(uim_task_manager_t *, uim_core_runtime_t *,
+    const uim_task_id_v1_t *, const uim_time_point_v1_t *,
+    uim_task_assignment_v1_t *);
+uim_status_t uim_task_assignment_query(const uim_task_manager_t *,
+    const uim_task_id_v1_t *, uim_task_assignment_v1_t *);
+uim_status_t uim_task_remote_result_consume(uim_task_manager_t *,
+    const uim_task_id_v1_t *, void *, size_t, size_t *);
+int uim_task_remote_response_consumed(uim_task_manager_t *,
+    const uim_core_remote_capability_response_v1_t *);
+void uim_task_timers_cancelled(uim_task_manager_t *);
 uim_status_t uim_task_cancel(uim_task_manager_t *, uim_core_runtime_t *,
     const uim_task_id_v1_t *);
 uim_status_t uim_task_result_operation(const uim_task_manager_t *,

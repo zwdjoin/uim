@@ -147,6 +147,11 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
         config_.resource_request_timeout_ns == 0U ||
         config_.message_max_payload_bytes <
             UIM_CORE_RESOURCE_REQUIRED_MESSAGE_PAYLOAD_V1)) ||
+      (config_.task_management_enabled &&
+       (!config_.remote_capability_enabled ||
+        !config_.resource_management_enabled || config_.task_capacity == 0U ||
+        config_.task_max_description_bytes == 0U ||
+        config_.task_max_description_bytes > config_.max_request_bytes)) ||
       config_.max_request_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.max_result_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.sample_capacity > SIZE_MAX / sizeof(TemperatureSample)) {
@@ -352,6 +357,14 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     status = uim_core_runtime_resource_configure(runtime_, &resource,
         config_.resource_allowed_peers.data(),
         config_.resource_allowed_peers.size());
+  }
+  if (status == UIM_OK && config_.task_management_enabled) {
+    uim_task_manager_config_v1_t tasks{};
+    tasks.struct_size = sizeof(tasks);
+    tasks.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+    tasks.capacity = config_.task_capacity;
+    tasks.max_description_bytes = config_.task_max_description_bytes;
+    status = uim_core_runtime_task_manager_configure(runtime_, &tasks);
   }
   if (status != UIM_OK) {
     last_core_status_ = status;
@@ -1192,6 +1205,58 @@ uim_status_t SimulationRuntimeHost::resource_cache_at(std::uint64_t index,
   uim_time_point_v1_t now = time_point(hal_.now_ns(), config_.time_domain_id,
                                        config_.epoch_id);
   return uim_core_runtime_resource_cache_at(runtime_, &now, index, out_entry);
+}
+
+uim_status_t SimulationRuntimeHost::task_submit(
+    const uim_task_descriptor_v1_t *descriptor, uim_task_id_v1_t *out) noexcept {
+  if (runtime_ == nullptr || !config_.task_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_task_submit(runtime_, descriptor, out);
+}
+
+uim_status_t SimulationRuntimeHost::task_query(
+    const uim_task_id_v1_t *id, uim_task_view_v1_t *out) const noexcept {
+  if (runtime_ == nullptr || !config_.task_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_task_query(runtime_, id, out);
+}
+
+uim_status_t SimulationRuntimeHost::task_assign_remote(
+    const uim_task_id_v1_t *id, uim_task_assignment_v1_t *out) noexcept {
+  if (runtime_ == nullptr || !config_.task_management_enabled || id == nullptr ||
+      out == nullptr) return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now = time_point(hal_.now_ns(), config_.time_domain_id,
+                                       config_.epoch_id);
+  return uim_core_task_assign_remote(runtime_, id, &now, out);
+}
+
+uim_status_t SimulationRuntimeHost::task_assignment_query(
+    const uim_task_id_v1_t *id, uim_task_assignment_v1_t *out) const noexcept {
+  if (runtime_ == nullptr || !config_.task_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_task_assignment_query(runtime_, id, out);
+}
+
+uim_status_t SimulationRuntimeHost::task_cancel(
+    const uim_task_id_v1_t *id) noexcept {
+  if (runtime_ == nullptr || !config_.task_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_task_cancel(runtime_, id);
+}
+
+uim_status_t SimulationRuntimeHost::task_result_consume(
+    const uim_task_id_v1_t *id, void *result, std::uint64_t capacity,
+    std::uint64_t *required) noexcept {
+  if (runtime_ == nullptr || !config_.task_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_task_result_consume(runtime_, id, result, capacity, required);
+}
+
+uim_status_t SimulationRuntimeHost::task_release(
+    const uim_task_id_v1_t *id) noexcept {
+  if (runtime_ == nullptr || !config_.task_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_task_release(runtime_, id);
 }
 
 uim_status_t SimulationRuntimeHost::identity_neighbor_count(

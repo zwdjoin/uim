@@ -17,10 +17,14 @@ typedef struct task_slot {
   uint32_t task_kind, required_capability_kind, operation_kind;
   uint32_t state, terminal_state;
   uint64_t state_version, deadline_ns;
+  uint64_t remote_request_id, remote_session_generation;
   uim_timer_handle_t timer;
+  uint8_t remote_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+  uint8_t remote_result[UIM_CORE_REMOTE_CAPABILITY_RESULT_BYTES_V1];
+  uint32_t remote_result_size;
   size_t description_size;
   unsigned char active, has_operation, completion_consumed, timer_active,
-      timed_out;
+      timed_out, has_remote, remote_response_ready, remote_result_consumed;
 } task_slot_t;
 
 struct uim_task_manager {
@@ -98,6 +102,21 @@ static int capability_supports(const uim_capability_view_v1_t *view,
   for (i = 0U; i < view->operation_kind_count; ++i)
     if (view->operation_kinds[i] == operation_kind) return 1;
   return 0;
+}
+static int reference_supports(const uim_remote_capability_reference_v1_t *ref,
+                              uint32_t operation_kind) {
+  uint32_t i;
+  for (i = 0U; i < ref->operation_kind_count; ++i)
+    if (ref->operation_kinds[i] == operation_kind) return 1;
+  return 0;
+}
+static int id_less(const uint8_t *a, const uint8_t *b) {
+  return memcmp(a, b, UIM_CORE_IDENTITY_DEVICE_ID_BYTES) < 0;
+}
+static int zero_words(const uint64_t *words, size_t count) {
+  size_t i;
+  for (i = 0U; i < count; ++i) if (words[i] != 0U) return 0;
+  return 1;
 }
 static uint64_t read_le(const unsigned char *p, size_t n) {
   uint64_t value = 0U;
@@ -310,6 +329,8 @@ uim_status_t uim_task_query(uim_task_manager_t *m, const uim_task_id_v1_t *id,
   memset(&view, 0, sizeof(view));
   view.struct_size = sizeof(view); view.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
   view.state = s->completion_consumed != 0U ? s->terminal_state : s->state;
+  if (s->has_remote != 0U && s->remote_response_ready != 0U)
+    view.state = s->terminal_state;
   if (s->has_operation != 0U && s->completion_consumed == 0U) {
     view.state = map_operation_state(operation_state);
     if (s->timed_out != 0U && view.state == UIM_CORE_TASK_STATE_CANCELLED)
@@ -397,12 +418,191 @@ uim_status_t uim_task_dispatch_local(uim_task_manager_t *m,
   return UIM_CAPABILITY_ERR_NOT_FOUND;
 }
 
+uim_status_t uim_task_assign_remote(uim_task_manager_t *m,
+    uim_core_runtime_t *runtime, const uim_task_id_v1_t *id,
+    const uim_time_point_v1_t *now, uim_task_assignment_v1_t *out) {
+  task_slot_t *task;
+  size_t ci, ri;
+  uint64_t cap_count64, resource_count64;
+  uint64_t best_free_slots = 0U;
+  uint64_t best_memory = 0U, best_token = UINT64_MAX;
+  uim_remote_capability_reference_v1_t best_ref;
+  uim_core_resource_cache_entry_v1_t candidate_resource;
+  int found = 0;
+  uim_status_t status;
+  uim_core_state_t core_state;
+  if (m == NULL || runtime == NULL || id == NULL || now == NULL || out == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (out->struct_size != sizeof(*out) ||
+      out->abi_version != UIM_CORE_TASK_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (out->reserved0 != 0U || !zero_words(out->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  task = find(m, id, NULL);
+  if (task == NULL) return UIM_CORE_TASK_ERR_NOT_FOUND;
+  if (task->state != UIM_CORE_TASK_STATE_QUEUED || task->has_operation != 0U ||
+      task->has_remote != 0U) return UIM_ERR_INVALID_STATE;
+  if (task->description_size != 0U) return UIM_CORE_TASK_ERR_NO_ELIGIBLE_PEER;
+  if (runtime->remote_capabilities == NULL || runtime->resources == NULL ||
+      runtime->has_now == 0U || now->time_domain_id != runtime->domain ||
+      now->epoch_id != runtime->epoch || now->uncertainty_ns != 0U ||
+      now->nanoseconds < runtime->last_now)
+    return UIM_ERR_INVALID_STATE;
+  if (uim_core_get_state(m->owner, &core_state) != UIM_OK ||
+      core_state != UIM_STATE_RUNNING) return UIM_ERR_INVALID_STATE;
+  if (task->timer_active != 0U && task->deadline_ns <= now->nanoseconds) {
+    const uim_timer_status_t ts = uim_timer_cancel(m->timers, task->timer);
+    if (ts != UIM_TIMER_OK) return ts == UIM_TIMER_TOO_LATE
+        ? UIM_ERR_BUSY : map_timer_status(ts);
+    task->timer_active = 0U;
+    if (set_state(task, UIM_CORE_TASK_STATE_EXPIRED) != UIM_OK)
+      return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+    return UIM_ERR_INVALID_STATE;
+  }
+  if (task->state_version == UINT64_MAX)
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  status = uim_remote_capability_cache_count(runtime, runtime->remote_capabilities,
+      now, &cap_count64);
+  if (status != UIM_OK) return status;
+  status = uim_resource_cache_count(runtime, runtime->resources, now,
+      &resource_count64);
+  if (status != UIM_OK) return status;
+  if (cap_count64 > SIZE_MAX || resource_count64 > SIZE_MAX)
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  memset(&best_ref, 0, sizeof(best_ref));
+  memset(&candidate_resource, 0, sizeof(candidate_resource));
+  for (ci = 0U; (uint64_t)ci < cap_count64; ++ci) {
+    uim_core_remote_capability_cache_entry_v1_t ce;
+    uint64_t pending_for_peer = 0U;
+    size_t matching_resource = SIZE_MAX;
+    uint64_t free_slots;
+    memset(&ce, 0, sizeof(ce));
+    ce.struct_size = sizeof(ce);
+    ce.abi_version = UIM_CORE_REMOTE_CAPABILITY_CACHE_ABI_VERSION_1;
+    status = uim_remote_capability_cache_at(runtime, runtime->remote_capabilities,
+        now, (uint64_t)ci, &ce);
+    if (status != UIM_OK) return status;
+    if (ce.availability != UIM_CORE_REMOTE_CAPABILITY_AVAILABILITY_LAST_CONFIRMED_V1 ||
+        ce.reference.capability_kind != task->required_capability_kind ||
+        !reference_supports(&ce.reference, task->operation_kind)) continue;
+    for (ri = 0U; (uint64_t)ri < resource_count64; ++ri) {
+      uim_core_resource_cache_entry_v1_t re;
+      memset(&re, 0, sizeof(re));
+      re.struct_size = sizeof(re);
+      re.abi_version = UIM_CORE_RESOURCE_CACHE_ABI_VERSION_1;
+      status = uim_resource_cache_at(runtime, runtime->resources, now,
+                                     (uint64_t)ri, &re);
+      if (status != UIM_OK) return status;
+      if (re.availability == UIM_CORE_RESOURCE_AVAILABILITY_LAST_CONFIRMED_V1 &&
+          re.session_generation == ce.reference.session_generation &&
+          memcmp(re.device_id, ce.reference.device_id,
+                 UIM_CORE_IDENTITY_DEVICE_ID_BYTES) == 0 &&
+          re.snapshot.runtime_state == UIM_STATE_RUNNING &&
+          re.snapshot.memory_available_bytes > 0U &&
+          re.snapshot.operation_capacity > re.snapshot.active_operations &&
+          re.snapshot.completion_capacity > re.snapshot.reserved_completion_slots) {
+        matching_resource = ri;
+        break;
+      }
+    }
+    if (matching_resource == SIZE_MAX) continue;
+    memset(&candidate_resource, 0, sizeof(candidate_resource));
+    candidate_resource.struct_size = sizeof(candidate_resource);
+    candidate_resource.abi_version = UIM_CORE_RESOURCE_CACHE_ABI_VERSION_1;
+    status = uim_resource_cache_at(runtime, runtime->resources, now,
+                                   (uint64_t)matching_resource,
+                                   &candidate_resource);
+    if (status != UIM_OK) return status;
+    for (ri = 0U; ri < m->capacity; ++ri) {
+      const task_slot_t *other = const_slot_at(m, ri);
+      if (other->active != 0U && other->has_remote != 0U &&
+          other->completion_consumed == 0U &&
+          memcmp(other->remote_device_id, ce.reference.device_id,
+                 UIM_CORE_IDENTITY_DEVICE_ID_BYTES) == 0)
+        ++pending_for_peer;
+    }
+    if (candidate_resource.snapshot.operation_capacity <=
+        candidate_resource.snapshot.active_operations) continue;
+    free_slots = candidate_resource.snapshot.operation_capacity -
+                 candidate_resource.snapshot.active_operations;
+    if (pending_for_peer >= free_slots) continue;
+    free_slots -= pending_for_peer;
+    if (!found || free_slots > best_free_slots ||
+        (free_slots == best_free_slots &&
+         candidate_resource.snapshot.memory_available_bytes > best_memory) ||
+        (free_slots == best_free_slots &&
+         candidate_resource.snapshot.memory_available_bytes == best_memory &&
+         (id_less(ce.reference.device_id, best_ref.device_id) ||
+          (memcmp(ce.reference.device_id, best_ref.device_id,
+                  UIM_CORE_IDENTITY_DEVICE_ID_BYTES) == 0 &&
+           ce.reference.remote_token < best_token)))) {
+      found = 1;
+      best_ref = ce.reference;
+      best_free_slots = free_slots;
+      best_memory = candidate_resource.snapshot.memory_available_bytes;
+      best_token = ce.reference.remote_token;
+    }
+  }
+  if (!found) return UIM_CORE_TASK_ERR_NO_ELIGIBLE_PEER;
+  {
+    uint64_t request_id = 0U;
+    status = uim_remote_capability_invoke(runtime, runtime->remote_capabilities,
+        &best_ref, task->operation_kind, now, &request_id);
+    if (status != UIM_OK) return status;
+    task->has_remote = 1U;
+    task->remote_request_id = request_id;
+    task->remote_session_generation = best_ref.session_generation;
+    memcpy(task->remote_device_id, best_ref.device_id,
+           UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
+    status = set_state(task, UIM_CORE_TASK_STATE_SUBMITTED);
+    if (status != UIM_OK) return status;
+  }
+  memset(out, 0, sizeof(*out));
+  out->struct_size = sizeof(*out);
+  out->abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  out->state = task->state;
+  out->task_id = task->id;
+  memcpy(out->device_id, task->remote_device_id,
+         UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
+  out->session_generation = task->remote_session_generation;
+  out->remote_request_id = task->remote_request_id;
+  return UIM_OK;
+}
+
+uim_status_t uim_task_assignment_query(const uim_task_manager_t *m,
+    const uim_task_id_v1_t *id, uim_task_assignment_v1_t *out) {
+  const task_slot_t *s;
+  if (m == NULL || id == NULL || out == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (out->struct_size != sizeof(*out) ||
+      out->abi_version != UIM_CORE_TASK_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (out->reserved0 != 0U || !zero_words(out->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  s = find((uim_task_manager_t *)(void *)m, id, NULL);
+  if (s == NULL) return UIM_CORE_TASK_ERR_NOT_FOUND;
+  if (s->has_remote == 0U) return UIM_CORE_RUNTIME_ERR_EMPTY;
+  memset(out, 0, sizeof(*out));
+  out->struct_size = sizeof(*out);
+  out->abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  out->state = s->remote_response_ready != 0U ? s->terminal_state : s->state;
+  out->task_id = s->id;
+  memcpy(out->device_id, s->remote_device_id,
+         UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
+  out->session_generation = s->remote_session_generation;
+  out->remote_request_id = s->remote_request_id;
+  return UIM_OK;
+}
+
 uim_status_t uim_task_cancel(uim_task_manager_t *m, uim_core_runtime_t *runtime,
     const uim_task_id_v1_t *id) {
   task_slot_t *s;
   if (m == NULL || runtime == NULL || id == NULL) return UIM_ERR_INVALID_ARGUMENT;
   s = find(m, id, NULL);
   if (s == NULL) return UIM_CORE_TASK_ERR_NOT_FOUND;
+  /* The current remote operation is read-only/idempotent but has no protocol
+     cancellation handshake. Do not pretend local cancellation stopped it. */
+  if (s->has_remote != 0U && s->remote_response_ready == 0U)
+    return UIM_ERR_BUSY;
   if (s->has_operation == 0U) {
     if (s->state != UIM_CORE_TASK_STATE_QUEUED)
       return UIM_ERR_INVALID_STATE;
@@ -427,10 +627,91 @@ uim_status_t uim_task_result_operation(const uim_task_manager_t *m,
   if (m == NULL || id == NULL || out == NULL) return UIM_ERR_INVALID_ARGUMENT;
   s = find((uim_task_manager_t *)(void *)m, id, NULL);
   if (s == NULL) return UIM_CORE_TASK_ERR_NOT_FOUND;
-  if (s->has_operation == 0U || s->completion_consumed != 0U)
+  if (s->has_remote != 0U || s->has_operation == 0U ||
+      s->completion_consumed != 0U)
     return UIM_CORE_RUNTIME_ERR_EMPTY;
   *out = s->operation_id;
   return UIM_OK;
+}
+
+uim_status_t uim_task_remote_result_consume(uim_task_manager_t *m,
+    const uim_task_id_v1_t *id, void *result, size_t capacity, size_t *required) {
+  task_slot_t *s;
+  if (m == NULL || id == NULL || required == NULL ||
+      (result == NULL && capacity != 0U)) return UIM_ERR_INVALID_ARGUMENT;
+  s = find(m, id, NULL);
+  if (s == NULL) return UIM_CORE_TASK_ERR_NOT_FOUND;
+  if (s->has_remote == 0U) return UIM_CORE_RUNTIME_ERR_EMPTY;
+  if (s->state == UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN ||
+      s->terminal_state == UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN)
+    return UIM_ERR_BUSY;
+  if (s->remote_response_ready == 0U || s->remote_result_consumed != 0U)
+    return UIM_CORE_RUNTIME_ERR_EMPTY;
+  *required = s->remote_result_size;
+  if (capacity < s->remote_result_size) return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
+  if (s->remote_result_size != 0U)
+    memcpy(result, s->remote_result, s->remote_result_size);
+  s->remote_result_consumed = 1U;
+  s->completion_consumed = 1U;
+  return UIM_OK;
+}
+
+int uim_task_remote_response_consumed(uim_task_manager_t *m,
+    const uim_core_remote_capability_response_v1_t *response) {
+  size_t i;
+  if (m == NULL || response == NULL ||
+      response->response_kind != UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1)
+    return 0;
+  for (i = 0U; i < m->capacity; ++i) {
+    task_slot_t *s = slot_at(m, i);
+    uint32_t state;
+    if (s->active == 0U || s->has_remote == 0U ||
+        s->remote_request_id != response->request_id ||
+        s->remote_session_generation != response->source_session_generation ||
+        memcmp(s->remote_device_id, response->source_device_id,
+               UIM_CORE_IDENTITY_DEVICE_ID_BYTES) != 0 ||
+        s->remote_response_ready != 0U) continue;
+    if (response->status == UIM_CORE_REMOTE_CAPABILITY_STATUS_UNKNOWN ||
+        response->status == UIM_CORE_REMOTE_CAPABILITY_STATUS_TIMEOUT) {
+      state = UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN;
+    } else if (response->status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK) {
+      state = UIM_CORE_TASK_STATE_SUCCEEDED;
+    } else {
+      state = UIM_CORE_TASK_STATE_FAILED;
+    }
+    s->terminal_state = state;
+    if (state != UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN) {
+      s->remote_response_ready = 1U;
+      s->remote_result_size = response->result_size;
+      if (response->result_size <= sizeof(s->remote_result) &&
+          response->result_size != 0U)
+        memcpy(s->remote_result, response->result, response->result_size);
+      else if (response->result_size > sizeof(s->remote_result)) {
+        s->terminal_state = UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN;
+        state = UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN;
+      }
+    }
+    if (s->state_version != UINT64_MAX) {
+      s->state = state;
+      ++s->state_version;
+    } else {
+      /* Preserve the prior state and the unconsumed slot rather than wrap. */
+      s->state = UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN;
+      s->terminal_state = UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN;
+      s->remote_response_ready = 0U;
+    }
+    return 1;
+  }
+  return 0;
+}
+
+void uim_task_timers_cancelled(uim_task_manager_t *m) {
+  size_t i;
+  if (m == NULL) return;
+  for (i = 0U; i < m->capacity; ++i) {
+    task_slot_t *s = slot_at(m, i);
+    if (s->active != 0U) s->timer_active = 0U;
+  }
 }
 
 void uim_task_completion_consumed(uim_task_manager_t *m,
@@ -461,6 +742,11 @@ uim_status_t uim_task_release(uim_task_manager_t *m, const uim_task_id_v1_t *id)
   if (m == NULL || id == NULL) return UIM_ERR_INVALID_ARGUMENT;
   s = find(m, id, NULL);
   if (s == NULL) return UIM_CORE_TASK_ERR_NOT_FOUND;
+  if (s->has_remote != 0U &&
+      (s->state == UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN ||
+       s->terminal_state == UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN ||
+       s->remote_response_ready == 0U || s->remote_result_consumed == 0U))
+    return UIM_ERR_BUSY;
   if (s->has_operation != 0U && s->completion_consumed == 0U)
     return UIM_ERR_BUSY;
   if (s->timer_active != 0U) {
@@ -512,7 +798,13 @@ int uim_task_capture_events(uim_task_manager_t *m, size_t *out_count) {
       if (s != NULL && s->timer_active != 0U &&
           same_timer(s->timer, event_timer)) {
         s->timer_active = 0U;
-        if (s->has_operation == 0U) {
+        if (s->has_remote != 0U) {
+          /* A local deadline cannot prove whether the remote operation ran. */
+          if (set_state(s, UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN) != UIM_OK)
+            return 0;
+          s->terminal_state = UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN;
+          s->timed_out = 1U;
+        } else if (s->has_operation == 0U) {
           if (s->state == UIM_CORE_TASK_STATE_QUEUED &&
               set_state(s, UIM_CORE_TASK_STATE_EXPIRED) != UIM_OK)
             return 0;

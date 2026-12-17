@@ -124,6 +124,9 @@ struct RuntimeSessionConfig {
   std::uint64_t resource_cache_capacity_per_device = 16;
   std::uint64_t resource_cache_ttl_ns = 1000;
   std::uint64_t resource_request_timeout_ns = 1000;
+  bool task_management_enabled = false;
+  std::uint64_t task_capacity_per_device = 16;
+  std::uint64_t task_max_description_bytes = 1;
 };
 
 struct RuntimeSessionStats {
@@ -231,6 +234,25 @@ public:
   [[nodiscard]] uim_status_t resource_cache_at(
       std::size_t device_index, std::uint64_t index,
       uim_core_resource_cache_entry_v1_t *out_entry) const noexcept;
+  [[nodiscard]] uim_status_t task_submit(
+      std::size_t device_index, const uim_task_descriptor_v1_t *,
+      uim_task_id_v1_t *) noexcept;
+  [[nodiscard]] uim_status_t task_query(
+      std::size_t device_index, const uim_task_id_v1_t *,
+      uim_task_view_v1_t *) const noexcept;
+  [[nodiscard]] uim_status_t task_assign_remote(
+      std::size_t device_index, const uim_task_id_v1_t *,
+      uim_task_assignment_v1_t *) noexcept;
+  [[nodiscard]] uim_status_t task_assignment_query(
+      std::size_t device_index, const uim_task_id_v1_t *,
+      uim_task_assignment_v1_t *) const noexcept;
+  [[nodiscard]] uim_status_t task_cancel(
+      std::size_t device_index, const uim_task_id_v1_t *) noexcept;
+  [[nodiscard]] uim_status_t task_result_consume(
+      std::size_t device_index, const uim_task_id_v1_t *, void *,
+      std::uint64_t, std::uint64_t *) noexcept;
+  [[nodiscard]] uim_status_t task_release(
+      std::size_t device_index, const uim_task_id_v1_t *) noexcept;
   [[nodiscard]] uim_status_t receive_authenticated_message(
       std::size_t device_index,
       uim_core_authenticated_message_view_v1_t *out_view, void *payload,

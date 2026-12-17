@@ -1,14 +1,15 @@
-# 当前交接（2026-12-17，分布式自主任务）
+# 当前交接（2026-12-17，分布式自主任务分配）
 
-- 主线基线 `d4207441f52681b407fe143ddda61d7e42843591`；当前分支 `feature/distributed-task-management`，工作树 `/workspace/uim-capability-auto-discovery`。
-- 本阶段有效授权：五项分布式自主协作产品功能，14 天或 5 个独立产品 PR 孰先；当前已合并 2/5，截止保守界限 `2026-12-31T00:00:00Z`。MAEF 限定本地执行例外有效，不伪造 lease/revision/fencing/Runner 证据。正式任务、DAG、REQ/TC、GATE-M0/M3 和验收状态不变。
-- 功能三实现提交 `24a5c1e`：有界版本化任务状态机，真实 Capability→Operation 派发、Timer 截止、Completion/UNKNOWN 生命周期；不含分布式设备选择。独立评审无阻断。Debug、ASan/LSan、UBSan 全仓 CTest 各 57/57；日志校验和见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-management/sha256sums.txt`。当前 PR 尚未创建/合并，GitHub 精确 Head CI 未验证。
-- 下一步：提交验证记录、推送并创建功能三独立 PR；满足精确 Head CI、评审和普通合并条件后集成。然后继续功能四自主任务分配与恢复。macOS 仍为延期验证，不记通过。
-- MAEF `progress recover` 历史诊断 NEEDS_REVALIDATION 保持原状（上游 #117 已存在）；progress 账本按支持命令维护，不能改正式数据库或伪造正式调度证据。
+- 主线 `main`/本地 `origin/main`：`f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`。当前分支 `feature/autonomous-task-assignment`，工作树 `/workspace/uim-sim-hal-review`。
+- 本阶段授权：五项分布式自主协作功能；14 天或 5 个独立产品 PR 孰先，保守截止不晚于 `2026-12-31T00:00:00Z`。MAEF 0.3.25 限定本地执行例外有效，不伪造 lease/revision/fencing/Runner 证据，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 或 M0/M1 验收。
+- 功能一至三已分别通过 PR #73、#74、#75 集成，当前计数 3/5。PR #75 精确 Head `6a07bb484e5b7d5053b6bbcb585df69a98597f52` 普通合并为 `f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`，GitHub Actions run `50088551418` 成功。
+- 功能四实现提交 `a8cc83b60cb265c954266924de9ecde5c3624064`：按新鲜远端 Capability 与同会话资源状态做确定性分配，复用已认证只读温度调用；UNKNOWN 不自动重试；Task Invoke 结果不依赖通用响应 ring 弹出；bulk Timer 取消后清理任务 Timer 所有权。精确实现 SHA 独立只读复核无阻断。Debug、ASan/LSan、UBSan 全仓 CTest 各 57/57；原始日志和 SHA256 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。PR #76 已创建并推送；最近记录的 Head 为 `464f15e98286b29fa1bb52a898e2d89a539e9f98`，Actions run `50098357964` 初查运行中，最终 PR Head CI/增量复核仍待确认。
+- 下一步核对 PR #76 最新 Head、CI 和评审；满足精确 Head CI、独立评审和普通合并条件后普通合并，计数更新至 4/5，再直接继续功能五协作 Demo 和规模验证。macOS 仍为延期验证，不记通过。
+- MAEF `progress recover` 的历史诊断 `NEEDS_REVALIDATION` 保留；该检查点现在核对到真实 PR #75 merge 和本地主线，不声称 MAEF 正式调度/恢复验收。上游 Issue #117 已存在；不在 UIM 增加 workaround。
 
 ---
 
-## 当前交接（2026-12-17：分布式自主协作阶段启动）
+## 历史交接（2026-12-17：分布式自主协作阶段启动）
 
 基线 `main`/`origin/main` 为 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`；已核对 PR #66–#72 的集成，上一阶段在 5/5 结束。当前授权覆盖五项分布式自主协作产品功能，计数 0/5；保守截止 `2026-12-31T00:00:00Z` 或五个产品 PR 孰先，不延期。维护者明确批准 MAEF 0.3.25 限定本地执行例外；不重新初始化、不伪造 MAEF 调度凭据，不改正式任务、DAG、REQ/TC、GATE-M0/M3 或验收状态。progress revision 19 原 checkpoint 指向 PR #66 合并前状态，本阶段使用 MAEF 支持的 progress record 建立新检查点后需重核恢复诊断。
 
