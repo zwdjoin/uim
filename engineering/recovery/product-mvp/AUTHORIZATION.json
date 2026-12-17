@@ -1124,7 +1124,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "The approval message timestamp is unavailable. Conservative operational bound is 2026-12-31T00:00:00Z, earlier than 14 days after any time on 2026-12-17.",
     "approval_baseline_main": "9bcc25c7abb5e1b37046e31cbeed6b765e32fee1",
-    "delivery_count": "3/5; feature 3 PR #75 merged ordinarily at f1d331c06acca7680a0ad8edb7a9da6f6ce2a156 after PR #73 and #74.",
+    "delivery_count": "4/5; features 1-4 integrated in PRs #73-#76; feature 5 local implementation complete on branch, product PR not yet created.",
     "authorized_features": [
       "Device autonomous capability discovery from actual Provider and Capability instances, including bounded remote discovery/query/cache/expiry/invalidation.",
       "Distributed bounded resource management and authenticated remote resource status queries; virtual energy is not real hardware power.",
@@ -1150,20 +1150,21 @@
     "not_authorized": "No real UAV/actuator control, real wireless, production key management, GUI/cloud/database, unrestricted scaling, formal baseline changes, MAEF framework changes, force/admin/bypass merges or automatic extension.",
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/autonomous-task-assignment",
+      "branch": "feature/distributed-collaboration-demo",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "f1d331c06acca7680a0ad8edb7a9da6f6ce2a156",
-      "product_pr_status": "Features 1-3 are integrated as PRs #73-#75. Feature 4 PR #76 is OPEN, base main f1d331c06acca7680a0ad8edb7a9da6f6ce2a156. Latest recorded Head observation: 464f15e98286b29fa1bb52a898e2d89a539e9f98; pull_request workflow run 50098357964 was in progress at that observation. Implementation SHA a8cc83b60cb265c954266924de9ecde5c3624064 was independently reviewed with no blocker; PR-head incremental review is pending.",
-      "current_slice": "Feature 4 autonomous assignment and recovery using actual bounded Core task lifecycle, authenticated remote Capability cache, same-session resource cache, and multihop Runtime path.",
-      "implementation_commit": "a8cc83b60cb265c954266924de9ecde5c3624064",
-      "validation_status": "Linux x86_64 GCC/G++14.2 strict C11/C++17 full CTest on implementation commit: Debug 57/57; ASan+LSan 57/57; UBSan 57/57. Independent read-only review of exact implementation SHA passed with no blocker. Raw output and hashes in engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/. These are local product checks, not MAEF Runner evidence or formal acceptance. GitHub CI pending PR.",
+      "base_main": "98e7694d2585757e254779d0db0d5dbcac149990",
+      "head_commit": "0339a711b1f589227ae6c8adf7c01c66e266292c",
+      "product_pr_status": "Feature 5 PR #77 is OPEN on main. At the recorded observation, PR Head was b74b89ad9f18d496e327763b374d7baf6f76d5f7, base main 98e7694d2585757e254779d0db0d5dbcac149990, workflow run 50107421522 was in progress; query GitHub for the current Head/checks before integration. This is not merged or formally accepted.",
+      "current_slice": "Feature 5 runnable distributed environmental-monitoring collaboration Demo and 1/2/3/10/100 real-Core validation.",
+      "implementation_scope": "Adds a standalone JSONL CLI using real C11 Core/Runtime Host/Simulator/DES/Virtual HAL, authenticated capability/resource discovery and bounded remote task execution; fixes resource cache slot selection and tests capacity/expiry; reports truthful virtual energy model and observation-delay upper-bound semantics. No formal task, ABI, DAG, gates, or acceptance status changed.",
+      "validation_status": "On implementation SHA 0339a711b1f589227ae6c8adf7c01c66e266292c: local Debug full CTest 59/59, ASan+LSan 59/59, UBSan 59/59. Real 1/2/3-chain/10-star/100-star Core runs passed; 100 Core repeat digest 99c714362f89c4ab matched. Raw logs/results and SHA256 manifest: engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md and SHA256SUMS-0339a71.txt. Observation-delay statistic is explicitly an upper bound from 1000 ns polling windows, not exact completion latency. Local evidence is not MAEF Runner evidence or formal acceptance.",
+      "independent_review_status": "Independent reviewer reviewed implementation SHA 0339a711b1f589227ae6c8adf7c01c66e266292c with no blocker and checked PR Head b74b89ad9f18d496e327763b374d7baf6f76d5f7 docs/evidence consistency; no blocker. New PR commits require review-current-head check.",
       "formal_task_status": "Unchanged; no formal task lease/revision/fencing/Runner evidence or formal acceptance claimed.",
-      "macos_status": "Deferred backlog, not passed.",
-      "recovery_status": "MAEF progress recover retains historical NEEDS_REVALIDATION. PR #75 is now live-verified merged and the local main/origin-main baseline is f1d331c; the diagnosis remains visible and nonblocking under the explicit local execution exception. Upstream MAEF Issue #117 is already tracked; no UIM workaround.",
-      "next_action": "Recheck the live current Head of PR #76, exact-Head CI, independent review and ordinary merge conditions. Merge ordinarily only when every actual requirement is satisfied. Then update the integrated count to 4/5 and continue feature 5 Demo/real-Core scale validation under the same active authorization.",
-      "head_commit": "a8cc83b60cb265c954266924de9ecde5c3624064",
-      "product_feature_count": "3/5 integrated; PR #76 is open. Update count after ordinary merge; the fourth slot does not end the stage.",
-      "implementation_scope": "Adds deterministic remote task assignment from fresh authenticated Capability and same-device/session resource snapshots; rejects stale/unknown resource state; uses existing read-only remote Capability invoke; keeps timeout/cancel uncertainty UNKNOWN; synchronizes task-owned results independent of public response ring consumption; preserves ordinary response queue; fixes Task Timer ownership after successful bulk cancellation. No formal task state, DAG, GATE, REQ/TC or M0/M1 acceptance changes."
+      "macos_status": "Deferred backlog; not passed.",
+      "recovery_status": "MAEF progress recover on current PR #76 merge originally remained NEEDS_REVALIDATION at rev27 with stale PR summary and historical issue #117; actual main/PR #76 merge reconciled. Updating via supported progress record; do not claim diagnosis cleared.",
+      "next_action": "Recheck live PR #77 Head, CI and review. The observed Head b74b89ad9f18d496e327763b374d7baf6f76d5f7 had workflow run 50107421522 in progress. Merge only through ordinary GitHub workflow when current-head checks and actual protections are satisfied. Fifth product PR delivery ends this stage at 5/5; do not start another feature under this authorization.",
+      "product_feature_count": "4/5 integrated; PR #77 is open with feature 5, not merged. Stage ends at 5/5 product PR delivery or conservative expiry 2026-12-31T00:00:00Z.",
+      "evidence_path": "engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md"
     },
     "end_condition": "14 days from actual authorization or five independent product-feature PRs, whichever comes first. End immediately at limit; no implicit extension."
   }

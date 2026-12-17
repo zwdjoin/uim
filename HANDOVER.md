@@ -1,12 +1,11 @@
-# 当前交接（2026-12-17，分布式自主任务分配）
+# 当前交接（2026-12-17，分布式自主协作 Demo）
 
-- 主线 `main`/本地 `origin/main`：`f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`。当前分支 `feature/autonomous-task-assignment`，工作树 `/workspace/uim-sim-hal-review`。
-- 本阶段授权：五项分布式自主协作功能；14 天或 5 个独立产品 PR 孰先，保守截止不晚于 `2026-12-31T00:00:00Z`。MAEF 0.3.25 限定本地执行例外有效，不伪造 lease/revision/fencing/Runner 证据，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 或 M0/M1 验收。
-- 功能一至三已分别通过 PR #73、#74、#75 集成，当前计数 3/5。PR #75 精确 Head `6a07bb484e5b7d5053b6bbcb585df69a98597f52` 普通合并为 `f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`，GitHub Actions run `50088551418` 成功。
-- 功能四实现提交 `a8cc83b60cb265c954266924de9ecde5c3624064`：按新鲜远端 Capability 与同会话资源状态做确定性分配，复用已认证只读温度调用；UNKNOWN 不自动重试；Task Invoke 结果不依赖通用响应 ring 弹出；bulk Timer 取消后清理任务 Timer 所有权。精确实现 SHA 独立只读复核无阻断。Debug、ASan/LSan、UBSan 全仓 CTest 各 57/57；原始日志和 SHA256 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。PR #76 已创建并推送；最近记录的 Head 为 `464f15e98286b29fa1bb52a898e2d89a539e9f98`，Actions run `50098357964` 初查运行中，最终 PR Head CI/增量复核仍待确认。
-- 下一步核对 PR #76 最新 Head、CI 和评审；满足精确 Head CI、独立评审和普通合并条件后普通合并，计数更新至 4/5，再直接继续功能五协作 Demo 和规模验证。macOS 仍为延期验证，不记通过。
-- MAEF `progress recover` 的历史诊断 `NEEDS_REVALIDATION` 保留；该检查点现在核对到真实 PR #75 merge 和本地主线，不声称 MAEF 正式调度/恢复验收。上游 Issue #117 已存在；不在 UIM 增加 workaround。
-
+- 主线 `main`/`origin/main`：`98e7694d2585757e254779d0db0d5dbcac149990`（PR #76 已普通合并）。当前功能分支 `feature/distributed-collaboration-demo`，worktree `/workspace/uim-sim-hal-review`，实现 HEAD `0339a711b1f589227ae6c8adf7c01c66e266292c`；分支已推送，PR #77 已创建并 OPEN。记录时观察 Head `b74b89ad9f18d496e327763b374d7baf6f76d5f7`、base `98e7694d2585757e254779d0db0d5dbcac149990`，Actions run `50107421522` 运行中；PR 之后的真实 Head/检查状态以 GitHub 实时查询为准。
+- 本阶段授权覆盖五项分布式自主协作功能；当前已合并4/5，保守截止 `2026-12-31T00:00:00Z` 或五个独立产品 PR 孰先，不延期。MAEF 0.3.25 限定本地执行例外有效；无 lease/revision/fencing/Runner 凭据，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 或 M0/M1 验收。
+- 功能五实现独立 JSONL Demo，使用真实 Core/Runtime Host/Simulator/DES/Virtual HAL，发现真实 Capability/资源并执行有界只读温度协作任务；报告按初始化/发现/执行/关闭计时、资源、Provider/completion、帧、虚拟能耗模型、结果和确定性 digest。另修复资源缓存优先用空槽/过期槽的错误替换行为并扩展容量/过期回归。
+- 实现提交 `63d605c606c0ffdfe3dff9d3af577ece13c58d57`，修正统计口径和 digest 的提交 `0339a711b1f589227ae6c8adf7c01c66e266292c`。Debug、ASan+LSan、UBSan 全仓 CTest 各 59/59。真实1/2/3链、10星、100星运行通过；100 Core 两次摘要一致，8项任务成功，100 Core 全部安全关闭。实测和证据 SHA 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md` 与 `SHA256SUMS-0339a71.txt`。100 Core 仅星型，不宣称百节点多跳链；虚拟能耗不是实测硬件功耗；任务观测间隔只是轮询上界，不是精确完成延迟。
+- 独立复核指出初始指标把固定轮询窗误写为完成延迟；已修为明确的结果观测上界，并修正 digest；修正实现 SHA `0339a711b1f589227ae6c8adf7c01c66e266292c` 的独立复核通过；复核者同时核对了PR Head `b74b89ad9f18d496e327763b374d7baf6f76d5f7` 的记录与证据一致性。下一步按GitHub实时状态确认最新Head CI和独立复核后，满足实际条件时普通合并，达到5/5结束授权。
+- MAEF `progress recover` 对 PR #76 集成后的旧检查点仍报告 `NEEDS_REVALIDATION`；其历史诊断和上游 Issue #117 保留，不在 UIM workaround，不声称恢复通过。macOS 为延期 Backlog，不记为通过。
 ---
 
 ## 历史交接（2026-12-17：分布式自主协作阶段启动）

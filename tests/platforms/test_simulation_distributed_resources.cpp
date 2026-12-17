@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <cstdint>
+#include <initializer_list>
 #include <iostream>
 
 namespace {
@@ -30,14 +31,17 @@ void stop_and_close(SimulationRuntimeSession &session,
 void test_multihop_resource_query_and_separate_simulator_inputs() {
   SimulationRuntimeSession session;
   RuntimeSessionConfig config{};
-  config.device_count = 3U;
+  config.device_count = 4U;
   config.topology = RuntimeTopologyKind::Chain;
   config.period_ns = 100U;
   config.network_enabled = true;
   config.identity_enabled = true;
   config.routing_enabled = true;
   config.resource_management_enabled = true;
+  config.resource_query_grants.emplace_back(0U, 1U);
   config.resource_query_grants.emplace_back(0U, 2U);
+  config.resource_query_grants.emplace_back(0U, 3U);
+  config.resource_cache_capacity_per_device = 2U;
   config.network_latency_ns = 1U;
   config.identity_hello_interval_ns = 10U;
   config.identity_neighbor_lease_ns = 1000U;
@@ -58,7 +62,7 @@ void test_multihop_resource_query_and_separate_simulator_inputs() {
   std::uint64_t request_id = 0U;
   assert(session.resource_query(0U, 2U, &request_id) == UIM_OK &&
          request_id != 0U);
-  assert(session.run_until(80U) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(120U) == RuntimeSessionStatus::Ok);
   uim_core_resource_response_v1_t response{};
   assert(session.resource_response_next(0U, &response) == UIM_OK);
   assert(response.status == UIM_CORE_RESOURCE_STATUS_OK &&
@@ -75,6 +79,42 @@ void test_multihop_resource_query_and_separate_simulator_inputs() {
          cached.snapshot.memory_budget_bytes == config.allocator_budget_bytes &&
          cached.observed_at_ns <= session.now_ns() &&
          cached.expires_at_ns > session.now_ns());
+
+  /* Filling an empty resource cache must use each free slot before evicting
+     the oldest live peer snapshot. */
+  for (const std::size_t peer : {1U, 1U, 3U}) {
+    std::uint64_t additional_request = 0U;
+    assert(session.resource_query(0U, peer, &additional_request) == UIM_OK);
+    assert(session.run_until(session.now_ns() + 120U) == RuntimeSessionStatus::Ok);
+    uim_core_resource_response_v1_t additional{};
+    assert(session.resource_response_next(0U, &additional) == UIM_OK);
+    assert(additional.request_id == additional_request &&
+           additional.status == UIM_CORE_RESOURCE_STATUS_OK);
+  }
+  assert(session.resource_cache_count(0U, &request_id) == UIM_OK &&
+         request_id == 2U);
+  bool found_peer_one = false;
+  bool found_peer_three = false;
+  for (std::uint64_t index = 0U; index < request_id; ++index) {
+    cached = {};
+    assert(session.resource_cache_at(0U, index, &cached) == UIM_OK);
+    found_peer_one = found_peer_one || cached.device_id[15] == 2U;
+    found_peer_three = found_peer_three || cached.device_id[15] == 4U;
+  }
+  assert(found_peer_one && found_peer_three);
+
+  /* Expired snapshots are reusable storage and disappear from query results. */
+  assert(session.run_until(session.now_ns() + 1100U) == RuntimeSessionStatus::Ok);
+  drain_samples(session, config.device_count);
+  std::uint64_t refresh_request = 0U;
+  assert(session.resource_query(0U, 1U, &refresh_request) == UIM_OK);
+  assert(session.run_until(session.now_ns() + 120U) == RuntimeSessionStatus::Ok);
+  uim_core_resource_response_v1_t refreshed{};
+  assert(session.resource_response_next(0U, &refreshed) == UIM_OK &&
+         refreshed.request_id == refresh_request &&
+         refreshed.status == UIM_CORE_RESOURCE_STATUS_OK);
+  assert(session.resource_cache_count(0U, &request_id) == UIM_OK &&
+         request_id == 1U);
 
   /* Virtual energy and reachability are supplied by the Simulator as
      separate modeled inputs, never copied into the Core-authored snapshot. */
