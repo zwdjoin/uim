@@ -2,7 +2,7 @@
 
 ## 当前阶段检查点（2026-12-17，多设备网络互联）
 
-当前主线 `main` / `origin/main` 为 `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`，PR #63 已普通合并。阶段授权保守截止 `2026-12-30T00:00:00Z` 或四个独立产品 PR 孰先，目前前三项已交付，第四项规模闭环实现完成、PR 待创建，计数仍 3/4。第四项真实网络测试覆盖 2/10/100 Core；独立 CLI 支持 1/2/10/100。100 Core 全部创建/关闭，远程 Capability 查询与温度调用成功，201 Provider 请求/响应、200 completion 消费、10,104 DES 事件、9,904 帧送达、0 丢帧、0 待处理包；三次 deterministic digest 一致。Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 46/46。细节及原始证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。
+当前主线 `main` / `origin/main` 为 `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`，PR #63 已普通合并。阶段授权保守截止 `2026-12-30T00:00:00Z` 或四个独立产品 PR 孰先，四项已交付，PR #64 已创建，计数 4/4；当前等待精确 Head CI 和普通集成。阶段产品开发授权已结束，已授权集成待完成，期限未延长。第四项真实网络测试覆盖 2/10/100 Core；独立 CLI 支持 1/2/10/100。100 Core 全部创建/关闭，远程 Capability 查询与温度调用成功，201 Provider 请求/响应、200 completion 消费、10,104 DES 事件、9,904 帧送达、0 丢帧、0 待处理包；三次 deterministic digest 一致。Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 46/46。细节及原始证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。
 
 PR #62 macOS Runner 在分配前取消、无测试步骤，属于基础设施故障；旧 Head targeted rerun 后续通过。最终 Head 的 macOS 检查为 skipped/deferred，按维护者策略列入 Backlog，不记为通过；Ubuntu、产品测试、ASan/LSan、UBSan 和独立评审要求保持。正式 GATE-M0、DAG、REQ/TC、任务状态和 M0/M1 验收结论不变。
 

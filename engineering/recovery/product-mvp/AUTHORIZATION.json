@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_TO_SLICE_3_MERGED; SLICE_4_ACTIVE",
+    "status": "ENDED_AT_4_OF_4_PENDING_ORDINARY_INTEGRATION; PR_64_OPEN_CI_IN_PROGRESS",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -908,7 +908,7 @@
     "conservative_expiry_bound_utc": "2026-12-30T00:00:00Z",
     "expiry_basis": "Conservative bound no later than 14 calendar days from any approval time on 2026-12-16; it may shorten the stage but cannot extend it.",
     "approval_baseline_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-    "delivery_count": "3/4; PR #61, #62 and #63 merged as three independent product slices. Fourth slice is active; expiry remains unchanged.",
+    "delivery_count": "4/4; PR #61–#64 delivered. Stage product-slice authorization ended at the fourth PR delivery; the already-authorized ordinary CI/review/merge integration for PR #64 is pending. Original expiry remains unchanged.",
     "authorized_slices_in_order": [
       "Deterministic virtual direct network and bounded message transport.",
       "Device identity binding and neighbor discovery.",
@@ -931,8 +931,8 @@
     "current_checkpoint": {
       "branch": "feature/network-scale-closure",
       "base_main": "5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a",
-      "product_pr_status": "PR #63 merged at 5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a. Slice 4 1/2/10/100 real Core network closure is implemented on feature/network-scale-closure; awaiting commit and PR creation.",
-      "validation_status": "Slice 4 local full Debug, strict C11/C++17, ASan+LSan and UBSan CTest each 46/46; actual 100-Core remote query/invoke completed with 100 created/closed, 9,904 delivered frames, 0 dropped, 0 pending, three identical deterministic digests. Independent targeted review PASS. PR #62 macOS runner cancellation was before runner assignment and had no test steps; targeted rerun on old Head succeeded. Final Head macOS skipped/deferred, not passed. Stage count remains 3/4 pending fourth PR delivery; expiry unchanged.",
+      "product_pr_status": "PR #64 https://github.com/zwdjoin/uim/pull/64, exact Head b3f7f79224a545623d3180b6ea73565fa465f278, created from product implementation commit b3f7f79224a545623d3180b6ea73565fa465f278. Slice 4 delivered; stage count 4/4 and product authorization ended. Ordinary CI/review/integration remains pending under the existing approval.",
+      "validation_status": "At initial PR Head b3f7f79224a545623d3180b6ea73565fa465f278: local Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 46/46; 100-Core remote closure passed with 201 Provider requests/responses, 200 completion consumptions, 10,104 DES events, 9,904 frames delivered, zero dropped/pending, all 100 created/closed; deterministic digest f746fcd1f9991cf4 in four runs. Independent targeted review PASS. GitHub runs 49977179625 and 49977216789: Ubuntu bootstrap passed; macOS skipped/deferred; product-batch and ASan/UBSan were in progress at checkpoint update. Subsequent docs-only checkpoint commit may update Head and rerun CI; verify latest exact Head before merge.",
       "test_evidence_directory": "engineering/reports/product-mvp/network-stage/network-scale/",
       "review_findings": "PASS: final CLI close-failure path avoids destructor retry/terminate while preserving unresolved Core safety guard; network scale tests use actual Core and assert query/invoke, request/response, no drops, drain and close.",
       "previous_delivery": {
@@ -1026,6 +1026,19 @@
         "evidence_directory": "engineering/reports/product-mvp/network-stage/remote-capability/",
         "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
         "merge_policy_result": "Ordinary GitHub merge accepted; no admin, force, auto-merge, or bypass."
+      },
+      {
+        "slice": "1/2/10/100 real Core network closed-loop validation",
+        "pr": 64,
+        "url": "https://github.com/zwdjoin/uim/pull/64",
+        "implementation_commit": "b3f7f79224a545623d3180b6ea73565fa465f278",
+        "current_head": "b3f7f79224a545623d3180b6ea73565fa465f278",
+        "status": "OPEN; product PR delivered (stage 4/4); ordinary integration pending.",
+        "local_validation": "Debug, strict C11/C++17, ASan+LSan, UBSan full CTest each 46/46. Actual 100-Core network query/invoke and clean close; 201 Provider requests/responses, 200 completion consumptions; four identical deterministic digests.",
+        "independent_review": "PASS on exact implementation Head b3f7f79224a545623d3180b6ea73565fa465f278; no blockers.",
+        "macos_validation": "Skipped under approved stage policy; deferred/backlog, not passed.",
+        "evidence_directory": "engineering/reports/product-mvp/network-stage/network-scale/",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
       }
     ],
     "ci_policy_adjustment": {
