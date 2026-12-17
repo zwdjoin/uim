@@ -135,7 +135,7 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
             UIM_CORE_REMOTE_CAPABILITY_MAX_ALLOWED_PEERS_V1 ||
         config_.remote_capability_timeout_ns == 0U ||
         config_.message_max_payload_bytes <
-            UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V1)) ||
+            UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V2)) ||
       config_.max_request_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.max_result_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.sample_capacity > SIZE_MAX / sizeof(TemperatureSample)) {
@@ -1081,6 +1081,34 @@ uim_status_t SimulationRuntimeHost::remote_capability_response_next(
       out->response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1)
     increment(&metrics_.internal_completions_consumed);
   return status;
+}
+
+uim_status_t SimulationRuntimeHost::capability_count(
+    std::uint64_t *out_count) const noexcept {
+  if (runtime_ == nullptr) return UIM_ERR_INVALID_STATE;
+  return uim_core_capability_count(runtime_, out_count);
+}
+
+uim_status_t SimulationRuntimeHost::capability_at(
+    std::uint64_t index, uim_capability_id_v1_t *out_id,
+    uim_capability_view_v1_t *out_view) const noexcept {
+  if (runtime_ == nullptr) return UIM_ERR_INVALID_STATE;
+  return uim_core_capability_at(runtime_, index, out_id, out_view);
+}
+
+uim_status_t SimulationRuntimeHost::remote_capability_cache_count(
+    const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept {
+  if (runtime_ == nullptr) return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_remote_capability_cache_count(runtime_, now,
+                                                         out_count);
+}
+
+uim_status_t SimulationRuntimeHost::remote_capability_cache_at(
+    const uim_time_point_v1_t *now, std::uint64_t index,
+    uim_core_remote_capability_cache_entry_v1_t *out_entry) const noexcept {
+  if (runtime_ == nullptr) return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_remote_capability_cache_at(runtime_, now, index,
+                                                      out_entry);
 }
 
 uim_status_t SimulationRuntimeHost::identity_neighbor_count(

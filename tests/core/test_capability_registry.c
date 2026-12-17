@@ -84,6 +84,21 @@ int main(void) {
   descriptor(&d, 9U);
   CHECK(uim_core_capability_create(ra, &d, &a1) == UIM_OK);
   CHECK(uim_core_capability_create(ra, &d, &a2) == UIM_OK);
+  {
+    uint64_t count = 0U;
+    uim_capability_id_v1_t enumerated = {{0U, 0U}};
+    uim_capability_view_v1_t listed = {0};
+    listed.struct_size = sizeof(listed);
+    listed.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
+    CHECK(uim_core_capability_count(ra, &count) == UIM_OK && count == 2U);
+    CHECK(uim_core_capability_at(ra, 0U, &enumerated, &listed) == UIM_OK);
+    CHECK(enumerated.opaque[0] == a1.opaque[0] &&
+          enumerated.opaque[1] == a1.opaque[1]);
+    CHECK(listed.capability_kind == d.capability_kind &&
+          listed.logical_provider_id == d.logical_provider_id);
+    CHECK(uim_core_capability_at(ra, count, &enumerated, &listed) ==
+          UIM_CAPABILITY_ERR_NOT_FOUND);
+  }
   CHECK(a1.opaque[0] != 0U && a1.opaque[1] == 1U);
   CHECK(a2.opaque[0] == a1.opaque[0] && a2.opaque[1] == 2U);
   CHECK(uim_core_capability_create(rb, &d, &b1) == UIM_OK);

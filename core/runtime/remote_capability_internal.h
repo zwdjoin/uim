@@ -38,5 +38,12 @@ uim_status_t uim_remote_capability_retry(
     const uim_time_point_v1_t *);
 uim_status_t uim_remote_capability_response_next(
     uim_remote_capability_manager_t *, uim_core_remote_capability_response_v1_t *);
+uim_status_t uim_remote_capability_cache_count(
+    const uim_core_runtime_t *, const uim_remote_capability_manager_t *,
+    const uim_time_point_v1_t *, uint64_t *);
+uim_status_t uim_remote_capability_cache_at(
+    const uim_core_runtime_t *, const uim_remote_capability_manager_t *,
+    const uim_time_point_v1_t *, uint64_t,
+    uim_core_remote_capability_cache_entry_v1_t *);
 
 #endif
