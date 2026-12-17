@@ -88,6 +88,14 @@ bool VirtualNetwork::endpoint_online(std::uint64_t address) const noexcept {
   return endpoint != nullptr && endpoint->online;
 }
 
+bool VirtualNetwork::endpoint_membership_generation_has_room(
+    std::uint64_t address, std::uint64_t increments) const noexcept {
+  const Endpoint *endpoint = find_endpoint_record(address);
+  return endpoint != nullptr &&
+      increments <= std::numeric_limits<std::uint64_t>::max() -
+                        endpoint->membership_generation;
+}
+
 bool VirtualNetwork::clear_links() noexcept {
   for (const Link &link : links_)
     if (link.connected &&
@@ -117,6 +125,16 @@ std::size_t VirtualNetwork::direct_peer_count(
         links_[source_index * endpoint_capacity_ + i].connected)
       ++count;
   return count;
+}
+
+bool VirtualNetwork::endpoint_metrics(
+    std::uint64_t address,
+    VirtualNetworkEndpointMetrics *out) const noexcept {
+  if (out == nullptr) return false;
+  const Endpoint *endpoint = find_endpoint_record(address);
+  if (endpoint == nullptr) return false;
+  *out = {endpoint->transmitted_frames, endpoint->received_frames};
+  return true;
 }
 
 std::uint64_t VirtualNetwork::owned_storage_bytes() const noexcept {
@@ -298,6 +316,11 @@ VirtualNetworkStatus VirtualNetwork::pump(
       }
       transmission_sequence_ = sequence;
       next_host_ = (host_index + 1U) % hosts.size();
+      if (Endpoint *source_endpoint = find_endpoint_record(source_address)) {
+        if (source_endpoint->transmitted_frames !=
+            std::numeric_limits<std::uint64_t>::max())
+          ++source_endpoint->transmitted_frames;
+      }
       for (std::size_t n = 0U; n < packet_count; ++n) {
         Packet &packet = packets_[slots[n]];
         ++packet.generation;
@@ -336,7 +359,7 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
     return VirtualNetworkStatus::Internal;
   SimulationRuntimeHost *destination = find_endpoint(packet.destination);
   const Endpoint *source_endpoint = find_endpoint_record(packet.source);
-  const Endpoint *destination_endpoint =
+  Endpoint *destination_endpoint =
       find_endpoint_record(packet.destination);
   bool link_is_connected = false;
   std::uint64_t current_link_generation = 0U;
@@ -357,6 +380,9 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
       ++frames_dropped_;
   } else if (frames_delivered_ != std::numeric_limits<std::uint64_t>::max()) {
     ++frames_delivered_;
+    if (destination_endpoint->received_frames !=
+        std::numeric_limits<std::uint64_t>::max())
+      ++destination_endpoint->received_frames;
   }
   packet.active = false;
   packet.size = 0U;

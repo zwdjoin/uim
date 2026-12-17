@@ -24,6 +24,11 @@ struct VirtualNetworkMetrics {
   std::size_t frames_pending = 0;
 };
 
+struct VirtualNetworkEndpointMetrics {
+  std::uint64_t transmitted_frames = 0;
+  std::uint64_t received_frames = 0;
+};
+
 /* Deterministic one-hop datagram medium. It sees opaque versioned frames only;
  * endpoint application state remains behind the public Core C ABI. */
 class VirtualNetwork final {
@@ -44,9 +49,13 @@ public:
   [[nodiscard]] bool set_endpoint_online(std::uint64_t address,
                                          bool online) noexcept;
   [[nodiscard]] bool endpoint_online(std::uint64_t address) const noexcept;
+  [[nodiscard]] bool endpoint_membership_generation_has_room(
+      std::uint64_t address, std::uint64_t increments) const noexcept;
   /* Replaces the default full-mesh links with an empty bounded topology. */
   [[nodiscard]] bool clear_links() noexcept;
   [[nodiscard]] std::size_t direct_peer_count(std::uint64_t address) const noexcept;
+  [[nodiscard]] bool endpoint_metrics(
+      std::uint64_t address, VirtualNetworkEndpointMetrics *out) const noexcept;
   /* Object size plus vector backing capacities; excludes allocator overhead. */
   [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
   [[nodiscard]] VirtualNetworkStatus pump(
@@ -62,6 +71,8 @@ private:
     SimulationRuntimeHost *host = nullptr;
     bool online = true;
     std::uint64_t membership_generation = 1U;
+    std::uint64_t transmitted_frames = 0U;
+    std::uint64_t received_frames = 0U;
   };
   struct Packet {
     std::array<unsigned char, UIM_CORE_MESSAGE_MAX_FRAME_V1> frame{};
