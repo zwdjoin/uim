@@ -43,7 +43,7 @@ CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。�
 
 批准基线 main `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88`。五项产品功能按拓扑/性能基线 → 多跳 → 动态拓扑恢复 → 休眠唤醒与虚拟能耗 → 并发远程调用及规模验证实施；期限为 14 天或五个独立产品 PR 孰先结束，保守截止 `2026-12-31T00:00:00Z`，不延期。功能一 PR #66 已普通合并至 `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`，当前阶段计数 1/5。授权详情见 `engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization`。
 
-MAEF 正式调度不可用时，维护者批准的限定原生执行例外仅覆盖这五项功能；不生成 lease/revision/fencing，不改变正式任务或验收。功能二实现提交 `ebf659ab073aa836b1db63edee3228c11a302aef` 位于 `feature/multihop-messaging`：路由最终地址为 16-byte Device ID，端到端 Ed25519 签名覆盖目标 ID、消息类型及负载；Locator 只用作已认证邻居的逐跳地址；路由响应必须由目标自身签名并匹配发现请求。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。证据见 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。分支尚未推送，PR 尚未创建；功能一计数保持 1/5。多跳远程 Capability 业务调用、动态拓扑恢复、低功耗和并发调用仍待后续切片。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。macOS 是延期 Backlog、非通过项；Linux、strict C11/C++17、ASan/LSan、UBSan、ABI、独立评审和普通合并门禁保持。
+MAEF 正式调度不可用时，维护者批准的限定原生执行例外仅覆盖这五项功能；不生成 lease/revision/fencing，不改变正式任务或验收。功能二实现提交 `ebf659ab073aa836b1db63edee3228c11a302aef` 位于 `feature/multihop-messaging`，PR #67 精确 Head 为 `1d0e4fa398e141d468d5f1da5dba2efd21da7968`。路由最终地址为 16-byte Device ID，端到端 Ed25519 签名覆盖目标 ID、消息类型及负载；Locator 只用作已认证邻居的逐跳地址；路由响应必须由目标自身签名并匹配发现请求。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。证据见 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。PR #67 的 Ubuntu 与产品/ sanitizer CI 仍运行，macOS 为 SKIPPED/延期；分支保护详情 API 返回 403，未读取全部规则，当前 mergeStateStatus 为 UNSTABLE。功能一计数保持 1/5。多跳远程 Capability 业务调用、动态拓扑恢复、低功耗和并发调用仍待后续切片。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
 
 ## 当前阶段检查点（2026-12-16，多设备网络互联）
 

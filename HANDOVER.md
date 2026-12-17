@@ -6,7 +6,7 @@ MAEF 正式 Runner/调度不可用；维护者已明确批准本阶段五项功�
 
 功能一已通过 PR #66 普通合并，当前 main 为 `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`，阶段交付计数为 1/5。其 Debug、ASan+LSan、UBSan 回归各 48/48，1/2/10/100 真实 Core 与六种拓扑测试及原始证据保留在 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。
 
-当前工作分支 `feature/multihop-messaging` 基于该 main，功能二实现提交为 `ebf659ab073aa836b1db63edee3228c11a302aef`：以逻辑 Device ID 为最终目的地、由目标设备自签路由证明、逐跳认证转发、固定容量缓存和最多一次发现响应重试。旧 `uim_core_runtime_message_send(address)` 保持直连语义；新增 ID 路由入口。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。中继篡改签名字段、伪造/错关联路由证明、响应队列满/超时重试和重复业务交付的测试已加入。原始日志在 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。分支尚未推送，PR 尚未创建；待推送后验证精确 Head CI 和普通集成条件。多跳远程 Capability 业务闭环尚未实现，留在后续已授权切片。正式 GATE-M0、DAG、REQ/TC、任务和验收状态不变；macOS 仍是延期验证，不记为通过。
+当前工作分支 `feature/multihop-messaging` 基于该 main，功能二实现提交为 `ebf659ab073aa836b1db63edee3228c11a302aef`，检查点提交为 `1d0e4fa398e141d468d5f1da5dba2efd21da7968`。PR #67 已创建，精确 Head 为检查点提交；Ubuntu 与产品/ sanitizer CI 仍在运行，macOS 检查为 SKIPPED/延期，不记为通过。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。中继篡改签名字段、伪造/错关联路由证明、响应队列满/超时重试和重复业务交付的测试已加入。原始日志在 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。分支保护详情 API 返回 403，未读取全部规则；PR mergeStateStatus 当前 UNSTABLE，等待实际 CI、评审及普通合并条件。多跳远程 Capability 业务闭环尚未实现，留在后续已授权切片。正式 GATE-M0、DAG、REQ/TC、任务和验收状态不变。
 
 ## 当前交接（2026-12-17：多设备网络互联阶段收尾）
 
