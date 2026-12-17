@@ -1,10 +1,18 @@
 # 项目状态
 
-## 当前阶段检查点（2026-12-17，分布式任务管理 PR 准备）
+## 当前阶段检查点（2026-12-17，分布式自主任务分配）
 
-主线基线 `main`/`origin/main` 为 `d4207441f52681b407fe143ddda61d7e42843591`。功能一/二由 PR #73/#74 普通合并，当前产品计数仍为 2/5。功能三已在 `feature/distributed-task-management` 实现，提交 `24a5c1e`，独立产品 PR/CI 集成尚待完成。任务以固定容量和版本化状态实现，复用实际 Capability Registry、Operation、Timer、有界 Event Queue 和 completion 所有权；UNKNOWN 不自动重试或释放。Linux strict C11/C++17 Debug、ASan/LSan、UBSan 全仓 CTest 各 57/57；原始日志及 SHA256 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-management/`。独立定向评审无阻断。上述为本地产品验证，不是 MAEF Runner 证据或正式验收；macOS 仍延期，不记通过。下一步创建独立 PR，按精确 Head 核对 CI 和普通合并条件；合并后继续功能四。授权保守截止 `2026-12-31T00:00:00Z` 或五个独立产品 PR 孰先，不延期。正式 GATE-M0/M3、DAG、REQ/TC、任务状态和 M0/M1 验收不变。
+主线 `main`/本地 `origin/main` 为 `f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`。功能一至三已由 PR #73/#74/#75 普通合并，当前计数 3/5。PR #75 精确 Head `6a07bb484e5b7d5053b6bbcb585df69a98597f52` 的 GitHub Actions run `50088551418` 成功；merge commit 即当前 main。
 
-## 当前阶段检查点（2026-12-17，分布式自主协作启动）
+功能四“自主任务分配与恢复”在分支 `feature/autonomous-task-assignment` 实现，提交 `a8cc83b60cb265c954266924de9ecde5c3624064`，尚未推送和创建 PR。它使用新鲜认证 Capability 缓存和匹配会话的远端资源缓存作确定性选择，调用真实多跳 Runtime 的只读温度 Capability；无候选/过期资源时不分派，超时与无远端取消握手保留 UNKNOWN/BUSY；任务完成同步和 bulk Timer 关闭修复已加入专项回归。Linux strict C11/C++17 Debug、ASan+LSan、UBSan 全仓 CTest 各 57/57，原始日志和 SHA256 在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。独立复核精确实现 SHA 无阻断。上述为本地产品验证，不是 MAEF Runner 证据或正式验收；GitHub 精确 Head CI 待 PR，macOS 继续延期不记通过。
+
+下一步提交现有恢复/验证记录，推送并创建功能四独立 PR，完成精确 Head CI 和普通合并；随后在相同授权内直接开始功能五 Demo/规模验证。授权保守截止 `2026-12-31T00:00:00Z` 或五个独立产品 PR 孰先，不延期。MAEF progress recover 历史 `NEEDS_REVALIDATION` 诊断保留；PR #75 已独立核对合并，诊断非阻塞；上游 Issue #117 已存在。正式 GATE-M0/M3、DAG、REQ/TC、任务状态和 M0/M1 验收不变。
+
+## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
+
+当时主线为 `d4207441f52681b407fe143ddda61d7e42843591`，功能一/二已合并，功能三在分支 `feature/distributed-task-management` 实现。该时点 2/5、57/57 本地验证及 PR 待创建状态现已被上方 PR #75 合并事实取代；历史证据保留在功能三原报告目录。
+
+## 历史阶段检查点（2026-12-17，分布式自主协作启动）
 
 主线 `main`/`origin/main` 已更新至 PR #74 merge commit `d4207441f52681b407fe143ddda61d7e42843591`。新阶段批准五项功能，已集成 2/5；限定本地执行例外有效，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 和正式验收。PR #74 交付真实 Core 资源快照及基于现有认证多跳消息的有界远端资源查询/缓存；本地 Debug、ASan/LSan、UBSan 全仓 CTest 各 54/54，原始日志和 SHA256 在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/distributed-resources/`。精确 Head `71d17fc285b265405640feda7f4acfd76ff185e4` 的 Ubuntu Bootstrap、product-batch、ASan、UBSan 检查通过；macOS skipped/deferred，仍为延期验证。当前分支 `feature/distributed-task-management` 以 PR #74 merge commit 为基线，继续功能三。正式验收状态不变。
 

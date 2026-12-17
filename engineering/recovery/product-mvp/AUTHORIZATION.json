@@ -1124,7 +1124,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "The approval message timestamp is unavailable. Conservative operational bound is 2026-12-31T00:00:00Z, earlier than 14 days after any time on 2026-12-17.",
     "approval_baseline_main": "9bcc25c7abb5e1b37046e31cbeed6b765e32fee1",
-    "delivery_count": "2/5; PR #74 distributed resource management merged as d4207441f52681b407fe143ddda61d7e42843591 after PR #73.",
+    "delivery_count": "3/5; feature 3 PR #75 merged ordinarily at f1d331c06acca7680a0ad8edb7a9da6f6ce2a156 after PR #73 and #74.",
     "authorized_features": [
       "Device autonomous capability discovery from actual Provider and Capability instances, including bounded remote discovery/query/cache/expiry/invalidation.",
       "Distributed bounded resource management and authenticated remote resource status queries; virtual energy is not real hardware power.",
@@ -1150,18 +1150,20 @@
     "not_authorized": "No real UAV/actuator control, real wireless, production key management, GUI/cloud/database, unrestricted scaling, formal baseline changes, MAEF framework changes, force/admin/bypass merges or automatic extension.",
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/distributed-task-management",
-      "worktree": "/workspace/uim-capability-auto-discovery",
-      "base_main": "d4207441f52681b407fe143ddda61d7e42843591",
-      "product_pr_status": "Features 1 and 2 are merged as PR #73 and #74. Feature 3 bounded distributed task management is implemented at 24a5c1e and is undergoing independent PR/CI integration; it is not merged. Delivery count remains 2/5 until ordinary merge.",
-      "first_slice": "Actual Core Capability Registry count/at APIs; bounded authenticated remote query cache count/at with observed/expiry timestamps; V2 logical-ID direct/multihop queries and invokes bind responses to requester session generation. V1 remains accepted. No Simulator-invented capability data or background refresh.",
-      "validation_status": "Exact implementation tree at 24a5c1e: local strict C11/C++17 Debug/bootstrap, ASan+LSan, UBSan full CTest each 57/57. Raw build and test logs plus SHA256 are in engineering/reports/product-mvp/distributed-autonomous-collaboration/task-management/. Independent targeted review found no blocker after state_version was fixed to start at 1 and advance without wrapping. These are local checks, not MAEF Runner evidence or formal acceptance; GitHub exact-Head CI is pending.",
-      "formal_task_status": "Unchanged CREATED/proposed/BLOCKED_PENDING_DEFINITION where applicable; no lease/revision/fencing or formal acceptance claimed.",
+      "branch": "feature/autonomous-task-assignment",
+      "worktree": "/workspace/uim-sim-hal-review",
+      "base_main": "f1d331c06acca7680a0ad8edb7a9da6f6ce2a156",
+      "product_pr_status": "Features 1-3 are integrated as PRs #73, #74, and #75. PR #75 final Head 6a07bb484e5b7d5053b6bbcb585df69a98597f52 merged ordinarily as f1d331c06acca7680a0ad8edb7a9da6f6ce2a156; GitHub Actions run 50088551418 succeeded. Feature 4 implementation commit a8cc83b60cb265c954266924de9ecde5c3624064 is complete locally, not yet pushed or opened as a PR. Count remains 3/5 until feature 4 PR delivery/integration.",
+      "current_slice": "Feature 4 autonomous assignment and recovery using actual bounded Core task lifecycle, authenticated remote Capability cache, same-session resource cache, and multihop Runtime path.",
+      "implementation_commit": "a8cc83b60cb265c954266924de9ecde5c3624064",
+      "validation_status": "Linux x86_64 GCC/G++14.2 strict C11/C++17 full CTest on implementation commit: Debug 57/57; ASan+LSan 57/57; UBSan 57/57. Independent read-only review of exact implementation SHA passed with no blocker. Raw output and hashes in engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/. These are local product checks, not MAEF Runner evidence or formal acceptance. GitHub CI pending PR.",
+      "formal_task_status": "Unchanged; no formal task lease/revision/fencing/Runner evidence or formal acceptance claimed.",
       "macos_status": "Deferred backlog, not passed.",
-      "next_action": "Open and validate the independent feature 3 PR. After ordinary integration, update main/checkpoint and continue feature 4 safe autonomous task assignment and recovery under the same active authorization.",
-      "head_commit": "24a5c1e",
-      "product_feature_count": "2/5 before feature 3 PR merge",
-      "implementation_scope": "Feature 3 adds bounded versioned Task descriptions and lifecycle, reusing actual Capability Registry, Operation, Timer, Event Queue and completion ownership. It does not implement device selection or distributed assignment; those remain feature 4."
+      "recovery_status": "MAEF progress recover retains historical NEEDS_REVALIDATION. PR #75 is now live-verified merged and the local main/origin-main baseline is f1d331c; the diagnosis remains visible and nonblocking under the explicit local execution exception. Upstream MAEF Issue #117 is already tracked; no UIM workaround.",
+      "next_action": "Finalize and verify current evidence/report, update the existing MAEF progress checkpoint and handover, push feature/autonomous-task-assignment, create its independent product PR, and verify exact-Head CI/review/ordinary merge conditions. After integration update count to 4/5 and continue feature 5 Demo and real-Core scale verification under the same active authorization.",
+      "head_commit": "a8cc83b60cb265c954266924de9ecde5c3624064",
+      "product_feature_count": "3/5 integrated; feature 4 is implemented locally and awaits PR delivery.",
+      "implementation_scope": "Adds deterministic remote task assignment from fresh authenticated Capability and same-device/session resource snapshots; rejects stale/unknown resource state; uses existing read-only remote Capability invoke; keeps timeout/cancel uncertainty UNKNOWN; synchronizes task-owned results independent of public response ring consumption; preserves ordinary response queue; fixes Task Timer ownership after successful bulk cancellation. No formal task state, DAG, GATE, REQ/TC or M0/M1 acceptance changes."
     },
     "end_condition": "14 days from actual authorization or five independent product-feature PRs, whichever comes first. End immediately at limit; no implicit extension."
   }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 24,
+  "revision": 25,
   "history": [
     {
       "revision": 1,
@@ -1173,6 +1173,69 @@
             "MAEF progress recover retains historical NEEDS_REVALIDATION diagnosis; upstream Issue #117 exists. Supported project progress ledger remains authoritative for this checkpoint; do not claim formal recovery validation.",
             "macOS validation remains deferred backlog, not passed.",
             "GitHub PR and exact-Head CI for feature 3 are pending."
+          ]
+        }
+      }
+    },
+    {
+      "revision": 25,
+      "note": "功能四自主任务分配与恢复：实现提交a8cc83b60cb265c954266924de9ecde5c3624064，Debug/ASan-LSan/UBSan全仓各57/57，精确提交独立复核无阻断；对账PR #75已合并，保留历史NEEDS_REVALIDATION、macOS延期及正式验收边界。",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "distributed-autonomous-collaboration-20261217",
+          "head_commit": "a8cc83b60cb265c954266924de9ecde5c3624064",
+          "current_task": null,
+          "next_action": "Feature 4 autonomous assignment/recovery is implemented locally at a8cc83b60cb265c954266924de9ecde5c3624064. Linux strict C11/C++17 full CTest passed 57/57 in Debug, ASan+LSan and UBSan; independent read-only review of that exact SHA found no blocker. Raw logs and SHA256 are in engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/. The branch is not yet pushed and its product PR/CI are pending. Next: verify records, push/create the independent feature 4 PR, satisfy exact-head CI and ordinary merge conditions; then record 4/5 and continue feature 5 Demo and scale validation under the same active authorization.",
+          "blockers": [
+            "MAEF progress recover still reports historical NEEDS_REVALIDATION. Current baseline was independently reconciled to merged PR #75 and local main/origin-main f1d331c; the diagnostic remains visible and is nonblocking under the explicit limited local execution exception. Upstream MAEF Issue #117 already tracks the recovery defect; no UIM workaround.",
+            "Feature 4 branch a8cc83b60cb265c954266924de9ecde5c3624064 is currently local/unpushed; GitHub PR and exact-head CI are pending.",
+            "macOS validation remains deferred backlog, not passed.",
+            "Formal MAEF task lease/revision/fencing/Runner evidence is not available and is not claimed; formal task state/DAG/REQ/TC/GATE-M0/M3 and M0/M1 acceptance remain unchanged."
           ]
         }
       }
