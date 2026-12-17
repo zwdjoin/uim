@@ -1112,5 +1112,56 @@
     },
     "completed_at_utc": "2026-12-17T11:26:59Z",
     "end_reason": "Reached five independent product-feature PR deliveries; current stage authorization ended. No next-stage product implementation is authorized by this checkpoint."
+  },
+  "distributed_autonomous_collaboration_stage_authorization": {
+    "status": "APPROVED_LIMITED_LOCAL_EXECUTION; ACTIVE",
+    "approval_source": "Explicit current user authorization: UIM 分布式自主协作阶段实施授权确认; five product functions and a limited local execution exception approved; formal task state/DAG/gates remain unchanged.",
+    "approval_date_utc": "2026-12-17",
+    "effective_at_utc": null,
+    "effective_time_status": "Exact message timestamp is not exposed; first observed after the explicit approval at 2026-12-17T13:09:05Z. Use the conservative expiry bound and do not extend.",
+    "first_observed_after_approval_utc": "2026-12-17T13:09:05Z",
+    "duration": "14 days or five independent product-feature PRs, whichever occurs first; no extension.",
+    "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
+    "expiry_basis": "The approval message timestamp is unavailable. Conservative operational bound is 2026-12-31T00:00:00Z, earlier than 14 days after any time on 2026-12-17.",
+    "approval_baseline_main": "9bcc25c7abb5e1b37046e31cbeed6b765e32fee1",
+    "delivery_count": "0/5; no product feature PR delivered in this stage.",
+    "authorized_features": [
+      "Device autonomous capability discovery from actual Provider and Capability instances, including bounded remote discovery/query/cache/expiry/invalidation.",
+      "Distributed bounded resource management and authenticated remote resource status queries; virtual energy is not real hardware power.",
+      "Versioned bounded distributed task descriptions and lifecycle reusing Operation, Timer, completion and resource mechanisms.",
+      "Safe autonomous task assignment/recovery limited to read-only, idempotent or safely mergeable operations; distinguish UNKNOWN and do not blindly repeat.",
+      "Runnable distributed environmental monitoring collaboration demo and applicable 1/2/10/100 real-Core validation."
+    ],
+    "execution_mode": "Explicitly approved limited local execution in MAEF 0.3.25 because formal task entry is unavailable. No project reinitialization, formal task execution claim, lease/revision/fencing/Runner evidence, or MAEF framework change.",
+    "scope_policy": "Feature-level authorization. Ordinary implementation decisions, compatible interface changes, local refactoring/bug fixes/tests/reviews and ordinary PR merges are allowed only as needed for these five features. Major product/architecture/incompatible ABI/security/permission changes require maintainer decision.",
+    "quality_gates": [
+      "Linux",
+      "strict C11/C++17",
+      "Debug",
+      "ASan/LSan",
+      "UBSan",
+      "ABI compatibility",
+      "necessary independent review",
+      "exact-Head CI",
+      "ordinary GitHub merge only"
+    ],
+    "macos_validation": "Deferred backlog, not passed; execute when environment is available.",
+    "preserved_formal_state": "Formal task YAML states, DAG, REQ/TC, GATE-M0, GATE-M3 and milestone/M0/M1 acceptance unchanged. Local delivery is not formal task completion or formal acceptance.",
+    "not_authorized": "No real UAV/actuator control, real wireless, production key management, GUI/cloud/database, unrestricted scaling, formal baseline changes, MAEF framework changes, force/admin/bypass merges or automatic extension.",
+    "automatic_renewal": false,
+    "current_checkpoint": {
+      "branch": "feature/capability-autonomous-discovery",
+      "worktree": "/workspace/uim-capability-auto-discovery",
+      "base_main": "9bcc25c7abb5e1b37046e31cbeed6b765e32fee1",
+      "product_pr_status": "Feature 1 implementation commit 381b510 completed; independent product PR not yet created. Product count remains 0/5 until delivery.",
+      "first_slice": "Actual Core Capability Registry count/at APIs; bounded authenticated remote query cache count/at with observed/expiry timestamps; V2 logical-ID direct/multihop queries and invokes bind responses to requester session generation. V1 remains accepted. No Simulator-invented capability data or background refresh.",
+      "validation_status": "Independent read-only review found no blocker. Strict C11/C++17 Debug full CTest 51/51; ASan/LSan full CTest 51/51; UBSan full CTest 51/51 on code commit 381b510. Raw logs and SHA256 are in engineering/reports/product-mvp/distributed-autonomous-collaboration/capability-discovery/. These are local product tests, not formal task evidence or acceptance.",
+      "formal_task_status": "Unchanged CREATED/proposed/BLOCKED_PENDING_DEFINITION where applicable; no lease/revision/fencing or formal acceptance claimed.",
+      "macos_status": "Deferred backlog, not passed.",
+      "next_action": "Push feature/capability-autonomous-discovery, open an independent product PR for feature 1, verify exact-Head CI and ordinary merge conditions; then continue feature 2 distributed bounded resource management.",
+      "head_commit": "381b510fafac4960b02be612fd42bf0422bd24e9",
+      "product_feature_count": "0/5"
+    },
+    "end_condition": "14 days from actual authorization or five independent product-feature PRs, whichever comes first. End immediately at limit; no implicit extension."
   }
 }

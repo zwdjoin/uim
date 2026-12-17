@@ -1,5 +1,9 @@
 # 项目状态
 
+## 当前阶段检查点（2026-12-17，分布式自主协作启动）
+
+主线 `main`/`origin/main` 为 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`。新阶段明确批准五项功能，计数 0/5；限定本地执行例外有效，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 和验收。首项实现提交 `381b510`，新增实际 Core Capability Registry 枚举、认证远端查询 TTL 缓存视图及统一 V2 直连/多跳响应会话绑定。独立评审无阻断项；Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51，证据在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/capability-discovery/`。PR 尚未创建。隔离 worktree `/workspace/uim-capability-auto-discovery`。macOS 延期验证，不记为通过。
+
 ## 历史阶段检查点（2026-12-17，低功耗网络与动态拓扑阶段已结束）
 
 主线 `main` / `origin/main` 为 `66ef4da08468b9259b01f1e734302cb5332e7092`。PR #71 已普通合并，授权的五个产品功能交付计数 5/5，阶段授权结束、不自动续期。精确 Head `f1043193473cc98e85508deeb441131dc666e7a1` 的 Bootstrap Ubuntu、product-batch、ASan、UBSan 均通过；macOS 跳过，保留延期验证 Backlog。Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51。100 Core Ring 和并发远程 Capability 实际数据及原始证据见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/RESULT.md`。后续产品研发需新的明确授权；正式 GATE-M0、DAG、REQ/TC、任务状态和 M0/M1 验收不变。

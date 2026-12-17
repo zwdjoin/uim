@@ -305,6 +305,26 @@ uim_status_t uim_core_capability_query(
   return uim_capability_registry_query(r->capabilities, id, out);
 }
 
+uim_status_t uim_core_capability_count(
+    const uim_core_runtime_t *r, uint64_t *out_count) {
+  if (r == NULL || out_count == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (r->capabilities == NULL || r->faulted) return UIM_ERR_INVALID_STATE;
+  *out_count = (uint64_t)uim_capability_registry_count(r->capabilities);
+  return UIM_OK;
+}
+
+uim_status_t uim_core_capability_at(
+    const uim_core_runtime_t *r, uint64_t index,
+    uim_capability_id_v1_t *out_id, uim_capability_view_v1_t *out_view) {
+  if (r == NULL || out_id == NULL || out_view == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->capabilities == NULL || r->faulted) return UIM_ERR_INVALID_STATE;
+  if ((uint64_t)(size_t)index != index)
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  return uim_capability_registry_at(r->capabilities, (size_t)index,
+                                    out_id, out_view);
+}
+
 uim_status_t uim_core_capability_release(
     uim_core_runtime_t *r, const uim_capability_id_v1_t *id) {
   uim_core_state_t state;
@@ -383,6 +403,24 @@ uim_status_t uim_core_runtime_remote_capability_response_next(
   if (r == NULL || r->remote_capabilities == NULL || r->faulted)
     return UIM_ERR_INVALID_STATE;
   return uim_remote_capability_response_next(r->remote_capabilities, out);
+}
+
+uim_status_t uim_core_runtime_remote_capability_cache_count(
+    const uim_core_runtime_t *r, const uim_time_point_v1_t *now,
+    uint64_t *out_count) {
+  if (r == NULL || r->remote_capabilities == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return uim_remote_capability_cache_count(r, r->remote_capabilities, now,
+                                            out_count);
+}
+
+uim_status_t uim_core_runtime_remote_capability_cache_at(
+    const uim_core_runtime_t *r, const uim_time_point_v1_t *now,
+    uint64_t index, uim_core_remote_capability_cache_entry_v1_t *out_entry) {
+  if (r == NULL || r->remote_capabilities == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return uim_remote_capability_cache_at(r, r->remote_capabilities, now,
+      index, out_entry);
 }
 
 uim_status_t uim_core_runtime_open(uim_core_t *core,

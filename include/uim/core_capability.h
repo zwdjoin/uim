@@ -39,6 +39,12 @@ uim_status_t uim_core_capability_registry_configure(
     uim_core_runtime_t *, const uim_capability_registry_config_v1_t *);
 uim_status_t uim_core_capability_create(uim_core_runtime_t *,
     const uim_capability_descriptor_v1_t *, uim_capability_id_v1_t *);
+/* Enumerates the Core's actual Capability Registry in registry order. Count
+ * and at are read-only while the Runtime exists, including after STOPPED. */
+uim_status_t uim_core_capability_count(const uim_core_runtime_t *,
+    uint64_t *out_count);
+uim_status_t uim_core_capability_at(const uim_core_runtime_t *, uint64_t index,
+    uim_capability_id_v1_t *out_id, uim_capability_view_v1_t *out_view);
 uim_status_t uim_core_capability_query(const uim_core_runtime_t *,
     const uim_capability_id_v1_t *, uim_capability_view_v1_t *);
 uim_status_t uim_core_capability_release(uim_core_runtime_t *,

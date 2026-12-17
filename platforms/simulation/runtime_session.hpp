@@ -186,6 +186,12 @@ public:
   [[nodiscard]] uim_status_t identity_neighbor_at(
       std::size_t device_index, std::uint64_t index,
       uim_core_identity_neighbor_v1_t *out_neighbor) const noexcept;
+  [[nodiscard]] uim_status_t capability_count(
+      std::size_t device_index, std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t capability_at(
+      std::size_t device_index, std::uint64_t index,
+      uim_capability_id_v1_t *out_id,
+      uim_capability_view_v1_t *out_view) const noexcept;
   [[nodiscard]] uim_status_t remote_capability_query(
       std::size_t caller_device, std::size_t provider_device,
       std::uint32_t cursor, std::uint64_t *out_request_id) noexcept;
@@ -198,6 +204,11 @@ public:
   [[nodiscard]] uim_status_t remote_capability_response_next(
       std::size_t device_index,
       uim_core_remote_capability_response_v1_t *out) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_cache_count(
+      std::size_t device_index, std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t remote_capability_cache_at(
+      std::size_t device_index, std::uint64_t index,
+      uim_core_remote_capability_cache_entry_v1_t *out_entry) const noexcept;
   [[nodiscard]] uim_status_t receive_authenticated_message(
       std::size_t device_index,
       uim_core_authenticated_message_view_v1_t *out_view, void *payload,

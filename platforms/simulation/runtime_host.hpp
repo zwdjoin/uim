@@ -170,6 +170,16 @@ public:
       std::uint64_t request_id, const uim_time_point_v1_t *now) noexcept;
   [[nodiscard]] uim_status_t remote_capability_response_next(
       uim_core_remote_capability_response_v1_t *out) noexcept;
+  [[nodiscard]] uim_status_t capability_count(
+      std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t capability_at(
+      std::uint64_t index, uim_capability_id_v1_t *out_id,
+      uim_capability_view_v1_t *out_view) const noexcept;
+  [[nodiscard]] uim_status_t remote_capability_cache_count(
+      const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t remote_capability_cache_at(
+      const uim_time_point_v1_t *now, std::uint64_t index,
+      uim_core_remote_capability_cache_entry_v1_t *out_entry) const noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_count(
       const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_at(

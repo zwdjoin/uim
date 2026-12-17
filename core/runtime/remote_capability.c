@@ -2,18 +2,22 @@
 
 #include "core_runtime_internal.h"
 #include "memory_internal.h"
+#include "uim/core_routing.h"
 
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
-#define REMOTE_PROTOCOL_VERSION UINT32_C(1)
+#define REMOTE_PROTOCOL_VERSION_V1 UINT32_C(1)
+#define REMOTE_PROTOCOL_VERSION_V2 UINT32_C(2)
 #define REMOTE_QUERY_REQUEST_SIZE 24U
-#define REMOTE_QUERY_RESULT_HEADER_SIZE 36U
+#define REMOTE_QUERY_RESULT_HEADER_SIZE_V1 36U
+#define REMOTE_QUERY_RESULT_HEADER_SIZE_V2 44U
 #define REMOTE_DESCRIPTOR_WIRE_SIZE 48U
 #define REMOTE_INVOKE_REQUEST_SIZE 36U
-#define REMOTE_INVOKE_RESULT_SIZE 40U
+#define REMOTE_INVOKE_RESULT_SIZE_V1 40U
+#define REMOTE_INVOKE_RESULT_SIZE_V2 48U
 #define REMOTE_PROVIDER_REQUEST ((unsigned char)'T')
 
 typedef enum client_request_kind {
@@ -31,6 +35,7 @@ typedef struct client_request {
   uint32_t operation_kind;
   uint8_t peer_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
   uint32_t kind;
+  uint32_t wire_version;
   unsigned char active;
 } client_request_t;
 
@@ -46,6 +51,7 @@ typedef struct server_request {
   uint32_t response_status;
   uint8_t peer_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
   uint8_t result[UIM_CORE_REMOTE_CAPABILITY_RESULT_BYTES_V1];
+  uint32_t wire_version;
   unsigned char active;
   unsigned char response_sent;
   unsigned char unknown_sent;
@@ -62,6 +68,7 @@ typedef struct dedupe_entry {
   uint32_t result_size;
   uint8_t peer_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
   uint8_t result[UIM_CORE_REMOTE_CAPABILITY_RESULT_BYTES_V1];
+  uint32_t wire_version;
   unsigned char active;
   unsigned char completed;
 } dedupe_entry_t;
@@ -70,6 +77,7 @@ typedef struct reference_entry {
   uint64_t session_generation;
   uint64_t remote_token;
   uint64_t expires_at_ns;
+  uint64_t observed_at_ns;
   uint32_t capability_kind;
   uint32_t operation_kind_count;
   uint32_t operation_kinds[UIM_CORE_REMOTE_CAPABILITY_MAX_OPERATION_KINDS_V1];
@@ -315,25 +323,58 @@ static int valid_capability_output(uim_capability_view_v1_t *view) {
   return 1;
 }
 
+static uim_status_t send_peer_message(
+    uim_core_runtime_t *runtime,
+    const uint8_t destination[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+    uint32_t wire_version, uint32_t type, const void *payload,
+    uint64_t payload_size,
+    uim_core_message_id_v1_t *out_id) {
+  uint64_t address = 0U, generation = 0U;
+  if (wire_version == REMOTE_PROTOCOL_VERSION_V2) {
+    if (uim_identity_resolve_peer(runtime->identity, destination,
+          runtime->last_now, &address, &generation))
+      return uim_core_runtime_message_send(runtime, address, type,
+          payload, payload_size, out_id);
+    if (runtime->routing == NULL) return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
+    return uim_core_runtime_routed_message_send(runtime, destination, type,
+        payload, payload_size, out_id);
+  }
+  if (uim_identity_resolve_peer(runtime->identity, destination,
+        runtime->last_now, &address, &generation))
+    return uim_core_runtime_message_send(runtime, address, type, payload,
+        payload_size, out_id);
+  if (runtime->routing != NULL)
+    return uim_core_runtime_routed_message_send(runtime, destination, type,
+        payload, payload_size, out_id);
+  return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
+}
+
 static uim_status_t send_query_response(
-    uim_core_runtime_t *runtime, uint64_t destination,
-    uint64_t request_id, uint64_t request_target_generation,
-    uint32_t cursor, uint64_t source_generation, uint32_t status,
+    uim_core_runtime_t *runtime,
+    const uint8_t destination[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+    uint32_t wire_version, uint64_t request_id, uint32_t cursor,
+    uint64_t source_generation, uint64_t requester_generation, uint32_t status,
     const uim_remote_capability_descriptor_v1_t *descriptors,
     uint32_t count, uint32_t next_cursor) {
-  unsigned char payload[REMOTE_QUERY_RESULT_HEADER_SIZE +
+  unsigned char payload[REMOTE_QUERY_RESULT_HEADER_SIZE_V2 +
       UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1 * REMOTE_DESCRIPTOR_WIRE_SIZE];
   uim_core_message_id_v1_t message_id;
-  size_t offset = REMOTE_QUERY_RESULT_HEADER_SIZE;
+  const size_t header_size = wire_version == REMOTE_PROTOCOL_VERSION_V2
+      ? REMOTE_QUERY_RESULT_HEADER_SIZE_V2
+      : REMOTE_QUERY_RESULT_HEADER_SIZE_V1;
+  size_t offset = header_size;
   uint32_t i, j;
   memset(payload, 0, sizeof(payload));
-  write_u32(payload, REMOTE_PROTOCOL_VERSION);
+  write_u32(payload, wire_version);
   write_u64(payload + 4U, request_id);
   write_u64(payload + 12U, source_generation);
   write_u32(payload + 20U, status);
   write_u32(payload + 24U, cursor);
   write_u32(payload + 28U, next_cursor);
   write_u32(payload + 32U, count);
+  if (wire_version == REMOTE_PROTOCOL_VERSION_V2)
+    write_u64(payload + REMOTE_QUERY_RESULT_HEADER_SIZE_V1,
+              requester_generation);
   for (i = 0U; i < count; ++i) {
     const uim_remote_capability_descriptor_v1_t *descriptor = &descriptors[i];
     write_u64(payload + offset, descriptor->remote_token);
@@ -343,21 +384,25 @@ static uim_status_t send_query_response(
       write_u32(payload + offset + 16U + j * 4U, descriptor->operation_kinds[j]);
     offset += REMOTE_DESCRIPTOR_WIRE_SIZE;
   }
-  if (request_target_generation == 0U) return UIM_ERR_INVALID_ARGUMENT;
   memset(&message_id, 0, sizeof(message_id));
-  return uim_core_runtime_message_send(runtime, destination,
-      UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V1, payload,
-      offset, &message_id);
+  offset = header_size + (size_t)count * REMOTE_DESCRIPTOR_WIRE_SIZE;
+  return send_peer_message(runtime, destination, wire_version,
+      wire_version == REMOTE_PROTOCOL_VERSION_V2
+          ? UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V2
+          : UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V1,
+      payload, offset, &message_id);
 }
 
 static uim_status_t send_invoke_response(
-    uim_core_runtime_t *runtime, uint64_t destination, uint64_t request_id,
-    uint64_t source_generation, uint32_t status, uint32_t operation_kind,
+    uim_core_runtime_t *runtime,
+    const uint8_t destination[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+    uint32_t wire_version, uint64_t request_id, uint64_t source_generation,
+    uint64_t requester_generation, uint32_t status, uint32_t operation_kind,
     uint32_t result_code, const uint8_t *result, uint32_t result_size) {
-  unsigned char payload[REMOTE_INVOKE_RESULT_SIZE];
+  unsigned char payload[REMOTE_INVOKE_RESULT_SIZE_V2];
   uim_core_message_id_v1_t message_id;
   memset(payload, 0, sizeof(payload));
-  write_u32(payload, REMOTE_PROTOCOL_VERSION);
+  write_u32(payload, wire_version);
   write_u64(payload + 4U, request_id);
   write_u64(payload + 12U, source_generation);
   write_u32(payload + 20U, status);
@@ -366,42 +411,67 @@ static uim_status_t send_invoke_response(
   write_u32(payload + 32U, result_size);
   if (result_size > 0U && result != NULL)
     memcpy(payload + 36U, result, result_size);
+  if (wire_version == REMOTE_PROTOCOL_VERSION_V2)
+    write_u64(payload + REMOTE_INVOKE_RESULT_SIZE_V1,
+              requester_generation);
   memset(&message_id, 0, sizeof(message_id));
-  return uim_core_runtime_message_send(runtime, destination,
-      UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_RESULT_V1,
-      payload, sizeof(payload), &message_id);
+  return send_peer_message(runtime, destination, wire_version,
+      wire_version == REMOTE_PROTOCOL_VERSION_V2
+          ? UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_RESULT_V2
+          : UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_RESULT_V1,
+      payload, wire_version == REMOTE_PROTOCOL_VERSION_V2
+          ? REMOTE_INVOKE_RESULT_SIZE_V2 : REMOTE_INVOKE_RESULT_SIZE_V1,
+      &message_id);
 }
 
 static uim_status_t send_request(uim_core_runtime_t *runtime,
                                  const client_request_t *request) {
   unsigned char payload[REMOTE_INVOKE_REQUEST_SIZE];
   uim_core_message_id_v1_t message_id;
-  uint64_t address, session_generation;
+  uint64_t address = 0U, session_generation = 0U;
   uim_status_t status;
-  if (!uim_identity_resolve_peer(runtime->identity, request->peer_id,
-                                 runtime->last_now, &address,
-                                 &session_generation))
-    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
-  if (session_generation != request->peer_generation)
+  const int is_neighbor = uim_identity_resolve_peer(runtime->identity, request->peer_id,
+                                runtime->last_now, &address,
+                                &session_generation);
+  if (is_neighbor &&
+      request->peer_generation != 0U &&
+      session_generation != request->peer_generation)
     return UIM_CORE_REMOTE_CAPABILITY_ERR_STALE_REFERENCE;
+  if (request->wire_version == REMOTE_PROTOCOL_VERSION_V1 && !is_neighbor)
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
+  if (request->wire_version == REMOTE_PROTOCOL_VERSION_V2 && !is_neighbor &&
+      runtime->routing == NULL)
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
   memset(payload, 0, sizeof(payload));
-  write_u32(payload, REMOTE_PROTOCOL_VERSION);
+  write_u32(payload, request->wire_version);
   write_u64(payload + 4U, request->request_id);
   write_u64(payload + 12U, request->peer_generation);
   if (request->kind == CLIENT_REQUEST_QUERY) {
     write_u32(payload + 20U, request->cursor);
     memset(&message_id, 0, sizeof(message_id));
-    status = uim_core_runtime_message_send(runtime, address,
-        UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V1,
-        payload, REMOTE_QUERY_REQUEST_SIZE, &message_id);
+    status = request->wire_version == REMOTE_PROTOCOL_VERSION_V2 && !is_neighbor
+        ? uim_core_runtime_routed_message_send(runtime, request->peer_id,
+            UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V2, payload,
+            REMOTE_QUERY_REQUEST_SIZE, &message_id)
+        : uim_core_runtime_message_send(runtime, address,
+            request->wire_version == REMOTE_PROTOCOL_VERSION_V2
+                ? UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V2
+                : UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V1, payload,
+            REMOTE_QUERY_REQUEST_SIZE, &message_id);
   } else {
     write_u64(payload + 20U, request->remote_token);
     write_u32(payload + 28U, request->operation_kind);
     write_u32(payload + 32U, 0U);
     memset(&message_id, 0, sizeof(message_id));
-    status = uim_core_runtime_message_send(runtime, address,
-        UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V1,
-        payload, sizeof(payload), &message_id);
+    status = request->wire_version == REMOTE_PROTOCOL_VERSION_V2 && !is_neighbor
+        ? uim_core_runtime_routed_message_send(runtime, request->peer_id,
+            UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V2, payload,
+            sizeof(payload), &message_id)
+        : uim_core_runtime_message_send(runtime, address,
+            request->wire_version == REMOTE_PROTOCOL_VERSION_V2
+                ? UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V2
+                : UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V1, payload,
+            sizeof(payload), &message_id);
   }
   return status;
 }
@@ -413,7 +483,9 @@ static uim_status_t validate_response(const uim_core_remote_capability_response_
     return UIM_ERR_ABI_MISMATCH;
   if (!zeros64(r->reserved, 2U) || r->request_id == 0U ||
       all_zero(r->source_device_id, sizeof(r->source_device_id)) ||
-      r->source_session_generation == 0U ||
+      (r->source_session_generation == 0U &&
+       !(r->response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1 &&
+         r->status == UIM_CORE_REMOTE_CAPABILITY_STATUS_TIMEOUT)) ||
       r->status > UIM_CORE_REMOTE_CAPABILITY_STATUS_TIMEOUT ||
       r->capability_count > UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1 ||
       r->result_size > UIM_CORE_REMOTE_CAPABILITY_RESULT_BYTES_V1)
@@ -641,8 +713,8 @@ int uim_remote_capability_next_deadline(
 
 static uim_status_t receive_query(uim_core_runtime_t *runtime,
     uim_remote_capability_manager_t *manager,
-    const uim_identity_message_info_t *message, uint64_t source_address,
-    uint64_t source_generation, uint64_t now_ns) {
+    const uim_identity_message_info_t *message,
+    uint64_t source_generation, uint64_t now_ns, uint32_t wire_version) {
   const unsigned char *payload = message->payload;
   const uint64_t request_id = read_u64(payload + 4U);
   const uint64_t target_generation = read_u64(payload + 12U);
@@ -654,10 +726,12 @@ static uim_status_t receive_query(uim_core_runtime_t *runtime,
   uim_status_t status;
   memset(descriptors, 0, sizeof(descriptors));
   if (message->payload_size != REMOTE_QUERY_REQUEST_SIZE ||
-      read_u32(payload) != REMOTE_PROTOCOL_VERSION || request_id == 0U ||
+      read_u32(payload) != wire_version || request_id == 0U ||
+      (wire_version == REMOTE_PROTOCOL_VERSION_V1 && target_generation == 0U) ||
       cursor > UINT32_MAX - UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1)
     return UIM_ERR_INVALID_ARGUMENT;
-  response_status = target_generation == runtime->message_session_generation
+  response_status = target_generation == 0U ||
+      target_generation == runtime->message_session_generation
       ? UIM_CORE_REMOTE_CAPABILITY_STATUS_OK
       : UIM_CORE_REMOTE_CAPABILITY_STATUS_STALE_REFERENCE;
   if (!allowed_peer(manager, message->source_device_id))
@@ -666,7 +740,10 @@ static uim_status_t receive_query(uim_core_runtime_t *runtime,
   if (total > UINT32_MAX) return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
   if (response_status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK &&
       cursor < total) {
-    const size_t limit = cursor + UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1;
+    const size_t page_size = wire_version == REMOTE_PROTOCOL_VERSION_V2
+        ? UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V2
+        : UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1;
+    const size_t limit = cursor + page_size;
     for (i = cursor; i < total && i < limit; ++i) {
       uim_capability_id_v1_t local_id;
       uim_capability_view_v1_t view;
@@ -685,8 +762,8 @@ static uim_status_t receive_query(uim_core_runtime_t *runtime,
   }
   if (cursor > total) response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_STALE_REFERENCE;
   if (response_status != UIM_CORE_REMOTE_CAPABILITY_STATUS_OK) count = 0U;
-  status = send_query_response(runtime, source_address, request_id,
-      target_generation, cursor, runtime->message_session_generation,
+  status = send_query_response(runtime, message->source_device_id, wire_version,
+      request_id, cursor, runtime->message_session_generation, source_generation,
       response_status, descriptors, count, next_cursor);
   (void)now_ns;
   return status;
@@ -694,8 +771,8 @@ static uim_status_t receive_query(uim_core_runtime_t *runtime,
 
 static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
     uim_remote_capability_manager_t *manager,
-    const uim_identity_message_info_t *message, uint64_t source_address,
-    uint64_t source_generation, uint64_t now_ns) {
+    const uim_identity_message_info_t *message,
+    uint64_t source_generation, uint64_t now_ns, uint32_t wire_version) {
   const unsigned char *payload = message->payload;
   const uint64_t request_id = read_u64(payload + 4U);
   const uint64_t target_generation = read_u64(payload + 12U);
@@ -714,7 +791,8 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
   const unsigned char provider_request = REMOTE_PROVIDER_REQUEST;
   uim_status_t status;
   if (message->payload_size != REMOTE_INVOKE_REQUEST_SIZE ||
-      read_u32(payload) != REMOTE_PROTOCOL_VERSION || request_id == 0U)
+      read_u32(payload) != wire_version || request_id == 0U ||
+      target_generation == 0U)
     return UIM_ERR_INVALID_ARGUMENT;
   if (!allowed_peer(manager, message->source_device_id))
     response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_ACCESS_DENIED;
@@ -729,21 +807,23 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
   pending = find_server_request(manager, message->source_device_id,
                                  source_generation, request_id);
   if (pending != NULL) {
-    if (pending->operation_kind != operation_kind ||
+    if (pending->wire_version != wire_version ||
+        pending->operation_kind != operation_kind ||
         pending->remote_token != token)
       return UIM_CORE_REMOTE_CAPABILITY_ERR_REPLAY;
     if (pending->response_sent) {
       cached = find_dedupe(manager, message->source_device_id,
                            source_generation, request_id, now_ns);
       if (cached != NULL)
-        return send_invoke_response(runtime, source_address, request_id,
-            runtime->message_session_generation, cached->response_status,
+        return send_invoke_response(runtime, message->source_device_id,
+            wire_version, request_id, runtime->message_session_generation,
+            source_generation, cached->response_status,
             cached->operation_kind, cached->result_code, cached->result,
             cached->result_size);
     }
     if (pending->unknown_sent)
-      return send_invoke_response(runtime, source_address, request_id,
-          runtime->message_session_generation,
+      return send_invoke_response(runtime, message->source_device_id, wire_version,
+          request_id, runtime->message_session_generation, source_generation,
           UIM_CORE_REMOTE_CAPABILITY_STATUS_UNKNOWN, operation_kind, 0U,
           NULL, 0U);
     return UIM_OK;
@@ -751,10 +831,12 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
   cached = find_dedupe(manager, message->source_device_id,
                         source_generation, request_id, now_ns);
   if (cached != NULL) {
-    if (cached->remote_token != token || cached->operation_kind != operation_kind)
+    if (cached->wire_version != wire_version || cached->remote_token != token ||
+        cached->operation_kind != operation_kind)
       return UIM_CORE_REMOTE_CAPABILITY_ERR_REPLAY;
-    return send_invoke_response(runtime, source_address, request_id,
-        runtime->message_session_generation, cached->response_status,
+    return send_invoke_response(runtime, message->source_device_id, wire_version,
+        request_id, runtime->message_session_generation, source_generation,
+        cached->response_status,
         cached->operation_kind, cached->result_code, cached->result,
         cached->result_size);
   }
@@ -772,15 +854,17 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
       response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_UNSUPPORTED;
   }
   if (response_status != UIM_CORE_REMOTE_CAPABILITY_STATUS_OK)
-    return send_invoke_response(runtime, source_address, request_id,
-        runtime->message_session_generation, response_status, operation_kind,
+    return send_invoke_response(runtime, message->source_device_id, wire_version,
+        request_id, runtime->message_session_generation, source_generation,
+        response_status, operation_kind,
         0U, NULL, 0U);
   for (i = 0U; i < manager->in_flight_capacity; ++i)
     if (!manager->server_requests[i].active) { pending = &manager->server_requests[i]; break; }
   reservation = dedupe_free_slot(manager, now_ns);
   if (pending == NULL || reservation == NULL || runtime->submit_sequence == UINT64_MAX)
-    return send_invoke_response(runtime, source_address, request_id,
-        runtime->message_session_generation, UIM_CORE_REMOTE_CAPABILITY_STATUS_BUSY,
+    return send_invoke_response(runtime, message->source_device_id, wire_version,
+        request_id, runtime->message_session_generation, source_generation,
+        UIM_CORE_REMOTE_CAPABILITY_STATUS_BUSY,
         operation_kind, 0U, NULL, 0U);
   submit_sequence = runtime->submit_sequence + 1U;
   status = uim_operation_submit_provider(runtime->operations,
@@ -788,8 +872,9 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
       &provider_request, sizeof(provider_request), &operation) ==
       UIM_OPERATION_OK ? UIM_OK : UIM_ERR_BUSY;
   if (status != UIM_OK)
-    return send_invoke_response(runtime, source_address, request_id,
-        runtime->message_session_generation, UIM_CORE_REMOTE_CAPABILITY_STATUS_BUSY,
+    return send_invoke_response(runtime, message->source_device_id, wire_version,
+        request_id, runtime->message_session_generation, source_generation,
+        UIM_CORE_REMOTE_CAPABILITY_STATUS_BUSY,
         operation_kind, 0U, NULL, 0U);
   memset(reservation, 0, sizeof(*reservation));
   reservation->active = 1U;
@@ -797,6 +882,7 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
   reservation->peer_generation = source_generation;
   reservation->remote_token = token;
   reservation->operation_kind = operation_kind;
+  reservation->wire_version = wire_version;
   memcpy(reservation->peer_id, message->source_device_id,
          UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
   runtime->submit_sequence = submit_sequence;
@@ -808,6 +894,7 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
   pending->dedupe_index = (size_t)(reservation - manager->dedupe);
   pending->operation = operation;
   pending->operation_kind = operation_kind;
+  pending->wire_version = wire_version;
   memcpy(pending->peer_id, message->source_device_id,
          UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
   return UIM_OK;
@@ -815,16 +902,21 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
 
 static int request_matches(const client_request_t *pending,
     const uint8_t *device_id, uint64_t session, uint64_t request_id,
-    uint32_t kind) {
+    uint32_t kind, uint32_t wire_version) {
   return pending->active && pending->request_id == request_id &&
-      pending->peer_generation == session && pending->kind == kind &&
+      pending->wire_version == wire_version &&
+      (pending->peer_generation == session ||
+       (kind == CLIENT_REQUEST_QUERY && wire_version == REMOTE_PROTOCOL_VERSION_V2 &&
+        pending->peer_generation == 0U)) &&
+      pending->kind == kind &&
       memcmp(pending->peer_id, device_id, UIM_CORE_IDENTITY_DEVICE_ID_BYTES) == 0;
 }
 
 static uim_status_t receive_response(
     uim_remote_capability_manager_t *manager,
     const uim_identity_message_info_t *message, uint64_t source_generation,
-    uint64_t now_ns, uint32_t response_kind) {
+    uint64_t now_ns, uint32_t response_kind, uint32_t wire_version,
+    uint64_t requester_generation) {
   const unsigned char *p = message->payload;
   uim_core_remote_capability_response_v1_t response;
   uint64_t request_id;
@@ -832,29 +924,39 @@ static uim_status_t receive_response(
   size_t expected;
   client_request_t *pending = NULL;
   uim_status_t result;
-  if (message->payload_size < 24U || read_u32(p) != REMOTE_PROTOCOL_VERSION)
+  if (message->payload_size < 24U || read_u32(p) != wire_version)
     return UIM_ERR_ABI_MISMATCH;
   request_id = read_u64(p + 4U);
   if (read_u64(p + 12U) != source_generation)
     return UIM_CORE_REMOTE_CAPABILITY_ERR_STALE_REFERENCE;
   status = read_u32(p + 20U);
   if (response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1) {
-    if (message->payload_size < REMOTE_QUERY_RESULT_HEADER_SIZE)
+    const size_t header_size = wire_version == REMOTE_PROTOCOL_VERSION_V2
+        ? REMOTE_QUERY_RESULT_HEADER_SIZE_V2
+        : REMOTE_QUERY_RESULT_HEADER_SIZE_V1;
+    if (wire_version == REMOTE_PROTOCOL_VERSION_V2 &&
+        requester_generation != manager->owner->message_session_generation)
+      return UIM_OK;
+    if (message->payload_size < header_size)
       return UIM_ERR_INVALID_ARGUMENT;
     cursor = read_u32(p + 24U);
     next_cursor = read_u32(p + 28U);
     count = read_u32(p + 32U);
-    if (count > UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1)
+    if (count > (wire_version == REMOTE_PROTOCOL_VERSION_V2
+          ? UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V2
+          : UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1))
       return UIM_ERR_INVALID_ARGUMENT;
-    expected = REMOTE_QUERY_RESULT_HEADER_SIZE + count * REMOTE_DESCRIPTOR_WIRE_SIZE;
+    expected = header_size + count * REMOTE_DESCRIPTOR_WIRE_SIZE;
     if (message->payload_size != expected)
       return UIM_ERR_INVALID_ARGUMENT;
     for (i = 0U; i < manager->in_flight_capacity; ++i)
       if (request_matches(&manager->client_requests[i], message->source_device_id,
-          source_generation, request_id, CLIENT_REQUEST_QUERY)) {
+          source_generation, request_id, CLIENT_REQUEST_QUERY, wire_version)) {
         pending = &manager->client_requests[i]; break;
       }
     if (pending == NULL) return UIM_OK;
+    if (pending->peer_generation == 0U)
+      pending->peer_generation = source_generation;
     if (pending->cursor != cursor) return UIM_CORE_REMOTE_CAPABILITY_ERR_REPLAY;
     if (status != UIM_CORE_REMOTE_CAPABILITY_STATUS_OK && count == 0U) {
       make_response(&response, response_kind, status, request_id,
@@ -874,7 +976,7 @@ static uim_status_t receive_response(
     response.next_cursor = next_cursor;
     response.capability_count = count;
     for (i = 0U; i < count; ++i) {
-      const size_t offset = REMOTE_QUERY_RESULT_HEADER_SIZE + i * REMOTE_DESCRIPTOR_WIRE_SIZE;
+      const size_t offset = header_size + i * REMOTE_DESCRIPTOR_WIRE_SIZE;
       uim_remote_capability_descriptor_v1_t *d = &response.capabilities[i];
       d->remote_token = read_u64(p + offset);
       d->capability_kind = read_u32(p + offset + 8U);
@@ -887,7 +989,13 @@ static uim_status_t receive_response(
         d->operation_kinds[j] = read_u32(p + offset + 16U + j * 4U);
     }
   } else {
-    if (message->payload_size != REMOTE_INVOKE_RESULT_SIZE)
+    const size_t expected_size = wire_version == REMOTE_PROTOCOL_VERSION_V2
+        ? REMOTE_INVOKE_RESULT_SIZE_V2
+        : REMOTE_INVOKE_RESULT_SIZE_V1;
+    if (wire_version == REMOTE_PROTOCOL_VERSION_V2 &&
+        requester_generation != manager->owner->message_session_generation)
+      return UIM_OK;
+    if (message->payload_size != expected_size)
       return UIM_ERR_INVALID_ARGUMENT;
     const uint32_t operation_kind = read_u32(p + 24U);
     const uint32_t result_code = read_u32(p + 28U);
@@ -896,7 +1004,7 @@ static uim_status_t receive_response(
       return UIM_ERR_INVALID_ARGUMENT;
     for (i = 0U; i < manager->in_flight_capacity; ++i)
       if (request_matches(&manager->client_requests[i], message->source_device_id,
-          source_generation, request_id, CLIENT_REQUEST_INVOKE)) {
+          source_generation, request_id, CLIENT_REQUEST_INVOKE, wire_version)) {
         pending = &manager->client_requests[i]; break;
       }
     if (pending == NULL) return UIM_OK;
@@ -917,6 +1025,14 @@ static uim_status_t receive_response(
   if (response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1 &&
       response.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK) {
     size_t slots[UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1];
+    for (i = 0U; i < manager->reference_capacity; ++i) {
+      reference_entry_t *entry = &manager->references[i];
+      if (entry->active &&
+          memcmp(entry->device_id, message->source_device_id,
+                 UIM_CORE_IDENTITY_DEVICE_ID_BYTES) == 0 &&
+          entry->session_generation != source_generation)
+        memset(entry, 0, sizeof(*entry));
+    }
     for (i = 0U; i < response.capability_count; ++i) {
       const uim_remote_capability_descriptor_v1_t *descriptor =
           &response.capabilities[i];
@@ -951,6 +1067,7 @@ static uim_status_t receive_response(
       entry->active = 1U;
       entry->remote_token = descriptor->remote_token;
       entry->session_generation = source_generation;
+      entry->observed_at_ns = now_ns;
       entry->capability_kind = descriptor->capability_kind;
       entry->operation_kind_count = descriptor->operation_kind_count;
       memcpy(entry->operation_kinds, descriptor->operation_kinds,
@@ -972,20 +1089,41 @@ uim_status_t uim_remote_capability_handle(
     uint64_t source_session, uint64_t now_ns, int *out_handled) {
   if (runtime == NULL || manager == NULL || message == NULL || out_handled == NULL)
     return UIM_ERR_INVALID_ARGUMENT;
+  (void)source_address;
   *out_handled = 1;
   switch (message->message_type) {
   case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V1:
-    return receive_query(runtime, manager, message, source_address,
-                         source_session, now_ns);
+    return receive_query(runtime, manager, message, source_session, now_ns,
+                         REMOTE_PROTOCOL_VERSION_V1);
+  case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V2:
+    return receive_query(runtime, manager, message, source_session, now_ns,
+                         REMOTE_PROTOCOL_VERSION_V2);
   case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V1:
-    return receive_invoke(runtime, manager, message, source_address,
-                          source_session, now_ns);
+    return receive_invoke(runtime, manager, message, source_session, now_ns,
+                          REMOTE_PROTOCOL_VERSION_V1);
+  case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V2:
+    return receive_invoke(runtime, manager, message, source_session, now_ns,
+                          REMOTE_PROTOCOL_VERSION_V2);
   case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V1:
     return receive_response(manager, message, source_session, now_ns,
-        UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1);
+        UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1,
+        REMOTE_PROTOCOL_VERSION_V1, 0U);
+  case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V2:
+    return receive_response(manager, message, source_session, now_ns,
+        UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1,
+        REMOTE_PROTOCOL_VERSION_V2,
+        message->payload_size >= REMOTE_QUERY_RESULT_HEADER_SIZE_V2
+            ? read_u64(message->payload + REMOTE_QUERY_RESULT_HEADER_SIZE_V1) : 0U);
   case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_RESULT_V1:
     return receive_response(manager, message, source_session, now_ns,
-        UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1);
+        UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1,
+        REMOTE_PROTOCOL_VERSION_V1, 0U);
+  case UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_RESULT_V2:
+    return receive_response(manager, message, source_session, now_ns,
+        UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1,
+        REMOTE_PROTOCOL_VERSION_V2,
+        message->payload_size >= REMOTE_INVOKE_RESULT_SIZE_V2
+            ? read_u64(message->payload + REMOTE_INVOKE_RESULT_SIZE_V1) : 0U);
   default:
     *out_handled = 0;
     return UIM_OK;
@@ -997,6 +1135,7 @@ static int cache_response(uim_remote_capability_manager_t *manager,
   dedupe_entry_t *entry = &manager->dedupe[pending->dedupe_index];
   if (!entry->active || entry->request_id != pending->request_id ||
       entry->peer_generation != pending->peer_generation ||
+      entry->wire_version != pending->wire_version ||
       entry->remote_token != pending->remote_token ||
       entry->operation_kind != pending->operation_kind ||
       memcmp(entry->peer_id, pending->peer_id, sizeof(entry->peer_id)) != 0)
@@ -1035,14 +1174,9 @@ uim_status_t uim_remote_capability_poll(
     }
     if (state == UIM_OPERATION_OUTCOME_UNKNOWN) {
       if (!pending->unknown_sent) {
-        /* The neighbor address is resolved from authenticated identity state. */
-        uint64_t peer_address = 0U, peer_session = 0U;
-        if (!uim_identity_resolve_peer(runtime->identity, pending->peer_id,
-              now_ns, &peer_address, &peer_session) ||
-            peer_session != pending->peer_generation)
-          continue;
-        if (send_invoke_response(runtime, peer_address, pending->request_id,
-              runtime->message_session_generation,
+        if (send_invoke_response(runtime, pending->peer_id, pending->wire_version,
+              pending->request_id, runtime->message_session_generation,
+              pending->peer_generation,
               UIM_CORE_REMOTE_CAPABILITY_STATUS_UNKNOWN,
               pending->operation_kind, 0U, NULL, 0U) == UIM_OK)
           pending->unknown_sent = 1U;
@@ -1089,13 +1223,9 @@ uim_status_t uim_remote_capability_poll(
       pending->response_status = completion_state == UIM_OPERATION_COMPLETED
           ? UIM_CORE_REMOTE_CAPABILITY_STATUS_OK
           : UIM_CORE_REMOTE_CAPABILITY_STATUS_FAILED;
-      uint64_t peer_address = 0U, peer_session = 0U;
-      if (!uim_identity_resolve_peer(runtime->identity, pending->peer_id,
-            now_ns, &peer_address, &peer_session) ||
-          peer_session != pending->peer_generation)
-        continue;
-      if (send_invoke_response(runtime, peer_address, pending->request_id,
-            runtime->message_session_generation, pending->response_status,
+      if (send_invoke_response(runtime, pending->peer_id, pending->wire_version,
+            pending->request_id, runtime->message_session_generation,
+            pending->peer_generation, pending->response_status,
             pending->operation_kind, result_code, pending->result,
             pending->result_size) != UIM_OK)
         continue;
@@ -1145,11 +1275,19 @@ static uim_status_t client_request_submit(
   size_t i;
   client_request_t *slot = NULL;
   size_t active_requests = 0U;
+  uint64_t peer_address = 0U, current_generation = 0U;
+  uint32_t wire_version;
   uim_status_t status;
   if (!valid_time(runtime, now) || peer_id == NULL || out_request_id == NULL ||
-      all_zero(peer_id, UIM_CORE_IDENTITY_DEVICE_ID_BYTES) || peer_generation == 0U)
+      all_zero(peer_id, UIM_CORE_IDENTITY_DEVICE_ID_BYTES) ||
+      (peer_generation == 0U && kind != CLIENT_REQUEST_QUERY))
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime_running(runtime)) return UIM_ERR_INVALID_STATE;
+  (void)uim_identity_resolve_peer(runtime->identity, peer_id,
+      now->nanoseconds, &peer_address, &current_generation);
+  wire_version = REMOTE_PROTOCOL_VERSION_V2;
+  if (runtime->routing == NULL && current_generation == 0U)
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
   for (i = 0U; i < manager->in_flight_capacity; ++i) {
     if (manager->client_requests[i].active) ++active_requests;
     else if (slot == NULL) slot = &manager->client_requests[i];
@@ -1165,6 +1303,7 @@ static uim_status_t client_request_submit(
   slot->cursor = cursor;
   slot->remote_token = token;
   slot->operation_kind = operation_kind;
+  slot->wire_version = wire_version;
   memcpy(slot->peer_id, peer_id, UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
   set_expiry(now->nanoseconds, manager->dedupe_ttl_ns, &slot->expires_at_ns);
   runtime->last_now = now->nanoseconds;
@@ -1192,10 +1331,14 @@ uim_status_t uim_remote_capability_query(
       cursor > UINT32_MAX - UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1)
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime_running(runtime)) return UIM_ERR_INVALID_STATE;
-  if (!uim_identity_resolve_peer(runtime->identity, peer_id, now->nanoseconds,
-                                 &address, &generation))
+  if (uim_identity_resolve_peer(runtime->identity, peer_id, now->nanoseconds,
+                                &address, &generation)) {
+    (void)address;
+  } else if (runtime->routing != NULL) {
+    generation = 0U;
+  } else {
     return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
-  (void)address;
+  }
   return client_request_submit(runtime, manager, peer_id, generation,
       CLIENT_REQUEST_QUERY, cursor, 0U, 0U, now, out_request_id);
 }
@@ -1242,11 +1385,14 @@ uim_status_t uim_remote_capability_invoke(
   if (i == manager->reference_capacity)
     return UIM_CORE_REMOTE_CAPABILITY_ERR_STALE_REFERENCE;
   {
-    uint64_t address, session;
-    if (!uim_identity_resolve_peer(runtime->identity, reference->device_id,
-          now->nanoseconds, &address, &session) ||
-        session != reference->session_generation)
+    uint64_t address = 0U, session = 0U;
+    if (uim_identity_resolve_peer(runtime->identity, reference->device_id,
+          now->nanoseconds, &address, &session)) {
+      if (session != reference->session_generation)
+        return UIM_CORE_REMOTE_CAPABILITY_ERR_STALE_REFERENCE;
+    } else if (runtime->routing == NULL) {
       return UIM_CORE_REMOTE_CAPABILITY_ERR_STALE_REFERENCE;
+    }
   }
   return client_request_submit(runtime, manager, reference->device_id,
       reference->session_generation, CLIENT_REQUEST_INVOKE, 0U,
@@ -1293,4 +1439,71 @@ uim_status_t uim_remote_capability_response_next(
   --manager->response_count;
   *out = value;
   return UIM_OK;
+}
+
+static int valid_cache_entry_output(
+    const uim_core_remote_capability_cache_entry_v1_t *entry) {
+  return entry != NULL && entry->struct_size == sizeof(*entry) &&
+      entry->abi_version == UIM_CORE_REMOTE_CAPABILITY_CACHE_ABI_VERSION_1 &&
+      entry->reserved == 0U && zeros64(entry->reserved64, 2U);
+}
+
+uim_status_t uim_remote_capability_cache_count(
+    const uim_core_runtime_t *runtime,
+    const uim_remote_capability_manager_t *manager,
+    const uim_time_point_v1_t *now, uint64_t *out_count) {
+  size_t i;
+  uint64_t count = 0U;
+  if (runtime == NULL || manager == NULL || now == NULL || out_count == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (manager->faulted || !valid_time(runtime, now))
+    return UIM_ERR_INVALID_STATE;
+  for (i = 0U; i < manager->reference_capacity; ++i) {
+    const reference_entry_t *entry = &manager->references[i];
+    if (entry->active && !expiry_passed(entry->expires_at_ns, now->nanoseconds))
+      ++count;
+  }
+  *out_count = count;
+  return UIM_OK;
+}
+
+uim_status_t uim_remote_capability_cache_at(
+    const uim_core_runtime_t *runtime,
+    const uim_remote_capability_manager_t *manager,
+    const uim_time_point_v1_t *now, uint64_t index,
+    uim_core_remote_capability_cache_entry_v1_t *out_entry) {
+  size_t i;
+  uint64_t current = 0U;
+  uim_core_remote_capability_cache_entry_v1_t value;
+  if (runtime == NULL || manager == NULL || now == NULL || out_entry == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!valid_cache_entry_output(out_entry)) return UIM_ERR_ABI_MISMATCH;
+  if (manager->faulted || !valid_time(runtime, now))
+    return UIM_ERR_INVALID_STATE;
+  for (i = 0U; i < manager->reference_capacity; ++i) {
+    const reference_entry_t *entry = &manager->references[i];
+    if (!entry->active || expiry_passed(entry->expires_at_ns, now->nanoseconds))
+      continue;
+    if (current++ != index) continue;
+    memset(&value, 0, sizeof(value));
+    value.struct_size = sizeof(value);
+    value.abi_version = UIM_CORE_REMOTE_CAPABILITY_CACHE_ABI_VERSION_1;
+    value.reference.struct_size = sizeof(value.reference);
+    value.reference.abi_version = UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1;
+    memcpy(value.reference.device_id, entry->device_id,
+           UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
+    value.reference.session_generation = entry->session_generation;
+    value.reference.remote_token = entry->remote_token;
+    value.reference.capability_kind = entry->capability_kind;
+    value.reference.operation_kind_count = entry->operation_kind_count;
+    memcpy(value.reference.operation_kinds, entry->operation_kinds,
+           sizeof(value.reference.operation_kinds));
+    value.observed_at_ns = entry->observed_at_ns;
+    value.expires_at_ns = entry->expires_at_ns;
+    value.availability =
+        UIM_CORE_REMOTE_CAPABILITY_AVAILABILITY_LAST_CONFIRMED_V1;
+    *out_entry = value;
+    return UIM_OK;
+  }
+  return UIM_CORE_REMOTE_CAPABILITY_ERR_NOT_FOUND;
 }

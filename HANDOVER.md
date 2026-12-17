@@ -1,3 +1,8 @@
+## 当前交接（2026-12-17：分布式自主协作阶段启动）
+
+基线 `main`/`origin/main` 为 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`；已核对 PR #66–#72 的集成，上一阶段在 5/5 结束。当前授权覆盖五项分布式自主协作产品功能，计数 0/5；保守截止 `2026-12-31T00:00:00Z` 或五个产品 PR 孰先，不延期。维护者明确批准 MAEF 0.3.25 限定本地执行例外；不重新初始化、不伪造 MAEF 调度凭据，不改正式任务、DAG、REQ/TC、GATE-M0/M3 或验收状态。progress revision 19 原 checkpoint 指向 PR #66 合并前状态，本阶段使用 MAEF 支持的 progress record 建立新检查点后需重核恢复诊断。
+
+当前隔离 worktree `/workspace/uim-capability-auto-discovery`，分支 `feature/capability-autonomous-discovery`，基于上述 main。功能一代码提交 `381b510`：新增真实 Registry 枚举及远端认证查询 TTL 缓存视图，远端 Capability 请求统一使用含请求方 session generation 的 V2 协议并支持多跳。独立只读评审无阻断项；Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51。精确原始日志及 SHA256 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/capability-discovery/`。PR 尚未创建，阶段计数 0/5。macOS 仍为延期验证 Backlog；正式验收状态不变。
 ## 历史交接记录（2026-12-17：低功耗网络与动态拓扑阶段完成）
 
 当前主线 `main` / `origin/main` 为 `66ef4da08468b9259b01f1e734302cb5332e7092`。五项已授权产品功能均交付，阶段计数达到 5/5，授权结束、不自动续期。第五项 PR #71 在精确 Head `f1043193473cc98e85508deeb441131dc666e7a1` 通过 Ubuntu Bootstrap、product-batch、ASan 和 UBSan 后普通合并；merge commit 即当前 main。macOS 检查跳过，仍属延期验证 Backlog，不记为通过。

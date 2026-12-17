@@ -13,9 +13,20 @@ extern "C" {
 #define UIM_CORE_REMOTE_CAPABILITY_MAX_OPERATION_KINDS_V1 UINT32_C(8)
 #define UIM_CORE_REMOTE_CAPABILITY_RESULT_BYTES_V1 UINT32_C(4)
 #define UIM_CORE_REMOTE_CAPABILITY_MAX_QUERY_PAYLOAD_V1 UINT32_C(132)
+/* V2 binds the caller generation to each response. One descriptor per page
+ * keeps its maximum authenticated frame within the existing V1 budget. */
+#define UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V2 UINT32_C(1)
+#define UIM_CORE_REMOTE_CAPABILITY_MAX_QUERY_PAYLOAD_V2 UINT32_C(92)
 #define UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V1 \
   (UIM_CORE_REMOTE_CAPABILITY_MAX_QUERY_PAYLOAD_V1 + \
    UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1)
+#define UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V2 \
+  ((UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V1 > \
+    (UIM_CORE_REMOTE_CAPABILITY_MAX_QUERY_PAYLOAD_V2 + \
+     UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1)) \
+       ? UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V1 \
+       : (UIM_CORE_REMOTE_CAPABILITY_MAX_QUERY_PAYLOAD_V2 + \
+          UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1))
 
 #define UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1 UINT32_C(1)
 #define UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1 UINT32_C(1)
@@ -24,11 +35,18 @@ extern "C" {
 #define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V1 UINT32_C(0x7ffe0102)
 #define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V1 UINT32_C(0x7ffe0103)
 #define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_RESULT_V1 UINT32_C(0x7ffe0104)
+#define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V2 UINT32_C(0x7ffe0201)
+#define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V2 UINT32_C(0x7ffe0202)
+#define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_V2 UINT32_C(0x7ffe0203)
+#define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_INVOKE_RESULT_V2 UINT32_C(0x7ffe0204)
+/* V1 remains accepted for wire compatibility. Current runtimes originate V2
+ * requests so each signed response is bound to the requester's session. */
 
 #define UIM_CORE_REMOTE_CAPABILITY_ERR_ACCESS_DENIED INT32_C(40)
 #define UIM_CORE_REMOTE_CAPABILITY_ERR_STALE_REFERENCE INT32_C(41)
 #define UIM_CORE_REMOTE_CAPABILITY_ERR_UNSUPPORTED INT32_C(42)
 #define UIM_CORE_REMOTE_CAPABILITY_ERR_REPLAY INT32_C(43)
+#define UIM_CORE_REMOTE_CAPABILITY_ERR_NOT_FOUND INT32_C(44)
 
 typedef struct uim_core_remote_capability_config_v1 {
   uint32_t struct_size;
@@ -73,6 +91,7 @@ typedef struct uim_core_remote_capability_response_v1 {
   uint32_t response_kind;
   uint32_t status;
   uint8_t source_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+  /* Zero only for a QUERY/TIMEOUT whose remote session was never observed. */
   uint64_t source_session_generation;
   uint64_t request_id;
   uint32_t cursor;
@@ -86,6 +105,24 @@ typedef struct uim_core_remote_capability_response_v1 {
       capabilities[UIM_CORE_REMOTE_CAPABILITY_QUERY_PAGE_SIZE_V1];
   uint64_t reserved[2];
 } uim_core_remote_capability_response_v1_t;
+
+#define UIM_CORE_REMOTE_CAPABILITY_CACHE_ABI_VERSION_1 UINT32_C(0x00010000)
+#define UIM_CORE_REMOTE_CAPABILITY_AVAILABILITY_LAST_CONFIRMED_V1 UINT32_C(1)
+
+/* A bounded, time-limited view of an authenticated remote query result. The
+ * availability value means the peer declared this capability in the signed
+ * query response and the cache lease has not expired; it is not a guarantee
+ * that a later operation will succeed. */
+typedef struct uim_core_remote_capability_cache_entry_v1 {
+  uint32_t struct_size;
+  uint32_t abi_version;
+  uim_remote_capability_reference_v1_t reference;
+  uint64_t observed_at_ns;
+  uint64_t expires_at_ns;
+  uint32_t availability;
+  uint32_t reserved;
+  uint64_t reserved64[2];
+} uim_core_remote_capability_cache_entry_v1_t;
 
 #define UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1 UINT32_C(1)
 #define UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1 UINT32_C(2)
@@ -108,9 +145,10 @@ uim_status_t uim_core_runtime_remote_capability_configure(
     uim_core_runtime_t *, const uim_core_remote_capability_config_v1_t *,
     const uim_core_remote_capability_peer_v1_t *, uint64_t allowed_peer_count);
 
-/* Query a live authenticated neighbor. cursor/next_cursor page the real
- * destination Core Capability Registry; descriptor parameters and local
- * Capability IDs are never disclosed. */
+/* Query an authenticated logical device ID. If routing is configured, the
+ * query and reply may cross multiple authenticated links. cursor/next_cursor
+ * page the destination Core Capability Registry; descriptor parameters and
+ * local Capability IDs are never disclosed. */
 uim_status_t uim_core_runtime_remote_capability_query(
     uim_core_runtime_t *, const uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
     uint32_t cursor, const uim_time_point_v1_t *, uint64_t *out_request_id);
@@ -135,6 +173,15 @@ uim_status_t uim_core_runtime_remote_capability_retry(
  * response; invoke copies and validates that binding against Core-owned state. */
 uim_status_t uim_core_runtime_remote_capability_response_next(
     uim_core_runtime_t *, uim_core_remote_capability_response_v1_t *);
+
+/* Enumerates successful, authenticated query results retained in the bounded
+ * Core cache. Expired entries are excluded at the supplied local time. */
+uim_status_t uim_core_runtime_remote_capability_cache_count(
+    const uim_core_runtime_t *, const uim_time_point_v1_t *,
+    uint64_t *out_count);
+uim_status_t uim_core_runtime_remote_capability_cache_at(
+    const uim_core_runtime_t *, const uim_time_point_v1_t *, uint64_t index,
+    uim_core_remote_capability_cache_entry_v1_t *out_entry);
 
 #ifdef __cplusplus
 }
