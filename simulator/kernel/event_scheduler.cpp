@@ -7,6 +7,10 @@ namespace uim::sim {
 EventScheduler::EventScheduler(VirtualClock& clock, std::size_t capacity)
     : clock_(clock), heap_(capacity) {}
 
+std::uint64_t EventScheduler::backing_storage_bytes() const noexcept {
+  return heap_.backing_storage_bytes();
+}
+
 SchedulerStatus EventScheduler::schedule(std::uint64_t time_ns,
                                          std::int32_t priority,
                                          std::uint64_t event_key,

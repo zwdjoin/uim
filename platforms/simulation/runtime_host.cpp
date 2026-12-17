@@ -909,6 +909,34 @@ RuntimeHostMetrics SimulationRuntimeHost::metrics() const noexcept {
   return result;
 }
 
+std::uint64_t SimulationRuntimeHost::owned_storage_bytes() const noexcept {
+  const auto add = [](std::uint64_t *total, std::uint64_t amount) {
+    if (amount > std::numeric_limits<std::uint64_t>::max() - *total)
+      *total = std::numeric_limits<std::uint64_t>::max();
+    else
+      *total += amount;
+  };
+  const auto product = [](std::size_t count, std::size_t item_size) {
+    if (item_size != 0U && count >
+            std::numeric_limits<std::uint64_t>::max() / item_size)
+      return std::numeric_limits<std::uint64_t>::max();
+    return static_cast<std::uint64_t>(count) *
+           static_cast<std::uint64_t>(item_size);
+  };
+  std::uint64_t total = static_cast<std::uint64_t>(sizeof(*this));
+  add(&total, product(request_buffer_.capacity(), sizeof(unsigned char)));
+  add(&total, product(result_buffer_.capacity(), sizeof(unsigned char)));
+  add(&total, product(samples_.capacity(), sizeof(TemperatureSample)));
+  add(&total, product(config_.trusted_devices.capacity(),
+                      sizeof(uim_identity_trusted_device_v1_t)));
+  add(&total, product(config_.remote_capability_allowed_peers.capacity(),
+                      sizeof(uim_core_remote_capability_peer_v1_t)));
+  add(&total, routes_.backing_storage_bytes());
+  if (allocator_context_ != nullptr)
+    add(&total, static_cast<std::uint64_t>(sizeof(AllocatorContext)));
+  return total;
+}
+
 bool SimulationRuntimeHost::messaging_enabled() const noexcept {
   return config_.messaging_enabled && runtime_ != nullptr;
 }
@@ -992,7 +1020,12 @@ uim_status_t SimulationRuntimeHost::remote_capability_response_next(
     uim_core_remote_capability_response_v1_t *out) noexcept {
   if (runtime_ == nullptr || !config_.remote_capability_enabled)
     return UIM_ERR_INVALID_STATE;
-  return uim_core_runtime_remote_capability_response_next(runtime_, out);
+  const uim_status_t status =
+      uim_core_runtime_remote_capability_response_next(runtime_, out);
+  if (status == UIM_OK && out != nullptr &&
+      out->response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1)
+    increment(&metrics_.internal_completions_consumed);
+  return status;
 }
 
 uim_status_t SimulationRuntimeHost::identity_neighbor_count(

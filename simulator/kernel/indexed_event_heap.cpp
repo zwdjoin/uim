@@ -32,6 +32,15 @@ IndexedEventHeap::IndexedEventHeap(std::size_t capacity)
   }
 }
 
+std::uint64_t IndexedEventHeap::backing_storage_bytes() const noexcept {
+  return static_cast<std::uint64_t>(slots_.capacity()) *
+             static_cast<std::uint64_t>(sizeof(Slot)) +
+         static_cast<std::uint64_t>(heap_.capacity()) *
+             static_cast<std::uint64_t>(sizeof(std::size_t)) +
+         static_cast<std::uint64_t>(free_slots_.capacity()) *
+             static_cast<std::uint64_t>(sizeof(std::size_t));
+}
+
 HeapStatus IndexedEventHeap::schedule(const EventOrderKey& order_key,
                                       std::uint64_t event_key,
                                       EventToken* out_token) noexcept {

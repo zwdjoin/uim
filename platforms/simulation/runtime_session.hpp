@@ -30,8 +30,23 @@ enum class RuntimeSessionStatus {
   HostError,
 };
 
+enum class RuntimeTopologyKind {
+  FullMesh,
+  Chain,
+  Ring,
+  Grid,
+  Star,
+  Explicit,
+};
+
 struct RuntimeSessionConfig {
   std::size_t device_count = 1;
+  /* FullMesh preserves the historical default. Grid is row-major and uses
+     grid_columns, or ceil(sqrt(device_count)) when it is zero. */
+  RuntimeTopologyKind topology = RuntimeTopologyKind::FullMesh;
+  std::size_t grid_columns = 0;
+  /* Explicit edges are undirected pairs; runtime set_link remains directional. */
+  std::vector<std::pair<std::size_t, std::size_t>> topology_links;
   std::uint64_t initial_time_ns = 0;
   std::uint64_t time_domain_id = 1;
   std::uint64_t epoch_id = 1;
@@ -70,11 +85,27 @@ struct RuntimeSessionStats {
   std::uint64_t events_dispatched = 0;
   std::uint64_t provider_requests = 0;
   std::uint64_t provider_responses = 0;
+  /* Backward-compatible alias for external Host-consumed completions. */
   std::uint64_t completions_consumed = 0;
+  std::uint64_t external_completions_consumed = 0;
+  std::uint64_t internal_completions_consumed = 0;
   std::uint64_t samples_produced = 0;
   std::uint64_t core_allocator_current_bytes = 0;
   std::uint64_t sum_core_allocator_peak_bytes = 0;
   VirtualNetworkMetrics network{};
+};
+
+struct RuntimeSessionResourceMetrics {
+  std::uint64_t core_allocator_current_bytes = 0;
+  std::uint64_t core_allocator_peak_sum_bytes = 0;
+  std::uint64_t host_owned_storage_bytes = 0;
+  std::uint64_t des_owned_storage_bytes = 0;
+  std::uint64_t hal_owned_storage_bytes = 0;
+  std::uint64_t virtual_network_owned_storage_bytes = 0;
+  std::uint64_t other_owned_storage_bytes = 0;
+  std::uint64_t accounted_owned_storage_bytes = 0;
+  /* Excludes allocator bookkeeping and process/library internals. */
+  bool storage_is_capacity_based = true;
 };
 
 /* Owns one DES clock/scheduler, its HAL, and a bounded set of real Core hosts. */
@@ -91,6 +122,7 @@ public:
   [[nodiscard]] RuntimeSessionStatus run_until(std::uint64_t end_ns) noexcept;
   [[nodiscard]] RuntimeSessionStatus request_stop() noexcept;
   [[nodiscard]] RuntimeSessionStats stats() const noexcept;
+  [[nodiscard]] RuntimeSessionResourceMetrics resource_metrics() const noexcept;
   /* False means owner_key is not part of this live Session. */
   [[nodiscard]] bool host_status(std::uint64_t owner_key,
                                  RuntimeHostStatus *out) const noexcept;
@@ -131,6 +163,8 @@ public:
   [[nodiscard]] bool set_link(std::size_t source_device,
                               std::size_t destination_device,
                               bool connected) noexcept;
+  [[nodiscard]] bool network_direct_peer_count(
+      std::size_t device_index, std::size_t *out_count) const noexcept;
   [[nodiscard]] bool device_metrics(std::size_t device_index,
                                     RuntimeHostMetrics *out) const noexcept;
   [[nodiscard]] bool take_sample(std::size_t device_index,
@@ -145,6 +179,7 @@ private:
                                            void *context) noexcept;
   [[nodiscard]] uim::sim::DispatchStatus dispatch_identity_tick() noexcept;
   [[nodiscard]] VirtualNetworkStatus pump_network() noexcept;
+  [[nodiscard]] bool configure_network_topology() noexcept;
   [[nodiscard]] RuntimeSessionStatus map_host_status(
       RuntimeHostStatus) const noexcept;
   void clear_closed_resources() noexcept;

@@ -10,6 +10,7 @@ namespace {
 using uim::platforms::simulation::RuntimeSessionConfig;
 using uim::platforms::simulation::RuntimeSessionStats;
 using uim::platforms::simulation::RuntimeSessionStatus;
+using uim::platforms::simulation::RuntimeTopologyKind;
 using uim::platforms::simulation::SimulationRuntimeSession;
 using uim::platforms::simulation::TemperatureSample;
 
@@ -316,6 +317,75 @@ void test_virtual_network_drop_duplicate_reorder_and_disconnect() {
     assert(invalid.open(config) == RuntimeSessionStatus::InvalidArgument);
   }
 }
+
+void test_configurable_virtual_topologies_and_resource_metrics() {
+  using Link = std::pair<std::size_t, std::size_t>;
+  const auto verify = [](RuntimeTopologyKind topology, std::size_t devices,
+                        std::size_t grid_columns,
+                        const std::vector<Link> &links,
+                        const std::vector<std::size_t> &expected) {
+    SimulationRuntimeSession session;
+    RuntimeSessionConfig config{};
+    config.device_count = devices;
+    config.period_ns = 100U;
+    config.network_enabled = true;
+    config.identity_enabled = true;
+    config.network_packet_capacity = 256U;
+    config.topology = topology;
+    config.grid_columns = grid_columns;
+    config.topology_links = links;
+    assert(session.open(config) == RuntimeSessionStatus::Ok);
+    for (std::size_t i = 0U; i < devices; ++i) {
+      std::size_t direct_peers = 0U;
+      assert(session.network_direct_peer_count(i, &direct_peers));
+      assert(direct_peers == expected[i]);
+    }
+    assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
+    for (std::size_t i = 0U; i < devices; ++i) {
+      std::uint64_t discovered = 0U;
+      assert(session.identity_neighbor_count(i, &discovered) == UIM_OK);
+      assert(discovered == expected[i]);
+    }
+    const auto memory = session.resource_metrics();
+    const auto stats = session.stats();
+    assert(memory.core_allocator_current_bytes ==
+           stats.core_allocator_current_bytes);
+    assert(memory.core_allocator_peak_sum_bytes ==
+           stats.sum_core_allocator_peak_bytes);
+    assert(memory.host_owned_storage_bytes > 0U);
+    assert(memory.des_owned_storage_bytes > 0U);
+    assert(memory.hal_owned_storage_bytes > 0U);
+    assert(memory.virtual_network_owned_storage_bytes > 0U);
+    assert(memory.other_owned_storage_bytes > 0U);
+    assert(memory.accounted_owned_storage_bytes >=
+           memory.core_allocator_peak_sum_bytes);
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+    assert(session.close() == RuntimeSessionStatus::Ok);
+    assert(session.stats().network.frames_pending == 0U);
+  };
+
+  verify(RuntimeTopologyKind::FullMesh, 4U, 0U, {}, {3U, 3U, 3U, 3U});
+  verify(RuntimeTopologyKind::Chain, 5U, 0U, {}, {1U, 2U, 2U, 2U, 1U});
+  verify(RuntimeTopologyKind::Ring, 5U, 0U, {}, {2U, 2U, 2U, 2U, 2U});
+  verify(RuntimeTopologyKind::Grid, 6U, 3U, {}, {2U, 3U, 2U, 2U, 3U, 2U});
+  verify(RuntimeTopologyKind::Grid, 6U, 0U, {},
+         {2U, 3U, 2U, 2U, 3U, 2U});
+  verify(RuntimeTopologyKind::Star, 5U, 0U, {}, {4U, 1U, 1U, 1U, 1U});
+  verify(RuntimeTopologyKind::Explicit, 5U, 0U,
+         {{0U, 1U}, {1U, 2U}, {3U, 4U}}, {1U, 2U, 1U, 1U, 1U});
+
+  for (const std::vector<Link> &invalid_links :
+       {std::vector<Link>{{0U, 0U}}, std::vector<Link>{{0U, 1U}, {1U, 0U}},
+        std::vector<Link>{{0U, 5U}}}) {
+    SimulationRuntimeSession invalid;
+    RuntimeSessionConfig config{};
+    config.device_count = 5U;
+    config.network_enabled = true;
+    config.topology = RuntimeTopologyKind::Explicit;
+    config.topology_links = invalid_links;
+    assert(invalid.open(config) == RuntimeSessionStatus::InvalidArgument);
+  }
+}
 } // namespace
 
 int main() {
@@ -326,4 +396,5 @@ int main() {
   test_close_requires_samples_to_be_drained();
   test_two_core_virtual_message_delivery_and_safe_close();
   test_virtual_network_drop_duplicate_reorder_and_disconnect();
+  test_configurable_virtual_topologies_and_resource_metrics();
 }

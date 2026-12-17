@@ -312,6 +312,9 @@ void test_real_core_remote_network_scale() {
     assert(before_close.provider_requests == before_close.provider_responses);
     assert(before_close.completions_consumed + 1U ==
            before_close.provider_responses);
+    assert(before_close.external_completions_consumed ==
+           before_close.completions_consumed);
+    assert(before_close.internal_completions_consumed == 1U);
     assert(before_close.network.frames_delivered > 0U);
     assert(before_close.network.frames_dropped == 0U);
     for (std::size_t i = 0U; i < devices; ++i) {
@@ -323,6 +326,12 @@ void test_real_core_remote_network_scale() {
     const RuntimeSessionStats closed = session.stats();
     assert(closed.cores_closed == devices);
     assert(closed.network.frames_pending == 0U);
+    assert(closed.completions_consumed ==
+           closed.external_completions_consumed);
+    assert(closed.external_completions_consumed ==
+           before_close.external_completions_consumed);
+    assert(closed.internal_completions_consumed ==
+           before_close.internal_completions_consumed);
     const auto wall_end = std::chrono::steady_clock::now();
     const auto wall_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
         wall_end - wall_start).count();

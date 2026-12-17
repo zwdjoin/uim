@@ -52,6 +52,7 @@ class DesLoop final {
                                     std::size_t max_events,
                                     EventDispatcher dispatcher,
                                     void* context) noexcept;
+  [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
 
  private:
   VirtualClock clock_;
