@@ -275,10 +275,13 @@ void test_virtual_network_drop_duplicate_reorder_and_disconnect() {
     config.network_latency_ns = 2U;
     assert(session.open(config) == RuntimeSessionStatus::Ok);
     assert(session.send_message(0U, 1U, 9U, data, 1U) == RuntimeSessionStatus::Ok);
+    assert(session.run_until(0U) == RuntimeSessionStatus::Ok);
     assert(session.set_link(0U, 1U, false));
+    assert(session.set_link(0U, 1U, true));
     assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
     assert(session.stats().network.frames_dropped == 1U);
-    assert(session.set_link(0U, 1U, true));
+    assert(session.receive_message(1U, &view, received.data(), received.size(),
+                                   &required) != UIM_OK);
     assert(session.send_message(0U, 1U, 9U, data, 1U) == RuntimeSessionStatus::Ok);
     assert(session.run_until(4U) == RuntimeSessionStatus::Ok);
     assert(session.receive_message(1U, &view, received.data(), received.size(),

@@ -72,13 +72,18 @@ void test_three_real_cores_route_on_chain() {
   assert(origin_metrics.routing.route_count == 1U);
   assert(origin_metrics.routing.pending_count == 0U);
   assert(origin_metrics.routing.route_hits >= 1U);
+  assert(session.set_device_network_online(1U, false));
   assert(session.run_until(180U) == RuntimeSessionStatus::Ok);
-  constexpr char after_expiry[] = "rediscovered-path";
-  assert(session.send_message(0U, 2U, 73U, after_expiry,
-      sizeof(after_expiry) - 1U) == RuntimeSessionStatus::Ok);
-  assert(session.run_until(240U) == RuntimeSessionStatus::Ok);
-  receive(session, 73U, after_expiry);
-  assert(session.run_until(242U) == RuntimeSessionStatus::Ok);
+  assert(session.identity_neighbor_count(0U, &count) == UIM_OK && count == 0U);
+  assert(session.set_device_network_online(1U, true));
+  assert(session.run_until(220U) == RuntimeSessionStatus::Ok);
+  assert(session.identity_neighbor_count(0U, &count) == UIM_OK && count == 1U);
+  constexpr char after_rejoin[] = "rediscovered-after-rejoin";
+  assert(session.send_message(0U, 2U, 73U, after_rejoin,
+      sizeof(after_rejoin) - 1U) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(280U) == RuntimeSessionStatus::Ok);
+  receive(session, 73U, after_rejoin);
+  assert(session.run_until(282U) == RuntimeSessionStatus::Ok);
   assert(session.device_metrics(0U, &origin_metrics));
   assert(origin_metrics.routing.discovery_started >= 2U);
   assert(origin_metrics.routing.route_count == 1U);

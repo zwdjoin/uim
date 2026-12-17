@@ -632,6 +632,10 @@ RuntimeSessionStatus SimulationRuntimeSession::send_message(
   if (!opened_ || stopping_ || !network_ || source_device >= hosts_.size() ||
       destination_device >= hosts_.size() || source_device == destination_device)
     return RuntimeSessionStatus::InvalidArgument;
+  if (!network_->endpoint_online(kNetworkAddressBase + source_device) ||
+      (!config_.routing_enabled &&
+       !network_->endpoint_online(kNetworkAddressBase + destination_device)))
+    return RuntimeSessionStatus::NotNeighbor;
   const std::uint64_t now = des_->clock().now_ns();
   if (config_.identity_enabled) {
     uim_time_point_v1_t point{};
@@ -811,12 +815,30 @@ uim_status_t SimulationRuntimeSession::receive_authenticated_message(
 bool SimulationRuntimeSession::set_link(std::size_t source_device,
                                         std::size_t destination_device,
                                         bool connected) noexcept {
-  if (!opened_ || !network_ || source_device >= hosts_.size() ||
+  if (!opened_ || stopping_ || !network_ ||
+      source_device >= hosts_.size() ||
       destination_device >= hosts_.size())
     return false;
   return network_->set_link(kNetworkAddressBase + source_device,
                             kNetworkAddressBase + destination_device,
                             connected);
+}
+
+bool SimulationRuntimeSession::set_device_network_online(
+    std::size_t device_index, bool online) noexcept {
+  if (!opened_ || stopping_ || !network_ || device_index >= hosts_.size())
+    return false;
+  return network_->set_endpoint_online(kNetworkAddressBase + device_index,
+                                       online);
+}
+
+bool SimulationRuntimeSession::device_network_online(
+    std::size_t device_index, bool *out_online) const noexcept {
+  if (!opened_ || !network_ || device_index >= hosts_.size() ||
+      out_online == nullptr)
+    return false;
+  *out_online = network_->endpoint_online(kNetworkAddressBase + device_index);
+  return true;
 }
 
 bool SimulationRuntimeSession::network_direct_peer_count(
@@ -1044,7 +1066,7 @@ bool SimulationRuntimeSession::configure_network_topology() noexcept {
   if (config_.topology == RuntimeTopologyKind::FullMesh)
     return true;
 
-  network_->clear_links();
+  if (!network_->clear_links()) return false;
   const auto connect_pair = [this](std::size_t first,
                                    std::size_t second) noexcept {
     if (first >= config_.device_count || second >= config_.device_count ||

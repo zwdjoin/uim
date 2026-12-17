@@ -1,0 +1,7 @@
+Linux x86_64
+GCC: gcc (Debian 14.2.0-19) 14.2.0
+G++: g++ (Debian 14.2.0-19) 14.2.0
+CMake: 4.5.1
+OpenSSL: 3.5.7
+C11: strict (CMAKE_C_STANDARD 11, C_EXTENSIONS OFF)
+C++: strict (CMAKE_CXX_STANDARD 17, CXX_EXTENSIONS OFF)

@@ -4,9 +4,11 @@
 
 MAEF 正式 Runner/调度不可用；维护者已明确批准本阶段五项功能的限定原生执行例外。不得声称或生成 MAEF lease/revision/fencing，不改变正式任务状态、DAG、GATE-M0、REQ/TC 或 M0/M1 验收。macOS 验证保留为延期 Backlog，不记为通过；Linux、严格 C11/C++17、ASan/LSan、UBSan、ABI 兼容、精确 Head CI、必要独立评审及普通合并要求不变。
 
-功能一已通过 PR #66 普通合并，当前 main 为 `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`，阶段交付计数为 1/5。其 Debug、ASan+LSan、UBSan 回归各 48/48，1/2/10/100 真实 Core 与六种拓扑测试及原始证据保留在 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。
+功能一 PR #66 已普通合并，Debug、ASan+LSan、UBSan 回归各 48/48，1/2/10/100 真实 Core 与六种拓扑测试证据保留在 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。当前 main 包含 PR #67 合并提交 `2b340030c321c93d609fd0a0c24feb7927265d78`，阶段交付计数 2/5。
 
-当前工作分支 `feature/multihop-messaging` 基于该 main，功能二实现提交为 `ebf659ab073aa836b1db63edee3228c11a302aef`，检查点提交为 `1d0e4fa398e141d468d5f1da5dba2efd21da7968`。PR #67 已创建，精确 Head 为检查点提交；Ubuntu 与产品/ sanitizer CI 仍在运行，macOS 检查为 SKIPPED/延期，不记为通过。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。中继篡改签名字段、伪造/错关联路由证明、响应队列满/超时重试和重复业务交付的测试已加入。原始日志在 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。分支保护详情 API 返回 403，未读取全部规则；PR mergeStateStatus 当前 UNSTABLE，等待实际 CI、评审及普通合并条件。多跳远程 Capability 业务闭环尚未实现，留在后续已授权切片。正式 GATE-M0、DAG、REQ/TC、任务和验收状态不变。
+多跳功能已由 PR #67 在精确 Head `11b1aea267ab55727ea010f930ae00355a2de69b` 普通合并；实现提交 `ebf659ab073aa836b1db63edee3228c11a302aef`，合并提交 `2b340030c321c93d609fd0a0c24feb7927265d78`。PR 触发 run `50007641581` 的 Ubuntu、product-batch、ASan/LSan、UBSan 全部通过；重复 push run `50007638280` 同样通过。macOS 两个 Job 为 SKIPPED，仍属延期验证。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。中继篡改签名字段、伪造/错关联路由证明、响应队列满/超时重试和重复业务交付的测试已加入。原始日志在 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。PR 合并前 mergeStateStatus 为 CLEAN；分支保护详情 API 返回 403，未读取全部规则。多跳远程 Capability 业务闭环尚未实现，留在后续已授权切片。正式 GATE-M0、DAG、REQ/TC、任务和验收状态不变。
+
+当前分支 `feature/dynamic-topology` 基于 PR #67 合并后的 main，实施功能三。新增 `SimulationRuntimeSession::set_device_network_online` 只切换预配置 Core 的网络成员状态，Core/Host 本身继续运行；离线时该端点不收发；每次成员状态变化递增端点代次，每次链路 up/down 递增有向链路代次；排期帧捕获这三种代次，快速离/重入或断/复链都丢弃旧包。重新上线后通过现有签名身份发现与多跳路由恢复。现有 `set_link` 也继续支持运行期链路变化；Session 进入停止阶段后拒绝拓扑写操作。Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51；测试原始日志在 `engineering/reports/product-mvp/dynamic-topology/dynamic-membership/`。这是局部功能验证，不代表正式需求验收。PR #68 已创建。针对 review 发现的断连/重连旧帧竞态，新增端点和有向链路 generation fencing，提交 `ee3ea9379717517830d6342ebe93695b193d8b73`；独立复核通过，Debug/ASan+LSan/UBSan 全仓 CTest 各 51/51。更新后的精确 PR Head 需要重新运行适用 CI；macOS 按批准策略 SKIPPED/延期，不记为通过。普通合并待精确 Head CI、评审及实际门禁满足。
 
 ## 当前交接（2026-12-17：多设备网络互联阶段收尾）
 
