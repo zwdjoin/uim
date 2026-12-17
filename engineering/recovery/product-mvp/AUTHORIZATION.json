@@ -1101,15 +1101,15 @@
       "branch": "feature/dynamic-topology",
       "base_main": "2b340030c321c93d609fd0a0c24feb7927265d78",
       "previous_feature_merge": "PR #67 exact Head 11b1aea267ab55727ea010f930ae00355a2de69b merged ordinarily at 2b340030c321c93d609fd0a0c24feb7927265d78; feature 2 is counted 2/5.",
-      "product_pr_status": "PR #67 merged ordinarily at 2b340030c321c93d609fd0a0c24feb7927265d78. Feature 3 implementation source commit 4d0193550b84fa59755a6c9f8875862e5af35c6f is committed on feature/dynamic-topology; independent review, PR creation, and exact-Head CI remain pending.",
+      "product_pr_status": "PR #68 https://github.com/zwdjoin/uim/pull/68 is open at exact Head 9291748dc70ec922e791f9054d5945ee9e25c7d4. CI PR run 50011324699 and push run 50011279799 are in progress; macOS jobs are skipped/deferred, not passed. reviewDecision is empty and mergeStateStatus is UNSTABLE. Do not merge until independent review and applicable exact-Head checks/ordinary merge conditions are satisfied.",
       "validation_status": "Feature 3 local verification: full strict C11/C++17 project CTest 51/51 in Debug, ASan+LSan, and UBSan. Includes offline direct send rejection, in-flight/offline-outbox stale message discard, neighbor lease expiration, rejoin and authenticated discovery, multihop relay leave/rejoin route recovery, and shutdown mutation rejection. Raw logs and SHA256: engineering/reports/product-mvp/dynamic-topology/dynamic-membership/.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog.",
-      "next_action": "Complete final code review, push feature/dynamic-topology, create its independent PR, and satisfy exact-Head CI/review and ordinary merge conditions. After merge continue feature 4 sleep/wake and virtual energy within the same stage authorization.",
+      "next_action": "Wait for PR #68 exact-Head applicable CI, complete independent technical review and check ordinary merge conditions; then ordinarily merge if satisfied. Continue feature 4 sleep/wake and virtual energy after integration within current authorization.",
       "maef_progress_revision": 19,
       "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance.",
-      "head_commit": "4d0193550b84fa59755a6c9f8875862e5af35c6f",
-      "remote_ci_run": "Feature 2 PR run 50007641581 and push run 50007638280 passed applicable Ubuntu/product/ASan/UBSan jobs; macOS skipped/deferred. Feature 3 has no PR CI yet."
+      "head_commit": "9291748dc70ec922e791f9054d5945ee9e25c7d4",
+      "remote_ci_run": "PR run 50011324699 and push run 50011279799 in progress at exact PR #68 Head 9291748dc70ec922e791f9054d5945ee9e25c7d4; macOS skipped/deferred."
     }
   }
 }
