@@ -171,6 +171,11 @@ public:
   [[nodiscard]] bool set_link(std::size_t source_device,
                               std::size_t destination_device,
                               bool connected) noexcept;
+  /* Simulates network membership; it does not stop or destroy the Core. */
+  [[nodiscard]] bool set_device_network_online(std::size_t device_index,
+                                               bool online) noexcept;
+  [[nodiscard]] bool device_network_online(std::size_t device_index,
+                                           bool *out_online) const noexcept;
   [[nodiscard]] bool network_direct_peer_count(
       std::size_t device_index, std::size_t *out_count) const noexcept;
   [[nodiscard]] bool device_metrics(std::size_t device_index,

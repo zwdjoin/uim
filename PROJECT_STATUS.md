@@ -41,9 +41,11 @@ CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。�
 
 ## 当前阶段检查点（2026-12-17，大规模低功耗网络与动态拓扑）
 
-批准基线 main `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88`。五项产品功能按拓扑/性能基线 → 多跳 → 动态拓扑恢复 → 休眠唤醒与虚拟能耗 → 并发远程调用及规模验证实施；期限为 14 天或五个独立产品 PR 孰先结束，保守截止 `2026-12-31T00:00:00Z`，不延期。功能一 PR #66 已普通合并至 `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`，当前阶段计数 1/5。授权详情见 `engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization`。
+批准基线 main `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88`。五项产品功能按拓扑/性能基线 → 多跳 → 动态拓扑恢复 → 休眠唤醒与虚拟能耗 → 并发远程调用及规模验证实施；期限为 14 天或五个独立产品 PR 孰先结束，保守截止 `2026-12-31T00:00:00Z`，不延期。功能一 PR #66 已普通合并至 `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`，当前阶段计数 2/5。授权详情见 `engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization`。
 
-MAEF 正式调度不可用时，维护者批准的限定原生执行例外仅覆盖这五项功能；不生成 lease/revision/fencing，不改变正式任务或验收。功能二实现提交 `ebf659ab073aa836b1db63edee3228c11a302aef` 位于 `feature/multihop-messaging`，PR #67 精确 Head 为 `1d0e4fa398e141d468d5f1da5dba2efd21da7968`。路由最终地址为 16-byte Device ID，端到端 Ed25519 签名覆盖目标 ID、消息类型及负载；Locator 只用作已认证邻居的逐跳地址；路由响应必须由目标自身签名并匹配发现请求。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。证据见 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。PR #67 的 Ubuntu 与产品/ sanitizer CI 仍运行，macOS 为 SKIPPED/延期；分支保护详情 API 返回 403，未读取全部规则，当前 mergeStateStatus 为 UNSTABLE。功能一计数保持 1/5。多跳远程 Capability 业务调用、动态拓扑恢复、低功耗和并发调用仍待后续切片。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
+MAEF 正式调度不可用时，维护者批准的限定原生执行例外仅覆盖这五项功能；不生成 lease/revision/fencing，不改变正式任务或验收。功能二实现提交 `ebf659ab073aa836b1db63edee3228c11a302aef` 已经 PR #67 普通合并，最终 Head `11b1aea267ab55727ea010f930ae00355a2de69b`，合并提交 `2b340030c321c93d609fd0a0c24feb7927265d78`。路由最终地址为 16-byte Device ID，端到端 Ed25519 签名覆盖目标 ID、消息类型及负载；Locator 只用作已认证邻居的逐跳地址；路由响应由目标自身签名并匹配发现请求。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。PR-triggered CI run `50007641581` 和 push run `50007638280` 的 Ubuntu、产品批次、ASan、UBSan 均通过；macOS 为 SKIPPED/延期，不记为通过。分支保护详情 API 返回 403，未读取全部规则。阶段计数 2/5，当前转入功能三动态拓扑与恢复。多跳 Capability 业务闭环、低功耗和并发调用仍待后续切片。证据见 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
+
+功能三当前分支 `feature/dynamic-topology`，基础为 PR #67 合并提交 `2b340030c321c93d609fd0a0c24feb7927265d78`。新增预配置 Core 网络成员加入/退出控制；离线 Core 保持运行，直接收发被拒，链路在途帧及离线 outbox 消息均计为丢弃，重加入后经签名 Hello、邻居租约和现有多跳路由恢复。多跳回归已验证中继退出、租约过期、重新加入及路由恢复。Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。原始日志与 SHA256 见 `engineering/reports/product-mvp/dynamic-topology/dynamic-membership/`。这是局部产品验证；不改变正式验收或需求状态。独立评审及 PR 精确 Head CI 待完成。
 
 ## 当前阶段检查点（2026-12-16，多设备网络互联）
 

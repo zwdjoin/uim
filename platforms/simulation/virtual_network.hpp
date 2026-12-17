@@ -38,6 +38,10 @@ public:
                                   SimulationRuntimeHost *) noexcept;
   [[nodiscard]] bool set_link(std::uint64_t source, std::uint64_t destination,
                               bool connected) noexcept;
+  /* Changes network membership only; the Core/Host stays alive. */
+  [[nodiscard]] bool set_endpoint_online(std::uint64_t address,
+                                         bool online) noexcept;
+  [[nodiscard]] bool endpoint_online(std::uint64_t address) const noexcept;
   /* Replaces the default full-mesh links with an empty bounded topology. */
   void clear_links() noexcept;
   [[nodiscard]] std::size_t direct_peer_count(std::uint64_t address) const noexcept;
@@ -51,7 +55,11 @@ public:
   [[nodiscard]] bool empty() const noexcept;
 
 private:
-  struct Endpoint { std::uint64_t address = 0; SimulationRuntimeHost *host = nullptr; };
+  struct Endpoint {
+    std::uint64_t address = 0;
+    SimulationRuntimeHost *host = nullptr;
+    bool online = true;
+  };
   struct Packet {
     std::array<unsigned char, UIM_CORE_MESSAGE_MAX_FRAME_V1> frame{};
     std::size_t size = 0;
@@ -62,6 +70,7 @@ private:
     bool active = false;
   };
   [[nodiscard]] SimulationRuntimeHost *find_endpoint(std::uint64_t) const noexcept;
+  [[nodiscard]] bool host_online(const SimulationRuntimeHost *) const noexcept;
   [[nodiscard]] bool link_connected(std::uint64_t, std::uint64_t) const noexcept;
   [[nodiscard]] static std::uint64_t event_key(std::size_t,
                                                 std::uint32_t) noexcept;

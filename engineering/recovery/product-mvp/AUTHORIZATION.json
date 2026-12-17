@@ -1070,7 +1070,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "Approval date is known but exact original message time is unavailable; conservative bound is the start of the 14th calendar day after 2026-12-17, never later than the authorized 14-day limit.",
     "approval_baseline_main": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
-    "delivery_count": "1/5; feature 1 PR #66 ordinarily merged into main at c53b27d9d835e4cc2430d6775f53515d8ed7ffba. Feature 2 is in implementation; no PR delivered yet.",
+    "delivery_count": "2/5; feature 1 PR #66 merged at c53b27d9d835e4cc2430d6775f53515d8ed7ffba; feature 2 PR #67 merged ordinarily with merge commit 2b340030c321c93d609fd0a0c24feb7927265d78.",
     "authorized_slices_in_order": [
       "Configurable virtual topology and performance/resource baseline.",
       "Bounded on-demand multihop messaging and distributed forwarding.",
@@ -1078,7 +1078,7 @@
       "Controlled sleep/wake with minimal neighbor coordination and virtual energy accounting.",
       "Concurrent restricted remote Capability calls and real 1/2/10/100 Core complex-network validation; 1000 Core is exploratory only."
     ],
-    "current_slice": "Bounded on-demand multihop messaging and distributed forwarding using logical Device ID routes.",
+    "current_slice": "Dynamic device/link topology and safe recovery.",
     "execution_mode": "Limited native product implementation exception explicitly approved because MAEF formal Runner/scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
     "scope_policy": "Product-feature scope authorization; ordinary technical decisions and necessary related cross-module fixes/tests are allowed within the five approved features. Major product, architecture, security, incompatible ABI, or authority changes require maintainer decision.",
     "quality_gates": [
@@ -1098,18 +1098,18 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/multihop-messaging",
-      "base_main": "c53b27d9d835e4cc2430d6775f53515d8ed7ffba",
-      "previous_feature_merge": "PR #66 merged ordinarily; feature 1 is counted 1/5.",
-      "product_pr_status": "PR #67 is open at https://github.com/zwdjoin/uim/pull/67, exact Head 1d0e4fa398e141d468d5f1da5dba2efd21da7968. Bootstrap Ubuntu and product-batch/sanitizer checks are still running; macOS is skipped/deferred under stage policy, not passed. Independent technical review is complete. Branch protection details API returned 403, so full rules were not read; PR mergeStateStatus currently UNSTABLE. Do not merge until actual checks/review/merge conditions are satisfied.",
-      "validation_status": "Linux full CTest 51/51 in Debug, ASan+LSan, and UBSan on the current source tree. Includes authenticated three-Core chain delivery, TTL, bounded pending, stop recovery, end-to-end field tampering by a trusted relay, forged/mismatched route proofs, and one bounded discovery-reply retry. Raw output: engineering/reports/product-mvp/dynamic-topology/multihop-device-id/.",
+      "branch": "feature/dynamic-topology",
+      "base_main": "2b340030c321c93d609fd0a0c24feb7927265d78",
+      "previous_feature_merge": "PR #67 exact Head 11b1aea267ab55727ea010f930ae00355a2de69b merged ordinarily at 2b340030c321c93d609fd0a0c24feb7927265d78; feature 2 is counted 2/5.",
+      "product_pr_status": "PR #67 merged ordinarily at 2b340030c321c93d609fd0a0c24feb7927265d78. Feature 3 implementation is in progress on feature/dynamic-topology; no PR created yet. Exact local validation is complete; independent review and exact-Head CI remain pending.",
+      "validation_status": "Feature 3 local verification: full strict C11/C++17 project CTest 51/51 in Debug, ASan+LSan, and UBSan. Includes offline direct send rejection, in-flight/offline-outbox stale message discard, neighbor lease expiration, rejoin and authenticated discovery, multihop relay leave/rejoin route recovery, and shutdown mutation rejection. Raw logs and SHA256: engineering/reports/product-mvp/dynamic-topology/dynamic-membership/.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog.",
-      "next_action": "Wait for PR #67 exact-Head CI, confirm independent review and actual ordinary merge conditions; merge only if satisfied, then continue the authorized dynamic-topology feature.",
+      "next_action": "Complete final review, commit and push feature/dynamic-topology, create its independent PR, then satisfy exact-Head CI/review and ordinary merge conditions. After merge continue feature 4 sleep/wake and virtual energy within the same stage authorization.",
       "maef_progress_revision": 19,
       "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance.",
-      "head_commit": "1d0e4fa398e141d468d5f1da5dba2efd21da7968",
-      "remote_ci_run": "50007503388; duplicate push run 50007431542 also active"
+      "head_commit": "2b340030c321c93d609fd0a0c24feb7927265d78 (branch base; implementation worktree not yet committed)",
+      "remote_ci_run": "Feature 2 PR run 50007641581 and push run 50007638280 passed applicable Ubuntu/product/ASan/UBSan jobs; macOS skipped/deferred. Feature 3 has no PR CI yet."
     }
   }
 }

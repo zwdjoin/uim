@@ -46,7 +46,7 @@ bool VirtualNetwork::add_endpoint(std::uint64_t address,
     links_[i * endpoint_capacity_ + index] = 1U;
   }
   links_[index * endpoint_capacity_ + index] = 1U;
-  endpoints_.push_back(Endpoint{address, host});
+  endpoints_.push_back(Endpoint{address, host, true});
   return true;
 }
 
@@ -66,6 +66,23 @@ bool VirtualNetwork::set_link(std::uint64_t source, std::uint64_t destination,
   return true;
 }
 
+bool VirtualNetwork::set_endpoint_online(std::uint64_t address,
+                                         bool online) noexcept {
+  for (Endpoint &endpoint : endpoints_) {
+    if (endpoint.address == address) {
+      endpoint.online = online;
+      return true;
+    }
+  }
+  return false;
+}
+
+bool VirtualNetwork::endpoint_online(std::uint64_t address) const noexcept {
+  for (const Endpoint &endpoint : endpoints_)
+    if (endpoint.address == address) return endpoint.online;
+  return false;
+}
+
 void VirtualNetwork::clear_links() noexcept {
   std::fill(links_.begin(), links_.end(), 0U);
 }
@@ -78,10 +95,11 @@ std::size_t VirtualNetwork::direct_peer_count(
       source_index = i;
       break;
     }
-  if (source_index == endpoints_.size()) return 0U;
+  if (source_index == endpoints_.size() || !endpoints_[source_index].online)
+    return 0U;
   std::size_t count = 0U;
   for (std::size_t i = 0U; i < endpoints_.size(); ++i)
-    if (i != source_index &&
+    if (i != source_index && endpoints_[i].online &&
         links_[source_index * endpoint_capacity_ + i] != 0U)
       ++count;
   return count;
@@ -127,6 +145,21 @@ VirtualNetworkStatus VirtualNetwork::pump(
       if (peek != UIM_OK || required > frame.size() ||
           required < UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1)
         return VirtualNetworkStatus::Internal;
+      if (!host_online(host)) {
+        uim_core_message_id_v1_t id{};
+        id.source_address = view.source_address;
+        id.session_generation = view.session_generation;
+        id.sequence = view.sequence;
+        if (host->consume_message(&id) != UIM_OK)
+          return VirtualNetworkStatus::Internal;
+        if (frames_accepted_ != std::numeric_limits<std::uint64_t>::max())
+          ++frames_accepted_;
+        if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
+          ++frames_dropped_;
+        progressed = true;
+        next_host_ = (host_index + 1U) % hosts.size();
+        continue;
+      }
       progressed = true;
       uim_core_message_id_v1_t id{};
       id.source_address = view.source_address;
@@ -304,6 +337,13 @@ SimulationRuntimeHost *VirtualNetwork::find_endpoint(
   return nullptr;
 }
 
+bool VirtualNetwork::host_online(
+    const SimulationRuntimeHost *host) const noexcept {
+  for (const Endpoint &endpoint : endpoints_)
+    if (endpoint.host == host) return endpoint.online;
+  return false;
+}
+
 bool VirtualNetwork::link_connected(std::uint64_t source,
                                     std::uint64_t destination) const noexcept {
   std::size_t source_index = endpoints_.size();
@@ -314,6 +354,7 @@ bool VirtualNetwork::link_connected(std::uint64_t source,
   }
   return source_index < endpoints_.size() &&
          destination_index < endpoints_.size() &&
+         endpoints_[source_index].online && endpoints_[destination_index].online &&
          links_[source_index * endpoint_capacity_ + destination_index] != 0U;
 }
 
