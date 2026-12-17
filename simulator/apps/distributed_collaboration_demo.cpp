@@ -269,8 +269,8 @@ int main(int argc, char **argv) {
   std::vector<std::array<std::uint8_t,
       UIM_CORE_IDENTITY_DEVICE_ID_BYTES>> executor_ids(options.tasks);
   std::vector<std::uint64_t> task_started_at_ns(options.tasks, 0U);
-  std::vector<std::uint64_t> task_virtual_latencies_ns;
-  task_virtual_latencies_ns.reserve(options.tasks);
+  std::vector<std::uint64_t> task_virtual_observation_delays_ns;
+  task_virtual_observation_delays_ns.reserve(options.tasks);
   std::uint64_t cached_capabilities = 0U;
   std::uint64_t cached_resources = 0U;
   if (options.tasks != 0U) {
@@ -341,8 +341,8 @@ int main(int argc, char **argv) {
     digest = hash_word(state, digest);
     for (const std::uint8_t byte : executor_ids[index])
       digest = hash_word(byte, digest);
-    for (const std::uint8_t byte : executor_ids[index])
-      digest = hash_word(byte, digest);
+    for (const std::uint64_t word : task_ids[index].opaque)
+      digest = hash_word(word, digest);
     if (state == UIM_CORE_TASK_STATE_SUCCEEDED) {
       if (required != result.size())
         return fail(session, "successful task result has invalid size");
@@ -352,10 +352,10 @@ int main(int argc, char **argv) {
           (static_cast<std::uint32_t>(result[2]) << 16U) |
           (static_cast<std::uint32_t>(result[3]) << 24U);
       temperature_sum_millic += static_cast<std::int32_t>(milli_c);
-      const std::uint64_t virtual_latency =
+        const std::uint64_t virtual_observation_delay =
           session.now_ns() - task_started_at_ns[index];
-      task_virtual_latencies_ns.push_back(virtual_latency);
-      digest = hash_word(virtual_latency, digest);
+        task_virtual_observation_delays_ns.push_back(virtual_observation_delay);
+        digest = hash_word(virtual_observation_delay, digest);
       char executor_hex[UIM_CORE_IDENTITY_DEVICE_ID_BYTES * 2U + 1U]{};
       for (std::size_t byte = 0U; byte < executor_ids[index].size(); ++byte)
         std::snprintf(executor_hex + byte * 2U, 3U, "%02x",
@@ -363,10 +363,10 @@ int main(int argc, char **argv) {
       std::printf("{\"type\":\"task_result\",\"task\":%zu,"
                   "\"executor_device_id\":\"%s\","
                   "\"temperature_millic\":%d,"
-                  "\"virtual_latency_ns\":%llu,"
+                    "\"virtual_observation_delay_ns\":%llu,"
                   "\"state\":\"succeeded\"}\n",
                   index, executor_hex, static_cast<std::int32_t>(milli_c),
-                  static_cast<unsigned long long>(virtual_latency));
+                    static_cast<unsigned long long>(virtual_observation_delay));
       digest = hash_word(milli_c, digest);
       ++succeeded;
     } else {
@@ -414,17 +414,23 @@ int main(int argc, char **argv) {
   digest = hash_word(stats.provider_requests, digest);
   digest = hash_word(stats.provider_responses, digest);
   digest = hash_word(stats.network.frames_delivered, digest);
-  std::sort(task_virtual_latencies_ns.begin(), task_virtual_latencies_ns.end());
-  const std::uint64_t latency_min = task_virtual_latencies_ns.empty()
-      ? 0U : task_virtual_latencies_ns.front();
-  const std::uint64_t latency_p50 = task_virtual_latencies_ns.empty()
-      ? 0U : task_virtual_latencies_ns[(task_virtual_latencies_ns.size() - 1U) / 2U];
-  const std::size_t p95_index = task_virtual_latencies_ns.empty() ? 0U :
-      (95U * task_virtual_latencies_ns.size() + 99U) / 100U - 1U;
-  const std::uint64_t latency_p95 = task_virtual_latencies_ns.empty()
-      ? 0U : task_virtual_latencies_ns[p95_index];
-  const std::uint64_t latency_max = task_virtual_latencies_ns.empty()
-      ? 0U : task_virtual_latencies_ns.back();
+  std::sort(task_virtual_observation_delays_ns.begin(),
+            task_virtual_observation_delays_ns.end());
+  const std::uint64_t observation_min =
+      task_virtual_observation_delays_ns.empty()
+          ? 0U : task_virtual_observation_delays_ns.front();
+  const std::uint64_t observation_p50 =
+      task_virtual_observation_delays_ns.empty()
+          ? 0U : task_virtual_observation_delays_ns[
+              (task_virtual_observation_delays_ns.size() - 1U) / 2U];
+  const std::size_t p95_index = task_virtual_observation_delays_ns.empty()
+      ? 0U : (95U * task_virtual_observation_delays_ns.size() + 99U) / 100U - 1U;
+  const std::uint64_t observation_p95 =
+      task_virtual_observation_delays_ns.empty()
+          ? 0U : task_virtual_observation_delays_ns[p95_index];
+  const std::uint64_t observation_max =
+      task_virtual_observation_delays_ns.empty()
+          ? 0U : task_virtual_observation_delays_ns.back();
 
   const std::uint64_t total_wall_ns =
       elapsed_ns(wall_start, std::chrono::steady_clock::now());
@@ -440,8 +446,11 @@ int main(int argc, char **argv) {
       "\"external_completions\":%llu,\"events\":%llu,"
       "\"frames_accepted\":%llu,\"frames_delivered\":%llu,"
       "\"frames_dropped\":%llu,\"frames_pending\":%zu,"
-      "\"task_virtual_latency_ns\":{\"min\":%llu,\"p50\":%llu,"
+      "\"task_virtual_observation_delay_ns\":{\"min\":%llu,\"p50\":%llu,"
       "\"p95\":%llu,\"max\":%llu,\"samples\":%zu},"
+      "\"task_observation_semantics\":"
+      "\"elapsed virtual time until the first result poll after a 1000 ns "
+      "run window; upper bound, not exact completion timestamp\","
       "\"duplicate_task_submissions\":0,"
       "\"core_allocator_peak_sum_bytes\":%llu,"
       "\"accounted_storage_bytes\":%llu,\"process_peak_rss_bytes\":%llu,"
@@ -466,11 +475,11 @@ int main(int argc, char **argv) {
       static_cast<unsigned long long>(stats.network.frames_delivered),
       static_cast<unsigned long long>(stats.network.frames_dropped),
       stats.network.frames_pending,
-      static_cast<unsigned long long>(latency_min),
-      static_cast<unsigned long long>(latency_p50),
-      static_cast<unsigned long long>(latency_p95),
-      static_cast<unsigned long long>(latency_max),
-      task_virtual_latencies_ns.size(),
+      static_cast<unsigned long long>(observation_min),
+      static_cast<unsigned long long>(observation_p50),
+      static_cast<unsigned long long>(observation_p95),
+      static_cast<unsigned long long>(observation_max),
+      task_virtual_observation_delays_ns.size(),
       static_cast<unsigned long long>(resources.core_allocator_peak_sum_bytes),
       static_cast<unsigned long long>(resources.accounted_owned_storage_bytes),
       static_cast<unsigned long long>(peak_rss_bytes()),
