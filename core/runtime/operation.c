@@ -230,6 +230,15 @@ uim_operation_status_t uim_operation_manager_open(uim_core_t *owner,
   return UIM_OPERATION_OK;
 }
 
+void uim_operation_manager_resource_stats(const uim_operation_manager_t *m,
+    size_t *operation_capacity, size_t *active_operations,
+    size_t *completion_capacity, size_t *completion_slots_in_use) {
+  if (operation_capacity != NULL) *operation_capacity = m == NULL ? 0U : m->operation_capacity;
+  if (active_operations != NULL) *active_operations = m == NULL ? 0U : m->active_operations;
+  if (completion_capacity != NULL) *completion_capacity = m == NULL ? 0U : m->completion_capacity;
+  if (completion_slots_in_use != NULL) *completion_slots_in_use = m == NULL ? 0U : m->completion_slots_in_use;
+}
+
 uim_operation_status_t uim_operation_submit_provider(uim_operation_manager_t *m,
     uint64_t provider, uint32_t kind, uint64_t sequence,
     const void *request, size_t request_size, uim_operation_handle_t *out) {

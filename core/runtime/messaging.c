@@ -514,6 +514,7 @@ static uim_status_t message_deliver_at_ns(
   uim_identity_acceptance_t identity_acceptance;
   int identity_hello = 0;
   int remote_handled = 0;
+  int resource_handled = 0;
   if (runtime == NULL || frame == NULL)
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime->messaging_configured || runtime->faulted)
@@ -560,6 +561,13 @@ static uim_status_t message_deliver_at_ns(
     }
     if (identity_message.message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_PROOF_INTERNAL)
       return UIM_ERR_INVALID_ARGUMENT;
+    status = uim_resource_handle(runtime, runtime->resources, &identity_message,
+        message.session, now_ns, &resource_handled);
+    if (status != UIM_OK) return status;
+    if (resource_handled) {
+      uim_identity_commit(runtime->identity, &identity_acceptance);
+      return UIM_OK;
+    }
     if (runtime->remote_capabilities != NULL) {
       status = uim_remote_capability_handle(runtime,
           runtime->remote_capabilities, &identity_message, message.source,
@@ -593,6 +601,7 @@ uim_status_t uim_core_runtime_message_deliver_routed_frame(
   uint8_t local_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
   size_t payload_size;
   int remote_handled = 0;
+  int resource_handled = 0;
   uim_status_t status;
   if (runtime == NULL || frame == NULL || runtime->routing == NULL ||
       runtime->identity == NULL)
@@ -622,6 +631,13 @@ uim_status_t uim_core_runtime_message_deliver_routed_frame(
       application_message.message_type ==
           UIM_CORE_MESSAGE_TYPE_ROUTED_APPLICATION_V1)
     return UIM_ERR_INVALID_ARGUMENT;
+  status = uim_resource_handle(runtime, runtime->resources, &application_message,
+      message.session, now_ns, &resource_handled);
+  if (status != UIM_OK) return status;
+  if (resource_handled) {
+    uim_identity_commit(runtime->identity, &acceptance);
+    return UIM_OK;
+  }
   if (runtime->remote_capabilities != NULL) {
     status = uim_remote_capability_handle(runtime,
         runtime->remote_capabilities, &application_message, message.source,

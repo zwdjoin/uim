@@ -1,4 +1,5 @@
 #include "uim/core_identity.h"
+#include "uim/core_resource.h"
 #include "uim/core_routing.h"
 #include "core_runtime_internal.h"
 #include "identity_internal.h"
@@ -62,13 +63,16 @@ static int derive_public(const uint8_t seed[32], uint8_t public_key[32]) {
 static int open_node(node_t *node, const uim_identity_trusted_device_v1_t *peers,
                      uint64_t peer_count, uint64_t max_neighbors,
                      uint64_t inbound_capacity,
-                     uint64_t session_generation) {
+                     uint64_t session_generation,
+                     uint64_t resource_allowed_count) {
   uim_core_config_v1_t core_config = {0};
   uim_allocator_v1_t allocator = {0};
   uim_core_runtime_config_v1_t runtime_config = {0};
   uim_core_messaging_config_v1_t messaging = {0};
   uim_core_identity_config_v1_t identity = {0};
   uim_core_routing_config_v1_t routing = {0};
+  uim_core_resource_config_v1_t resource = {0};
+  uim_core_resource_peer_v1_t resource_peers[UIM_CORE_RESOURCE_MAX_ALLOWED_PEERS_V1] = {{0}};
   core_config.struct_size = sizeof(core_config);
   core_config.abi_version = UIM_ABI_VERSION_1;
   allocator.struct_size = sizeof(allocator);
@@ -123,6 +127,20 @@ static int open_node(node_t *node, const uim_identity_trusted_device_v1_t *peers
   routing.pending_timeout_ns = 100U;
   if (uim_core_runtime_routing_configure(node->runtime, &routing) != UIM_OK)
     return 0;
+  if (resource_allowed_count > peer_count || resource_allowed_count >
+      UIM_CORE_RESOURCE_MAX_ALLOWED_PEERS_V1) return 0;
+  resource.struct_size = sizeof(resource);
+  resource.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+  resource.max_in_flight = 1U;
+  resource.response_capacity = 1U;
+  resource.cache_capacity = 2U;
+  resource.cache_ttl_ns = 10U;
+  resource.request_timeout_ns = 5U;
+  for (uint64_t i = 0U; i < resource_allowed_count; ++i)
+    memcpy(resource_peers[i].device_id, peers[i].device_id,
+           UIM_CORE_IDENTITY_DEVICE_ID_BYTES);
+  if (uim_core_runtime_resource_configure(node->runtime, &resource,
+          resource_peers, resource_allowed_count) != UIM_OK) return 0;
   return uim_core_start(node->core) == UIM_OK;
 }
 
@@ -131,6 +149,11 @@ static void write_u32(unsigned char *p, uint32_t value) {
   p[1] = (unsigned char)(value >> 16U);
   p[2] = (unsigned char)(value >> 8U);
   p[3] = (unsigned char)value;
+}
+
+static uint32_t read_u32(const unsigned char *p) {
+  return ((uint32_t)p[0] << 24U) | ((uint32_t)p[1] << 16U) |
+         ((uint32_t)p[2] << 8U) | (uint32_t)p[3];
 }
 
 static void write_u64(unsigned char *p, uint64_t value) {
@@ -275,9 +298,9 @@ int main(void) {
   memcpy(trust_b[0].public_key, a.public_key, 32U);
   memcpy(trust_b[1].device_id, c.id, 16U);
   memcpy(trust_b[1].public_key, c.public_key, 32U);
-  CHECK(open_node(&a, &trust_a, 1U, 1U, 8U, 7U));
-  CHECK(open_node(&b, trust_b, 2U, 2U, 1U, 7U));
-  CHECK(open_node(&c, NULL, 0U, 0U, 8U, 7U));
+  CHECK(open_node(&a, &trust_a, 1U, 1U, 8U, 7U, 1U));
+  CHECK(open_node(&b, trust_b, 2U, 2U, 1U, 7U, 1U));
+  CHECK(open_node(&c, NULL, 0U, 0U, 8U, 7U, 0U));
 
   CHECK(uim_core_runtime_message_send(a.runtime, b.address, 70U, "x", 1U,
                                       &id) ==
@@ -309,9 +332,9 @@ int main(void) {
       11U, 12U, 1U, 0U, {0U, 0U}}) == UIM_OK);
   CHECK(take_frame(&c, c_frame, &c_size));
   now = at(2U);
-  CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size, &now) ==
-        UIM_OK);
+  CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size, &now) == UIM_OK);
   CHECK(neighbor_count(&b, 2U, 2U));
+
 
   CHECK(uim_core_runtime_message_send(a.runtime, b.address, 71U, body,
                                       sizeof(body), &id) == UIM_OK);
@@ -372,6 +395,156 @@ int main(void) {
         UIM_OK);
   CHECK(memcmp(received, "older", 6U) == 0);
 
+  /* Resource snapshots are taken from the real Core, exchanged only over
+     authenticated Identity messages, and cached for a local bounded lease. */
+  {
+    uim_core_resource_snapshot_v1_t snapshot = {0};
+    uim_core_resource_response_v1_t response = {0};
+    uim_core_resource_cache_entry_v1_t cached = {0};
+    unsigned char resource_frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+    uint64_t resource_frame_size = 0U;
+    uint64_t request = 0U, cache_count = UINT64_MAX;
+    snapshot.struct_size = sizeof(snapshot);
+    snapshot.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+    now = at(5U);
+    CHECK(uim_core_runtime_resource_snapshot(a.runtime, &now, &snapshot) == UIM_OK);
+    CHECK(snapshot.runtime_state == UIM_STATE_RUNNING &&
+          snapshot.memory_budget_bytes == (UINT64_C(1) << 20U) &&
+          snapshot.memory_committed_bytes <= snapshot.memory_budget_bytes &&
+          snapshot.memory_available_bytes ==
+              snapshot.memory_budget_bytes - snapshot.memory_committed_bytes &&
+          snapshot.operation_capacity == 1U && snapshot.completion_capacity == 1U);
+    CHECK(uim_core_runtime_resource_query(a.runtime, b.id, &now, &request) == UIM_OK && request != 0U);
+    CHECK(take_frame(&a, a_frame, &a_size));
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, a_frame, a_size, &now) == UIM_OK);
+    CHECK(b.runtime->last_now == now.nanoseconds);
+    CHECK(take_frame(&b, resource_frame, &resource_frame_size));
+    CHECK(uim_core_runtime_message_deliver_at(a.runtime, resource_frame,
+        resource_frame_size, &now) == UIM_OK);
+    response.struct_size = sizeof(response);
+    response.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+    CHECK(uim_core_runtime_resource_response_next(a.runtime, &response) == UIM_OK);
+    CHECK(response.status == UIM_CORE_RESOURCE_STATUS_OK && response.request_id == request &&
+          response.source_session_generation == 7U &&
+          memcmp(response.source_device_id, b.id, sizeof(b.id)) == 0 &&
+          response.snapshot.operation_capacity == 1U);
+    CHECK(uim_core_runtime_resource_cache_count(a.runtime, &now, &cache_count) == UIM_OK &&
+          cache_count == 1U);
+    cached.struct_size = sizeof(cached);
+    cached.abi_version = UIM_CORE_RESOURCE_CACHE_ABI_VERSION_1;
+    CHECK(uim_core_runtime_resource_cache_at(a.runtime, &now, 0U, &cached) == UIM_OK &&
+          cached.availability == UIM_CORE_RESOURCE_AVAILABILITY_LAST_CONFIRMED_V1 &&
+          cached.expires_at_ns == 15U && cached.snapshot.memory_budget_bytes ==
+              (UINT64_C(1) << 20U));
+    /* A correctly authenticated result from an old requester session cannot
+       complete a request owned by the current session generation. */
+    {
+      unsigned char response_payload[UIM_CORE_RESOURCE_MAX_QUERY_PAYLOAD_V1];
+      unsigned char stale_frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+      size_t stale_frame_size = 0U;
+      uim_identity_message_info_t decoded;
+      uim_core_message_id_v1_t stale_id = {0};
+      CHECK(uim_core_runtime_resource_query(a.runtime, b.id, &now, &request) == UIM_OK);
+      CHECK(take_frame(&a, a_frame, &a_size));
+      CHECK(uim_core_runtime_message_deliver_at(b.runtime, a_frame, a_size, &now) == UIM_OK);
+      CHECK(take_frame(&b, resource_frame, &resource_frame_size));
+      CHECK(uim_identity_unpack(resource_frame + UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1,
+          (size_t)resource_frame_size - UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1,
+          &decoded) == UIM_OK);
+      CHECK(decoded.message_type == UIM_CORE_MESSAGE_TYPE_RESOURCE_RESULT_V1 &&
+            decoded.payload_size == sizeof(response_payload));
+      memcpy(response_payload, decoded.payload, sizeof(response_payload));
+      write_u64(response_payload + 12U, 6U);
+      CHECK(uim_core_runtime_message_sign_frame(b.runtime, a.address,
+          UIM_CORE_MESSAGE_TYPE_RESOURCE_RESULT_V1, response_payload,
+          sizeof(response_payload), stale_frame, sizeof(stale_frame),
+          &stale_frame_size, &stale_id) == UIM_OK);
+      CHECK(uim_core_runtime_message_deliver_at(a.runtime, stale_frame,
+          stale_frame_size, &now) == UIM_OK);
+      response.struct_size = sizeof(response);
+      response.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+      CHECK(uim_core_runtime_resource_response_next(a.runtime, &response) ==
+            UIM_CORE_RUNTIME_ERR_EMPTY);
+      /* The uncompleted request remains bounded and resolves as UNKNOWN. */
+      now = at(10U);
+      {
+        uim_core_poll_result_v1_t poll = {0};
+        poll.struct_size = sizeof(poll); poll.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+        poll.next_wake.struct_size = sizeof(poll.next_wake);
+        poll.next_wake.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+        CHECK(uim_core_runtime_poll(a.runtime, &now, 1U, &poll) == UIM_OK);
+      }
+      CHECK(uim_core_runtime_resource_response_next(a.runtime, &response) == UIM_OK &&
+            response.status == UIM_CORE_RESOURCE_STATUS_TIMEOUT &&
+            response.request_id == request);
+      now = at(15U);
+    }
+    now = at(15U);
+    CHECK(uim_core_runtime_resource_cache_count(a.runtime, &now, &cache_count) == UIM_OK &&
+          cache_count == 0U);
+    now = at(16U);
+    CHECK(uim_core_runtime_resource_query(a.runtime, b.id, &now, &request) == UIM_OK);
+    CHECK(a.runtime->last_now == now.nanoseconds);
+    /* The transport consumes but drops this bounded query; Poll reports an
+       unknown timeout without retaining the outbound frame forever. */
+    CHECK(take_frame(&a, a_frame, &a_size));
+    /* With the only bounded query slot reserved, a second query is rejected. */
+    CHECK(uim_core_runtime_resource_query(a.runtime, b.id, &now, &local_id) ==
+          UIM_CORE_RUNTIME_ERR_QUEUE_FULL);
+    now = at(21U);
+    {
+      uim_core_poll_result_v1_t poll = {0};
+      poll.struct_size = sizeof(poll); poll.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+      poll.next_wake.struct_size = sizeof(poll.next_wake);
+      poll.next_wake.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+      CHECK(uim_core_runtime_poll(a.runtime, &now, 1U, &poll) == UIM_OK);
+    }
+    CHECK(uim_core_runtime_resource_query(a.runtime, b.id, &now, &request) ==
+          UIM_CORE_RUNTIME_ERR_QUEUE_FULL);
+    response.struct_size = sizeof(response);
+    response.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+    CHECK(uim_core_runtime_resource_response_next(a.runtime, &response) == UIM_OK &&
+          response.status == UIM_CORE_RESOURCE_STATUS_TIMEOUT &&
+          response.request_id == request && response.source_session_generation == 0U);
+    /* The local allowlist is default-deny even if a peer is trusted for Identity. */
+    CHECK(uim_core_runtime_resource_query(a.runtime, c.id, &now, &request) ==
+          UIM_CORE_RESOURCE_ERR_ACCESS_DENIED);
+  }
+
+  /* An authenticated, trusted but non-allowlisted C receives explicit DENIED. */
+  {
+    unsigned char query[UIM_CORE_RESOURCE_QUERY_BYTES_V1] = {0};
+    unsigned char frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+    unsigned char denied_frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+    size_t frame_size = 0U;
+    uint64_t denied_size = 0U;
+    uim_core_message_id_v1_t frame_id = {0};
+    uim_identity_message_info_t info;
+    write_u32(query, 1U); write_u64(query + 4U, 99U); write_u64(query + 12U, 7U);
+    CHECK(uim_core_runtime_message_sign_frame(c.runtime, b.address,
+        UIM_CORE_MESSAGE_TYPE_RESOURCE_QUERY_V1, query, sizeof(query),
+        frame, sizeof(frame), &frame_size, &frame_id) == UIM_OK);
+    now = at(22U);
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, frame, frame_size, &now) == UIM_OK);
+    CHECK(take_frame(&b, denied_frame, &denied_size));
+    CHECK(uim_identity_unpack(denied_frame + UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1,
+        (size_t)denied_size - UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1, &info) == UIM_OK);
+    CHECK(info.message_type == UIM_CORE_MESSAGE_TYPE_RESOURCE_RESULT_V1 &&
+          info.payload_size == UIM_CORE_RESOURCE_MAX_QUERY_PAYLOAD_V1 &&
+          read_u32(info.payload + 20U) == UIM_CORE_RESOURCE_STATUS_DENIED);
+    /* A signature from the authenticated session cannot claim another
+       requester generation inside the resource protocol payload. */
+    write_u64(query + 4U, 100U); write_u64(query + 12U, 8U);
+    CHECK(uim_core_runtime_message_sign_frame(c.runtime, b.address,
+        UIM_CORE_MESSAGE_TYPE_RESOURCE_QUERY_V1, query, sizeof(query),
+        frame, sizeof(frame), &frame_size, &frame_id) == UIM_OK);
+    now = at(23U);
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, frame, frame_size, &now) ==
+          UIM_ERR_INVALID_ARGUMENT);
+    CHECK(!take_frame(&b, denied_frame, &denied_size));
+  }
+
+
   now = at(31U);
   CHECK(neighbor_count(&b, 31U, 1U));
   now.time_domain_id++;
@@ -386,8 +559,10 @@ int main(void) {
   CHECK(uim_core_runtime_message_deliver_at(b.runtime, a_frame, a_size, &now) ==
         UIM_OK);
   CHECK(neighbor_count(&b, 32U, 1U));
-  CHECK(uim_core_runtime_message_deliver_at(b.runtime, b_frame, b_size, &now) ==
-        UIM_CORE_IDENTITY_ERR_REPLAY);
+  { uim_status_t replay_status = uim_core_runtime_message_deliver_at(b.runtime, b_frame, b_size, &now);
+    if (replay_status != UIM_CORE_IDENTITY_ERR_REPLAY)
+      fprintf(stderr, "expected replay got=%d\\n", replay_status);
+    CHECK(replay_status == UIM_CORE_IDENTITY_ERR_REPLAY); }
 
   /* Origin verification must bind a currently direct peer to its observed
      transport address, and nested origin/relay acceptance commits must merge
@@ -561,7 +736,7 @@ int main(void) {
       memcpy(a_new.id, a.id, sizeof(a.id));
       memcpy(a_new.seed, a.seed, sizeof(a.seed));
       CHECK(derive_public(a_new.seed, a_new.public_key));
-      CHECK(open_node(&a_new, &trust_a, 1U, 1U, 1U, 8U));
+      CHECK(open_node(&a_new, &trust_a, 1U, 1U, 1U, 8U, 1U));
       CHECK(uim_identity_sign(a_new.runtime->identity, a_new.address,
           b.address, 8U, 1U, 78U, &marker, sizeof(marker), advance_envelope,
           sizeof(advance_envelope), &advance_size) == UIM_OK);

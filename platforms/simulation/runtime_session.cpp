@@ -196,6 +196,8 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       invalid_identity_config || invalid_topology_config ||
       (!config.remote_capability_grants.empty() &&
        !config.remote_capability_enabled) ||
+      (!config.resource_query_grants.empty() &&
+       !config.resource_management_enabled) ||
       (!config.network_enabled &&
        config.topology != RuntimeTopologyKind::FullMesh) ||
       (config.remote_capability_enabled &&
@@ -203,6 +205,16 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
         config.message_max_payload_bytes <
             UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V2 ||
         config.remote_capability_timeout_ns == 0U)) ||
+      (config.resource_management_enabled &&
+       (!config.identity_enabled || !config.network_enabled ||
+        config.message_max_payload_bytes <
+            UIM_CORE_RESOURCE_REQUIRED_MESSAGE_PAYLOAD_V1 ||
+        config.resource_max_in_flight_per_device == 0U ||
+        config.resource_response_capacity_per_device <
+            config.resource_max_in_flight_per_device ||
+        config.resource_cache_capacity_per_device == 0U ||
+        config.resource_cache_ttl_ns == 0U ||
+        config.resource_request_timeout_ns == 0U)) ||
       (config.network_enabled &&
        (config.network_packet_capacity == 0U ||
         config.network_session_generation == 0U ||
@@ -230,6 +242,17 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
     for (std::size_t j = 0U; j < i; ++j)
       if (config.remote_capability_grants[j] == config.remote_capability_grants[i])
         return RuntimeSessionStatus::InvalidArgument;
+  }
+  for (std::size_t i = 0U; i < config.resource_query_grants.size(); ++i) {
+    const auto [caller, peer] = config.resource_query_grants[i];
+    if (caller >= config.device_count || peer >= config.device_count ||
+        caller == peer) return RuntimeSessionStatus::InvalidArgument;
+    for (std::size_t j = 0U; j < i; ++j) {
+      const auto [prior_caller, prior_peer] = config.resource_query_grants[j];
+      if ((caller == prior_caller && peer == prior_peer) ||
+          (caller == prior_peer && peer == prior_caller))
+        return RuntimeSessionStatus::InvalidArgument;
+    }
   }
 
   try {
@@ -334,6 +357,17 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
           config.remote_capability_enabled;
       host_config.remote_capability_timeout_ns =
           config.remote_capability_timeout_ns;
+      host_config.resource_management_enabled =
+          config.resource_management_enabled;
+      host_config.resource_max_in_flight =
+          config.resource_max_in_flight_per_device;
+      host_config.resource_response_capacity =
+          config.resource_response_capacity_per_device;
+      host_config.resource_cache_capacity =
+          config.resource_cache_capacity_per_device;
+      host_config.resource_cache_ttl_ns = config.resource_cache_ttl_ns;
+      host_config.resource_request_timeout_ns =
+          config.resource_request_timeout_ns;
       if (config.identity_enabled) {
         host_config.device_id = identity_credentials.devices[i].id;
         host_config.private_seed = identity_credentials.devices[i].seed;
@@ -362,6 +396,16 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
                     identity_credentials.devices[caller].id.end(),
                     allowed.device_id);
           host_config.remote_capability_allowed_peers.push_back(allowed);
+        }
+        for (const auto &[left, right] : config.resource_query_grants) {
+          const std::size_t peer_index = left == i ? right :
+              (right == i ? left : config.device_count);
+          if (peer_index >= config.device_count) continue;
+          uim_core_resource_peer_v1_t allowed{};
+          std::copy(identity_credentials.devices[peer_index].id.begin(),
+                    identity_credentials.devices[peer_index].id.end(),
+                    allowed.device_id);
+          host_config.resource_allowed_peers.push_back(allowed);
         }
       }
       hosts_.push_back(std::make_unique<SimulationRuntimeHost>(
@@ -770,6 +814,9 @@ SimulationRuntimeSession::resource_metrics() const noexcept {
                config_.remote_capability_grants.capacity(),
                sizeof(std::pair<std::size_t, std::size_t>));
   add_capacity(&result.other_owned_storage_bytes,
+               config_.resource_query_grants.capacity(),
+               sizeof(std::pair<std::size_t, std::size_t>));
+  add_capacity(&result.other_owned_storage_bytes,
                config_.topology_links.capacity(),
                sizeof(std::pair<std::size_t, std::size_t>));
   add_capacity(&result.other_owned_storage_bytes, providers_.size(),
@@ -1083,6 +1130,71 @@ uim_status_t SimulationRuntimeSession::remote_capability_cache_at(
   now.nanoseconds = des_->clock().now_ns();
   return hosts_[device_index]->remote_capability_cache_at(&now, index,
                                                            out_entry);
+}
+
+uim_status_t SimulationRuntimeSession::resource_snapshot(
+    std::size_t device_index,
+    uim_core_resource_snapshot_v1_t *out_snapshot) const noexcept {
+  if (!opened_ || !config_.resource_management_enabled ||
+      device_index >= hosts_.size() || out_snapshot == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  if (out_snapshot->struct_size == 0U) {
+    out_snapshot->struct_size = sizeof(*out_snapshot);
+    out_snapshot->abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+  }
+  return hosts_[device_index]->resource_snapshot(out_snapshot);
+}
+
+uim_status_t SimulationRuntimeSession::resource_query(
+    std::size_t caller_device, std::size_t peer_device,
+    std::uint64_t *out_request_id) noexcept {
+  if (!opened_ || !config_.resource_management_enabled ||
+      caller_device >= hosts_.size() || peer_device >= hosts_.size() ||
+      caller_device == peer_device || out_request_id == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  if (sleep_states_[caller_device].sleeping ||
+      !network_->endpoint_online(kNetworkAddressBase + caller_device))
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
+  const auto &peer_id = hosts_[peer_device]->device_id();
+  const uim_status_t queued = hosts_[caller_device]->resource_query(
+      peer_id.data(), out_request_id);
+  if (queued != UIM_OK) return queued;
+  charge_compute(caller_device);
+  const RuntimeHostStatus serviced = hosts_[caller_device]->service();
+  return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
+}
+
+uim_status_t SimulationRuntimeSession::resource_response_next(
+    std::size_t device_index, uim_core_resource_response_v1_t *out) noexcept {
+  if (!opened_ || !config_.resource_management_enabled ||
+      device_index >= hosts_.size() || out == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  if (out->struct_size == 0U) {
+    out->struct_size = sizeof(*out);
+    out->abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+  }
+  return hosts_[device_index]->resource_response_next(out);
+}
+
+uim_status_t SimulationRuntimeSession::resource_cache_count(
+    std::size_t device_index, std::uint64_t *out_count) const noexcept {
+  if (!opened_ || !config_.resource_management_enabled ||
+      device_index >= hosts_.size() || out_count == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->resource_cache_count(out_count);
+}
+
+uim_status_t SimulationRuntimeSession::resource_cache_at(
+    std::size_t device_index, std::uint64_t index,
+    uim_core_resource_cache_entry_v1_t *out_entry) const noexcept {
+  if (!opened_ || !config_.resource_management_enabled ||
+      device_index >= hosts_.size() || out_entry == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  if (out_entry->struct_size == 0U) {
+    out_entry->struct_size = sizeof(*out_entry);
+    out_entry->abi_version = UIM_CORE_RESOURCE_CACHE_ABI_VERSION_1;
+  }
+  return hosts_[device_index]->resource_cache_at(index, out_entry);
 }
 
 uim_status_t SimulationRuntimeSession::receive_authenticated_message(

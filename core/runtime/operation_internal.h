@@ -96,6 +96,9 @@ uim_operation_status_t uim_operation_manager_close(
     uim_operation_manager_t **manager);
 uim_operation_status_t uim_operation_manager_preflight_close(
     const uim_operation_manager_t *manager);
+void uim_operation_manager_resource_stats(const uim_operation_manager_t *,
+    size_t *operation_capacity, size_t *active_operations,
+    size_t *completion_capacity, size_t *completion_slots_in_use);
 void uim_operation_provider_refs(const uim_operation_manager_t *, uint64_t,
                                  uim_provider_operation_refs_t *);
 uim_operation_status_t uim_operation_consume_completion(

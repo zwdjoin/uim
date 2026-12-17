@@ -12,6 +12,7 @@
 #include "uim/core_routing.h"
 #include "uim/core_capability.h"
 #include "uim/core_remote_capability.h"
+#include "uim/core_resource.h"
 #include "virtual_temperature_provider.hpp"
 
 #include <array>
@@ -77,6 +78,13 @@ struct RuntimeHostConfig {
   std::vector<uim_core_remote_capability_peer_v1_t>
       remote_capability_allowed_peers;
   std::uint64_t remote_capability_timeout_ns = 1000;
+  bool resource_management_enabled = false;
+  std::vector<uim_core_resource_peer_v1_t> resource_allowed_peers;
+  std::uint64_t resource_max_in_flight = 8;
+  std::uint64_t resource_response_capacity = 8;
+  std::uint64_t resource_cache_capacity = 16;
+  std::uint64_t resource_cache_ttl_ns = 1000;
+  std::uint64_t resource_request_timeout_ns = 1000;
 };
 
 struct TemperatureSample {
@@ -180,6 +188,17 @@ public:
   [[nodiscard]] uim_status_t remote_capability_cache_at(
       const uim_time_point_v1_t *now, std::uint64_t index,
       uim_core_remote_capability_cache_entry_v1_t *out_entry) const noexcept;
+  [[nodiscard]] uim_status_t resource_snapshot(
+      uim_core_resource_snapshot_v1_t *out) const noexcept;
+  [[nodiscard]] uim_status_t resource_query(
+      const std::uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+      std::uint64_t *out_request_id) noexcept;
+  [[nodiscard]] uim_status_t resource_response_next(
+      uim_core_resource_response_v1_t *out) noexcept;
+  [[nodiscard]] uim_status_t resource_cache_count(
+      std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t resource_cache_at(
+      std::uint64_t index, uim_core_resource_cache_entry_v1_t *out_entry) const noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_count(
       const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_at(
