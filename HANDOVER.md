@@ -1,12 +1,10 @@
-## 当前交接（2026-12-16：多设备网络互联研发）
+## 当前交接（2026-12-17：多设备网络互联研发）
 
-主线 `main` / `origin/main` 当前为 `67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588`。授权为 2026-12-16 生效，确切原始时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`，或四个产品 PR 孰先；当前计数 2/4。PR #61 已普通合并。MAEF 采用维护者明确批准的局部产品例外，不生成 lease/revision/fencing，不改正式 GATE-M0、DAG、REQ/TC、任务状态或 M0/M1 验收。
+`main` / `origin/main` 为 PR #63 普通合并提交 `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`。阶段授权 14 天或 4 个独立产品 PR 孰先，保守截止不晚于 `2026-12-30T00:00:00Z`；前三项已交付，当前 3/4，第四项 1/2/10/100 真实 Core 网络闭环已完成实现和本地验证，正在准备 PR。macOS CI 为本阶段非阻塞项；未执行/取消均记录延期，不得标为通过。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收未改变。
 
-第二项“设备身份绑定与邻居发现”当前分支 `feature/identity-neighbor-discovery`，基于 PR #61 合并主线。实现采用 OpenSSL EVP Ed25519、预配置仿真信任表、Core 签名 Hello、64 序号重放窗口和有界邻居租约；Simulator 仅把广播按直连链路扇出，不向 Core 暴露拓扑。身份启用时应用消息必须发往已发现邻居并通过签名验证；租约使用接收 Core 本地时钟。模拟凭据是固定测试域派生数据，与生产凭据隔离。
+第四项新增 `network_scale_demo [1|2|10|100]`，使用真实 C11 Core、Runtime Host、共享 DES、Virtual HAL、VirtualNetwork、Identity 和 Remote Capability。100 Core 实测全部创建、远程查询/只读调用成功、全部关闭；Provider 请求/响应 201/201，completion 消费 200，事件 10,104，送达帧 9,904、丢帧及关闭后待处理包均为 0；Core allocator peak sum 10,699,232 B，进程 peak RSS 28,651,520 B，墙钟约 20.7 s。三次运行确定性 digest 一致。Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 46/46。独立 CLI 关闭路径复核 PASS。原始日志、结构化结果和 SHA256 位于 `engineering/reports/product-mvp/network-stage/network-scale/`。
 
-第二项 PR #62 Head `9e038e422652189aaea539cf05429b0c59c6d8fe` 已普通合并，merge commit `910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7`。精确 Head Ubuntu bootstrap、product-batch、ASan、UBSan 全部通过；macOS job 为 `SKIPPED`，不是通过，仍列入最终 PR Head 验证 Backlog。旧 Head `faf2339` 的 targeted macOS rerun `153947579224` 后来成功；main commit 的 workflow_dispatch run `49970209100` 全部成功（macOS job `154026329871`），只证明保留路径在该 main commit 可运行，不替代最终 PR Head 验证。该临时 CI 调整不计产品 PR、不延长授权。产品实现提交 `27d3556e8f1ec7373fd9c39d9203b2b7bde28618` 的本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40；独立安全/API 评审及广播哨兵修复复核通过，原始证据和 SHA 在 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。阶段计数仍 2/4。
-
-当前主线为 `910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7`。第三切片远程只读受限 Capability 正在 `feature/remote-capability` 开展；之后实施真实 1/2/10/100 Core 网络闭环。多跳、真实无线、生产密钥、不可逆远程执行不在授权范围。
+PR #62 macOS Job 在 Runner 分配前取消且没有测试步骤，属于基础设施故障；旧 Head targeted rerun 后续通过，但 PR 最终 Head 的 macOS 检查为 skipped/deferred，因此仍列 Backlog。Ubuntu、产品测试、ASan/LSan、UBSan 和独立评审要求未降级。
 
 ---
 
