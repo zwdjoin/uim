@@ -2,6 +2,7 @@
 #define UIM_CORE_TASK_H
 
 #include "uim/core_capability.h"
+#include "uim/core_identity.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,6 +10,7 @@ extern "C" {
 
 #define UIM_CORE_TASK_ABI_VERSION_1 UINT32_C(0x00010000)
 #define UIM_CORE_TASK_ERR_NOT_FOUND INT32_C(60)
+#define UIM_CORE_TASK_ERR_NO_ELIGIBLE_PEER INT32_C(61)
 #define UIM_CORE_TASK_FLAG_DEADLINE_VALID UINT32_C(0x1)
 #define UIM_CORE_TASK_STATE_QUEUED UINT32_C(1)
 #define UIM_CORE_TASK_STATE_SUBMITTED UINT32_C(2)
@@ -53,6 +55,18 @@ typedef struct uim_task_view_v1 {
   uint64_t reserved[2];
 } uim_task_view_v1_t;
 
+/* Snapshot of a selected remote executor. This is only a local assignment
+ * record; the authenticated remote Capability protocol remains authoritative
+ * for execution and response identity. */
+typedef struct uim_task_assignment_v1 {
+  uint32_t struct_size, abi_version, state, reserved0;
+  uim_task_id_v1_t task_id;
+  uint8_t device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+  uint64_t session_generation;
+  uint64_t remote_request_id;
+  uint64_t reserved[2];
+} uim_task_assignment_v1_t;
+
 /* Configure once in READY after Provider and Capability Registries exist.
  * Submission is RUNNING-only and reserves one bounded record and its copied
  * description. A valid deadline must use this Runtime's domain and epoch,
@@ -76,6 +90,15 @@ uim_status_t uim_core_task_description_read(const uim_core_runtime_t *,
     const uim_task_id_v1_t *, void *, uint64_t, uint64_t *);
 uim_status_t uim_core_task_dispatch_local(uim_core_runtime_t *,
     const uim_task_id_v1_t *);
+/* Deterministically selects an eligible peer from fresh authenticated
+ * Capability and same-session resource caches, then starts one existing
+ * read-only/idempotent remote operation. Tasks with non-empty descriptions
+ * are not remotely dispatched by this first implementation. No retry occurs. */
+uim_status_t uim_core_task_assign_remote(uim_core_runtime_t *,
+    const uim_task_id_v1_t *, const uim_time_point_v1_t *,
+    uim_task_assignment_v1_t *);
+uim_status_t uim_core_task_assignment_query(const uim_core_runtime_t *,
+    const uim_task_id_v1_t *, uim_task_assignment_v1_t *);
 uim_status_t uim_core_task_cancel(uim_core_runtime_t *,
     const uim_task_id_v1_t *);
 uim_status_t uim_core_task_result_consume(uim_core_runtime_t *,

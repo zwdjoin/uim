@@ -239,6 +239,123 @@ void test_remote_payload_minimum() {
   assert(session.close() == RuntimeSessionStatus::Ok);
 }
 
+void test_task_autonomous_remote_assignment() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 2U;
+  config.period_ns = 100U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.remote_capability_enabled = true;
+  config.resource_management_enabled = true;
+  config.task_management_enabled = true;
+  config.identity_hello_interval_ns = 10U;
+  config.identity_neighbor_lease_ns = 1000U;
+  config.remote_capability_timeout_ns = 1000U;
+  config.resource_request_timeout_ns = 1000U;
+  config.resource_cache_ttl_ns = 500U;
+  config.remote_capability_grants.emplace_back(0U, 1U);
+  config.resource_query_grants.emplace_back(0U, 1U);
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(12U) == RuntimeSessionStatus::Ok);
+
+  std::uint64_t query_id = 0U, resource_id = 0U;
+  assert(session.remote_capability_query(0U, 1U, 0U, &query_id) == UIM_OK);
+  assert(session.resource_query(0U, 1U, &resource_id) == UIM_OK);
+  assert(session.run_until(16U) == RuntimeSessionStatus::Ok);
+  uim_core_remote_capability_response_v1_t query{};
+  assert(session.remote_capability_response_next(0U, &query) == UIM_OK);
+  assert(query.request_id == query_id && query.status ==
+      UIM_CORE_REMOTE_CAPABILITY_STATUS_OK);
+  uim_core_resource_response_v1_t resource{};
+  assert(session.resource_response_next(0U, &resource) == UIM_OK);
+  assert(resource.request_id == resource_id && resource.status ==
+      UIM_CORE_RESOURCE_STATUS_OK);
+
+  uim_task_descriptor_v1_t descriptor{};
+  descriptor.struct_size = sizeof(descriptor);
+  descriptor.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  descriptor.task_kind = 1U;
+  descriptor.required_capability_kind =
+      UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+  descriptor.operation_kind =
+      UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1;
+  descriptor.flags = UIM_CORE_TASK_FLAG_DEADLINE_VALID;
+  descriptor.deadline.struct_size = sizeof(descriptor.deadline);
+  descriptor.deadline.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  descriptor.deadline.time_domain_id = config.time_domain_id;
+  descriptor.deadline.epoch_id = config.epoch_id;
+  descriptor.deadline.nanoseconds = 560U;
+  uim_task_id_v1_t task_id{};
+  assert(session.task_submit(0U, &descriptor, &task_id) == UIM_OK);
+  uim_task_assignment_v1_t assignment{};
+  assignment.struct_size = sizeof(assignment);
+  assignment.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  assert(session.run_until(520U) == RuntimeSessionStatus::Ok);
+  assert(session.task_assign_remote(0U, &task_id, &assignment) ==
+      UIM_CORE_TASK_ERR_NO_ELIGIBLE_PEER);
+  uim_task_view_v1_t task{};
+  task.struct_size = sizeof(task);
+  task.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  assert(session.task_query(0U, &task_id, &task) == UIM_OK);
+  assert(task.state == UIM_CORE_TASK_STATE_QUEUED);
+  assert(session.resource_query(0U, 1U, &resource_id) == UIM_OK);
+  assert(session.run_until(524U) == RuntimeSessionStatus::Ok);
+  resource = {};
+  assert(session.resource_response_next(0U, &resource) == UIM_OK);
+  assert(resource.request_id == resource_id && resource.status ==
+      UIM_CORE_RESOURCE_STATUS_OK);
+  assert(session.task_assign_remote(0U, &task_id, &assignment) == UIM_OK);
+  assert(assignment.state == UIM_CORE_TASK_STATE_SUBMITTED);
+  assert(assignment.remote_request_id != 0U);
+  assert(std::memcmp(assignment.device_id, query.source_device_id,
+                     sizeof(assignment.device_id)) == 0);
+  assert(session.task_cancel(0U, &task_id) == UIM_ERR_BUSY);
+
+  /* The remote RPC cannot be cancelled locally: no remote cancel handshake
+     exists, so cancellation must preserve the request and assignment. */
+  task = {};
+  task.struct_size = sizeof(task);
+  task.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  assert(session.task_query(0U, &task_id, &task) == UIM_OK);
+  assert(task.state == UIM_CORE_TASK_STATE_SUBMITTED);
+  assert(session.run_until(570U) == RuntimeSessionStatus::Ok);
+  task = {};
+  task.struct_size = sizeof(task);
+  task.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  assert(session.task_query(0U, &task_id, &task) == UIM_OK);
+  assert(task.state == UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN);
+  assert(session.task_release(0U, &task_id) == UIM_ERR_BUSY);
+
+  assert(session.run_until(650U) == RuntimeSessionStatus::Ok);
+  /* Task-owned completion is synchronized during Runtime Poll; callers need
+     not drain the generic remote-response ring to advance task state. */
+  task = {};
+  task.struct_size = sizeof(task);
+  task.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  assert(session.task_query(0U, &task_id, &task) == UIM_OK);
+  assert(task.state == UIM_CORE_TASK_STATE_SUCCEEDED);
+  std::array<std::uint8_t, 4U> result{};
+  std::uint64_t required = 0U;
+  assert(session.task_result_consume(0U, &task_id, result.data(),
+      result.size(), &required) == UIM_OK);
+  assert(required == result.size());
+  assert(session.task_assignment_query(0U, &task_id, &assignment) == UIM_OK);
+  assert(assignment.state == UIM_CORE_TASK_STATE_SUCCEEDED);
+  assert(session.task_release(0U, &task_id) == UIM_OK);
+  drain_samples(session, config.device_count);
+  RuntimeSessionStatus stop = session.request_stop();
+  for (std::uint32_t attempt = 0U;
+       stop == RuntimeSessionStatus::Busy && attempt < 20U; ++attempt) {
+    assert(session.run_until(session.now_ns() + 1U) == RuntimeSessionStatus::Ok);
+    drain_samples(session, config.device_count);
+    stop = session.request_stop();
+  }
+  assert(stop == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  assert(session.stats().cores_closed == 2U);
+}
+
 void test_multihop_capability_query_and_invoke() {
   SimulationRuntimeSession session;
   RuntimeSessionConfig config{};
@@ -249,10 +366,13 @@ void test_multihop_capability_query_and_invoke() {
   config.identity_enabled = true;
   config.routing_enabled = true;
   config.remote_capability_enabled = true;
+  config.resource_management_enabled = true;
+  config.task_management_enabled = true;
   config.network_latency_ns = 1U;
   config.identity_hello_interval_ns = 10U;
   config.identity_neighbor_lease_ns = 100U;
   config.remote_capability_grants.emplace_back(0U, 2U);
+  config.resource_query_grants.emplace_back(0U, 2U);
   assert(session.open(config) == RuntimeSessionStatus::Ok);
   assert(session.run_until(20U) == RuntimeSessionStatus::Ok);
 
@@ -270,13 +390,19 @@ void test_multihop_capability_query_and_invoke() {
 
   std::uint64_t query_id = 0U;
   assert(session.remote_capability_query(0U, 2U, 0U, &query_id) == UIM_OK);
-  assert(session.run_until(70U) == RuntimeSessionStatus::Ok);
+  std::uint64_t resource_id = 0U;
+  assert(session.resource_query(0U, 2U, &resource_id) == UIM_OK);
+  assert(session.run_until(120U) == RuntimeSessionStatus::Ok);
   uim_core_remote_capability_response_v1_t query{};
   assert(session.remote_capability_response_next(0U, &query) == UIM_OK);
   assert(query.request_id == query_id &&
          query.response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1 &&
          query.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK &&
          query.capability_count == 1U);
+  uim_core_resource_response_v1_t resource{};
+  assert(session.resource_response_next(0U, &resource) == UIM_OK);
+  assert(resource.request_id == resource_id && resource.status ==
+      UIM_CORE_RESOURCE_STATUS_OK);
 
   std::uint64_t cache_count = 0U;
   assert(session.remote_capability_cache_count(0U, &cache_count) == UIM_OK &&
@@ -336,6 +462,53 @@ void test_multihop_capability_query_and_invoke() {
          invoke.result_size == 4U &&
          invoke.result_code != UINT32_C(0xdeadbeef));
 
+  /* Leave ordinary query responses in the generic response ring. A later
+     task-owned Invoke completion is synchronized independently. */
+  for (std::uint32_t i = 0U; i < 3U; ++i) {
+    std::uint64_t query_request = 0U;
+    assert(session.remote_capability_query(0U, 2U, 0U, &query_request) == UIM_OK);
+    assert(session.run_until(session.now_ns() + 10U) == RuntimeSessionStatus::Ok);
+  }
+
+  uim_task_descriptor_v1_t task_descriptor{};
+  task_descriptor.struct_size = sizeof(task_descriptor);
+  task_descriptor.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  task_descriptor.task_kind = 1U;
+  task_descriptor.required_capability_kind =
+      UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+  task_descriptor.operation_kind =
+      UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1;
+  uim_task_id_v1_t task_id{};
+  assert(session.task_submit(0U, &task_descriptor, &task_id) == UIM_OK);
+  uim_task_assignment_v1_t assignment{};
+  assignment.struct_size = sizeof(assignment);
+  assignment.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  assert(session.task_assign_remote(0U, &task_id, &assignment) == UIM_OK);
+  assert(std::memcmp(assignment.device_id, query.source_device_id,
+                     sizeof(assignment.device_id)) == 0);
+  assert(session.run_until(450U) == RuntimeSessionStatus::Ok);
+  uim_task_view_v1_t task_view{};
+  task_view.struct_size = sizeof(task_view);
+  task_view.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  assert(session.task_query(0U, &task_id, &task_view) == UIM_OK);
+  assert(task_view.state == UIM_CORE_TASK_STATE_SUCCEEDED);
+  std::array<std::uint8_t, 4U> task_result{};
+  std::uint64_t task_result_size = 0U;
+  assert(session.task_result_consume(0U, &task_id, task_result.data(),
+      task_result.size(), &task_result_size) == UIM_OK);
+  assert(task_result_size == task_result.size());
+  assert(session.task_release(0U, &task_id) == UIM_OK);
+  for (std::uint32_t i = 0U; i < 3U; ++i) {
+    uim_core_remote_capability_response_v1_t query_response{};
+    assert(session.remote_capability_response_next(0U, &query_response) == UIM_OK);
+    assert(query_response.response_kind ==
+           UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1);
+  }
+
+  cached = {};
+  cached.struct_size = sizeof(cached);
+  cached.abi_version = UIM_CORE_REMOTE_CAPABILITY_CACHE_ABI_VERSION_1;
+  assert(session.remote_capability_cache_at(0U, 0U, &cached) == UIM_OK);
   assert(cached.expires_at_ns < UINT64_MAX);
   assert(session.run_until(cached.expires_at_ns - 1U) ==
          RuntimeSessionStatus::Ok);
@@ -533,6 +706,7 @@ int main() {
   test_default_deny_and_invalid_grants();
   test_timeout_and_stop_drain();
   test_remote_payload_minimum();
+  test_task_autonomous_remote_assignment();
   test_multihop_capability_query_and_invoke();
   test_concurrent_callers_providers_and_bounded_inflight();
   return 0;

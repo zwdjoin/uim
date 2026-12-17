@@ -424,6 +424,21 @@ uim_status_t uim_core_task_dispatch_local(uim_core_runtime_t *r,
   return uim_task_dispatch_local(r->tasks, r, id);
 }
 
+uim_status_t uim_core_task_assign_remote(uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id, const uim_time_point_v1_t *now,
+    uim_task_assignment_v1_t *out) {
+  if (r == NULL || r->tasks == NULL || id == NULL || now == NULL ||
+      out == NULL || r->faulted || r->quiescing) return UIM_ERR_INVALID_STATE;
+  return uim_task_assign_remote(r->tasks, r, id, now, out);
+}
+
+uim_status_t uim_core_task_assignment_query(const uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id, uim_task_assignment_v1_t *out) {
+  if (r == NULL || r->tasks == NULL || id == NULL || out == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return uim_task_assignment_query(r->tasks, id, out);
+}
+
 uim_status_t uim_core_task_cancel(uim_core_runtime_t *r,
     const uim_task_id_v1_t *id) {
   if (r == NULL || r->tasks == NULL || id == NULL || r->faulted)
@@ -435,9 +450,20 @@ uim_status_t uim_core_task_result_consume(uim_core_runtime_t *r,
     const uim_task_id_v1_t *id, void *result, uint64_t capacity,
     uint64_t *required) {
   uim_operation_id_v1_t operation_id;
+  size_t local_capacity;
+  size_t local_required = 0U;
   uim_status_t status;
   if (r == NULL || r->tasks == NULL || id == NULL || required == NULL ||
       (result == NULL && capacity != 0U)) return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(capacity, &local_capacity))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  status = uim_task_remote_result_consume(r->tasks, id, result, local_capacity,
+                                           &local_required);
+  if (status == UIM_OK || status == UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL) {
+    *required = (uint64_t)local_required;
+    return status;
+  }
+  if (status != UIM_CORE_RUNTIME_ERR_EMPTY) return status;
   status = uim_task_result_operation(r->tasks, id, &operation_id);
   if (status != UIM_OK) return status;
   return uim_core_runtime_completion_consume(r, &operation_id, result,
@@ -501,9 +527,13 @@ uim_status_t uim_core_runtime_remote_capability_retry(
 
 uim_status_t uim_core_runtime_remote_capability_response_next(
     uim_core_runtime_t *r, uim_core_remote_capability_response_v1_t *out) {
+  uim_status_t status;
   if (r == NULL || r->remote_capabilities == NULL || r->faulted)
     return UIM_ERR_INVALID_STATE;
-  return uim_remote_capability_response_next(r->remote_capabilities, out);
+  status = uim_remote_capability_response_next(r->remote_capabilities, out);
+  if (status == UIM_OK && r->tasks != NULL)
+    uim_task_remote_response_consumed(r->tasks, out);
+  return status;
 }
 
 uim_status_t uim_core_runtime_remote_capability_cache_count(
@@ -1225,6 +1255,7 @@ uim_status_t uim_core_runtime_cancel_timers(uim_core_runtime_t *r,
     return UIM_ERR_BUSY;
   status = uim_timer_cancel_all(r->timers, &count);
   if (status == UIM_TIMER_OK) {
+    uim_task_timers_cancelled(r->tasks);
     *out = (uint64_t)count;
     return UIM_OK;
   }

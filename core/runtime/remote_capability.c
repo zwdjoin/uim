@@ -307,6 +307,13 @@ static uim_status_t queue_response(
     uim_remote_capability_manager_t *manager,
     const uim_core_remote_capability_response_v1_t *response) {
   size_t index;
+  /* Task-owned invocation responses are consumed into the owning task's
+     bounded result slot. Other responses remain available to the public ring. */
+  if (response->response_kind ==
+          UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1 &&
+      manager->owner != NULL && manager->owner->tasks != NULL &&
+      uim_task_remote_response_consumed(manager->owner->tasks, response))
+    return UIM_OK;
   if (manager->response_count == manager->response_capacity)
     return UIM_CORE_RUNTIME_ERR_QUEUE_FULL;
   index = (manager->response_head + manager->response_count) %
@@ -1020,6 +1027,14 @@ static uim_status_t receive_response(
   }
   result = validate_response(&response);
   if (result != UIM_OK) return result;
+  /* A task-owned invocation completion has its own reserved bounded slot;
+     unrelated public responses must not consume that reservation. */
+  if (response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1 &&
+      manager->owner != NULL && manager->owner->tasks != NULL &&
+      uim_task_remote_response_consumed(manager->owner->tasks, &response)) {
+    memset(pending, 0, sizeof(*pending));
+    return UIM_OK;
+  }
   if (manager->response_count == manager->response_capacity)
     return UIM_CORE_RUNTIME_ERR_QUEUE_FULL;
   if (response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1 &&

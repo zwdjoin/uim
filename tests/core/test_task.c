@@ -339,7 +339,18 @@ int main(void) {
     CHECK(uim_core_runtime_periodic_source_stop(runtime, &source_id) == UIM_OK);
     CHECK(uim_core_runtime_periodic_source_release(runtime, &source_id) == UIM_OK);
   }
+  /* Bulk timer cancellation must clear task timer ownership so an unexpired
+     queued task can be released and the runtime can close safely. */
+  set_deadline(&descriptor, 1000U);
+  CHECK(uim_core_task_submit(runtime, &descriptor, &first) == UIM_OK &&
+        first.opaque[1] == 9U);
   CHECK(uim_core_runtime_quiesce(runtime) == UIM_OK);
+  {
+    uint64_t cancelled = 0U;
+    CHECK(uim_core_runtime_cancel_timers(runtime, &cancelled) == UIM_OK &&
+          cancelled == 1U);
+  }
+  CHECK(uim_core_task_release(runtime, &first) == UIM_OK);
   CHECK(uim_core_request_stop(core) == UIM_OK);
   {
     uim_capability_id_v1_t cap = {{0U, 0U}};

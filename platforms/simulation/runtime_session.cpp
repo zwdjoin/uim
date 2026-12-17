@@ -215,6 +215,12 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
         config.resource_cache_capacity_per_device == 0U ||
         config.resource_cache_ttl_ns == 0U ||
         config.resource_request_timeout_ns == 0U)) ||
+      (config.task_management_enabled &&
+       (!config.remote_capability_enabled || !config.resource_management_enabled ||
+        config.task_capacity_per_device == 0U ||
+        config.task_max_description_bytes == 0U ||
+        config.task_capacity_per_device > UINT64_MAX -
+            kSingleTimerAndOperation)) ||
       (config.network_enabled &&
        (config.network_packet_capacity == 0U ||
         config.network_session_generation == 0U ||
@@ -320,7 +326,8 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.period_ns = config.period_ns;
       host_config.event_capacity = kHostEventCapacity;
       host_config.max_event_payload_bytes = kMaximumEventPayload;
-      host_config.timer_capacity = kSingleTimerAndOperation;
+      host_config.timer_capacity = kSingleTimerAndOperation +
+          (config.task_management_enabled ? config.task_capacity_per_device : 0U);
       host_config.operation_capacity = kSingleTimerAndOperation;
       host_config.completion_capacity = kSingleTimerAndOperation;
       host_config.max_request_bytes = kRequestBytes;
@@ -368,6 +375,10 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.resource_cache_ttl_ns = config.resource_cache_ttl_ns;
       host_config.resource_request_timeout_ns =
           config.resource_request_timeout_ns;
+      host_config.task_management_enabled = config.task_management_enabled;
+      host_config.task_capacity = config.task_capacity_per_device;
+      host_config.task_max_description_bytes =
+          config.task_max_description_bytes;
       if (config.identity_enabled) {
         host_config.device_id = identity_credentials.devices[i].id;
         host_config.private_seed = identity_credentials.devices[i].seed;
@@ -1195,6 +1206,81 @@ uim_status_t SimulationRuntimeSession::resource_cache_at(
     out_entry->abi_version = UIM_CORE_RESOURCE_CACHE_ABI_VERSION_1;
   }
   return hosts_[device_index]->resource_cache_at(index, out_entry);
+}
+
+uim_status_t SimulationRuntimeSession::task_submit(std::size_t device_index,
+    const uim_task_descriptor_v1_t *descriptor, uim_task_id_v1_t *out) noexcept {
+  if (!opened_ || !config_.task_management_enabled ||
+      device_index >= hosts_.size() || descriptor == nullptr || out == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->task_submit(descriptor, out);
+}
+
+uim_status_t SimulationRuntimeSession::task_query(std::size_t device_index,
+    const uim_task_id_v1_t *id, uim_task_view_v1_t *out) const noexcept {
+  if (!opened_ || !config_.task_management_enabled ||
+      device_index >= hosts_.size() || id == nullptr || out == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->task_query(id, out);
+}
+
+uim_status_t SimulationRuntimeSession::task_assign_remote(
+    std::size_t device_index, const uim_task_id_v1_t *id,
+    uim_task_assignment_v1_t *out) noexcept {
+  if (!opened_ || stopping_ || !config_.task_management_enabled ||
+      device_index >= hosts_.size() || id == nullptr || out == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  if (sleep_states_[device_index].sleeping ||
+      !network_->endpoint_online(kNetworkAddressBase + device_index))
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  const uim_status_t identity_status =
+      hosts_[device_index]->identity_poll(&now);
+  if (identity_status != UIM_OK) return identity_status;
+  const uim_status_t assigned = hosts_[device_index]->task_assign_remote(id, out);
+  if (assigned != UIM_OK) return assigned;
+  charge_compute(device_index);
+  const RuntimeHostStatus serviced = hosts_[device_index]->service();
+  return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
+}
+
+uim_status_t SimulationRuntimeSession::task_assignment_query(
+    std::size_t device_index, const uim_task_id_v1_t *id,
+    uim_task_assignment_v1_t *out) const noexcept {
+  if (!opened_ || !config_.task_management_enabled ||
+      device_index >= hosts_.size() || id == nullptr || out == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->task_assignment_query(id, out);
+}
+
+uim_status_t SimulationRuntimeSession::task_cancel(
+    std::size_t device_index, const uim_task_id_v1_t *id) noexcept {
+  if (!opened_ || stopping_ || !config_.task_management_enabled ||
+      device_index >= hosts_.size() || id == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->task_cancel(id);
+}
+
+uim_status_t SimulationRuntimeSession::task_result_consume(
+    std::size_t device_index, const uim_task_id_v1_t *id, void *result,
+    std::uint64_t capacity, std::uint64_t *required) noexcept {
+  if (!opened_ || !config_.task_management_enabled ||
+      device_index >= hosts_.size() || id == nullptr || required == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->task_result_consume(id, result, capacity, required);
+}
+
+uim_status_t SimulationRuntimeSession::task_release(
+    std::size_t device_index, const uim_task_id_v1_t *id) noexcept {
+  if (!opened_ || !config_.task_management_enabled ||
+      device_index >= hosts_.size() || id == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->task_release(id);
 }
 
 uim_status_t SimulationRuntimeSession::receive_authenticated_message(
