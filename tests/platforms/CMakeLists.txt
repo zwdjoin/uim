@@ -61,6 +61,18 @@ endif()
 add_test(NAME simulation_remote_capability
   COMMAND test_simulation_remote_capability)
 
+add_executable(test_simulation_distributed_resources
+  test_simulation_distributed_resources.cpp)
+target_link_libraries(test_simulation_distributed_resources PRIVATE
+  uim_simulation_runtime_session)
+target_compile_features(test_simulation_distributed_resources PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_simulation_distributed_resources PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME simulation_distributed_resources
+  COMMAND test_simulation_distributed_resources)
+
 add_executable(test_simulation_runtime_lifecycle
   test_simulation_runtime_lifecycle.cpp)
 target_link_libraries(test_simulation_runtime_lifecycle PRIVATE

@@ -115,6 +115,15 @@ struct RuntimeSessionConfig {
   /* (caller device index, provider device index). No grants means default deny. */
   std::vector<std::pair<std::size_t, std::size_t>>
       remote_capability_grants;
+  /* Resource query grants are mutual and explicit: either endpoint may query
+     the other. This does not expose Simulator energy/reachability to Core. */
+  bool resource_management_enabled = false;
+  std::vector<std::pair<std::size_t, std::size_t>> resource_query_grants;
+  std::uint64_t resource_max_in_flight_per_device = 8;
+  std::uint64_t resource_response_capacity_per_device = 8;
+  std::uint64_t resource_cache_capacity_per_device = 16;
+  std::uint64_t resource_cache_ttl_ns = 1000;
+  std::uint64_t resource_request_timeout_ns = 1000;
 };
 
 struct RuntimeSessionStats {
@@ -209,6 +218,19 @@ public:
   [[nodiscard]] uim_status_t remote_capability_cache_at(
       std::size_t device_index, std::uint64_t index,
       uim_core_remote_capability_cache_entry_v1_t *out_entry) const noexcept;
+  [[nodiscard]] uim_status_t resource_snapshot(
+      std::size_t device_index,
+      uim_core_resource_snapshot_v1_t *out_snapshot) const noexcept;
+  [[nodiscard]] uim_status_t resource_query(
+      std::size_t caller_device, std::size_t peer_device,
+      std::uint64_t *out_request_id) noexcept;
+  [[nodiscard]] uim_status_t resource_response_next(
+      std::size_t device_index, uim_core_resource_response_v1_t *out) noexcept;
+  [[nodiscard]] uim_status_t resource_cache_count(
+      std::size_t device_index, std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t resource_cache_at(
+      std::size_t device_index, std::uint64_t index,
+      uim_core_resource_cache_entry_v1_t *out_entry) const noexcept;
   [[nodiscard]] uim_status_t receive_authenticated_message(
       std::size_t device_index,
       uim_core_authenticated_message_view_v1_t *out_view, void *payload,

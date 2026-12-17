@@ -423,6 +423,53 @@ uim_status_t uim_core_runtime_remote_capability_cache_at(
       index, out_entry);
 }
 
+uim_status_t uim_core_runtime_resource_snapshot(
+    const uim_core_runtime_t *r, const uim_time_point_v1_t *now,
+    uim_core_resource_snapshot_v1_t *out) {
+  return uim_resource_snapshot(r, now, out);
+}
+
+uim_status_t uim_core_runtime_resource_configure(
+    uim_core_runtime_t *r, const uim_core_resource_config_v1_t *c,
+    const uim_core_resource_peer_v1_t *allowed, uint64_t allowed_count) {
+  uim_core_state_t state;
+  if (r == NULL || c == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (allowed_count > SIZE_MAX) return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (r->faulted || r->resources != NULL || r->identity == NULL ||
+      !r->messaging_configured || r->message_max_payload <
+          UIM_CORE_RESOURCE_REQUIRED_MESSAGE_PAYLOAD_V1)
+    return UIM_ERR_INVALID_STATE;
+  if (uim_core_get_state(r->core, &state) != UIM_OK) return UIM_ERR_INTERNAL;
+  if (state != UIM_STATE_READY) return UIM_ERR_INVALID_STATE;
+  return uim_resource_open(r, c, allowed, (size_t)allowed_count, &r->resources);
+}
+
+uim_status_t uim_core_runtime_resource_query(
+    uim_core_runtime_t *r, const uint8_t *peer,
+    const uim_time_point_v1_t *now, uint64_t *out_id) {
+  if (r == NULL || r->resources == NULL || r->faulted) return UIM_ERR_INVALID_STATE;
+  return uim_resource_query(r, r->resources, peer, now, out_id);
+}
+
+uim_status_t uim_core_runtime_resource_response_next(
+    uim_core_runtime_t *r, uim_core_resource_response_v1_t *out) {
+  if (r == NULL || r->resources == NULL || r->faulted) return UIM_ERR_INVALID_STATE;
+  return uim_resource_response_next(r->resources, out);
+}
+
+uim_status_t uim_core_runtime_resource_cache_count(
+    const uim_core_runtime_t *r, const uim_time_point_v1_t *now, uint64_t *out) {
+  if (r == NULL || r->resources == NULL || r->faulted) return UIM_ERR_INVALID_STATE;
+  return uim_resource_cache_count(r, r->resources, now, out);
+}
+
+uim_status_t uim_core_runtime_resource_cache_at(
+    const uim_core_runtime_t *r, const uim_time_point_v1_t *now,
+    uint64_t index, uim_core_resource_cache_entry_v1_t *out) {
+  if (r == NULL || r->resources == NULL || r->faulted) return UIM_ERR_INVALID_STATE;
+  return uim_resource_cache_at(r, r->resources, now, index, out);
+}
+
 uim_status_t uim_core_runtime_open(uim_core_t *core,
                                    const uim_core_runtime_config_v1_t *c,
                                    uim_core_runtime_t **out) {
@@ -625,6 +672,19 @@ uim_status_t uim_core_runtime_poll(uim_core_runtime_t *r,
         } else if (!pr.next_wake_valid || remote_deadline < pr.next_wake_ns) {
           pr.next_wake_valid = 1;
           pr.next_wake_ns = remote_deadline;
+        }
+      }
+    }
+  }
+  if (r->resources != NULL) {
+    s = uim_resource_poll(r->resources, now->nanoseconds);
+    if (s != UIM_OK) return s;
+    {
+      uint64_t deadline = 0U;
+      if (uim_resource_next_deadline(r->resources, &deadline)) {
+        if (deadline <= now->nanoseconds) pr.immediate_work = 1;
+        else if (!pr.next_wake_valid || deadline < pr.next_wake_ns) {
+          pr.next_wake_valid = 1; pr.next_wake_ns = deadline;
         }
       }
     }
@@ -1040,6 +1100,10 @@ uim_status_t uim_core_runtime_quiesce(uim_core_runtime_t *r) {
         uim_remote_capability_quiesce(r->remote_capabilities);
     if (status != UIM_OK) return status;
   }
+  if (r->resources != NULL) {
+    const uim_status_t status = uim_resource_quiesce(r, r->resources);
+    if (status != UIM_OK) return status;
+  }
   r->quiescing = 1U;
   return UIM_OK;
 }
@@ -1081,6 +1145,8 @@ uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *r) {
        uim_routing_preflight_close(r->routing) != UIM_OK) ||
       (r->remote_capabilities != NULL &&
        uim_remote_capability_preflight_close(r->remote_capabilities) != UIM_OK) ||
+      (r->resources != NULL &&
+       uim_resource_preflight_close(r->resources) != UIM_OK) ||
       uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
       uim_operation_manager_preflight_close(r->operations) !=
           UIM_OPERATION_OK ||
@@ -1115,6 +1181,10 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
   }
   if (r->remote_capabilities != NULL &&
       uim_remote_capability_close(&r->remote_capabilities) != UIM_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
+  }
+  if (r->resources != NULL && uim_resource_close(&r->resources) != UIM_OK) {
     r->faulted = 1U;
     return UIM_ERR_INTERNAL;
   }

@@ -12,6 +12,7 @@
 #include "provider_source_internal.h"
 #include "provider_registry_internal.h"
 #include "remote_capability_internal.h"
+#include "resource_internal.h"
 #include "routing_internal.h"
 #include "timer_internal.h"
 #include "uim/core_runtime.h"
@@ -29,6 +30,7 @@ struct uim_core_runtime {
   uim_event_queue_t *message_outbox, *message_inbox;
   uim_core_identity_manager_t *identity;
   uim_remote_capability_manager_t *remote_capabilities;
+  uim_resource_manager_t *resources;
   uim_core_routing_manager_t *routing;
   uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
       cancel_cursor, message_local_address, message_session_generation,

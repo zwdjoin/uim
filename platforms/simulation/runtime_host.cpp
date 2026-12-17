@@ -136,6 +136,17 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
         config_.remote_capability_timeout_ns == 0U ||
         config_.message_max_payload_bytes <
             UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V2)) ||
+      (config_.resource_management_enabled &&
+       (!config_.identity_enabled || !config_.messaging_enabled ||
+        config_.resource_allowed_peers.size() >
+            UIM_CORE_RESOURCE_MAX_ALLOWED_PEERS_V1 ||
+        config_.resource_max_in_flight == 0U ||
+        config_.resource_response_capacity < config_.resource_max_in_flight ||
+        config_.resource_cache_capacity == 0U ||
+        config_.resource_cache_ttl_ns == 0U ||
+        config_.resource_request_timeout_ns == 0U ||
+        config_.message_max_payload_bytes <
+            UIM_CORE_RESOURCE_REQUIRED_MESSAGE_PAYLOAD_V1)) ||
       config_.max_request_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.max_result_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.sample_capacity > SIZE_MAX / sizeof(TemperatureSample)) {
@@ -294,14 +305,15 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     status = uim_core_runtime_provider_register(runtime_, &descriptor);
     if (status == UIM_OK) provider_registered_ = true;
   }
-  if (status == UIM_OK && config_.remote_capability_enabled) {
+  if (status == UIM_OK && (config_.remote_capability_enabled ||
+                           config_.resource_management_enabled)) {
     uim_capability_registry_config_v1_t capability_registry{};
     capability_registry.struct_size = sizeof(capability_registry);
     capability_registry.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
     capability_registry.capacity = 1U;
     status = uim_core_capability_registry_configure(runtime_,
                                                     &capability_registry);
-    if (status == UIM_OK) {
+    if (status == UIM_OK && config_.remote_capability_enabled) {
       uim_capability_descriptor_v1_t capability{};
       capability.struct_size = sizeof(capability);
       capability.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
@@ -314,7 +326,7 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
                                           &temperature_capability_id_);
       if (status == UIM_OK) capability_registered_ = true;
     }
-    if (status == UIM_OK) {
+    if (status == UIM_OK && config_.remote_capability_enabled) {
       uim_core_remote_capability_config_v1_t remote{};
       remote.struct_size = sizeof(remote);
       remote.abi_version = UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1;
@@ -327,6 +339,19 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
           config_.remote_capability_allowed_peers.data(),
           config_.remote_capability_allowed_peers.size());
     }
+  }
+  if (status == UIM_OK && config_.resource_management_enabled) {
+    uim_core_resource_config_v1_t resource{};
+    resource.struct_size = sizeof(resource);
+    resource.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+    resource.max_in_flight = config_.resource_max_in_flight;
+    resource.response_capacity = config_.resource_response_capacity;
+    resource.cache_capacity = config_.resource_cache_capacity;
+    resource.cache_ttl_ns = config_.resource_cache_ttl_ns;
+    resource.request_timeout_ns = config_.resource_request_timeout_ns;
+    status = uim_core_runtime_resource_configure(runtime_, &resource,
+        config_.resource_allowed_peers.data(),
+        config_.resource_allowed_peers.size());
   }
   if (status != UIM_OK) {
     last_core_status_ = status;
@@ -838,6 +863,19 @@ RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
       if (start_status != UIM_OK)
         return map_core_status(start_status);
     }
+    if (config_.resource_management_enabled) {
+      uim_core_resource_response_v1_t response{};
+      response.struct_size = sizeof(response);
+      response.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+      for (;;) {
+        const uim_status_t drained =
+            uim_core_runtime_resource_response_next(runtime_, &response);
+        if (drained == UIM_CORE_RUNTIME_ERR_EMPTY) break;
+        if (drained != UIM_OK) return map_core_status(drained);
+        response.struct_size = sizeof(response);
+        response.abi_version = UIM_CORE_RESOURCE_ABI_VERSION_1;
+      }
+    }
     const uim_status_t stop_status = uim_core_request_stop(core_);
     if (stop_status != UIM_OK)
       return map_core_status(stop_status);
@@ -969,6 +1007,8 @@ std::uint64_t SimulationRuntimeHost::owned_storage_bytes() const noexcept {
                       sizeof(uim_identity_trusted_device_v1_t)));
   add(&total, product(config_.remote_capability_allowed_peers.capacity(),
                       sizeof(uim_core_remote_capability_peer_v1_t)));
+  add(&total, product(config_.resource_allowed_peers.capacity(),
+                      sizeof(uim_core_resource_peer_v1_t)));
   add(&total, routes_.backing_storage_bytes());
   if (allocator_context_ != nullptr)
     add(&total, static_cast<std::uint64_t>(sizeof(AllocatorContext)));
@@ -1109,6 +1149,49 @@ uim_status_t SimulationRuntimeHost::remote_capability_cache_at(
   if (runtime_ == nullptr) return UIM_ERR_INVALID_STATE;
   return uim_core_runtime_remote_capability_cache_at(runtime_, now, index,
                                                       out_entry);
+}
+
+uim_status_t SimulationRuntimeHost::resource_snapshot(
+    uim_core_resource_snapshot_v1_t *out) const noexcept {
+  if (runtime_ == nullptr || !config_.resource_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now = time_point(hal_.now_ns(), config_.time_domain_id,
+                                       config_.epoch_id);
+  return uim_core_runtime_resource_snapshot(runtime_, &now, out);
+}
+
+uim_status_t SimulationRuntimeHost::resource_query(const std::uint8_t *peer,
+    std::uint64_t *out_id) noexcept {
+  if (runtime_ == nullptr || !config_.resource_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now = time_point(hal_.now_ns(), config_.time_domain_id,
+                                       config_.epoch_id);
+  return uim_core_runtime_resource_query(runtime_, peer, &now, out_id);
+}
+
+uim_status_t SimulationRuntimeHost::resource_response_next(
+    uim_core_resource_response_v1_t *out) noexcept {
+  if (runtime_ == nullptr || !config_.resource_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_resource_response_next(runtime_, out);
+}
+
+uim_status_t SimulationRuntimeHost::resource_cache_count(
+    std::uint64_t *out_count) const noexcept {
+  if (runtime_ == nullptr || !config_.resource_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now = time_point(hal_.now_ns(), config_.time_domain_id,
+                                       config_.epoch_id);
+  return uim_core_runtime_resource_cache_count(runtime_, &now, out_count);
+}
+
+uim_status_t SimulationRuntimeHost::resource_cache_at(std::uint64_t index,
+    uim_core_resource_cache_entry_v1_t *out_entry) const noexcept {
+  if (runtime_ == nullptr || !config_.resource_management_enabled)
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now = time_point(hal_.now_ns(), config_.time_domain_id,
+                                       config_.epoch_id);
+  return uim_core_runtime_resource_cache_at(runtime_, &now, index, out_entry);
 }
 
 uim_status_t SimulationRuntimeHost::identity_neighbor_count(

@@ -202,6 +202,10 @@ size_t uim_capability_registry_count(const uim_capability_registry_t *r) {
   return r == NULL ? 0U : r->live;
 }
 
+size_t uim_capability_registry_capacity(const uim_capability_registry_t *r) {
+  return r == NULL ? 0U : r->capacity;
+}
+
 uim_status_t uim_capability_registry_at(const uim_capability_registry_t *r,
     size_t index, uim_capability_id_v1_t *out_id,
     uim_capability_view_v1_t *out_view) {

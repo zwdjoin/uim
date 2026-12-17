@@ -2,7 +2,7 @@
 
 ## 当前阶段检查点（2026-12-17，分布式自主协作启动）
 
-主线 `main`/`origin/main` 为 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`。新阶段明确批准五项功能，计数 0/5；限定本地执行例外有效，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 和验收。首项实现提交 `381b510`，新增实际 Core Capability Registry 枚举、认证远端查询 TTL 缓存视图及统一 V2 直连/多跳响应会话绑定。独立评审无阻断项；Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51，证据在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/capability-discovery/`。PR 尚未创建。隔离 worktree `/workspace/uim-capability-auto-discovery`。macOS 延期验证，不记为通过。
+主线 `main`/`origin/main` 已更新至 `9fe72d8633cb17247efa5c3d11d752cb83bf29eb`。新阶段明确批准五项功能，计数 1/5；限定本地执行例外有效，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 和验收。功能一 PR #73 已普通合并：新增实际 Core Capability Registry 枚举、认证远端查询 TTL 缓存视图及统一 V2 直连/多跳响应会话绑定。精确 Head 的 Ubuntu Bootstrap、product-batch、ASan、UBSan CI 通过，macOS skipped/deferred；Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51，证据在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/capability-discovery/`。当前 branch/worktree 开展功能二：Core 有界资源状态及认证远端查询。macOS 延期验证，不记为通过。
 
 ## 历史阶段检查点（2026-12-17，低功耗网络与动态拓扑阶段已结束）
 
