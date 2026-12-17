@@ -1,11 +1,8 @@
 # 项目状态
 
-## 当前阶段检查点（2026-12-18，功能四本地验证）
+## 当前阶段检查点（2026-12-17，最后一项并发网络验证）
 
-分支 `feature/low-power-network` 基于 main `eafde42d022a28b4a44d867f732f4c6ab0873f0e`。阶段产品功能仍为 3/5，功能四代码已完成本地验证，PR/合并未完成。新增定时网络接口休眠和唤醒、基于 Core 认证邻居关系的保守协调及参数化虚拟能耗计量；双设备唯一邻居、链中继休眠被否决，三节点链叶节点睡眠获准。睡眠时 Core 本地定时器继续运行，唤醒后重新认证发现，不读取 Simulator 全局拓扑。
-
-最终工作树 Debug、ASan/LSan、UBSan 完整 CTest 各 51/51。原始日志及校验摘要见 `engineering/reports/product-mvp/dynamic-topology/low-power/`。独立评审已通过；PR、远端精确 Head CI 和普通合并尚待完成。虚拟能耗不等同真实硬件功耗；macOS 延期验证。正式 GATE-M0、DAG、REQ/TC、任务状态和 M0/M1 验收不变。
-
+主线 `main` / `origin/main` 为 `ece0f6e0fa88f31bbd48021e554b571f9f8837ef`，功能四 PR #70 普通合并后阶段计数为 4/5。当前 `feature/concurrent-remote-capability` 验证功能五：真实 C11 Core 多调用者、多 Provider 并发远程 Capability 及 1/2/10/100 Core Ring 网络。Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51；100 Core 关闭成功，功能与证据见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/RESULT.md`。PR/远端精确 Head CI 尚待完成；macOS 继续延期验证，不记为通过。授权不得晚于 `2026-12-31T00:00:00Z` 且五个产品 PR 即结束，不延期。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
 
 ## 当前阶段检查点（2026-12-17，多设备网络互联）
 

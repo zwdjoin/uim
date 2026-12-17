@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cstring>
+#include <iostream>
 
 namespace {
 using namespace uim::platforms::simulation;
@@ -132,22 +133,53 @@ void test_timeout_and_stop_drain() {
   config.network_enabled = true;
   config.identity_enabled = true;
   config.remote_capability_enabled = true;
-  config.identity_hello_interval_ns = 10U;
-  config.identity_neighbor_lease_ns = 100U;
-  config.remote_capability_timeout_ns = 5U;
+  config.identity_hello_interval_ns = 1000U;
+  config.identity_neighbor_lease_ns = 5000U;
+  config.remote_capability_timeout_ns = 150U;
   config.remote_capability_grants.emplace_back(0U, 1U);
   assert(session.open(config) == RuntimeSessionStatus::Ok);
   assert(session.run_until(12U) == RuntimeSessionStatus::Ok);
   assert(session.set_link(0U, 1U, false));
   std::uint64_t query_id = 0U;
   assert(session.remote_capability_query(0U, 1U, 0U, &query_id) == UIM_OK);
-  assert(session.run_until(18U) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(170U) == RuntimeSessionStatus::Ok);
   uim_core_remote_capability_response_v1_t response{};
   assert(session.remote_capability_response_next(0U, &response) == UIM_OK);
   assert(response.request_id == query_id);
   assert(response.response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1);
   assert(response.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_TIMEOUT);
   assert(session.set_link(0U, 1U, true));
+  assert(session.run_until(182U) == RuntimeSessionStatus::Ok);
+  std::uint64_t recovered_query_id = 0U;
+  assert(session.remote_capability_query(0U, 1U, 0U,
+      &recovered_query_id) == UIM_OK);
+  assert(session.run_until(185U) == RuntimeSessionStatus::Ok);
+  assert(session.remote_capability_response_next(0U, &response) == UIM_OK);
+  assert(response.request_id == recovered_query_id &&
+         response.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK &&
+         response.capability_count == 1U);
+  uim_remote_capability_reference_v1_t reference{};
+  reference.struct_size = sizeof(reference);
+  reference.abi_version = UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1;
+  std::memcpy(reference.device_id, response.source_device_id,
+              sizeof(reference.device_id));
+  reference.session_generation = response.source_session_generation;
+  reference.remote_token = response.capabilities[0].remote_token;
+  reference.capability_kind = response.capabilities[0].capability_kind;
+  reference.operation_kind_count = response.capabilities[0].operation_kind_count;
+  std::memcpy(reference.operation_kinds,
+              response.capabilities[0].operation_kinds,
+              sizeof(reference.operation_kinds));
+  std::uint64_t recovered_invoke_id = 0U;
+  assert(session.remote_capability_invoke(0U, &reference,
+      UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1,
+      &recovered_invoke_id) == UIM_OK);
+  assert(session.run_until(220U) == RuntimeSessionStatus::Ok);
+  assert(session.remote_capability_response_next(0U, &response) == UIM_OK);
+  assert(response.request_id == recovered_invoke_id &&
+         response.response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1 &&
+         response.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK);
+  assert(session.run_until(310U) == RuntimeSessionStatus::Ok);
   drain_samples(session, config.device_count);
   assert(session.request_stop() == RuntimeSessionStatus::Ok);
   assert(session.close() == RuntimeSessionStatus::Ok);
@@ -171,6 +203,175 @@ void test_remote_payload_minimum() {
   assert(session.request_stop() == RuntimeSessionStatus::Ok);
   assert(session.close() == RuntimeSessionStatus::Ok);
 }
+
+void test_concurrent_callers_providers_and_bounded_inflight() {
+  constexpr std::size_t kCallers = 2U;
+  constexpr std::size_t kCallerStride = 50U;
+  constexpr std::size_t kProvidersPerCaller = 5U;
+  constexpr std::size_t kAcceptedPerCaller = 4U;
+  struct Call {
+    std::size_t caller = 0U;
+    std::uint64_t request_id = 0U;
+    uim_remote_capability_reference_v1_t reference{};
+  };
+
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 100U;
+  config.period_ns = 1000000U;
+  config.sample_capacity_per_device = 8U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.remote_capability_enabled = true;
+  config.identity_hello_interval_ns = 1000000U;
+  config.identity_neighbor_lease_ns = 5000000U;
+  config.remote_capability_timeout_ns = 2000000U;
+  config.network_latency_ns = 1U;
+  config.network_packet_capacity = 10100U;
+  for (std::size_t caller_group = 0U; caller_group < kCallers;
+       ++caller_group) {
+    const std::size_t caller = caller_group * kCallerStride;
+    for (std::size_t n = 1U; n <= kProvidersPerCaller; ++n)
+      config.remote_capability_grants.emplace_back(caller, caller + n);
+  }
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
+
+  std::array<Call, kCallers * kProvidersPerCaller> calls{};
+  for (std::size_t caller_group = 0U; caller_group < kCallers;
+       ++caller_group) {
+    const std::size_t caller = caller_group * kCallerStride;
+    for (std::size_t n = 0U; n < kProvidersPerCaller; ++n) {
+      Call &call = calls[caller_group * kProvidersPerCaller + n];
+      call.caller = caller;
+      const std::size_t provider = caller + n + 1U;
+      std::uint64_t query_id = 0U;
+      assert(session.remote_capability_query(caller, provider, 0U,
+                                             &query_id) == UIM_OK);
+      assert(session.run_until(session.now_ns() + 5U) ==
+             RuntimeSessionStatus::Ok);
+      uim_core_remote_capability_response_v1_t query{};
+      assert(session.remote_capability_response_next(caller, &query) == UIM_OK);
+      assert(query.request_id == query_id &&
+             query.response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_QUERY_V1 &&
+             query.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK &&
+             query.capability_count == 1U);
+      call.reference.struct_size = sizeof(call.reference);
+      call.reference.abi_version = UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1;
+      std::memcpy(call.reference.device_id, query.source_device_id,
+                  sizeof(call.reference.device_id));
+      call.reference.session_generation = query.source_session_generation;
+      call.reference.remote_token = query.capabilities[0].remote_token;
+      call.reference.capability_kind = query.capabilities[0].capability_kind;
+      call.reference.operation_kind_count =
+          query.capabilities[0].operation_kind_count;
+      std::memcpy(call.reference.operation_kinds,
+                  query.capabilities[0].operation_kinds,
+                  sizeof(call.reference.operation_kinds));
+    }
+  }
+
+  /* RuntimeHost configures each Core remote manager for max_in_flight=4 and
+     response_capacity=8. Each real caller starts four operations to distinct
+     providers before time advances; the fifth is bounded queue-full. */
+  for (std::size_t caller_group = 0U; caller_group < kCallers;
+       ++caller_group) {
+    for (std::size_t n = 0U; n < kAcceptedPerCaller; ++n) {
+      Call &call = calls[caller_group * kProvidersPerCaller + n];
+      assert(session.remote_capability_invoke(call.caller, &call.reference,
+          UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1,
+          &call.request_id) == UIM_OK);
+      assert(call.request_id != 0U);
+    }
+    Call &bounded = calls[caller_group * kProvidersPerCaller +
+                          kAcceptedPerCaller];
+    assert(session.remote_capability_invoke(bounded.caller,
+        &bounded.reference, UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1,
+        &bounded.request_id) == UIM_CORE_RUNTIME_ERR_QUEUE_FULL);
+  }
+
+  assert(session.run_until(session.now_ns() + 1000000U) ==
+         RuntimeSessionStatus::Ok);
+  for (std::size_t caller_group = 0U; caller_group < kCallers;
+       ++caller_group) {
+    const std::size_t caller = caller_group * kCallerStride;
+    std::array<unsigned char, kAcceptedPerCaller> completed{};
+    for (std::size_t n = 0U; n < kAcceptedPerCaller; ++n) {
+      uim_core_remote_capability_response_v1_t response{};
+      assert(session.remote_capability_response_next(caller, &response) ==
+             UIM_OK);
+      assert(response.response_kind ==
+                 UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1 &&
+             response.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK &&
+             response.result_size == UIM_CORE_REMOTE_CAPABILITY_RESULT_BYTES_V1);
+      bool matched = false;
+      for (std::size_t call_index = 0U; call_index < kAcceptedPerCaller;
+           ++call_index) {
+        const Call &call = calls[caller_group * kProvidersPerCaller + call_index];
+        if (call.request_id != response.request_id) continue;
+        assert(completed[call_index] == 0U);
+        completed[call_index] = 1U;
+        matched = true;
+        break;
+      }
+      assert(matched);
+    }
+    for (const unsigned char is_completed : completed) assert(is_completed == 1U);
+    Call &released = calls[caller_group * kProvidersPerCaller +
+                           kAcceptedPerCaller];
+    assert(session.remote_capability_invoke(released.caller,
+        &released.reference, UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1,
+        &released.request_id) == UIM_OK);
+  }
+
+  assert(session.run_until(session.now_ns() + 1000000U) ==
+         RuntimeSessionStatus::Ok);
+  for (std::size_t caller_group = 0U; caller_group < kCallers;
+       ++caller_group) {
+    const std::size_t caller = caller_group * kCallerStride;
+    const Call &released = calls[caller_group * kProvidersPerCaller +
+                                 kAcceptedPerCaller];
+    uim_core_remote_capability_response_v1_t response{};
+    assert(session.remote_capability_response_next(caller, &response) == UIM_OK);
+    assert(response.request_id == released.request_id &&
+           response.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK);
+  }
+
+  const RuntimeSessionStats before_close = session.stats();
+  assert(before_close.provider_requests == before_close.provider_responses);
+  assert(before_close.internal_completions_consumed ==
+         kCallers * kProvidersPerCaller);
+  assert(before_close.external_completions_consumed +
+         before_close.internal_completions_consumed ==
+         before_close.provider_responses);
+  drain_samples(session, config.device_count);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  const RuntimeSessionStats closed = session.stats();
+  assert(closed.cores_closed == config.device_count);
+  assert(closed.network.frames_pending == 0U);
+  assert(closed.internal_completions_consumed ==
+         kCallers * kProvidersPerCaller);
+  std::cout << "{\"type\":\"concurrent_remote_capability\","
+            << "\"cores_created\":" << closed.cores_created
+            << ",\"cores_closed\":" << closed.cores_closed
+            << ",\"callers\":" << kCallers
+            << ",\"distinct_providers\":"
+            << kCallers * kProvidersPerCaller
+            << ",\"accepted_initial_in_flight\":"
+            << kCallers * kAcceptedPerCaller
+            << ",\"queue_full_rejections\":" << kCallers
+            << ",\"accepted_after_response_consumption\":" << kCallers
+            << ",\"provider_requests\":" << closed.provider_requests
+            << ",\"provider_responses\":" << closed.provider_responses
+            << ",\"internal_completions_consumed\":"
+            << closed.internal_completions_consumed
+            << ",\"external_completions_consumed\":"
+            << closed.external_completions_consumed
+            << ",\"frames_dropped\":" << closed.network.frames_dropped
+            << ",\"frames_pending_after_close\":"
+            << closed.network.frames_pending << ",\"close\":\"ok\"}\n";
+}
 } // namespace
 
 int main() {
@@ -178,5 +379,6 @@ int main() {
   test_default_deny_and_invalid_grants();
   test_timeout_and_stop_drain();
   test_remote_payload_minimum();
+  test_concurrent_callers_providers_and_bounded_inflight();
   return 0;
 }

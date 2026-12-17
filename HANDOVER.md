@@ -1,8 +1,8 @@
-## 当前交接（2026-12-18：低功耗网络功能四）
+## 当前交接（2026-12-17：低功耗网络与动态拓扑阶段功能五）
 
-当前分支 `feature/low-power-network` 基于 main `eafde42d022a28b4a44d867f732f4c6ab0873f0e` 实现阶段功能四；授权计数仍为 3/5，PR 尚未创建，未延期。实现已包含定时网络接口睡眠/唤醒、认证邻居协调和可配置虚拟能耗。Core 与本地 HAL 定时器在网络接口睡眠期间继续运行；双节点唯一邻居和三节点链关键中继睡眠均会被否决，三节点链叶节点可睡眠；定时唤醒后通过身份发现重新建立邻居与路径。协调判断仅使用 Core 认证邻居租约，不读取 Simulator 拓扑。
+当前 `main` / `origin/main` 为 `ece0f6e0fa88f31bbd48021e554b571f9f8837ef`。功能四 PR #70 已普通合并，阶段计数 4/5；其精确 Head `768c8612a5106c30003808b4eaf24d02615085b8` 的 Ubuntu、product-batch、ASan、UBSan CI 通过，macOS 跳过并保留延期 Backlog。当前分支 `feature/concurrent-remote-capability` 开展最后一项功能；现有授权截至不晚于 `2026-12-31T00:00:00Z` 或五个产品 PR 孰先，不延期。MAEF 限定原生执行例外有效；不伪造 lease/revision/fencing。正式 GATE-M0、DAG、REQ/TC、任务和 M0/M1 结论不变。
 
-Debug、ASan/LSan、UBSan 全仓 CTest 在补齐双设备唯一邻居负测后的最终工作树均为 51/51。原始构建/测试日志、SHA256及模型口径见 `engineering/reports/product-mvp/dynamic-topology/low-power/`。独立评审和 PR/最终 Head CI 尚待完成；macOS 继续列为延期验证，不记为通过。正式 GATE-M0、DAG、REQ/TC、任务状态和 M0/M1 验收不变。恢复时先检查分支实际状态，再完成评审、PR和普通合并；随后在现有授权内继续功能五。
+功能五新增并发远程 Capability 与真实 Core 环网规模回归。Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51；100 Core 网络和双调用方并发数据、原始日志及 SHA256 见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/RESULT.md`。独立技术评审通过；本地未改产品代码或公开 ABI。PR 和远端精确 Head CI 尚待完成。macOS 仍延期、不记为通过。下一步核实差异和证据、提交推送、创建独立 PR，满足实际 CI 和分支保护后普通合并；达到 5/5 后结束阶段，不开启未批准产品研发。
 
 ## 当前交接（2026-12-17：大规模低功耗网络与动态拓扑阶段）
 
