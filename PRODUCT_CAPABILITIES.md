@@ -1,6 +1,6 @@
 # 产品能力地图
 
-2026-12-17 当前阶段：分布式自主协作研发获批，基线 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`。功能一“设备能力自主发现”已由 PR #73 合并至 `9fe72d8633cb17247efa5c3d11d752cb83bf29eb`，阶段产品交付计数 1/5。精确 PR Head `5ad25c69c0c1ccb244a32176c700820e539bd2fc` 的 Bootstrap Ubuntu、product-batch、ASan 与 UBSan CI 均通过；macOS skipped/deferred。全仓 Debug、ASan/LSan、UBSan 本地 CTest 均 51/51，原始日志见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/capability-discovery/`。远端缓存是认证查询的 TTL 视图，未实现后台周期刷新。下一项为分布式有界资源管理。正式验收状态不变。
+2026-12-17 当前阶段：分布式自主协作研发获批，基线 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`。功能一设备能力自主发现与功能二分布式资源管理已由 PR #73、#74 普通合并至 `d4207441f52681b407fe143ddda61d7e42843591`，阶段计数 2/5。功能二提供真实 Core 有界资源快照、认证远端资源查询和带 TTL 的本地观测缓存；它不把虚拟能耗或链路指标表示为真实 Core 资源。精确 Head `71d17fc285b265405640feda7f4acfd76ff185e4` 的 Ubuntu Bootstrap、product-batch、ASan、UBSan CI 通过，macOS skipped/deferred；本地 Debug、ASan/LSan、UBSan 全仓 CTest 各 54/54，日志见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/distributed-resources/`。下一项为版本化、有界的分布式任务描述与生命周期。正式验收状态不变。
 
 2026-12-17 当前阶段：基于批准基线 `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88` 开展大规模低功耗设备网络与动态拓扑研发，期限为 14 天或 5 个独立产品 PR 孰先结束，当前已合并 2/5。PR #66 配置拓扑/性能基线和 PR #67 逻辑 Device ID 多跳均已普通合并。当前分支 `feature/dynamic-topology` 开展功能三：动态链路和预配置 Core 网络成员加入/退出及恢复。新增 Session API 只改变虚拟网络可达状态，不停止或销毁 Core；离网时屏蔽端点收发，在途帧按断链丢弃，重新上线使用已有认证发现和路由恢复。Debug、ASan+LSan、UBSan 全仓回归证据保存在 `engineering/reports/product-mvp/dynamic-topology/dynamic-membership/`。macOS 仍为延期 Backlog；正式验收状态不变。
 
