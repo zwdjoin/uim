@@ -5,6 +5,11 @@ namespace uim::sim {
 DesLoop::DesLoop(std::uint64_t initial_time_ns, std::size_t event_capacity)
     : clock_(initial_time_ns), scheduler_(clock_, event_capacity) {}
 
+std::uint64_t DesLoop::owned_storage_bytes() const noexcept {
+  return static_cast<std::uint64_t>(sizeof(*this)) +
+         scheduler_.backing_storage_bytes();
+}
+
 RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
                              EventDispatcher dispatcher,
                              void* context) noexcept {

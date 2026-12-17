@@ -25,6 +25,7 @@ public:
                                           std::uint32_t operation_kind) const noexcept;
   [[nodiscard]] std::size_t capacity() const noexcept;
   [[nodiscard]] std::size_t size() const noexcept;
+  [[nodiscard]] std::uint64_t backing_storage_bytes() const noexcept;
 private:
   struct Route {
     std::uint64_t provider_id = 0;

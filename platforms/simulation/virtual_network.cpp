@@ -1,5 +1,6 @@
 #include "virtual_network.hpp"
 
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
 #include <vector>
@@ -26,6 +27,10 @@ VirtualNetwork::VirtualNetwork(uim::sim::EventScheduler &scheduler,
           std::numeric_limits<std::size_t>::max() / endpoint_capacity)
     throw std::length_error("invalid virtual network capacity");
   packets_.resize(packet_capacity);
+  free_slots_.resize(packet_capacity);
+  free_slot_count_ = packet_capacity;
+  for (std::size_t i = 0U; i < packet_capacity; ++i)
+    free_slots_[i] = packet_capacity - i - 1U;
   endpoints_.reserve(endpoint_capacity);
   links_.resize(endpoint_capacity * endpoint_capacity, 0U);
 }
@@ -59,6 +64,45 @@ bool VirtualNetwork::set_link(std::uint64_t source, std::uint64_t destination,
   links_[source_index * endpoint_capacity_ + destination_index] =
       connected ? 1U : 0U;
   return true;
+}
+
+void VirtualNetwork::clear_links() noexcept {
+  std::fill(links_.begin(), links_.end(), 0U);
+}
+
+std::size_t VirtualNetwork::direct_peer_count(
+    std::uint64_t address) const noexcept {
+  std::size_t source_index = endpoints_.size();
+  for (std::size_t i = 0U; i < endpoints_.size(); ++i)
+    if (endpoints_[i].address == address) {
+      source_index = i;
+      break;
+    }
+  if (source_index == endpoints_.size()) return 0U;
+  std::size_t count = 0U;
+  for (std::size_t i = 0U; i < endpoints_.size(); ++i)
+    if (i != source_index &&
+        links_[source_index * endpoint_capacity_ + i] != 0U)
+      ++count;
+  return count;
+}
+
+std::uint64_t VirtualNetwork::owned_storage_bytes() const noexcept {
+  const auto add = [](std::uint64_t *total, std::uint64_t amount) {
+    if (amount > std::numeric_limits<std::uint64_t>::max() - *total)
+      *total = std::numeric_limits<std::uint64_t>::max();
+    else
+      *total += amount;
+  };
+  std::uint64_t total = static_cast<std::uint64_t>(sizeof(*this));
+  add(&total, static_cast<std::uint64_t>(endpoints_.capacity()) *
+                  static_cast<std::uint64_t>(sizeof(Endpoint)));
+  add(&total, static_cast<std::uint64_t>(links_.capacity()));
+  add(&total, static_cast<std::uint64_t>(packets_.capacity()) *
+                  static_cast<std::uint64_t>(sizeof(Packet)));
+  add(&total, static_cast<std::uint64_t>(free_slots_.capacity()) *
+                  static_cast<std::uint64_t>(sizeof(std::size_t)));
+  return total;
 }
 
 VirtualNetworkStatus VirtualNetwork::pump(
@@ -143,26 +187,20 @@ VirtualNetworkStatus VirtualNetwork::pump(
           (((sequence & 1U) != 0U) ? reorder_delay_ns_ : 0U);
       const std::size_t copies = duplicate ? 2U : 1U;
       const std::size_t packet_count = recipients.size() * copies;
+      if (packet_count > free_slot_count_)
+        return VirtualNetworkStatus::Capacity;
       try {
         slots.reserve(packet_count);
         tokens.resize(packet_count);
-        for (std::size_t n = 0U; n < packet_count; ++n) {
-          for (std::size_t i = 0U; i < packets_.size(); ++i) {
-            bool selected = false;
-            for (const std::size_t slot : slots)
-              if (slot == i) { selected = true; break; }
-            if (!selected && !packets_[i].active &&
-                packets_[i].generation !=
-                    std::numeric_limits<std::uint32_t>::max()) {
-              slots.push_back(i);
-              break;
-            }
-          }
-          if (slots.size() != n + 1U) return VirtualNetworkStatus::Capacity;
-        }
       } catch (...) {
         return VirtualNetworkStatus::Capacity;
       }
+      for (std::size_t n = 0U; n < packet_count; ++n)
+        slots.push_back(free_slots_[--free_slot_count_]);
+      const auto release_slots = [this, &slots]() noexcept {
+        for (const std::size_t slot : slots)
+          free_slots_[free_slot_count_++] = slot;
+      };
       std::size_t scheduled = 0U;
       for (std::size_t n = 0U; n < packet_count; ++n) {
         const std::size_t recipient_index = n / copies;
@@ -178,6 +216,7 @@ VirtualNetworkStatus VirtualNetwork::pump(
         if (mapped != VirtualNetworkStatus::Ok) {
           for (std::size_t prior = 0U; prior < scheduled; ++prior)
             (void)scheduler_.cancel(tokens[prior]);
+          release_slots();
           return mapped;
         }
         ++scheduled;
@@ -185,6 +224,7 @@ VirtualNetworkStatus VirtualNetwork::pump(
       if (host->consume_message(&id) != UIM_OK) {
         for (std::size_t n = 0U; n < scheduled; ++n)
           (void)scheduler_.cancel(tokens[n]);
+        release_slots();
         return VirtualNetworkStatus::Internal;
       }
       transmission_sequence_ = sequence;
@@ -222,6 +262,9 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
   Packet &packet = packets_[index];
   if (!packet.active || packet.generation != generation)
     return VirtualNetworkStatus::InvalidArgument;
+  if (packet.generation != std::numeric_limits<std::uint32_t>::max() &&
+      free_slot_count_ >= free_slots_.size())
+    return VirtualNetworkStatus::Internal;
   SimulationRuntimeHost *destination = find_endpoint(packet.destination);
   if (destination == nullptr || !link_connected(packet.source, packet.destination) ||
       destination->deliver_message_at(
@@ -234,6 +277,8 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
   packet.active = false;
   packet.size = 0U;
   packet.token = {};
+  if (packet.generation != std::numeric_limits<std::uint32_t>::max())
+    free_slots_[free_slot_count_++] = index;
   return VirtualNetworkStatus::Ok;
 }
 

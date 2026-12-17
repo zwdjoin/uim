@@ -55,4 +55,8 @@ ProviderEndpoint *ProviderRouteTable::resolve(std::uint64_t id,
 }
 std::size_t ProviderRouteTable::capacity() const noexcept { return routes_.size(); }
 std::size_t ProviderRouteTable::size() const noexcept { return active_; }
+std::uint64_t ProviderRouteTable::backing_storage_bytes() const noexcept {
+  return static_cast<std::uint64_t>(routes_.capacity()) *
+         static_cast<std::uint64_t>(sizeof(Route));
+}
 } // namespace uim::platforms::simulation

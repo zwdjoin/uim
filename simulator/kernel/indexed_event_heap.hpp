@@ -47,6 +47,7 @@ class IndexedEventHeap final {
 
   [[nodiscard]] std::size_t capacity() const noexcept { return slots_.size(); }
   [[nodiscard]] std::size_t size() const noexcept { return heap_size_; }
+  [[nodiscard]] std::uint64_t backing_storage_bytes() const noexcept;
 
   [[nodiscard]] HeapStatus schedule(const EventOrderKey& order_key,
                                     std::uint64_t event_key,

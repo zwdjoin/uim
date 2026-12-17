@@ -79,7 +79,9 @@ struct TemperatureSample {
 struct RuntimeHostMetrics {
   std::uint64_t provider_requests = 0;
   std::uint64_t provider_responses = 0;
+  /* Existing completions_consumed counts Host-consumed sample completions. */
   std::uint64_t completions_consumed = 0;
+  std::uint64_t internal_completions_consumed = 0;
   std::uint64_t samples_produced = 0;
   std::uint64_t core_allocator_current_bytes = 0;
   std::uint64_t core_allocator_peak_bytes = 0;
@@ -121,6 +123,8 @@ public:
   [[nodiscard]] std::int32_t last_core_status() const noexcept;
   [[nodiscard]] std::int32_t last_duplicate_response_status() const noexcept;
   [[nodiscard]] RuntimeHostMetrics metrics() const noexcept;
+  /* Object and owned vector capacities; excludes Core allocator and allocator metadata. */
+  [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
   [[nodiscard]] bool messaging_enabled() const noexcept;
   [[nodiscard]] uim_status_t send_message(
       std::uint64_t destination, std::uint32_t type, const void *payload,

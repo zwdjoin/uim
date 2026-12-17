@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 16,
+  "revision": 18,
   "history": [
     {
       "revision": 1,
@@ -690,6 +690,120 @@
             "Exact original 14-day authorization timestamps were not retained; no extension or inferred expiry was added.",
             "Formal GATE-M0, DAG, REQ/TC, task states and M0/M1 acceptance remain unchanged; local verification is not formal acceptance.",
             "MAEF progress recover issue #117 remains upstream; preserve NEEDS_REVALIDATION and do not add a UIM workaround."
+          ]
+        }
+      }
+    },
+    {
+      "revision": 17,
+      "note": "登记维护者批准的大规模低功耗网络与动态拓扑阶段及限定原生执行例外；0/5，正式任务和验收状态不变",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "large-low-power-dynamic-topology-20261217",
+          "head_commit": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
+          "current_task": null,
+          "next_action": "Implement feature 1, configurable virtual topology and performance/resource baseline, on feature/configurable-topology-baseline. Stage count starts at 0/5; end no later than conservative bound 2026-12-31T00:00:00Z or five product PR deliveries, whichever first. Stage-local native execution exception was explicitly approved; do not claim or fabricate formal MAEF task credentials. Preserve formal GATE-M0/DAG/REQ/TC/task/M0/M1 state. macOS remains deferred backlog.",
+          "blockers": [
+            "MAEF formal Runner/scheduler is unavailable; the explicitly approved local exception applies only to the five authorized product features. No lease/revision/fencing is claimed.",
+            "Formal GATE-M0, DAG, REQ/TC, task states, and M0/M1 acceptance remain unchanged.",
+            "macOS validation remains deferred backlog, not passed."
+          ]
+        }
+      }
+    },
+    {
+      "revision": 18,
+      "note": "记录功能一可配置拓扑与性能基线实现、完整本地回归和独立评审结果；未创建产品PR，阶段计数仍为0/5，正式验收不变",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "large-low-power-dynamic-topology-20261217",
+          "head_commit": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
+          "current_task": null,
+          "next_action": "Local limited-exception work on Feature 1 (not a formal MAEF task) is implemented and independently reviewed. Debug, ASan+LSan, and UBSan full CTest each 48/48; real Core topology runs and raw evidence are in engineering/reports/product-mvp/dynamic-topology/configurable-topology/. Commit/push/create independent product PR, verify exact-Head CI, then ordinary merge. Stage count remains 0/5 until product delivery; continue feature 2 only within the already approved stage scope. No formal lease/revision/fencing or acceptance is claimed.",
+          "blockers": [
+            "MAEF formal Runner/scheduler remains unavailable; explicit user-approved local exception covers only the five authorized product features. No lease/revision/fencing is claimed.",
+            "Formal GATE-M0, DAG, REQ/TC, task states, and M0/M1 acceptance remain unchanged.",
+            "macOS validation remains deferred backlog, not passed."
           ]
         }
       }

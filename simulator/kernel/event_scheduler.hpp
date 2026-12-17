@@ -48,6 +48,7 @@ class EventScheduler final {
   [[nodiscard]] SchedulerStatus pop_next_due(
       IndexedEvent* out_event) noexcept;
   [[nodiscard]] std::size_t size() const noexcept { return heap_.size(); }
+  [[nodiscard]] std::uint64_t backing_storage_bytes() const noexcept;
 
  private:
   [[nodiscard]] SchedulerStatus assign_delta(std::uint64_t time_ns,

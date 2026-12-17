@@ -50,6 +50,7 @@ class SimulationClockTimerHal final {
       std::uint64_t owner_key) noexcept;
   [[nodiscard]] ClockTimerStatus consume_wake_event(
       std::uint64_t event_key, std::uint64_t* out_owner_key) noexcept;
+  [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
 
  private:
   friend class SimulationClockTimerHalTestAccess;

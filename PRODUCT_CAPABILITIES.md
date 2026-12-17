@@ -1,6 +1,8 @@
 # 产品能力地图
 
-2026-12-17 多设备网络阶段：PR #61–#63 已进入主线（当前 main `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`）；第四切片 PR #64 已普通合并至 `66b6337345a6857b28e7e7eeba8f529e02a8d212`，100 个真实 Core 网络闭环及回归证据见报告目录。阶段交付 4/4，阶段已结束。真实 100 Core 网络运行成功，证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。macOS 最终 Head 未执行项列 Backlog，不代表通过；正式验收状态不变。
+2026-12-17 当前阶段：基于 main `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88` 开展大规模低功耗设备网络与动态拓扑研发，授权为 14 天或 5 个独立产品功能 PR 孰先结束，当前 0/5。当前分支 `feature/configurable-topology-baseline` 正在实现功能一：可配置拓扑与性能/资源基线，尚未创建 PR。首轮实测已覆盖 1/2/10/100 个真实 Core 和 FullMesh/Chain/Ring/Grid/Star/Explicit；Debug、ASan/LSan、UBSan 全仓各 48/48。证据见 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。macOS 仍是延期 Backlog；正式验收状态不变。
+
+上一阶段多设备网络阶段已完成：PR #61–#63 进入主线（main `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`）；PR #64 普通合并至 `66b6337345a6857b28e7e7eeba8f529e02a8d212`，交付计数 4/4。历史 100-Core 网络闭环证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。最终 Head macOS 未执行项列 Backlog，不代表通过。
 
 下方详细映射表保留较早能力盘点快照；其状态应以本节当前检查点及后续 PR 记录为准。正式需求与验收状态不由产品实现状态推定。
 

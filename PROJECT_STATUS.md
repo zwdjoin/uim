@@ -39,6 +39,12 @@ CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。�
 
 # 项目状态
 
+## 当前阶段检查点（2026-12-17，大规模低功耗网络与动态拓扑）
+
+基准 main `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88`。维护者批准五项产品功能，按拓扑/性能基线 → 多跳 → 动态拓扑恢复 → 休眠唤醒与虚拟能耗 → 并发远程调用及规模验证顺序连续实施；14 天或五个独立产品 PR 孰先结束，计数 0/5。精确授权消息时间不可见，保守截止不晚于 `2026-12-31T00:00:00Z`，不延期。授权详情见 `engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization`。
+
+MAEF 正式调度不可用时，维护者已批准仅覆盖这五项功能的限定原生执行例外；不生成 lease/revision/fencing、不改变正式任务或验收。当前分支 `feature/configurable-topology-baseline` 的功能一代码和测试已完成、独立评审无阻断，尚未创建产品 PR；Debug、ASan+LSan、UBSan 全仓 CTest 各 48/48，真实 1/2/10/100 Core 与配置拓扑结果见 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。当前产品 PR 计数 0/5，下一步提交并创建功能一 PR，通过精确 Head CI 和普通合并后继续功能二。正式 GATE-M0、DAG、REQ/TC、任务状态和 M0/M1 验收不变。macOS 是延期 Backlog、非通过项；其余 Linux、strict、ASan/LSan、UBSan、ABI、独立评审和普通合并门禁保持。
+
 ## 当前阶段检查点（2026-12-16，多设备网络互联）
 
 主线及 `origin/main` 为 PR #61 普通合并提交 `67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588`。授权为 14 天或 4 个独立产品 PR 孰先；确切原始消息时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`。产品 PR 计数 2/4，第一切片 PR #61 已合并，第二切片在 `feature/identity-neighbor-discovery` 开发。局部实施不创建 MAEF lease/revision/fencing，正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 结论不变。

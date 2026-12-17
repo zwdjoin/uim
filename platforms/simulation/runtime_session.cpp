@@ -109,6 +109,50 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
        (config.network_duplicate_every_n != 0U &&
         config.device_count > 1U &&
         config.network_packet_capacity < 2U * (config.device_count - 1U)));
+  bool invalid_topology_config = false;
+  switch (config.topology) {
+  case RuntimeTopologyKind::FullMesh:
+  case RuntimeTopologyKind::Chain:
+  case RuntimeTopologyKind::Ring:
+  case RuntimeTopologyKind::Star:
+    invalid_topology_config = config.grid_columns != 0U ||
+                              !config.topology_links.empty();
+    break;
+  case RuntimeTopologyKind::Grid:
+    invalid_topology_config = !config.topology_links.empty() ||
+        (config.grid_columns != 0U &&
+         config.grid_columns > config.device_count);
+    break;
+  case RuntimeTopologyKind::Explicit: {
+    const std::size_t max_edges = config.device_count > 1U &&
+            config.device_count <= kMaximumDevices
+        ? config.device_count * (config.device_count - 1U) / 2U : 0U;
+    invalid_topology_config = config.device_count > kMaximumDevices ||
+                              config.grid_columns != 0U ||
+                              config.topology_links.size() > max_edges;
+    for (std::size_t i = 0U;
+         !invalid_topology_config && i < config.topology_links.size(); ++i) {
+      const auto [source, destination] = config.topology_links[i];
+      if (source >= config.device_count || destination >= config.device_count ||
+          source == destination) {
+        invalid_topology_config = true;
+        break;
+      }
+      for (std::size_t j = 0U; j < i; ++j) {
+        const auto [prior_source, prior_destination] = config.topology_links[j];
+        if ((source == prior_source && destination == prior_destination) ||
+            (source == prior_destination && destination == prior_source)) {
+          invalid_topology_config = true;
+          break;
+        }
+      }
+    }
+    break;
+  }
+  default:
+    invalid_topology_config = true;
+    break;
+  }
   if (opened_ || des_ || hal_ || !hosts_.empty() || !providers_.empty())
     return RuntimeSessionStatus::InvalidState;
   if (config.device_count == 0U || config.device_count > kMaximumDevices ||
@@ -119,9 +163,11 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       config.max_events_per_run == 0U ||
       config.max_events_per_run > kMaximumEventsPerRun ||
       config.allocator_budget_bytes == 0U ||
-      invalid_identity_config ||
+      invalid_identity_config || invalid_topology_config ||
       (!config.remote_capability_grants.empty() &&
        !config.remote_capability_enabled) ||
+      (!config.network_enabled &&
+       config.topology != RuntimeTopologyKind::FullMesh) ||
       (config.remote_capability_enabled &&
        (!config.identity_enabled || !config.network_enabled ||
         config.message_max_payload_bytes <
@@ -153,7 +199,11 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
         return RuntimeSessionStatus::InvalidArgument;
   }
 
-  config_ = config;
+  try {
+    config_ = config;
+  } catch (...) {
+    return RuntimeSessionStatus::Capacity;
+  }
   counters_ = RuntimeSessionStats{};
   last_time_ns_ = config.initial_time_ns;
   metrics_absorbed_ = false;
@@ -287,6 +337,11 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       }
       network_hosts_.push_back(hosts_.back().get());
     }
+  }
+
+  if (!configure_network_topology()) {
+    (void)close();
+    return RuntimeSessionStatus::InvalidArgument;
   }
 
   for (const auto &host : hosts_) {
@@ -432,12 +487,74 @@ RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
     add_saturating(&result.provider_responses, metrics.provider_responses);
     add_saturating(&result.completions_consumed,
                    metrics.completions_consumed);
+    add_saturating(&result.external_completions_consumed,
+                   metrics.completions_consumed);
+    add_saturating(&result.internal_completions_consumed,
+                   metrics.internal_completions_consumed);
     add_saturating(&result.samples_produced, metrics.samples_produced);
     add_saturating(&result.core_allocator_current_bytes,
                    metrics.core_allocator_current_bytes);
     add_saturating(&result.sum_core_allocator_peak_bytes,
                    metrics.core_allocator_peak_bytes);
   }
+  return result;
+}
+
+RuntimeSessionResourceMetrics
+SimulationRuntimeSession::resource_metrics() const noexcept {
+  RuntimeSessionResourceMetrics result{};
+  const RuntimeSessionStats current = stats();
+  result.core_allocator_current_bytes = current.core_allocator_current_bytes;
+  result.core_allocator_peak_sum_bytes =
+      current.sum_core_allocator_peak_bytes;
+  for (const auto &host : hosts_)
+    add_saturating(&result.host_owned_storage_bytes,
+                   host->owned_storage_bytes());
+  if (des_)
+    result.des_owned_storage_bytes = des_->owned_storage_bytes();
+  if (hal_)
+    result.hal_owned_storage_bytes = hal_->owned_storage_bytes();
+  if (network_)
+    result.virtual_network_owned_storage_bytes =
+        network_->owned_storage_bytes();
+
+  result.other_owned_storage_bytes = static_cast<std::uint64_t>(sizeof(*this));
+  const auto add_capacity = [](std::uint64_t *total, std::size_t count,
+                               std::size_t item_size) {
+    if (item_size != 0U && count >
+            std::numeric_limits<std::uint64_t>::max() / item_size) {
+      *total = std::numeric_limits<std::uint64_t>::max();
+      return;
+    }
+    add_saturating(total, static_cast<std::uint64_t>(count) *
+                              static_cast<std::uint64_t>(item_size));
+  };
+  add_capacity(&result.other_owned_storage_bytes, providers_.capacity(),
+               sizeof(std::unique_ptr<VirtualTemperatureProvider>));
+  add_capacity(&result.other_owned_storage_bytes, hosts_.capacity(),
+               sizeof(std::unique_ptr<SimulationRuntimeHost>));
+  add_capacity(&result.other_owned_storage_bytes, network_hosts_.capacity(),
+               sizeof(SimulationRuntimeHost *));
+  add_capacity(&result.other_owned_storage_bytes, pending_service_.capacity(),
+               sizeof(unsigned char));
+  add_capacity(&result.other_owned_storage_bytes, host_faults_.capacity(),
+               sizeof(RuntimeHostStatus));
+  add_capacity(&result.other_owned_storage_bytes,
+               config_.remote_capability_grants.capacity(),
+               sizeof(std::pair<std::size_t, std::size_t>));
+  add_capacity(&result.other_owned_storage_bytes,
+               config_.topology_links.capacity(),
+               sizeof(std::pair<std::size_t, std::size_t>));
+  add_capacity(&result.other_owned_storage_bytes, providers_.size(),
+               sizeof(VirtualTemperatureProvider));
+
+  std::uint64_t total = result.core_allocator_peak_sum_bytes;
+  add_saturating(&total, result.host_owned_storage_bytes);
+  add_saturating(&total, result.des_owned_storage_bytes);
+  add_saturating(&total, result.hal_owned_storage_bytes);
+  add_saturating(&total, result.virtual_network_owned_storage_bytes);
+  add_saturating(&total, result.other_owned_storage_bytes);
+  result.accounted_owned_storage_bytes = total;
   return result;
 }
 
@@ -674,6 +791,15 @@ bool SimulationRuntimeSession::set_link(std::size_t source_device,
                             connected);
 }
 
+bool SimulationRuntimeSession::network_direct_peer_count(
+    std::size_t device_index, std::size_t *out_count) const noexcept {
+  if (!opened_ || !network_ || out_count == nullptr ||
+      device_index >= hosts_.size())
+    return false;
+  *out_count = network_->direct_peer_count(kNetworkAddressBase + device_index);
+  return true;
+}
+
 bool SimulationRuntimeSession::take_sample(
     std::size_t device_index, TemperatureSample *out) noexcept {
   return device_index < hosts_.size() &&
@@ -723,6 +849,10 @@ RuntimeSessionStatus SimulationRuntimeSession::close() noexcept {
       add_saturating(&counters_.provider_responses, metrics.provider_responses);
       add_saturating(&counters_.completions_consumed,
                      metrics.completions_consumed);
+      add_saturating(&counters_.external_completions_consumed,
+                     metrics.completions_consumed);
+      add_saturating(&counters_.internal_completions_consumed,
+                     metrics.internal_completions_consumed);
       add_saturating(&counters_.samples_produced, metrics.samples_produced);
       add_saturating(&counters_.core_allocator_current_bytes,
                      metrics.core_allocator_current_bytes);
@@ -878,6 +1008,66 @@ VirtualNetworkStatus SimulationRuntimeSession::pump_network() noexcept {
   if (!network_)
     return VirtualNetworkStatus::Ok;
   return network_->pump(network_hosts_, des_->clock().now_ns());
+}
+
+bool SimulationRuntimeSession::configure_network_topology() noexcept {
+  if (!network_)
+    return config_.topology == RuntimeTopologyKind::FullMesh;
+  if (config_.topology == RuntimeTopologyKind::FullMesh)
+    return true;
+
+  network_->clear_links();
+  const auto connect_pair = [this](std::size_t first,
+                                   std::size_t second) noexcept {
+    if (first >= config_.device_count || second >= config_.device_count ||
+        first == second)
+      return false;
+    return network_->set_link(kNetworkAddressBase + first,
+                              kNetworkAddressBase + second, true) &&
+           network_->set_link(kNetworkAddressBase + second,
+                              kNetworkAddressBase + first, true);
+  };
+  const std::size_t count = config_.device_count;
+  switch (config_.topology) {
+  case RuntimeTopologyKind::FullMesh:
+    return true;
+  case RuntimeTopologyKind::Chain:
+    for (std::size_t i = 1U; i < count; ++i)
+      if (!connect_pair(i - 1U, i)) return false;
+    return true;
+  case RuntimeTopologyKind::Ring:
+    if (count < 2U) return true;
+    for (std::size_t i = 0U; i < count; ++i)
+      if (!connect_pair(i, (i + 1U) % count)) return false;
+    return true;
+  case RuntimeTopologyKind::Grid: {
+    std::size_t columns = config_.grid_columns;
+    if (columns == 0U) {
+      columns = 1U;
+      while (columns < count / columns ||
+             (columns == count / columns && count % columns != 0U))
+        ++columns;
+    }
+    for (std::size_t i = 0U; i < count; ++i) {
+      const std::size_t column = i % columns;
+      if (column + 1U < columns && i + 1U < count &&
+          !connect_pair(i, i + 1U))
+        return false;
+      if (i + columns < count && !connect_pair(i, i + columns))
+        return false;
+    }
+    return true;
+  }
+  case RuntimeTopologyKind::Star:
+    for (std::size_t i = 1U; i < count; ++i)
+      if (!connect_pair(0U, i)) return false;
+    return true;
+  case RuntimeTopologyKind::Explicit:
+    for (const auto &[first, second] : config_.topology_links)
+      if (!connect_pair(first, second)) return false;
+    return true;
+  }
+  return false;
 }
 
 void SimulationRuntimeSession::clear_closed_resources() noexcept {

@@ -17,6 +17,12 @@ SimulationClockTimerHal::SimulationClockTimerHal(
 
 SimulationClockTimerHal::~SimulationClockTimerHal() noexcept { disarm_all(); }
 
+std::uint64_t SimulationClockTimerHal::owned_storage_bytes() const noexcept {
+  return static_cast<std::uint64_t>(sizeof(*this)) +
+      static_cast<std::uint64_t>(slots_.capacity()) *
+          static_cast<std::uint64_t>(sizeof(Slot));
+}
+
 std::uint64_t SimulationClockTimerHal::now_ns() const noexcept {
   return clock_.now_ns();
 }
