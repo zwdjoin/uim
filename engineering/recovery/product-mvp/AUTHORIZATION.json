@@ -1060,7 +1060,7 @@
     }
   },
   "large_low_power_dynamic_topology_stage_authorization": {
-    "status": "APPROVED_LIMITED_NATIVE_IMPLEMENTATION_EXCEPTION; ACTIVE",
+    "status": "ENDED_AT_PRODUCT_PR_LIMIT; CLOSED; NO AUTOMATIC RENEWAL",
     "approval_source": "Explicit current user authorization: UIM 大规模低功耗设备网络与动态拓扑研发阶段授权; subsequent explicit reply approves a limited native execution exception while MAEF formal scheduling is unavailable.",
     "approval_date_utc": "2026-12-17",
     "effective_at_utc": null,
@@ -1070,7 +1070,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "Approval date is known but exact original message time is unavailable; conservative bound is the start of the 14th calendar day after 2026-12-17, never later than the authorized 14-day limit.",
     "approval_baseline_main": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
-    "delivery_count": "4/5; PR #66 topology/performance, #67 multihop, #68 dynamic topology, and #70 low-power have merged ordinarily.",
+    "delivery_count": "5/5; fifth feature PR #71 merged ordinarily at 66ef4da08468b9259b01f1e734302cb5332e7092.",
     "authorized_slices_in_order": [
       "Configurable virtual topology and performance/resource baseline.",
       "Bounded on-demand multihop messaging and distributed forwarding.",
@@ -1078,7 +1078,7 @@
       "Controlled sleep/wake with minimal neighbor coordination and virtual energy accounting.",
       "Concurrent restricted remote Capability calls and real 1/2/10/100 Core complex-network validation; 1000 Core is exploratory only."
     ],
-    "current_slice": "Feature 5: concurrent remote Capability calls and real 1/2/10/100 Core complex-network validation. Test-only changes and evidence are prepared on feature/concurrent-remote-capability; PR not yet created.",
+    "current_slice": "No active implementation; feature 5 delivered and stage closed.",
     "execution_mode": "Limited native product implementation exception explicitly approved because MAEF formal Runner/scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
     "scope_policy": "Product-feature scope authorization; ordinary technical decisions and necessary related cross-module fixes/tests are allowed within the five approved features. Major product, architecture, security, incompatible ABI, or authority changes require maintainer decision.",
     "quality_gates": [
@@ -1098,17 +1098,19 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/concurrent-remote-capability",
-      "base_main": "ece0f6e0fa88f31bbd48021e554b571f9f8837ef",
-      "previous_feature_merge": "Feature 4 PR #70 exact Head 768c8612a5106c30003808b4eaf24d02615085b8 merged ordinarily as ece0f6e0fa88f31bbd48021e554b571f9f8837ef. Exact-head Ubuntu/product-batch/ASan/UBSan passed; macOS skipped and remains deferred.",
-      "product_pr_status": "Feature 5 changes prepared; independent review passed; PR not yet created. Product delivery count remains 4/5 until PR delivery. No auto merge or branch protection bypass.",
-      "implementation_scope": "Real-Core multi-caller, multi-Provider remote Capability concurrency and 1/2/10/100 Core ring-network validation; existing ABI and product implementation unchanged.",
-      "validation_status": "Local Debug, ASan/LSan and UBSan full CTest each 51/51. Targeted scale outputs and exact logs/SHA256 are in engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/. 100-Core concurrent case: 100 created/closed, two callers, ten distinct Providers, eight accepted concurrent operations, two bounded queue-full responses then two retries accepted; 210 Provider requests/responses, ten internal and 200 external completion consumptions, zero drops/pending packets. Independent review passed. Remote exact-head CI pending PR creation. macOS remains deferred, not passed.",
+      "branch": "main",
+      "base_main": "66ef4da08468b9259b01f1e734302cb5332e7092",
+      "previous_feature_merge": "Feature 5 PR #71 exact Head f1043193473cc98e85508deeb441131dc666e7a1 merged ordinarily as 66ef4da08468b9259b01f1e734302cb5332e7092 at 2026-12-17T11:26:59Z.",
+      "product_pr_status": "All five authorized features delivered. PR #71 is the fifth feature PR; this stage is closed at 5/5. Recovery-only PR, if any, does not reopen or extend product authorization.",
+      "implementation_scope": "Completed feature 5: concurrent remote Capability regression and real 1/2/10/100 Core complex-network scale verification. No public ABI or product runtime code changed in feature 5.",
+      "validation_status": "Exact Head f1043193473cc98e85508deeb441131dc666e7a1: GitHub run 50041319181 Bootstrap Ubuntu, product-batch, ASan and UBSan passed; run 50041311427 duplicated and also passed these checks. macOS skipped/deferred, not passed. Local Debug, ASan/LSan, UBSan full CTest each 51/51. 100-Core Ring remote run: 201 Provider requests/responses, 200 external completions consumed, zero dropped/pending packets, all 100 Core closed. Concurrent run: 100 Core, two callers, ten distinct Providers, eight accepted operations, two bounded queue-full rejections then two retries accepted, 210 requests/responses, ten internal plus 200 external completions consumed; zero dropped/pending packets. Logs, JSONL and SHA256 are in engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/. Independent review passed.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog, not passed.",
-      "next_action": "Review final diff/evidence, commit and push feature 5, create independent PR, satisfy exact-head CI and ordinary merge conditions; then close stage at 5/5 without extending authorization.",
-      "head_commit": "ece0f6e0fa88f31bbd48021e554b571f9f8837ef plus current uncommitted feature 5 changes",
-      "product_feature_count": "4/5; PR #70 delivered feature 4. Feature 5 not delivered yet."
-    }
+      "next_action": "Stage closed. Any further product work requires a new explicit stage authorization. Preserve macOS deferred validation backlog and formal acceptance state.",
+      "head_commit": "66ef4da08468b9259b01f1e734302cb5332e7092",
+      "product_feature_count": "5/5; authorization ended at PR #71 delivery."
+    },
+    "completed_at_utc": "2026-12-17T11:26:59Z",
+    "end_reason": "Reached five independent product-feature PR deliveries; current stage authorization ended. No next-stage product implementation is authorized by this checkpoint."
   }
 }

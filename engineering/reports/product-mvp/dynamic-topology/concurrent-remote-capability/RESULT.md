@@ -1,6 +1,6 @@
 # 并发远程 Capability 与复杂拓扑验证
 
-本次功能五验证基于主线 `ece0f6e0fa88f31bbd48021e554b571f9f8837ef`，分支 `feature/concurrent-remote-capability`。只扩充测试场景和运行证据，没有改动产品实现或公开 ABI。
+本次功能五验证基于主线 `ece0f6e0fa88f31bbd48021e554b571f9f8837ef`，分支 `feature/concurrent-remote-capability`。只扩充测试场景和运行证据，没有改动产品实现或公开 ABI。PR #71 精确 Head `f1043193473cc98e85508deeb441131dc666e7a1` 于 2026-12-17T11:26:59Z 普通合并，merge commit `66ef4da08468b9259b01f1e734302cb5332e7092`。精确 Head CI run `50041319181` 的 Ubuntu Bootstrap、product-batch、ASan、UBSan 全部通过；重复 run `50041311427` 对应检查也通过。macOS Job 为 SKIPPED，仍延期、不视为通过。阶段计数达到 5/5，授权结束。
 
 ## 验证结果
 
@@ -14,4 +14,4 @@
 
 `scale-{debug,asan,ubsan}.jsonl` 和 `concurrent-remote-{debug,asan,ubsan}.jsonl` 保存三种构建下的实际运行输出；构建/CTest 原始日志及所有证据的 SHA256 在 `SHA256SUMS`。规模报告中的内存值区分 Core allocator、Host 缓冲区、DES/HAL 派生估算及进程 RSS，不把估算值称为进程实际分配总量。
 
-本地全仓测试通过不等于远端精确 Head CI、正式需求验收或 macOS 验证。macOS 仍是延期 Backlog；本地结果不改变正式 GATE-M0、DAG、REQ/TC 或 M0/M1 验收状态。
+本地和远端全仓测试结果均不构成正式需求验收或 macOS 验证。macOS 仍是延期 Backlog；结果不改变正式 GATE-M0、DAG、REQ/TC 或 M0/M1 验收状态。

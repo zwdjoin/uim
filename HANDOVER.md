@@ -1,10 +1,12 @@
-## 当前交接（2026-12-17：低功耗网络与动态拓扑阶段功能五）
+## 历史交接记录（2026-12-17：低功耗网络与动态拓扑阶段完成）
 
-当前 `main` / `origin/main` 为 `ece0f6e0fa88f31bbd48021e554b571f9f8837ef`。功能四 PR #70 已普通合并，阶段计数 4/5；其精确 Head `768c8612a5106c30003808b4eaf24d02615085b8` 的 Ubuntu、product-batch、ASan、UBSan CI 通过，macOS 跳过并保留延期 Backlog。当前分支 `feature/concurrent-remote-capability` 开展最后一项功能；现有授权截至不晚于 `2026-12-31T00:00:00Z` 或五个产品 PR 孰先，不延期。MAEF 限定原生执行例外有效；不伪造 lease/revision/fencing。正式 GATE-M0、DAG、REQ/TC、任务和 M0/M1 结论不变。
+当前主线 `main` / `origin/main` 为 `66ef4da08468b9259b01f1e734302cb5332e7092`。五项已授权产品功能均交付，阶段计数达到 5/5，授权结束、不自动续期。第五项 PR #71 在精确 Head `f1043193473cc98e85508deeb441131dc666e7a1` 通过 Ubuntu Bootstrap、product-batch、ASan 和 UBSan 后普通合并；merge commit 即当前 main。macOS 检查跳过，仍属延期验证 Backlog，不记为通过。
 
-功能五新增并发远程 Capability 与真实 Core 环网规模回归。Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51；100 Core 网络和双调用方并发数据、原始日志及 SHA256 见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/RESULT.md`。独立技术评审通过；本地未改产品代码或公开 ABI。PR 和远端精确 Head CI 尚待完成。macOS 仍延期、不记为通过。下一步核实差异和证据、提交推送、创建独立 PR，满足实际 CI 和分支保护后普通合并；达到 5/5 后结束阶段，不开启未批准产品研发。
+功能五在既有真实 Core/Simulator 网络上补齐 1/2/10/100 Core Ring、断链恢复后远程查询/调用和并发调用验证。Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51。100 Core Ring 远程场景：201 Provider 请求/响应、200 外部 completion 消费、0 丢帧、0 待处理包、100 Core 全部关闭。双调用者并发场景：100 Core、10 个不同 Provider、8 个并发操作成功提交、2 个有界拒绝，消费完成后重试均成功；210 请求/响应、10 内部与 200 外部 completion 消费、关闭成功。原始日志、JSONL 和 SHA256 见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/`。
 
-## 当前交接（2026-12-17：大规模低功耗网络与动态拓扑阶段）
+阶段限定原生执行例外随阶段结束。不得伪造 MAEF lease/revision/fencing；正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。未获新的明确授权前，不开展下一阶段产品实现。
+
+## 历史授权与执行背景（2026-12-17：大规模低功耗网络与动态拓扑阶段）
 
 维护者已批准五项连续产品功能：可配置拓扑与性能基线、多跳消息传输、动态拓扑与恢复、休眠/唤醒与虚拟能耗、多设备并发远程调用及规模验证。阶段计数从 0/5 开始；14 天或五个独立产品功能 PR 孰先结束。因原始消息精确时间未暴露，保守截止不晚于 `2026-12-31T00:00:00Z`，不得延期。批准基线 main 为 `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88`。
 
@@ -16,7 +18,7 @@ MAEF 正式 Runner/调度不可用；维护者已明确批准本阶段五项功�
 
 PR #68 已交付功能三；当前在分支 `test/multihop-security-regressions` 为已合并多跳能力补充定向回归，随后继续功能四休眠/唤醒与虚拟能耗。新增 `SimulationRuntimeSession::set_device_network_online` 只切换预配置 Core 的网络成员状态，Core/Host 本身继续运行；离线时该端点不收发；每次成员状态变化递增端点代次，每次链路 up/down 递增有向链路代次；排期帧捕获这三种代次，快速离/重入或断/复链都丢弃旧包。重新上线后通过现有签名身份发现与多跳路由恢复。现有 `set_link` 也继续支持运行期链路变化；Session 进入停止阶段后拒绝拓扑写操作。Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51；测试原始日志在 `engineering/reports/product-mvp/dynamic-topology/dynamic-membership/`。这是局部功能验证，不代表正式需求验收。PR #68 已在精确 Head `b62a29ac24c7de2b43d0a107824d0f8755739753` 普通合并，merge commit `ca1eb16249741653fdf6667352ef36be1ec3ab18`；Ubuntu bootstrap/product-batch/ASan/UBSan 均成功，macOS 为 SKIPPED/延期。独立评审通过。新增端点和有向链路 generation fencing 的实现提交为 `ee3ea9379717517830d6342ebe93695b193d8b73`；阶段计数现为 3/5。对 PR #67 多跳实现的补充安全审查未发现生产代码阻断，仅建议增加旧会话 route proof 与 Ring 重复发现负测；测试提交 `23f531a31b623023a5bbcaa04f305b3d6ec080b9` 已补齐，含活动 discovery/pending 前置断言。Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51，独立复核通过。测试专用 follow-up PR #69 已创建：https://github.com/zwdjoin/uim/pull/69；初始实现提交 `23f531a31b623023a5bbcaa04f305b3d6ec080b9`，证据检查点提交 `bf99d46cdc904d0e9d640ce2c4cb958646c90726`。现更新授权恢复记录后需以最终 PR Head 等待 CI；不计为新产品功能。macOS 仍延期不记为通过。
 
-## 当前交接（2026-12-17：多设备网络互联阶段收尾）
+## 历史交接记录（2026-12-17：多设备网络互联阶段收尾）
 
 多设备网络阶段四项产品切片全部交付并合并，阶段计数 4/4，授权结束，不自动延期。PR #64 最终 Head `b1f0106583eae77dbb19b3d18603abdf239153d8` 通过 Ubuntu bootstrap、product-batch、ASan、UBSan 后普通合并，merge commit `66b6337345a6857b28e7e7eeba8f529e02a8d212`；本地 `main` 已快进到该提交。分支保护详情 API 返回 403，未读取全部规则；未使用管理员、force、自动合并或绕过。
 
@@ -25,7 +27,7 @@ PR #68 已交付功能三；当前在分支 `test/multihop-security-regressions`
 macOS 检查在 PR #64 最终 Head 为 skipped/deferred，不算通过，列入 Backlog。PR #62 先前取消发生在 Runner 分配前且无测试步骤，判定为基础设施故障；其旧 Head targeted rerun 后通过，最终 Head macOS 仍未执行。正式 GATE-M0、DAG、REQ/TC、任务状态、M0/M1 验收结论保持不变。后续产品工作需要新的明确授权。
 ---
 
-## 当前交接（2026-12-16：CAP-001 限定产品实施）
+## 历史交接记录（2026-12-16：CAP-001 限定产品实施）
 
 当前 `main` / `origin/main` 为 `67efb143de7148ec5ff8041fef17d675731220ab`；CORE-008 PR #57 已普通合并，阶段计数 4/5。当前分支 `feature/cap001-capability-instances`，基础为该 main；CAP-001 仍是本阶段最后一个已单独授权的产品切片。MAEF 正式任务调度不可用时，按维护者明确批准的限定实施例外执行；不伪造 lease/revision/fencing，不改任务 YAML、DAG、REQ/TC、GATE-M0 或 M0/M1 结论。
 
