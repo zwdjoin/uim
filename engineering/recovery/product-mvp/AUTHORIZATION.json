@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_MERGED; SLICE_2_PR_OPEN; MACOS_BACKLOG_NONBLOCKING",
+    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_AND_SLICE_2_MERGED; SLICE_3_ACTIVE",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -915,7 +915,7 @@
       "Remote Capability query and restricted invocation.",
       "1/2/10/100 real Core network closed-loop validation."
     ],
-    "current_slice": "Slice 2, device identity binding and neighbor discovery; PR #62 OPEN.",
+    "current_slice": "Slice 3, remote Capability query and restricted invocation; implementation on feature/remote-capability based on merge 910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7.",
     "execution_mode": "Explicit limited local product implementation exception; do not fabricate MAEF lease, revision, fencing, or Runner credentials.",
     "architecture_constraints": [
       "C11 Device Core owns message, identity, neighbor, and remote Capability business logic.",
@@ -930,9 +930,9 @@
     "revocation": "Maintainer may revoke; stop new work and preserve current checkpoint.",
     "current_checkpoint": {
       "branch": "feature/identity-neighbor-discovery",
-      "base_main": "67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588",
-      "product_pr_status": "PR #62 OPEN; product implementation commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618; latest PR Head must be read from GitHub after the CI policy update; no merge yet. Previous Head faf2339f81e61c866cda890c8cdda8a0cae677d6 had Ubuntu/product-batch/ASan/UBSan passing and macOS runner cancelled before any step.",
-      "validation_status": "Implementation commit local Debug, strict C11/C++17, ASan+LSan, UBSan full CTest 40/40 each; independent security/API review PASS. Previous exact Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan and UBSan passed; macOS was cancelled without runner assignment or test steps. macOS is deferred/backlog, not passed.",
+      "base_main": "910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7",
+      "product_pr_status": "PR #62 merged by ordinary GitHub merge at Head 9e038e422652189aaea539cf05429b0c59c6d8fe; merge 910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7. Current slice 3 has begun on feature/remote-capability; product PR not yet created.",
+      "validation_status": "PR #62 exact-head run 49963662503: Ubuntu bootstrap, product-batch, ASan and UBSan success; macOS job skipped (deferred, not passed). Local implementation evidence remains 40/40 each for Debug, strict C11/C++17, ASan+LSan and UBSan. Independent security/API review PASS. Product count remains 2/4; stage expiry unchanged.",
       "test_evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
       "review_findings": "Broadcast sentinel local-address ambiguity fixed and targeted independent re-review PASS; reject non-identity broadcast send; cleanse private seed on configuration failure.",
       "previous_delivery": {
@@ -963,7 +963,15 @@
       "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
       "product_pr": 62,
       "product_pr_url": "https://github.com/zwdjoin/uim/pull/62",
-      "current_pr_head": "8462641e3f821e5b50516044f3b6fdba804268fd"
+      "current_pr_head": "8462641e3f821e5b50516044f3b6fdba804268fd",
+      "macos_validation": {
+        "status": "BACKLOG_DEFERRED_NOT_PASSED",
+        "final_head_job": "bootstrap (macos-latest), conclusion skipped in run 49963662503",
+        "retained_test_path": "Manual workflow_dispatch runs the original macOS bootstrap validation commands.",
+        "first_prior_attempt": "Job 153621780114 was cancelled before runner assignment and had no steps. Targeted rerun 153947579224 later completed successfully on old Head faf2339f81e61c866cda890c8cdda8a0cae677d6; it does not validate final Head 9e038e422652189aaea539cf05429b0c59c6d8fe.",
+        "manual_main_validation": "Workflow_dispatch run 49970209100 on main 910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7 completed all jobs successfully, including macOS job 154026329871. This validates the retained macOS path on main only; final PR Head remains skipped/deferred.",
+        "reason": "Hosted macOS Runner unavailability."
+      }
     },
     "deliveries": [
       {
@@ -982,13 +990,16 @@
         "pr": 62,
         "url": "https://github.com/zwdjoin/uim/pull/62",
         "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
-        "status": "OPEN; CI policy update pending exact-Head CI; no merge yet.",
+        "status": "MERGED by ordinary GitHub merge.",
         "independent_review": "PASS; broadcast sentinel fix and seed cleanup targeted follow-up PASS.",
         "local_validation": "Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 40/40; two-real-Core authenticated discovery demo.",
         "evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
         "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
-        "current_pr_head": "Use live GitHub PR #62 head; workflow policy and checkpoint changes follow prior head faf2339f81e61c866cda890c8cdda8a0cae677d6.",
-        "ci_status_before_policy_update": "Exact Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan and UBSan passed. macOS job 153621780114 was cancelled before runner assignment (no steps); single-job rerun 153947579224 remained queued with no runner. macOS deferred to Backlog, not passed."
+        "current_pr_head": "9e038e422652189aaea539cf05429b0c59c6d8fe",
+        "ci_status_before_policy_update": "Previous Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan, UBSan passed; macOS runner job cancelled before starting and its targeted rerun stayed queued.",
+        "merge_commit": "910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7",
+        "ci_run": "49963662503; Ubuntu bootstrap/product-batch/ASan/UBSan success; macOS skipped/deferred, not passed.",
+        "merge_policy_result": "Ordinary GitHub merge accepted; no admin, force, auto-merge, or bypass. Branch protection API returned 403; full rules were not read."
       }
     ],
     "ci_policy_adjustment": {

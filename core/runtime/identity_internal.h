@@ -55,6 +55,11 @@ void uim_identity_commit(uim_core_identity_manager_t *,
                          const uim_identity_acceptance_t *);
 int uim_identity_address_is_neighbor(const uim_core_identity_manager_t *,
                                      uint64_t address, uint64_t now_ns);
+int uim_identity_resolve_peer(const uim_core_identity_manager_t *,
+    const uint8_t device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES], uint64_t now_ns,
+    uint64_t *out_address, uint64_t *out_session_generation);
+int uim_identity_local_device_id(const uim_core_identity_manager_t *,
+    uint8_t out_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES]);
 uim_status_t uim_identity_poll(uim_core_runtime_t *,
                                uim_core_identity_manager_t *,
                                const uim_time_point_v1_t *now);

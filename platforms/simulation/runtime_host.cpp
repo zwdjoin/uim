@@ -119,6 +119,13 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
             UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1 ||
         config_.trusted_devices.size() >
             UIM_CORE_IDENTITY_MAX_TRUSTED_DEVICES_V1)) ||
+      (config_.remote_capability_enabled &&
+       (!config_.identity_enabled || !config_.messaging_enabled ||
+        config_.remote_capability_allowed_peers.size() >
+            UIM_CORE_REMOTE_CAPABILITY_MAX_ALLOWED_PEERS_V1 ||
+        config_.remote_capability_timeout_ns == 0U ||
+        config_.message_max_payload_bytes <
+            UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V1)) ||
       config_.max_request_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.max_result_bytes > static_cast<std::uint64_t>(SIZE_MAX) ||
       config_.sample_capacity > SIZE_MAX / sizeof(TemperatureSample)) {
@@ -252,6 +259,41 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     descriptor.operation_kind_count = 1U;
     descriptor.operation_kinds[0] = config_.operation_kind;
     status = uim_core_runtime_provider_register(runtime_, &descriptor);
+    if (status == UIM_OK) provider_registered_ = true;
+  }
+  if (status == UIM_OK && config_.remote_capability_enabled) {
+    uim_capability_registry_config_v1_t capability_registry{};
+    capability_registry.struct_size = sizeof(capability_registry);
+    capability_registry.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
+    capability_registry.capacity = 1U;
+    status = uim_core_capability_registry_configure(runtime_,
+                                                    &capability_registry);
+    if (status == UIM_OK) {
+      uim_capability_descriptor_v1_t capability{};
+      capability.struct_size = sizeof(capability);
+      capability.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
+      capability.capability_kind =
+          UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+      capability.logical_provider_id = provider_.provider_id();
+      capability.operation_kind_count = 1U;
+      capability.operation_kinds[0] = config_.operation_kind;
+      status = uim_core_capability_create(runtime_, &capability,
+                                          &temperature_capability_id_);
+      if (status == UIM_OK) capability_registered_ = true;
+    }
+    if (status == UIM_OK) {
+      uim_core_remote_capability_config_v1_t remote{};
+      remote.struct_size = sizeof(remote);
+      remote.abi_version = UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1;
+      remote.max_in_flight = 4U;
+      remote.response_capacity = 8U;
+      remote.dedupe_capacity = 16U;
+      remote.reference_capacity = 16U;
+      remote.dedupe_ttl_ns = config_.remote_capability_timeout_ns;
+      status = uim_core_runtime_remote_capability_configure(runtime_, &remote,
+          config_.remote_capability_allowed_peers.data(),
+          config_.remote_capability_allowed_peers.size());
+    }
   }
   if (status != UIM_OK) {
     last_core_status_ = status;
@@ -259,8 +301,21 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
       const uim_status_t started = uim_core_start(core_);
       if (started == UIM_OK) {
         (void)uim_core_runtime_quiesce(runtime_);
-        if (uim_core_request_stop(core_) == UIM_OK)
-          (void)uim_core_runtime_provider_registry_close(runtime_);
+        if (uim_core_request_stop(core_) == UIM_OK) {
+          if (capability_registered_) {
+            if (uim_core_capability_release(runtime_,
+                    &temperature_capability_id_) == UIM_OK) {
+              capability_registered_ = false;
+              temperature_capability_id_ = {};
+            }
+          }
+          if (provider_registered_ && !capability_registered_ &&
+              uim_core_runtime_provider_unregister(runtime_,
+                  provider_.provider_id()) == UIM_OK)
+            provider_registered_ = false;
+          if (!provider_registered_)
+            (void)uim_core_runtime_provider_registry_close(runtime_);
+        }
       }
     } else {
       (void)uim_core_runtime_quiesce(runtime_);
@@ -272,7 +327,6 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     }
     return map_core_status(status);
   }
-  provider_registered_ = true;
   opened_ = true;
   return RuntimeHostStatus::Ok;
 }
@@ -367,6 +421,14 @@ SimulationRuntimeHost::service_at(std::uint64_t now_ns) noexcept {
     status = drain_cancellations(now_ns, &progress);
     if (status != RuntimeHostStatus::Ok)
       return status;
+    /* A Remote Capability Operation owns its completion until its signed
+       result is queued. Give the Core-owned remote manager a poll after the
+       Host submits Provider responses and before the generic Host consumer. */
+    if (progress) {
+      status = poll_core(now_ns, &poll);
+      if (status != RuntimeHostStatus::Ok)
+        return status;
+    }
     status = drain_completions(now_ns, &progress);
     if (status != RuntimeHostStatus::Ok)
       return status;
@@ -713,6 +775,8 @@ RuntimeHostStatus SimulationRuntimeHost::stop() noexcept {
   if (source_active_ || pending_response_.active)
     return RuntimeHostStatus::Busy;
   if (provider_registered_) {
+    if (capability_registered_)
+      return RuntimeHostStatus::Ok;
     const uim_status_t unregistered = uim_core_runtime_provider_unregister(
         runtime_, provider_.provider_id());
     if (unregistered != UIM_OK)
@@ -745,6 +809,23 @@ RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
     if (stop_status != UIM_OK)
       return map_core_status(stop_status);
     started_ = false;
+    if (capability_registered_) {
+      const uim_status_t released = uim_core_capability_release(
+          runtime_, &temperature_capability_id_);
+      if (released != UIM_OK)
+        return released == UIM_ERR_BUSY ? RuntimeHostStatus::Busy
+                                        : map_core_status(released);
+      capability_registered_ = false;
+      temperature_capability_id_ = {};
+    }
+    if (provider_registered_) {
+      const uim_status_t unregistered = uim_core_runtime_provider_unregister(
+          runtime_, provider_.provider_id());
+      if (unregistered != UIM_OK)
+        return unregistered == UIM_ERR_BUSY ? RuntimeHostStatus::Busy
+                                            : map_core_status(unregistered);
+      provider_registered_ = false;
+    }
     const uim_status_t registry_closed =
         uim_core_runtime_provider_registry_close(runtime_);
     if (registry_closed != UIM_OK)
@@ -878,6 +959,40 @@ uim_status_t SimulationRuntimeHost::identity_poll(
   if (runtime_ == nullptr || !config_.identity_enabled)
     return UIM_ERR_INVALID_STATE;
   return uim_core_runtime_identity_poll(runtime_, now);
+}
+
+uim_status_t SimulationRuntimeHost::remote_capability_query(
+    const std::uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+    std::uint32_t cursor, const uim_time_point_v1_t *now,
+    std::uint64_t *out_request_id) noexcept {
+  if (runtime_ == nullptr || !config_.remote_capability_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_remote_capability_query(runtime_, peer_device_id,
+                                                   cursor, now, out_request_id);
+}
+
+uim_status_t SimulationRuntimeHost::remote_capability_invoke(
+    const uim_remote_capability_reference_v1_t *reference,
+    std::uint32_t operation_kind, const uim_time_point_v1_t *now,
+    std::uint64_t *out_request_id) noexcept {
+  if (runtime_ == nullptr || !config_.remote_capability_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_remote_capability_invoke(runtime_, reference,
+      operation_kind, now, out_request_id);
+}
+
+uim_status_t SimulationRuntimeHost::remote_capability_retry(
+    std::uint64_t request_id, const uim_time_point_v1_t *now) noexcept {
+  if (runtime_ == nullptr || !config_.remote_capability_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_remote_capability_retry(runtime_, request_id, now);
+}
+
+uim_status_t SimulationRuntimeHost::remote_capability_response_next(
+    uim_core_remote_capability_response_v1_t *out) noexcept {
+  if (runtime_ == nullptr || !config_.remote_capability_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_remote_capability_response_next(runtime_, out);
 }
 
 uim_status_t SimulationRuntimeHost::identity_neighbor_count(

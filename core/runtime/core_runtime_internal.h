@@ -11,6 +11,7 @@
 #include "poll_internal.h"
 #include "provider_source_internal.h"
 #include "provider_registry_internal.h"
+#include "remote_capability_internal.h"
 #include "timer_internal.h"
 #include "uim/core_runtime.h"
 
@@ -26,6 +27,7 @@ struct uim_core_runtime {
   uim_provider_source_manager_t *sources;
   uim_event_queue_t *message_outbox, *message_inbox;
   uim_core_identity_manager_t *identity;
+  uim_remote_capability_manager_t *remote_capabilities;
   uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
       cancel_cursor, message_local_address, message_session_generation,
       message_next_sequence;

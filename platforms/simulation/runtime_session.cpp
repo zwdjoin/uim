@@ -120,6 +120,13 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       config.max_events_per_run > kMaximumEventsPerRun ||
       config.allocator_budget_bytes == 0U ||
       invalid_identity_config ||
+      (!config.remote_capability_grants.empty() &&
+       !config.remote_capability_enabled) ||
+      (config.remote_capability_enabled &&
+       (!config.identity_enabled || !config.network_enabled ||
+        config.message_max_payload_bytes <
+            UIM_CORE_REMOTE_CAPABILITY_REQUIRED_MESSAGE_PAYLOAD_V1 ||
+        config.remote_capability_timeout_ns == 0U)) ||
       (config.network_enabled &&
        (config.network_packet_capacity == 0U ||
         config.network_session_generation == 0U ||
@@ -135,6 +142,16 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       config.device_count >
           std::numeric_limits<std::size_t>::max() / sizeof(void *))
     return RuntimeSessionStatus::InvalidArgument;
+
+  for (std::size_t i = 0U; i < config.remote_capability_grants.size(); ++i) {
+    const auto [caller, provider] = config.remote_capability_grants[i];
+    if (caller >= config.device_count || provider >= config.device_count ||
+        caller == provider)
+      return RuntimeSessionStatus::InvalidArgument;
+    for (std::size_t j = 0U; j < i; ++j)
+      if (config.remote_capability_grants[j] == config.remote_capability_grants[i])
+        return RuntimeSessionStatus::InvalidArgument;
+  }
 
   config_ = config;
   counters_ = RuntimeSessionStats{};
@@ -212,6 +229,10 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.message_max_payload_bytes =
           config.message_max_payload_bytes;
       host_config.identity_enabled = config.identity_enabled;
+      host_config.remote_capability_enabled =
+          config.remote_capability_enabled;
+      host_config.remote_capability_timeout_ns =
+          config.remote_capability_timeout_ns;
       if (config.identity_enabled) {
         host_config.device_id = identity_credentials.devices[i].id;
         host_config.private_seed = identity_credentials.devices[i].seed;
@@ -232,6 +253,14 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
                     identity_credentials.devices[peer_index].public_key.end(),
                     trusted.public_key);
           host_config.trusted_devices.push_back(trusted);
+        }
+        for (const auto &[caller, provider] : config.remote_capability_grants) {
+          if (provider != i) continue;
+          uim_core_remote_capability_peer_v1_t allowed{};
+          std::copy(identity_credentials.devices[caller].id.begin(),
+                    identity_credentials.devices[caller].id.end(),
+                    allowed.device_id);
+          host_config.remote_capability_allowed_peers.push_back(allowed);
         }
       }
       hosts_.push_back(std::make_unique<SimulationRuntimeHost>(
@@ -360,10 +389,10 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
 }
 
 RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
+  RuntimeSessionStatus result = RuntimeSessionStatus::Ok;
   if (!opened_)
     return RuntimeSessionStatus::InvalidState;
-  if (network_ && !network_->empty())
-    return RuntimeSessionStatus::Busy;
+  if (network_ && !network_->empty()) return RuntimeSessionStatus::Busy;
   stopping_ = true;
   if (identity_tick_scheduled_) {
     if (des_->scheduler().cancel(identity_tick_token_) !=
@@ -374,7 +403,6 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
     identity_tick_scheduled_ = false;
     identity_tick_token_ = {};
   }
-  RuntimeSessionStatus result = RuntimeSessionStatus::Ok;
   for (std::size_t i = 0U; i < hosts_.size(); ++i) {
     const RuntimeHostStatus status = hosts_[i]->stop();
     if (status == RuntimeHostStatus::Ok) {
@@ -535,6 +563,94 @@ uim_status_t SimulationRuntimeSession::identity_neighbor_at(
   now.epoch_id = config_.epoch_id;
   now.nanoseconds = des_->clock().now_ns();
   return hosts_[device_index]->identity_neighbor_at(&now, index, out_neighbor);
+}
+
+uim_status_t SimulationRuntimeSession::remote_capability_query(
+    std::size_t caller_device, std::size_t provider_device,
+    std::uint32_t cursor, std::uint64_t *out_request_id) noexcept {
+  if (!opened_ || !config_.remote_capability_enabled || !network_ ||
+      caller_device >= hosts_.size() || provider_device >= hosts_.size() ||
+      caller_device == provider_device || out_request_id == nullptr)
+    return UIM_ERR_INVALID_ARGUMENT;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  const uim_status_t poll = hosts_[caller_device]->identity_poll(&now);
+  if (poll != UIM_OK) return poll;
+  std::uint64_t count = 0U;
+  const uim_status_t count_status =
+      hosts_[caller_device]->identity_neighbor_count(&now, &count);
+  if (count_status != UIM_OK) return count_status;
+  for (std::uint64_t i = 0U; i < count; ++i) {
+    uim_core_identity_neighbor_v1_t neighbor{};
+    neighbor.struct_size = sizeof(neighbor);
+    neighbor.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+    const uim_status_t status = hosts_[caller_device]->identity_neighbor_at(
+        &now, i, &neighbor);
+    if (status != UIM_OK) return status;
+    if (neighbor.transport_address == kNetworkAddressBase + provider_device) {
+      const uim_status_t queued = hosts_[caller_device]->remote_capability_query(
+          neighbor.device_id, cursor, &now, out_request_id);
+      if (queued != UIM_OK) return queued;
+      const RuntimeHostStatus serviced = hosts_[caller_device]->service();
+      return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
+    }
+  }
+  return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
+}
+
+uim_status_t SimulationRuntimeSession::remote_capability_invoke(
+    std::size_t caller_device,
+    const uim_remote_capability_reference_v1_t *reference,
+    std::uint32_t operation_kind, std::uint64_t *out_request_id) noexcept {
+  if (!opened_ || !config_.remote_capability_enabled || caller_device >= hosts_.size())
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  const uim_status_t poll = hosts_[caller_device]->identity_poll(&now);
+  if (poll != UIM_OK) return poll;
+  const uim_status_t queued = hosts_[caller_device]->remote_capability_invoke(
+      reference, operation_kind, &now, out_request_id);
+  if (queued != UIM_OK) return queued;
+  const RuntimeHostStatus serviced = hosts_[caller_device]->service();
+  return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
+}
+
+uim_status_t SimulationRuntimeSession::remote_capability_retry(
+    std::size_t caller_device, std::uint64_t request_id) noexcept {
+  if (!opened_ || !config_.remote_capability_enabled || caller_device >= hosts_.size())
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  const uim_status_t queued =
+      hosts_[caller_device]->remote_capability_retry(request_id, &now);
+  if (queued != UIM_OK) return queued;
+  const RuntimeHostStatus serviced = hosts_[caller_device]->service();
+  return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
+}
+
+uim_status_t SimulationRuntimeSession::remote_capability_response_next(
+    std::size_t device_index,
+    uim_core_remote_capability_response_v1_t *out) noexcept {
+  if (!opened_ || !config_.remote_capability_enabled || device_index >= hosts_.size() ||
+      out == nullptr)
+    return UIM_ERR_INVALID_STATE;
+  if (out->struct_size == 0U) {
+    out->struct_size = sizeof(*out);
+    out->abi_version = UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1;
+  }
+  return hosts_[device_index]->remote_capability_response_next(out);
 }
 
 uim_status_t SimulationRuntimeSession::receive_authenticated_message(

@@ -31,3 +31,8 @@ Linux x86_64，GCC/G++ 14.2.0，CMake 4.5.1，OpenSSL 3.5.7。C11/C++17 extensio
 ## PR CI 平台状态更新（2026-12-17）
 
 PR #62 旧精确 Head `faf2339f81e61c866cda890c8cdda8a0cae677d6` 的 Ubuntu bootstrap、product-batch、ASan 和 UBSan 均通过。macOS Job 长时间未分配 runner，最终为取消且无执行步骤；该结论属于平台验证未执行，不是产品代码失败，也不是 macOS 测试通过。维护者已批准本阶段临时将 macOS 调整为非阻塞：`.github/workflows/bootstrap.yml` 保留 macOS runner 和同一验证命令，PR/push 事件跳过并显示 skipped；手动 workflow_dispatch 会运行 macOS Job。待 runner 恢复后补测，现列为 Backlog。Ubuntu、产品功能、sanitizer、ABI 兼容和独立评审门禁不变。CI 策略修改不计产品 PR，不延长授权；正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 结论未更改。
+
+
+## 最终 PR 集成记录
+
+PR #62 精确 Head `9e038e422652189aaea539cf05429b0c59c6d8fe` 的 GitHub Actions run `49963662503` 成功结束：Ubuntu bootstrap、product-batch、AddressSanitizer/LeakSanitizer、UndefinedBehaviorSanitizer 均成功；macOS bootstrap 为 `SKIPPED`，明确延期而非通过。该策略调整保留 macOS runner 与验证步骤，后续可由 workflow_dispatch 执行。PR #62 于 2026-12-17 03:01:11 UTC 通过普通 GitHub merge 集成，merge commit `910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7`；没有使用管理员、强制、自动或绕过合并。分支保护详情 API 返回 403，未声称读取完整规则。

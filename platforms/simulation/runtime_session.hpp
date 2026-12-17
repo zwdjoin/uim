@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace uim::sim {
@@ -42,6 +43,7 @@ struct RuntimeSessionConfig {
   std::uint64_t allocator_budget_bytes = UINT64_C(1) << 20;
   bool network_enabled = false;
   bool identity_enabled = false;
+  bool remote_capability_enabled = false;
   std::uint64_t identity_hello_interval_ns = 10;
   std::uint64_t identity_neighbor_lease_ns = 30;
   std::uint64_t network_latency_ns = 1;
@@ -51,9 +53,13 @@ struct RuntimeSessionConfig {
   std::size_t network_packet_capacity = 256;
   std::uint64_t message_queue_capacity_per_core = 8;
   std::uint64_t message_max_payload_bytes = 256;
+  std::uint64_t remote_capability_timeout_ns = 1000;
   std::uint64_t network_drop_every_n = 0;
   std::uint64_t network_duplicate_every_n = 0;
   std::uint64_t network_reorder_delay_ns = 0;
+  /* (caller device index, provider device index). No grants means default deny. */
+  std::vector<std::pair<std::size_t, std::size_t>>
+      remote_capability_grants;
 };
 
 struct RuntimeSessionStats {
@@ -106,6 +112,18 @@ public:
   [[nodiscard]] uim_status_t identity_neighbor_at(
       std::size_t device_index, std::uint64_t index,
       uim_core_identity_neighbor_v1_t *out_neighbor) const noexcept;
+  [[nodiscard]] uim_status_t remote_capability_query(
+      std::size_t caller_device, std::size_t provider_device,
+      std::uint32_t cursor, std::uint64_t *out_request_id) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_invoke(
+      std::size_t caller_device,
+      const uim_remote_capability_reference_v1_t *reference,
+      std::uint32_t operation_kind, std::uint64_t *out_request_id) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_retry(
+      std::size_t caller_device, std::uint64_t request_id) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_response_next(
+      std::size_t device_index,
+      uim_core_remote_capability_response_v1_t *out) noexcept;
   [[nodiscard]] uim_status_t receive_authenticated_message(
       std::size_t device_index,
       uim_core_authenticated_message_view_v1_t *out_view, void *payload,

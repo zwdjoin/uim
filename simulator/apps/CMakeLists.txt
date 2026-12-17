@@ -32,3 +32,15 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_test(NAME two_core_identity_demo_smoke COMMAND two_core_identity_demo)
+
+add_executable(two_core_remote_capability_demo
+  two_core_remote_capability_demo.cpp)
+target_link_libraries(two_core_remote_capability_demo PRIVATE
+  uim_simulation_runtime_session)
+target_compile_features(two_core_remote_capability_demo PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(two_core_remote_capability_demo PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME two_core_remote_capability_demo_smoke
+  COMMAND two_core_remote_capability_demo)

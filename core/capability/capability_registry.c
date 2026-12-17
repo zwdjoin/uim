@@ -197,6 +197,40 @@ uim_status_t uim_capability_registry_query(const uim_capability_registry_t *r,
   *out = view;
   return UIM_OK;
 }
+
+size_t uim_capability_registry_count(const uim_capability_registry_t *r) {
+  return r == NULL ? 0U : r->live;
+}
+
+uim_status_t uim_capability_registry_at(const uim_capability_registry_t *r,
+    size_t index, uim_capability_id_v1_t *out_id,
+    uim_capability_view_v1_t *out_view) {
+  size_t i, current = 0U;
+  if (r == NULL || out_id == NULL || out_view == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (out_view->struct_size != sizeof(*out_view) ||
+      out_view->abi_version != UIM_CAPABILITY_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (out_view->flags != 0U || !zeros(out_view->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  for (i = 0U; i < r->capacity; ++i) {
+    const capability_slot_t *slot = r->slots[i];
+    if (slot == NULL || slot->active == 0U) continue;
+    if (current == index) {
+      uim_capability_id_v1_t id;
+      uim_capability_view_v1_t view;
+      id.opaque[0] = r->domain;
+      id.opaque[1] = slot->sequence;
+      view = slot->descriptor;
+      *out_id = id;
+      *out_view = view;
+      return UIM_OK;
+    }
+    ++current;
+  }
+  return UIM_CAPABILITY_ERR_NOT_FOUND;
+}
+
 uim_status_t uim_capability_registry_release(uim_capability_registry_t *r,
     const uim_capability_id_v1_t *id) {
   size_t i;

@@ -553,6 +553,32 @@ int uim_identity_address_is_neighbor(const uim_core_identity_manager_t *manager,
   return 0;
 }
 
+int uim_identity_resolve_peer(const uim_core_identity_manager_t *manager,
+    const uint8_t device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES], uint64_t now_ns,
+    uint64_t *out_address, uint64_t *out_session_generation) {
+  const identity_peer_t *peer;
+  if (manager == NULL || device_id == NULL || out_address == NULL ||
+      out_session_generation == NULL)
+    return 0;
+  for (peer = manager->peers; peer != NULL; peer = peer->next) {
+    if (peer->active_neighbor && peer->expires_at_ns > now_ns &&
+        peer->session_generation != 0U &&
+        memcmp(peer->device_id, device_id, sizeof(peer->device_id)) == 0) {
+      *out_address = peer->transport_address;
+      *out_session_generation = peer->session_generation;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+int uim_identity_local_device_id(const uim_core_identity_manager_t *manager,
+    uint8_t out_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES]) {
+  if (manager == NULL || out_device_id == NULL) return 0;
+  memcpy(out_device_id, manager->local_device_id, sizeof(manager->local_device_id));
+  return 1;
+}
+
 static uim_status_t validate_time(const uim_core_identity_manager_t *manager,
                                   const uim_time_point_v1_t *now) {
   if (manager == NULL || now == NULL) return UIM_ERR_INVALID_ARGUMENT;
