@@ -1,6 +1,6 @@
 # 多跳 Device ID 路由验证记录
 
-本记录对应功能二的当前源代码树（分支 `feature/multihop-messaging`，基于 main `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`）。实现提交尚未创建；提交后应将实际 Head 和 CI 结果补入当前恢复检查点，不能将本地结果写成远端 CI。
+本记录对应功能二实现提交 `ebf659ab073aa836b1db63edee3228c11a302aef`（分支 `feature/multihop-messaging`，基于 main `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`）。三套测试在该提交内容写入前的同一产品源代码树上执行；提交中测试后新增内容仅为这份证据及恢复记录。PR 和远端 CI 尚未创建，不能将本地结果写成远端 CI。
 
 ## 设计与边界
 
