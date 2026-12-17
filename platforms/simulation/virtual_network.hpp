@@ -14,6 +14,8 @@ namespace uim::platforms::simulation {
 enum class VirtualNetworkStatus { Ok, Busy, NoRoute, Capacity, InvalidArgument, Internal };
 
 struct VirtualNetworkMetrics {
+  /* Accepted counts Core outbox frames consumed by the medium; it is not a
+   * delivery-success count and can overlap with the dropped outcome below. */
   std::uint64_t frames_accepted = 0;
   std::uint64_t frames_delivered = 0;
   std::uint64_t frames_dropped = 0;
@@ -43,7 +45,7 @@ public:
                                          bool online) noexcept;
   [[nodiscard]] bool endpoint_online(std::uint64_t address) const noexcept;
   /* Replaces the default full-mesh links with an empty bounded topology. */
-  void clear_links() noexcept;
+  [[nodiscard]] bool clear_links() noexcept;
   [[nodiscard]] std::size_t direct_peer_count(std::uint64_t address) const noexcept;
   /* Object size plus vector backing capacities; excludes allocator overhead. */
   [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
@@ -59,6 +61,7 @@ private:
     std::uint64_t address = 0;
     SimulationRuntimeHost *host = nullptr;
     bool online = true;
+    std::uint64_t membership_generation = 1U;
   };
   struct Packet {
     std::array<unsigned char, UIM_CORE_MESSAGE_MAX_FRAME_V1> frame{};
@@ -66,10 +69,24 @@ private:
     std::uint32_t generation = 0;
     std::uint64_t source = 0;
     std::uint64_t destination = 0;
+    std::uint64_t source_membership_generation = 0;
+    std::uint64_t destination_membership_generation = 0;
+    std::uint64_t link_generation = 0;
     uim::sim::EventToken token{};
     bool active = false;
   };
+  struct Link {
+    std::uint64_t generation = 1U;
+    bool connected = false;
+  };
   [[nodiscard]] SimulationRuntimeHost *find_endpoint(std::uint64_t) const noexcept;
+  [[nodiscard]] Endpoint *find_endpoint_record(std::uint64_t) noexcept;
+  [[nodiscard]] const Endpoint *find_endpoint_record(
+      std::uint64_t) const noexcept;
+  [[nodiscard]] bool link_state(std::uint64_t source,
+                               std::uint64_t destination,
+                               bool *out_connected,
+                               std::uint64_t *out_generation) const noexcept;
   [[nodiscard]] bool host_online(const SimulationRuntimeHost *) const noexcept;
   [[nodiscard]] bool link_connected(std::uint64_t, std::uint64_t) const noexcept;
   [[nodiscard]] static std::uint64_t event_key(std::size_t,
@@ -85,7 +102,7 @@ private:
   std::size_t endpoint_capacity_;
   std::size_t next_host_ = 0;
   std::vector<Endpoint> endpoints_;
-  std::vector<unsigned char> links_;
+  std::vector<Link> links_;
   std::vector<Packet> packets_;
   std::vector<std::size_t> free_slots_;
   std::size_t free_slot_count_ = 0;

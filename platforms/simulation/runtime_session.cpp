@@ -1066,7 +1066,7 @@ bool SimulationRuntimeSession::configure_network_topology() noexcept {
   if (config_.topology == RuntimeTopologyKind::FullMesh)
     return true;
 
-  network_->clear_links();
+  if (!network_->clear_links()) return false;
   const auto connect_pair = [this](std::size_t first,
                                    std::size_t second) noexcept {
     if (first >= config_.device_count || second >= config_.device_count ||

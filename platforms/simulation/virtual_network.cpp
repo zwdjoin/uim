@@ -32,7 +32,7 @@ VirtualNetwork::VirtualNetwork(uim::sim::EventScheduler &scheduler,
   for (std::size_t i = 0U; i < packet_capacity; ++i)
     free_slots_[i] = packet_capacity - i - 1U;
   endpoints_.reserve(endpoint_capacity);
-  links_.resize(endpoint_capacity * endpoint_capacity, 0U);
+  links_.resize(endpoint_capacity * endpoint_capacity);
 }
 
 bool VirtualNetwork::add_endpoint(std::uint64_t address,
@@ -42,10 +42,10 @@ bool VirtualNetwork::add_endpoint(std::uint64_t address,
     return false;
   const std::size_t index = endpoints_.size();
   for (std::size_t i = 0U; i < index; ++i) {
-    links_[index * endpoint_capacity_ + i] = 1U;
-    links_[i * endpoint_capacity_ + index] = 1U;
+    links_[index * endpoint_capacity_ + i].connected = true;
+    links_[i * endpoint_capacity_ + index].connected = true;
   }
-  links_[index * endpoint_capacity_ + index] = 1U;
+  links_[index * endpoint_capacity_ + index].connected = true;
   endpoints_.push_back(Endpoint{address, host, true});
   return true;
 }
@@ -61,30 +61,44 @@ bool VirtualNetwork::set_link(std::uint64_t source, std::uint64_t destination,
   if (source_index == endpoints_.size() ||
       destination_index == endpoints_.size())
     return false;
-  links_[source_index * endpoint_capacity_ + destination_index] =
-      connected ? 1U : 0U;
+  Link &link = links_[source_index * endpoint_capacity_ + destination_index];
+  if (link.connected == connected) return true;
+  if (link.generation == std::numeric_limits<std::uint64_t>::max())
+    return false;
+  ++link.generation;
+  link.connected = connected;
   return true;
 }
 
 bool VirtualNetwork::set_endpoint_online(std::uint64_t address,
                                          bool online) noexcept {
-  for (Endpoint &endpoint : endpoints_) {
-    if (endpoint.address == address) {
-      endpoint.online = online;
-      return true;
-    }
-  }
-  return false;
+  Endpoint *endpoint = find_endpoint_record(address);
+  if (endpoint == nullptr) return false;
+  if (endpoint->online == online) return true;
+  if (endpoint->membership_generation ==
+      std::numeric_limits<std::uint64_t>::max())
+    return false;
+  ++endpoint->membership_generation;
+  endpoint->online = online;
+  return true;
 }
 
 bool VirtualNetwork::endpoint_online(std::uint64_t address) const noexcept {
-  for (const Endpoint &endpoint : endpoints_)
-    if (endpoint.address == address) return endpoint.online;
-  return false;
+  const Endpoint *endpoint = find_endpoint_record(address);
+  return endpoint != nullptr && endpoint->online;
 }
 
-void VirtualNetwork::clear_links() noexcept {
-  std::fill(links_.begin(), links_.end(), 0U);
+bool VirtualNetwork::clear_links() noexcept {
+  for (const Link &link : links_)
+    if (link.connected &&
+        link.generation == std::numeric_limits<std::uint64_t>::max())
+      return false;
+  for (Link &link : links_) {
+    if (!link.connected) continue;
+    ++link.generation;
+    link.connected = false;
+  }
+  return true;
 }
 
 std::size_t VirtualNetwork::direct_peer_count(
@@ -100,7 +114,7 @@ std::size_t VirtualNetwork::direct_peer_count(
   std::size_t count = 0U;
   for (std::size_t i = 0U; i < endpoints_.size(); ++i)
     if (i != source_index && endpoints_[i].online &&
-        links_[source_index * endpoint_capacity_ + i] != 0U)
+        links_[source_index * endpoint_capacity_ + i].connected)
       ++count;
   return count;
 }
@@ -115,7 +129,8 @@ std::uint64_t VirtualNetwork::owned_storage_bytes() const noexcept {
   std::uint64_t total = static_cast<std::uint64_t>(sizeof(*this));
   add(&total, static_cast<std::uint64_t>(endpoints_.capacity()) *
                   static_cast<std::uint64_t>(sizeof(Endpoint)));
-  add(&total, static_cast<std::uint64_t>(links_.capacity()));
+  add(&total, static_cast<std::uint64_t>(links_.capacity()) *
+                  static_cast<std::uint64_t>(sizeof(Link)));
   add(&total, static_cast<std::uint64_t>(packets_.capacity()) *
                   static_cast<std::uint64_t>(sizeof(Packet)));
   add(&total, static_cast<std::uint64_t>(free_slots_.capacity()) *
@@ -239,10 +254,31 @@ VirtualNetworkStatus VirtualNetwork::pump(
         const std::size_t recipient_index = n / copies;
         const std::size_t slot_index = slots[n];
         Packet &packet = packets_[slot_index];
+        const Endpoint *source_endpoint =
+            find_endpoint_record(source_address);
+        const Endpoint *destination_endpoint =
+            find_endpoint_record(recipients[recipient_index]);
+        if (source_endpoint == nullptr || destination_endpoint == nullptr) {
+          for (std::size_t prior = 0U; prior < scheduled; ++prior)
+            (void)scheduler_.cancel(tokens[prior]);
+          release_slots();
+          return VirtualNetworkStatus::Internal;
+        }
         packet.frame = frame;
         packet.size = static_cast<std::size_t>(required);
         packet.source = source_address;
         packet.destination = recipients[recipient_index];
+        packet.source_membership_generation =
+            source_endpoint->membership_generation;
+        packet.destination_membership_generation =
+            destination_endpoint->membership_generation;
+        if (!link_state(packet.source, packet.destination, nullptr,
+                        &packet.link_generation)) {
+          for (std::size_t prior = 0U; prior < scheduled; ++prior)
+            (void)scheduler_.cancel(tokens[prior]);
+          release_slots();
+          return VirtualNetworkStatus::Internal;
+        }
         const auto result = scheduler_.schedule(
             due, 0, event_key(slot_index, packet.generation + 1U), &tokens[n]);
         const VirtualNetworkStatus mapped = map_schedule(result);
@@ -299,7 +335,22 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
       free_slot_count_ >= free_slots_.size())
     return VirtualNetworkStatus::Internal;
   SimulationRuntimeHost *destination = find_endpoint(packet.destination);
-  if (destination == nullptr || !link_connected(packet.source, packet.destination) ||
+  const Endpoint *source_endpoint = find_endpoint_record(packet.source);
+  const Endpoint *destination_endpoint =
+      find_endpoint_record(packet.destination);
+  bool link_is_connected = false;
+  std::uint64_t current_link_generation = 0U;
+  const bool has_link = link_state(packet.source, packet.destination,
+                                   &link_is_connected,
+                                   &current_link_generation);
+  if (destination == nullptr || source_endpoint == nullptr ||
+      destination_endpoint == nullptr ||
+      !has_link || !link_is_connected ||
+      source_endpoint->membership_generation !=
+          packet.source_membership_generation ||
+      destination_endpoint->membership_generation !=
+          packet.destination_membership_generation ||
+      current_link_generation != packet.link_generation ||
       destination->deliver_message_at(
           packet.frame.data(), packet.size, &now) != UIM_OK) {
     if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
@@ -332,8 +383,21 @@ bool VirtualNetwork::empty() const noexcept {
 
 SimulationRuntimeHost *VirtualNetwork::find_endpoint(
     std::uint64_t address) const noexcept {
+  const Endpoint *endpoint = find_endpoint_record(address);
+  return endpoint == nullptr ? nullptr : endpoint->host;
+}
+
+VirtualNetwork::Endpoint *VirtualNetwork::find_endpoint_record(
+    std::uint64_t address) noexcept {
+  for (Endpoint &endpoint : endpoints_)
+    if (endpoint.address == address) return &endpoint;
+  return nullptr;
+}
+
+const VirtualNetwork::Endpoint *VirtualNetwork::find_endpoint_record(
+    std::uint64_t address) const noexcept {
   for (const Endpoint &endpoint : endpoints_)
-    if (endpoint.address == address) return endpoint.host;
+    if (endpoint.address == address) return &endpoint;
   return nullptr;
 }
 
@@ -346,16 +410,30 @@ bool VirtualNetwork::host_online(
 
 bool VirtualNetwork::link_connected(std::uint64_t source,
                                     std::uint64_t destination) const noexcept {
-  std::size_t source_index = endpoints_.size();
-  std::size_t destination_index = endpoints_.size();
-  for (std::size_t i = 0U; i < endpoints_.size(); ++i) {
-    if (endpoints_[i].address == source) source_index = i;
-    if (endpoints_[i].address == destination) destination_index = i;
-  }
-  return source_index < endpoints_.size() &&
-         destination_index < endpoints_.size() &&
-         endpoints_[source_index].online && endpoints_[destination_index].online &&
-         links_[source_index * endpoint_capacity_ + destination_index] != 0U;
+  bool connected = false;
+  return link_state(source, destination, &connected, nullptr) && connected;
+}
+
+bool VirtualNetwork::link_state(std::uint64_t source,
+                                std::uint64_t destination,
+                                bool *out_connected,
+                                std::uint64_t *out_generation) const noexcept {
+  if (out_connected == nullptr && out_generation == nullptr) return false;
+  const Endpoint *source_endpoint = find_endpoint_record(source);
+  const Endpoint *destination_endpoint = find_endpoint_record(destination);
+  if (source_endpoint == nullptr || destination_endpoint == nullptr)
+    return false;
+  const std::size_t source_index = static_cast<std::size_t>(
+      source_endpoint - endpoints_.data());
+  const std::size_t destination_index = static_cast<std::size_t>(
+      destination_endpoint - endpoints_.data());
+  const Link &link = links_[source_index * endpoint_capacity_ +
+                            destination_index];
+  if (out_connected != nullptr)
+    *out_connected = link.connected && source_endpoint->online &&
+                     destination_endpoint->online;
+  if (out_generation != nullptr) *out_generation = link.generation;
+  return true;
 }
 
 std::uint64_t VirtualNetwork::event_key(std::size_t index,

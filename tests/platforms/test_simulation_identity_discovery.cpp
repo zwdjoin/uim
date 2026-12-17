@@ -120,6 +120,7 @@ void test_dynamic_network_membership_drops_stale_frames_and_recovers() {
   /* A frame already in flight must not cross after its peer leaves. */
   assert(session.send_message(0U, 1U, 23U, "stale", 5U) ==
          RuntimeSessionStatus::Ok);
+  assert(session.run_until(12U) == RuntimeSessionStatus::Ok);
   assert(session.set_device_network_online(1U, false));
   bool online = true;
   assert(session.device_network_online(1U, &online) && !online);
@@ -129,6 +130,8 @@ void test_dynamic_network_membership_drops_stale_frames_and_recovers() {
          RuntimeSessionStatus::NotNeighbor);
   std::size_t peers = 99U;
   assert(session.network_direct_peer_count(0U, &peers) && peers == 0U);
+  assert(session.run_until(13U) == RuntimeSessionStatus::Ok);
+  assert(session.set_device_network_online(1U, true));
   assert(session.run_until(14U) == RuntimeSessionStatus::Ok);
   assert(session.stats().network.frames_dropped == 1U);
   std::array<unsigned char, 16U> payload{};
@@ -139,7 +142,20 @@ void test_dynamic_network_membership_drops_stale_frames_and_recovers() {
   assert(session.receive_authenticated_message(1U, &view, payload.data(),
       payload.size(), &required) != UIM_OK);
 
+  /* The source's old in-flight frames are fenced across its own rejoin too. */
+  assert(session.send_message(0U, 1U, 28U, "source-stale", 12U) ==
+         RuntimeSessionStatus::Ok);
+  assert(session.run_until(14U) == RuntimeSessionStatus::Ok);
+  assert(session.set_device_network_online(0U, false));
+  assert(session.run_until(15U) == RuntimeSessionStatus::Ok);
+  assert(session.set_device_network_online(0U, true));
+  assert(session.run_until(16U) == RuntimeSessionStatus::Ok);
+  assert(session.stats().network.frames_dropped == 2U);
+  assert(session.receive_authenticated_message(1U, &view, payload.data(),
+      payload.size(), &required) != UIM_OK);
+
   /* Neighbor state ages out while absent; Core instances remain live. */
+  assert(session.set_device_network_online(1U, false));
   assert(session.run_until(42U) == RuntimeSessionStatus::Ok);
   assert(neighbors(session, 0U) == 0U && neighbors(session, 1U) == 0U);
   assert(session.stats().cores_started == 2U);
