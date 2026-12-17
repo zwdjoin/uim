@@ -1,6 +1,6 @@
 # Dynamic network membership and recovery
 
-Status: branch implementation; local verification only until PR CI and integration.
+Status: implementation source commit `4d0193550b84fa59755a6c9f8875862e5af35c6f`; local verification only until exact-Head PR CI and integration.
 
 ## Product behavior
 
