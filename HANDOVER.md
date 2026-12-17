@@ -1,11 +1,10 @@
-## 当前交接（2026-12-17：多设备网络互联研发）
+## 当前交接（2026-12-17：多设备网络互联阶段收尾）
 
-`main` / `origin/main` 为 PR #63 普通合并提交 `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`。阶段授权 14 天或 4 个独立产品 PR 孰先，保守截止不晚于 `2026-12-30T00:00:00Z`；四项已交付，计数 4/4；PR #64 已创建，当前等待精确 Head CI 完成和普通集成。产品切片授权结束，原期限未延长；已授权的普通集成仍在进行。macOS CI 为本阶段非阻塞项；未执行/取消均记录延期，不得标为通过。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收未改变。
+多设备网络阶段四项产品切片全部交付并合并，阶段计数 4/4，授权结束，不自动延期。PR #64 最终 Head `b1f0106583eae77dbb19b3d18603abdf239153d8` 通过 Ubuntu bootstrap、product-batch、ASan、UBSan 后普通合并，merge commit `66b6337345a6857b28e7e7eeba8f529e02a8d212`；本地 `main` 已快进到该提交。分支保护详情 API 返回 403，未读取全部规则；未使用管理员、force、自动合并或绕过。
 
-第四项新增 `network_scale_demo [1|2|10|100]`，使用真实 C11 Core、Runtime Host、共享 DES、Virtual HAL、VirtualNetwork、Identity 和 Remote Capability。100 Core 实测全部创建、远程查询/只读调用成功、全部关闭；Provider 请求/响应 201/201，completion 消费 200，事件 10,104，送达帧 9,904、丢帧及关闭后待处理包均为 0；Core allocator peak sum 10,699,232 B，进程 peak RSS 28,651,520 B，墙钟约 20.7 s。三次运行确定性 digest 一致。Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 46/46。独立 CLI 关闭路径复核 PASS。原始日志、结构化结果和 SHA256 位于 `engineering/reports/product-mvp/network-stage/network-scale/`。
+交付的 `network_scale_demo [1|2|10|100]` 使用真实 C11 Core、Runtime Host、DES、Virtual HAL、VirtualNetwork、Identity 和 Remote Capability。100 Core 全部创建并关闭，远程查询/只读调用成功；Provider 请求/响应 201/201、completion 消费 200、DES 事件 10,104、送达帧 9,904、丢帧/待处理包均为 0；Core allocator peak sum 10,699,232 B，进程 peak RSS 28,651,520 B，墙钟约 20.7 s。四次运行 digest 一致。Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 46/46。独立评审 PASS。原始日志、结构化结果和 SHA256 位于 `engineering/reports/product-mvp/network-stage/network-scale/`。
 
-PR #62 macOS Job 在 Runner 分配前取消且没有测试步骤，属于基础设施故障；旧 Head targeted rerun 后续通过，但 PR 最终 Head 的 macOS 检查为 skipped/deferred，因此仍列 Backlog。Ubuntu、产品测试、ASan/LSan、UBSan 和独立评审要求未降级。
-
+macOS 检查在 PR #64 最终 Head 为 skipped/deferred，不算通过，列入 Backlog。PR #62 先前取消发生在 Runner 分配前且无测试步骤，判定为基础设施故障；其旧 Head targeted rerun 后通过，最终 Head macOS 仍未执行。正式 GATE-M0、DAG、REQ/TC、任务状态、M0/M1 验收结论保持不变。后续产品工作需要新的明确授权。
 ---
 
 ## 当前交接（2026-12-16：CAP-001 限定产品实施）

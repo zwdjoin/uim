@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "ENDED_AT_4_OF_4_PENDING_ORDINARY_INTEGRATION; PR_64_OPEN_CI_IN_PROGRESS",
+    "status": "ENDED_AT_4_OF_4_MERGED; NO_AUTOMATIC_EXTENSION",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -908,7 +908,7 @@
     "conservative_expiry_bound_utc": "2026-12-30T00:00:00Z",
     "expiry_basis": "Conservative bound no later than 14 calendar days from any approval time on 2026-12-16; it may shorten the stage but cannot extend it.",
     "approval_baseline_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-    "delivery_count": "4/4; PR #61–#64 delivered. Stage product-slice authorization ended at the fourth PR delivery; the already-authorized ordinary CI/review/merge integration for PR #64 is pending. Original expiry remains unchanged.",
+    "delivery_count": "4/4; PR #61–#64 merged as four independent product slices. Stage ended; no extension or additional product authorization.",
     "authorized_slices_in_order": [
       "Deterministic virtual direct network and bounded message transport.",
       "Device identity binding and neighbor discovery.",
@@ -929,10 +929,10 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve current checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/network-scale-closure",
-      "base_main": "5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a",
-      "product_pr_status": "PR #64 https://github.com/zwdjoin/uim/pull/64, exact Head b3f7f79224a545623d3180b6ea73565fa465f278, created from product implementation commit b3f7f79224a545623d3180b6ea73565fa465f278. Slice 4 delivered; stage count 4/4 and product authorization ended. Ordinary CI/review/integration remains pending under the existing approval.",
-      "validation_status": "At initial PR Head b3f7f79224a545623d3180b6ea73565fa465f278: local Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 46/46; 100-Core remote closure passed with 201 Provider requests/responses, 200 completion consumptions, 10,104 DES events, 9,904 frames delivered, zero dropped/pending, all 100 created/closed; deterministic digest f746fcd1f9991cf4 in four runs. Independent targeted review PASS. GitHub runs 49977179625 and 49977216789: Ubuntu bootstrap passed; macOS skipped/deferred; product-batch and ASan/UBSan were in progress at checkpoint update. Subsequent docs-only checkpoint commit may update Head and rerun CI; verify latest exact Head before merge.",
+      "branch": "main",
+      "base_main": "66b6337345a6857b28e7e7eeba8f529e02a8d212",
+      "product_pr_status": "PR #64 https://github.com/zwdjoin/uim/pull/64 merged by ordinary GitHub merge at exact PR Head b1f0106583eae77dbb19b3d18603abdf239153d8; merge commit 66b6337345a6857b28e7e7eeba8f529e02a8d212 at 2026-12-17T04:43:54Z. Local main fast-forwarded to the merge commit. Stage 4/4 ended; no further product implementation is authorized by this batch.",
+      "validation_status": "Exact PR Head b1f0106583eae77dbb19b3d18603abdf239153d8: GitHub runs 49977433220 and 49977441194 passed Ubuntu bootstrap, product-batch, ASan and UBSan; macOS skipped/deferred, not passed. Local Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 46/46. Real 100-Core closure: all 100 created/closed, remote query/invoke successful, 201 Provider requests/responses, 200 completion consumptions, 10,104 DES events, 9,904 frames delivered, zero dropped/pending; allocator peak sum 10,699,232 B, process peak RSS 28,651,520 B, 20.7 s; four identical deterministic digests f746fcd1f9991cf4. Independent review PASS on implementation commit b3f7f79224a545623d3180b6ea73565fa465f278; final b1f0106 added only recovery checkpoint text.",
       "test_evidence_directory": "engineering/reports/product-mvp/network-stage/network-scale/",
       "review_findings": "PASS: final CLI close-failure path avoids destructor retry/terminate while preserving unresolved Core safety guard; network scale tests use actual Core and assert query/invoke, request/response, no drops, drain and close.",
       "previous_delivery": {
@@ -1011,7 +1011,12 @@
         "ci_status_before_policy_update": "Previous Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan, UBSan passed; macOS runner job cancelled before starting. Targeted rerun 153947579224 later completed successfully on that old Head.",
         "merge_commit": "910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7",
         "ci_run": "49963662503; Ubuntu bootstrap/product-batch/ASan/UBSan success; macOS skipped/deferred, not passed.",
-        "merge_policy_result": "Ordinary GitHub merge accepted; no admin, force, auto-merge, or bypass. Branch protection API returned 403; full rules were not read."
+        "merge_policy_result": "Ordinary GitHub merge accepted; no admin, force, auto-merge, or bypass. Branch protection API returned 403; full rules were not read.",
+        "macos_validation": {
+          "status": "BACKLOG_DEFERRED_NOT_PASSED",
+          "failure_classification": "Infrastructure: the initial runner job was cancelled before runner assignment and had no steps. Targeted rerun 153947579224 succeeded on old Head faf2339f81e61c866cda890c8cdda8a0cae677d6; final PR Head macOS skipped under approved policy and was not validated.",
+          "retained_test_path": "workflow_dispatch remains available."
+        }
       },
       {
         "slice": "Remote Capability query and restricted invocation",
@@ -1032,13 +1037,17 @@
         "pr": 64,
         "url": "https://github.com/zwdjoin/uim/pull/64",
         "implementation_commit": "b3f7f79224a545623d3180b6ea73565fa465f278",
-        "current_head": "b3f7f79224a545623d3180b6ea73565fa465f278",
-        "status": "OPEN; product PR delivered (stage 4/4); ordinary integration pending.",
+        "current_head": "b1f0106583eae77dbb19b3d18603abdf239153d8",
+        "status": "MERGED by ordinary GitHub merge; no admin, force, auto-merge, or bypass.",
         "local_validation": "Debug, strict C11/C++17, ASan+LSan, UBSan full CTest each 46/46. Actual 100-Core network query/invoke and clean close; 201 Provider requests/responses, 200 completion consumptions; four identical deterministic digests.",
         "independent_review": "PASS on exact implementation Head b3f7f79224a545623d3180b6ea73565fa465f278; no blockers.",
         "macos_validation": "Skipped under approved stage policy; deferred/backlog, not passed.",
         "evidence_directory": "engineering/reports/product-mvp/network-stage/network-scale/",
-        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
+        "merge_commit": "66b6337345a6857b28e7e7eeba8f529e02a8d212",
+        "merged_at_utc": "2026-12-17T04:43:54Z",
+        "ci_runs": "49977433220 and 49977441194 at exact Head b1f0106583eae77dbb19b3d18603abdf239153d8; Ubuntu bootstrap, product-batch, ASan and UBSan passed; macOS skipped/deferred, not passed.",
+        "merge_policy_result": "Ordinary GitHub merge accepted. Branch protection details API returned 403; full rules were not read. No bypass used."
       }
     ],
     "ci_policy_adjustment": {

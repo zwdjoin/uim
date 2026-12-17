@@ -1,6 +1,6 @@
 # 产品能力地图
 
-2026-12-17 多设备网络阶段：PR #61–#63 已进入主线（当前 main `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`）；第四切片网络规模闭环已在 `feature/network-scale-closure` 完成并创建 PR #64（Head `b3f7f79224a545623d3180b6ea73565fa465f278`），正等待 CI/普通集成。阶段交付 4/4。真实 100 Core 网络运行成功，证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。macOS 最终 Head 未执行项列 Backlog，不代表通过；正式验收状态不变。
+2026-12-17 多设备网络阶段：PR #61–#63 已进入主线（当前 main `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`）；第四切片 PR #64 已普通合并至 `66b6337345a6857b28e7e7eeba8f529e02a8d212`，100 个真实 Core 网络闭环及回归证据见报告目录。阶段交付 4/4，阶段已结束。真实 100 Core 网络运行成功，证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。macOS 最终 Head 未执行项列 Backlog，不代表通过；正式验收状态不变。
 
 下方详细映射表保留较早能力盘点快照；其状态应以本节当前检查点及后续 PR 记录为准。正式需求与验收状态不由产品实现状态推定。
 
