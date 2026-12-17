@@ -115,6 +115,14 @@ int uim_handle_registry_belongs_to(const uim_handle_registry_t *registry,
          uim_pool_belongs_to(registry->pool, owner);
 }
 
+uim_handle_status_t uim_handle_registry_new_id_domain(uint64_t *out_domain) {
+  uint64_t domain = 0U;
+  if (out_domain == NULL) return UIM_HANDLE_INVALID;
+  if (!allocate_domain(&domain)) return UIM_HANDLE_EXHAUSTED;
+  *out_domain = domain;
+  return UIM_HANDLE_OK;
+}
+
 uim_handle_status_t uim_handle_bind(uim_handle_registry_t *registry, void *object,
                                    uim_handle_t *out_handle) {
   handle_slot_t *slot;

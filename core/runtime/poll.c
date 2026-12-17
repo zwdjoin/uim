@@ -1,4 +1,5 @@
 #include "poll_internal.h"
+#include "task_manager_internal.h"
 
 #include <string.h>
 
@@ -92,11 +93,40 @@ uim_poll_status_t uim_core_poll_step(uim_core_t *owner,
                           out_result);
 }
 
+static int capture_timer_events(uim_event_queue_t *events,
+    uim_provider_source_manager_t *sources, uim_task_manager_t *tasks,
+    size_t expected, size_t *out_captured) {
+  size_t captured = 0U;
+  unsigned char payload[UIM_TIMER_EVENT_ENVELOPE_SIZE + 32U];
+  for (;;) {
+    uim_event_view_t view;
+    size_t required = 0U, n = 0U;
+    uim_event_queue_status_t qs = uim_event_queue_peek(
+        events, &view, payload, sizeof(payload), &required);
+    if (qs == UIM_EVENT_QUEUE_EMPTY) break;
+    if (qs != UIM_EVENT_QUEUE_OK) return 0;
+    if (uim_provider_source_event_is_internal(sources, &view)) {
+      if (!uim_provider_source_capture_events(sources, &n) || n == 0U)
+        return 0;
+    } else if (uim_task_event_is_internal(tasks, &view)) {
+      if (!uim_task_capture_events(tasks, &n) || n == 0U) return 0;
+    } else {
+      break;
+    }
+    if (n > SIZE_MAX - captured) return 0;
+    captured += n;
+    if (captured > expected) return 0;
+  }
+  *out_captured = captured;
+  return 1;
+}
+
 uim_poll_status_t uim_core_poll_step_with_sources(
     uim_core_t *owner, uim_timer_manager_t *timers,
     uim_operation_manager_t *operations, uim_provider_source_manager_t *sources,
-    uint64_t now_ns, size_t max_timer_events, uint64_t *submit_sequence,
-    int allow_admit, uim_poll_result_t *out_result) {
+    uim_task_manager_t *tasks, uim_event_queue_t *events, uint64_t now_ns,
+    size_t max_timer_events, uint64_t *submit_sequence, int allow_admit,
+    uim_poll_result_t *out_result) {
   uim_poll_result_t result;
   uim_poll_status_t status = UIM_POLL_OK;
   uim_timer_status_t timer_status = UIM_TIMER_OK;
@@ -109,12 +139,15 @@ uim_poll_status_t uim_core_poll_step_with_sources(
   int source_ok;
   uint64_t wake_ns = 0U;
   if (owner == NULL || timers == NULL || operations == NULL ||
-      sources == NULL || submit_sequence == NULL || out_result == NULL ||
+      sources == NULL || events == NULL || submit_sequence == NULL ||
+      out_result == NULL ||
       max_timer_events == 0U)
     return UIM_POLL_INVALID;
   if (!uim_timer_manager_belongs_to(timers, owner) ||
       !uim_operation_manager_belongs_to(operations, owner) ||
-      !uim_provider_source_belongs_to(sources, owner))
+      !uim_provider_source_belongs_to(sources, owner) ||
+      (tasks != NULL && !uim_task_manager_belongs_to(tasks, owner)) ||
+      !uim_event_queue_belongs_to(events, owner))
     return UIM_POLL_OWNER_MISMATCH;
   memset(&result, 0, sizeof(result));
   remaining = max_timer_events;
@@ -127,7 +160,7 @@ uim_poll_status_t uim_core_poll_step_with_sources(
         uim_timer_collect_due(timers, now_ns, remaining, &timer_count,
                               &timer_immediate, &wake_valid, &wake_ns);
     result.timers_enqueued = timer_count;
-    if (!uim_provider_source_capture_events(sources, &captured))
+    if (!capture_timer_events(events, sources, tasks, timer_count, &captured))
       return UIM_POLL_INTERNAL;
     if (captured != timer_count)
       return UIM_POLL_INTERNAL;

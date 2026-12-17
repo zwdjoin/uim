@@ -1,5 +1,6 @@
 #include "core_runtime_internal.h"
 #include "memory_internal.h"
+#include "task_manager_internal.h"
 
 #include <limits.h>
 #include <stddef.h>
@@ -350,6 +351,106 @@ uim_status_t uim_core_capability_release(
   return uim_capability_registry_release(r->capabilities, id);
 }
 
+uint32_t uim_core_task_abi_version(void) {
+  return UIM_CORE_TASK_ABI_VERSION_1;
+}
+
+uim_status_t uim_core_runtime_task_manager_configure(
+    uim_core_runtime_t *r, const uim_task_manager_config_v1_t *c) {
+  uim_core_state_t state;
+  uim_task_manager_t *manager = NULL;
+  size_t capacity, max_description;
+  uim_status_t status;
+  if (r == NULL || c == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (c->struct_size != sizeof(*c) ||
+      c->abi_version != UIM_CORE_TASK_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros(c->reserved, 2U) || c->capacity == 0U ||
+      c->max_description_bytes == 0U)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(c->capacity, &capacity) ||
+      !to_size(c->max_description_bytes, &max_description))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (r->faulted || r->tasks != NULL || r->providers == NULL ||
+      r->capabilities == NULL)
+    return UIM_ERR_INVALID_STATE;
+  if (max_description > r->max_request_bytes) return UIM_ERR_INVALID_ARGUMENT;
+  status = uim_core_get_state(r->core, &state);
+  if (status != UIM_OK) return status;
+  if (state != UIM_STATE_READY) return UIM_ERR_INVALID_STATE;
+  status = uim_task_manager_open(r->core, r->handles, r->capabilities,
+      r->operations, r->timers, r->events, capacity, max_description,
+      r->max_timer_payload_bytes, r->domain, r->epoch, &manager);
+  if (status == UIM_OK) r->tasks = manager;
+  return status;
+}
+
+uim_status_t uim_core_task_submit(uim_core_runtime_t *r,
+    const uim_task_descriptor_v1_t *descriptor, uim_task_id_v1_t *out_id) {
+  uim_core_state_t state;
+  if (r == NULL || r->tasks == NULL || descriptor == NULL || out_id == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (r->faulted || r->quiescing || uim_core_get_state(r->core, &state) != UIM_OK ||
+      state != UIM_STATE_RUNNING)
+    return UIM_ERR_INVALID_STATE;
+  return uim_task_submit(r->tasks, r, descriptor, out_id);
+}
+
+uim_status_t uim_core_task_query(const uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id, uim_task_view_v1_t *out) {
+  if (r == NULL || r->tasks == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return uim_task_query(r->tasks, id, out);
+}
+
+uim_status_t uim_core_task_description_read(const uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id, void *buffer, uint64_t capacity,
+    uint64_t *required) {
+  size_t cap, need = 0U;
+  uim_status_t status;
+  if (r == NULL || r->tasks == NULL || r->faulted || required == NULL ||
+      (buffer == NULL && capacity != 0U)) return UIM_ERR_INVALID_ARGUMENT;
+  if (!to_size(capacity, &cap)) return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  status = uim_task_description_read(r->tasks, id, buffer, cap, &need);
+  if (status == UIM_OK || status == UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL)
+    *required = (uint64_t)need;
+  return status;
+}
+
+uim_status_t uim_core_task_dispatch_local(uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id) {
+  if (r == NULL || r->tasks == NULL || id == NULL || r->faulted ||
+      r->quiescing) return UIM_ERR_INVALID_STATE;
+  return uim_task_dispatch_local(r->tasks, r, id);
+}
+
+uim_status_t uim_core_task_cancel(uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id) {
+  if (r == NULL || r->tasks == NULL || id == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return uim_task_cancel(r->tasks, r, id);
+}
+
+uim_status_t uim_core_task_result_consume(uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id, void *result, uint64_t capacity,
+    uint64_t *required) {
+  uim_operation_id_v1_t operation_id;
+  uim_status_t status;
+  if (r == NULL || r->tasks == NULL || id == NULL || required == NULL ||
+      (result == NULL && capacity != 0U)) return UIM_ERR_INVALID_ARGUMENT;
+  status = uim_task_result_operation(r->tasks, id, &operation_id);
+  if (status != UIM_OK) return status;
+  return uim_core_runtime_completion_consume(r, &operation_id, result,
+                                              capacity, required);
+}
+
+uim_status_t uim_core_task_release(uim_core_runtime_t *r,
+    const uim_task_id_v1_t *id) {
+  if (r == NULL || r->tasks == NULL || id == NULL || r->faulted)
+    return UIM_ERR_INVALID_STATE;
+  return uim_task_release(r->tasks, id);
+}
+
 uim_status_t uim_core_runtime_remote_capability_configure(
     uim_core_runtime_t *r, const uim_core_remote_capability_config_v1_t *c,
     const uim_core_remote_capability_peer_v1_t *allowed, uint64_t allowed_count) {
@@ -526,6 +627,8 @@ uim_status_t uim_core_runtime_open(uim_core_t *core,
     r->core = core;
     r->domain = c->time_domain_id;
     r->epoch = c->epoch_id;
+    r->max_request_bytes = rq;
+    r->max_timer_payload_bytes = ep - UIM_TIMER_EVENT_ENVELOPE_SIZE;
     /* Keep its owner pool in the Runtime by storing it in a private sentinel
      * below. */
     r->control_pool = p;
@@ -656,7 +759,8 @@ uim_status_t uim_core_runtime_poll(uim_core_runtime_t *r,
   if (state != UIM_STATE_RUNNING)
     return UIM_ERR_INVALID_STATE;
   ps = uim_core_poll_step_with_sources(
-      r->core, r->timers, r->operations, r->sources, now->nanoseconds,
+      r->core, r->timers, r->operations, r->sources, r->tasks, r->events,
+      now->nanoseconds,
       (size_t)budget, &r->submit_sequence, r->quiescing == 0U, &pr);
   r->last_now = now->nanoseconds;
   r->has_now = 1U;
@@ -1088,6 +1192,8 @@ uim_status_t uim_core_runtime_completion_consume(
   *required = sr;
   uim_provider_source_completion_consumed(r->sources, h, state_public(state),
                                           r->has_now ? r->last_now : 0U);
+  if (r->tasks != NULL)
+    uim_task_completion_consumed(r->tasks, id, state_public(state));
   return UIM_OK;
 }
 uim_status_t uim_core_runtime_quiesce(uim_core_runtime_t *r) {
@@ -1147,6 +1253,8 @@ uim_status_t uim_core_runtime_close_preflight(uim_core_runtime_t *r) {
        uim_remote_capability_preflight_close(r->remote_capabilities) != UIM_OK) ||
       (r->resources != NULL &&
        uim_resource_preflight_close(r->resources) != UIM_OK) ||
+      (r->tasks != NULL &&
+       uim_task_manager_preflight_close(r->tasks) != UIM_OK) ||
       uim_timer_manager_preflight_close(r->timers) != UIM_TIMER_OK ||
       uim_operation_manager_preflight_close(r->operations) !=
           UIM_OPERATION_OK ||
@@ -1205,6 +1313,10 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
     }
   }
   if (uim_provider_source_close(&r->sources) != UIM_PROVIDER_SOURCE_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
+  }
+  if (uim_task_manager_close(&r->tasks) != UIM_OK) {
     r->faulted = 1U;
     return UIM_ERR_INTERNAL;
   }

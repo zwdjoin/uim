@@ -90,6 +90,21 @@ add_executable(test_core_capability_registry test_capability_registry.c)
 target_link_libraries(test_core_capability_registry PRIVATE uim_core)
 add_test(NAME core_capability_registry COMMAND test_core_capability_registry)
 
+add_executable(test_core_task test_task.c)
+target_link_libraries(test_core_task PRIVATE uim_core)
+add_test(NAME core_task COMMAND test_core_task)
+
+add_executable(test_core_task_abi_c test_task_abi.c)
+target_link_libraries(test_core_task_abi_c PRIVATE uim_core)
+add_test(NAME core_task_abi_c COMMAND test_core_task_abi_c)
+configure_file(test_task_abi.c
+  ${CMAKE_CURRENT_BINARY_DIR}/test_task_abi_cpp.cpp COPYONLY)
+add_executable(test_core_task_abi_cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/test_task_abi_cpp.cpp)
+target_link_libraries(test_core_task_abi_cpp PRIVATE uim_core)
+target_compile_features(test_core_task_abi_cpp PRIVATE cxx_std_17)
+add_test(NAME core_task_abi_cpp COMMAND test_core_task_abi_cpp)
+
 add_executable(test_core_capability_abi test_capability_abi.c)
 target_link_libraries(test_core_capability_abi PRIVATE uim_core)
 add_test(NAME core_capability_abi COMMAND test_core_capability_abi)
