@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -234,6 +235,120 @@ void test_real_core_scale_and_repeatability() {
     assert(first.events == second.events);
   }
 }
+
+void test_real_core_remote_network_scale() {
+  constexpr std::array<std::size_t, 3U> sizes = {2U, 10U, 100U};
+  for (const std::size_t devices : sizes) {
+    RuntimeSessionConfig config{};
+    config.device_count = devices;
+    config.time_domain_id = 51U;
+    config.epoch_id = 9U;
+    config.period_ns = 100000U;
+    config.sample_capacity_per_device = 4U;
+    config.network_enabled = true;
+    config.identity_enabled = true;
+    config.remote_capability_enabled = true;
+    config.identity_hello_interval_ns = 1000000U;
+    config.identity_neighbor_lease_ns = 5000000U;
+    config.remote_capability_timeout_ns = 300000U;
+    config.message_queue_capacity_per_core = 128U;
+    config.network_packet_capacity = devices * devices + devices;
+    config.remote_capability_grants.emplace_back(0U, 1U);
+
+    const auto wall_start = std::chrono::steady_clock::now();
+    SimulationRuntimeSession session;
+    assert(session.open(config) == RuntimeSessionStatus::Ok);
+    RuntimeSessionStats opened = session.stats();
+    assert(opened.cores_created == devices && opened.cores_started == devices);
+    assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
+    std::uint64_t neighbors = 0U;
+    assert(session.identity_neighbor_count(0U, &neighbors) == UIM_OK);
+    assert(neighbors == devices - 1U);
+
+    std::uint64_t query_id = 0U;
+    assert(session.remote_capability_query(0U, 1U, 0U, &query_id) == UIM_OK);
+    assert(session.run_until(5U) == RuntimeSessionStatus::Ok);
+    uim_core_remote_capability_response_v1_t query{};
+    assert(session.remote_capability_response_next(0U, &query) == UIM_OK);
+    assert(query.request_id == query_id &&
+           query.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK &&
+           query.capability_count == 1U);
+
+    uim_remote_capability_reference_v1_t reference{};
+    reference.struct_size = sizeof(reference);
+    reference.abi_version = UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1;
+    std::memcpy(reference.device_id, query.source_device_id,
+                sizeof(reference.device_id));
+    reference.session_generation = query.source_session_generation;
+    reference.remote_token = query.capabilities[0].remote_token;
+    reference.capability_kind = query.capabilities[0].capability_kind;
+    reference.operation_kind_count =
+        query.capabilities[0].operation_kind_count;
+    std::memcpy(reference.operation_kinds, query.capabilities[0].operation_kinds,
+                sizeof(reference.operation_kinds));
+    std::uint64_t invoke_id = 0U;
+    assert(session.remote_capability_invoke(0U, &reference,
+        UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1,
+        &invoke_id) == UIM_OK);
+    assert(session.run_until(200005U) == RuntimeSessionStatus::Ok);
+    uim_core_remote_capability_response_v1_t invoke{};
+    assert(session.remote_capability_response_next(0U, &invoke) == UIM_OK);
+    if (invoke.request_id != invoke_id ||
+        invoke.response_kind != UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1 ||
+        invoke.status != UIM_CORE_REMOTE_CAPABILITY_STATUS_OK ||
+        invoke.result_size != 4U)
+      std::cerr << "remote invoke response status=" << invoke.status
+                << " kind=" << invoke.response_kind
+                << " id=" << invoke.request_id << " expected=" << invoke_id
+                << " size=" << invoke.result_size << '\n';
+    assert(invoke.request_id == invoke_id &&
+           invoke.response_kind == UIM_CORE_REMOTE_CAPABILITY_RESPONSE_INVOKE_V1 &&
+           invoke.status == UIM_CORE_REMOTE_CAPABILITY_STATUS_OK &&
+           invoke.result_size == 4U);
+
+    const RuntimeSessionStats before_close = session.stats();
+    assert(before_close.cores_created == devices);
+    assert(before_close.cores_started == devices);
+    assert(before_close.provider_requests == before_close.provider_responses);
+    assert(before_close.completions_consumed + 1U ==
+           before_close.provider_responses);
+    assert(before_close.network.frames_delivered > 0U);
+    assert(before_close.network.frames_dropped == 0U);
+    for (std::size_t i = 0U; i < devices; ++i) {
+      TemperatureSample discarded{};
+      while (session.take_sample(i, &discarded)) {}
+    }
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+    assert(session.close() == RuntimeSessionStatus::Ok);
+    const RuntimeSessionStats closed = session.stats();
+    assert(closed.cores_closed == devices);
+    assert(closed.network.frames_pending == 0U);
+    const auto wall_end = std::chrono::steady_clock::now();
+    const auto wall_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        wall_end - wall_start).count();
+    std::cout << "{\"type\":\"remote_network_scale\",\"devices\":"
+              << devices << ",\"cores_created\":" << closed.cores_created
+              << ",\"cores_closed\":" << closed.cores_closed
+              << ",\"neighbor_count_device0\":" << neighbors
+              << ",\"provider_requests\":" << closed.provider_requests
+              << ",\"provider_responses\":" << closed.provider_responses
+              << ",\"completions_consumed\":" << closed.completions_consumed
+              << ",\"events_dispatched\":" << closed.events_dispatched
+              << ",\"network_frames_accepted\":"
+              << closed.network.frames_accepted
+              << ",\"network_frames_delivered\":"
+              << closed.network.frames_delivered
+              << ",\"network_frames_dropped\":"
+              << closed.network.frames_dropped
+              << ",\"pending_packets_after_close\":"
+              << closed.network.frames_pending
+              << ",\"wall_ns\":" << wall_ns
+              << ",\"remote_query\":\"ok\",\"remote_invoke\":\"ok\",\"close\":\"ok\"}\n";
+  }
+}
 } // namespace
 
-int main() { test_real_core_scale_and_repeatability(); }
+int main() {
+  test_real_core_scale_and_repeatability();
+  test_real_core_remote_network_scale();
+}

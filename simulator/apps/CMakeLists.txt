@@ -44,3 +44,17 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME two_core_remote_capability_demo_smoke
   COMMAND two_core_remote_capability_demo)
+
+add_executable(network_scale_demo network_scale_demo.cpp)
+target_link_libraries(network_scale_demo PRIVATE
+  uim_simulation_runtime_session)
+target_compile_features(network_scale_demo PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(network_scale_demo PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME network_scale_demo_smoke COMMAND network_scale_demo 2)
+add_test(NAME network_scale_demo_rejects_unsupported_size
+  COMMAND network_scale_demo 3)
+set_tests_properties(network_scale_demo_rejects_unsupported_size
+  PROPERTIES WILL_FAIL TRUE)

@@ -1,0 +1,12 @@
+[ 45%] Built target uim_core
+[ 62%] Built target uim_sim_kernel
+[ 70%] Built target uim_simulation_clock_timer_hal
+[ 83%] Built target uim_simulation_runtime_host
+[ 95%] Built target uim_simulation_runtime_session
+[100%] Built target network_scale_demo
+[ 16%] Built target uim_sim_kernel
+[ 60%] Built target uim_core
+[ 68%] Built target uim_simulation_clock_timer_hal
+[ 80%] Built target uim_simulation_runtime_host
+[ 92%] Built target uim_simulation_runtime_session
+[100%] Built target test_simulation_runtime_scale

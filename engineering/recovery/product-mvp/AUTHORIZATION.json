@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_AND_SLICE_2_MERGED; SLICE_3_ACTIVE",
+    "status": "ENDED_AT_4_OF_4_PENDING_ORDINARY_INTEGRATION; PR_64_OPEN_CI_IN_PROGRESS",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -908,14 +908,14 @@
     "conservative_expiry_bound_utc": "2026-12-30T00:00:00Z",
     "expiry_basis": "Conservative bound no later than 14 calendar days from any approval time on 2026-12-16; it may shorten the stage but cannot extend it.",
     "approval_baseline_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-    "delivery_count": "2/4; PR #61 merged and PR #62 created as the second independent product slice.",
+    "delivery_count": "4/4; PR #61–#64 delivered. Stage product-slice authorization ended at the fourth PR delivery; the already-authorized ordinary CI/review/merge integration for PR #64 is pending. Original expiry remains unchanged.",
     "authorized_slices_in_order": [
       "Deterministic virtual direct network and bounded message transport.",
       "Device identity binding and neighbor discovery.",
       "Remote Capability query and restricted invocation.",
       "1/2/10/100 real Core network closed-loop validation."
     ],
-    "current_slice": "Slice 3, remote Capability query and restricted invocation; implementation on feature/remote-capability based on merge 910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7.",
+    "current_slice": "Slice 4, 1/2/10/100 real Core network closed-loop validation; implementation on feature/network-scale-closure based on merge 5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a.",
     "execution_mode": "Explicit limited local product implementation exception; do not fabricate MAEF lease, revision, fencing, or Runner credentials.",
     "architecture_constraints": [
       "C11 Device Core owns message, identity, neighbor, and remote Capability business logic.",
@@ -929,12 +929,12 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve current checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/identity-neighbor-discovery",
-      "base_main": "910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7",
-      "product_pr_status": "PR #62 merged by ordinary GitHub merge at Head 9e038e422652189aaea539cf05429b0c59c6d8fe; merge 910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7. Current slice 3 has begun on feature/remote-capability; product PR not yet created.",
-      "validation_status": "PR #62 exact-head run 49963662503: Ubuntu bootstrap, product-batch, ASan and UBSan success; macOS job skipped (deferred, not passed). Local implementation evidence remains 40/40 each for Debug, strict C11/C++17, ASan+LSan and UBSan. Independent security/API review PASS. Product count remains 2/4; stage expiry unchanged.",
-      "test_evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
-      "review_findings": "Broadcast sentinel local-address ambiguity fixed and targeted independent re-review PASS; reject non-identity broadcast send; cleanse private seed on configuration failure.",
+      "branch": "feature/network-scale-closure",
+      "base_main": "5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a",
+      "product_pr_status": "PR #64 https://github.com/zwdjoin/uim/pull/64, exact Head b3f7f79224a545623d3180b6ea73565fa465f278, created from product implementation commit b3f7f79224a545623d3180b6ea73565fa465f278. Slice 4 delivered; stage count 4/4 and product authorization ended. Ordinary CI/review/integration remains pending under the existing approval.",
+      "validation_status": "At initial PR Head b3f7f79224a545623d3180b6ea73565fa465f278: local Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 46/46; 100-Core remote closure passed with 201 Provider requests/responses, 200 completion consumptions, 10,104 DES events, 9,904 frames delivered, zero dropped/pending, all 100 created/closed; deterministic digest f746fcd1f9991cf4 in four runs. Independent targeted review PASS. GitHub runs 49977179625 and 49977216789: Ubuntu bootstrap passed; macOS skipped/deferred; product-batch and ASan/UBSan were in progress at checkpoint update. Subsequent docs-only checkpoint commit may update Head and rerun CI; verify latest exact Head before merge.",
+      "test_evidence_directory": "engineering/reports/product-mvp/network-stage/network-scale/",
+      "review_findings": "PASS: final CLI close-failure path avoids destructor retry/terminate while preserving unresolved Core safety guard; network scale tests use actual Core and assert query/invoke, request/response, no drops, drain and close.",
       "previous_delivery": {
         "slice": "Deterministic virtual direct network and bounded message transport",
         "pr": 61,
@@ -944,19 +944,38 @@
         "status": "Merged by ordinary GitHub merge; no bypass."
       },
       "raw_evidence_sha256": {
-        "strict-configure.log": "dfdae5188c4f6719afbe8cb1ca24a8e73549c0b9d214c1961dae6a3733bb8f6a",
-        "strict-build.log": "d4b615e36d35894fe037b6a7bfc8dfbd17bafd60c81c0b3ed1363e98ce5dd995",
-        "strict-ctest.log": "da1f092ea6b672365c2ed16b20f81630c078013a6eb5f809943a283f6d51d996",
-        "debug-build.log": "6724d08fe247130fa9ad3c021fb195cc179ae0b7e6f519f089288b72a402abac",
-        "debug-ctest.log": "d6ef1b77a857e6464ca24eadfacc67bb2e956a56eba54ef3999323724182de79",
-        "asan-configure.log": "e7ff251626fae1588859c45cd2feee327782b7f2a94f16b13afb683ce1987b2f",
-        "asan-build.log": "8b310feb71c05e95b41abfc1f4fba5a901ed3d9446fa8a8d4ac4aee7fe990246",
-        "asan-ctest.log": "938e4c19f03dc23c0a6a5587d86b769311179f5af0affa72da3020334f2c7b32",
-        "ubsan-configure.log": "6d7b9b8d8799343d3d8ce261dc3b787f2646cf72e12e34ace211226026182725",
-        "ubsan-build.log": "07dbfb4032834578019d486abd894fd7e3cdc449fa230c1b75666c31396c07ef",
-        "ubsan-ctest.log": "368295f7682c9d4e94a9d652eb78947c9dc9b4d8bd5112526a943cbe4ecce9b5",
-        "two-core-identity-demo.json": "3c278c4a7c7b9dcb601feb57314d1f346e43cd8847f79a29dcd0767b70894586",
-        "tool-versions.txt": "dbfc6ca936fd56f2dadb72c6cf6102706b3eda974654efa9c987903166295ed6"
+        "RESULT.md": "2791e251e065bc899a26becb7355a666bf84c5275341b8ef321b4d750607f8ef",
+        "asan-build.log": "4733a102d2aaef0a8b0a7063b24b889945f0bc9e9370f31f2cf02dcd364c271e",
+        "asan-ctest.log": "a426f333a4ba3c343555bd467d0a3c90d673f2008a1e71f41fd7882352b51e3e",
+        "asan-final-ctest.log": "4342805a43d1c235c0c85228a1cc97dd645ef1151637530c520ca70bc5fa43a6",
+        "asan-target-build.log": "f4ab98120dc485ce42bebd28aca1999b3f14d7bf2d136f301073f3b5c21d172c",
+        "asan-target-ctest.log": "9dc122d17da97a77c348484358dede554d3a5958dfcff9671359613c6182e269",
+        "debug-build.log": "15154600893b74a8034f824f2b53a7f752be69cff53455034a6a8f79c775a706",
+        "debug-ctest.log": "ebd82e5149905e2345a6c66ec1f1ec866e56930a780ff7ad6c266d7096be043f",
+        "debug-final-ctest.log": "072d268ceed9dac628b0ba134c6906ded3044acc0fb5caa9a981dadedcf4c6ba",
+        "debug-target-build.log": "e248df93b4e978e052f6a48882a4bd778c8ef0e5f30ab39a577748ef50d89fd0",
+        "debug-target-ctest.log": "3eed70e088fcc999c6d7c31b85c20737624227ae9cc75ddf3ff9a519ad05776d",
+        "network-scale-1.json": "27e2588444001de9b6d7c1917b995fd7139d285ccdea4eb7c63653474c218a2c",
+        "network-scale-10-final.json": "a6f17cc4719013693aca34e5d17af27241dcab144d655200dd5ebbe8e5465c05",
+        "network-scale-10.json": "815a41253b2276968da06bcd662b4c61a8e6fcf58078b18ad0d9fdebdc9e189e",
+        "network-scale-100-final.json": "b6ccd72f3d39f436180c17cec34aefea019ea7209f56202f50a319d9ca431fac",
+        "network-scale-100-run1.json": "6856010ffe3ab142d49b17a0aa31bb7356f935c35c72314699f19b24aacc62bc",
+        "network-scale-100-run2.json": "279415762e0bd9d96639f557528ebdfb8a16eab2356f01e7a6acc5e79c8706a3",
+        "network-scale-100-run3.json": "4de3432ad69781a9b5573a10e04a2ee6b5789413e3fca6a7444268ed2fe29ff7",
+        "network-scale-2-final.json": "e4512da98479c33928a188605ee1f895062c06b5d351d9e59e18da0e86a958e0",
+        "network-scale-2.json": "e140efbe89b6bcef99a9b15c62706e42702defd2bb45ab70d6fe3988a0380816",
+        "real-core-scale-runs.jsonl": "f4b817cdf2fc495e8054a7f53591b21099dbe1f5478d05edf6a796aba2205ef6",
+        "strict-build.log": "ffd5153d3d580e955db56924faf5ff2811e60c80453af6193a3b0beebecdb603",
+        "strict-ctest.log": "dd904d2ee427c0488093d4d8ca05ad0b203c5441f8f2b6a0ecd5a79eb077a30b",
+        "strict-final-ctest.log": "7ec41b85074f3f312e5b56657b4fe508b180b485cc4851dd0aa1f313e4084fb7",
+        "strict-target-build.log": "0d4e4a0fdac833e68e4393f693312f136bcd8d99c603ebb73659f473ba461666",
+        "strict-target-ctest.log": "b0a18bb82b717f1ad79d636b7ebbbeb0bf591d8958621375600f7f2d83017546",
+        "tool-versions.txt": "acf13e69388e7640aa4236ad042c51d12ec5823531a0a845f028bc032776c8f2",
+        "ubsan-build.log": "bbbcfec3927e517e84151ef8feb66c2cf1bdf053a0e5081a9b74beffac2655b9",
+        "ubsan-ctest.log": "d1a2af6df95df3861c7ba18d3a036e5a074c01822b32346b404c58dfd591b3bf",
+        "ubsan-final-ctest.log": "f5c185a702ea7750bcb28d6d5893d971352d82a99f0d76157afcba6f81704c16",
+        "ubsan-target-build.log": "1e885993c67965d6e3ffd3139f8ddd16d344ba28b7cb11264752960e5f7392c4",
+        "ubsan-target-ctest.log": "4fde713400df21820f298742414ef5aec155a77b615519693ff832f753a190e8"
       },
       "results": "Debug 40/40; strict C11/C++17 40/40; ASan+LSan 40/40; UBSan 40/40; two real Core neighbors and authenticated message exchanged at 2 ns virtual latency, then closed.",
       "independent_review": "PASS. Broadcast sentinel local-address ambiguity found and fixed; targeted follow-up review PASS. Review was source-only and did not independently execute tests.",
@@ -964,14 +983,7 @@
       "product_pr": 62,
       "product_pr_url": "https://github.com/zwdjoin/uim/pull/62",
       "current_pr_head": "8462641e3f821e5b50516044f3b6fdba804268fd",
-      "macos_validation": {
-        "status": "BACKLOG_DEFERRED_NOT_PASSED",
-        "final_head_job": "bootstrap (macos-latest), conclusion skipped in run 49963662503",
-        "retained_test_path": "Manual workflow_dispatch runs the original macOS bootstrap validation commands.",
-        "first_prior_attempt": "Job 153621780114 was cancelled before runner assignment and had no steps. Targeted rerun 153947579224 later completed successfully on old Head faf2339f81e61c866cda890c8cdda8a0cae677d6; it does not validate final Head 9e038e422652189aaea539cf05429b0c59c6d8fe.",
-        "manual_main_validation": "Workflow_dispatch run 49970209100 on main 910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7 completed all jobs successfully, including macOS job 154026329871. This validates the retained macOS path on main only; final PR Head remains skipped/deferred.",
-        "reason": "Hosted macOS Runner unavailability."
-      }
+      "macos_validation": "PR #62 runner failure was infrastructure: job cancelled before runner assignment with no steps; targeted rerun 153947579224 passed on old Head. Final PR #62 Head macOS skipped under approved policy, recorded as deferred backlog, not passed."
     },
     "deliveries": [
       {
@@ -996,10 +1008,37 @@
         "evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
         "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
         "current_pr_head": "9e038e422652189aaea539cf05429b0c59c6d8fe",
-        "ci_status_before_policy_update": "Previous Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan, UBSan passed; macOS runner job cancelled before starting and its targeted rerun stayed queued.",
+        "ci_status_before_policy_update": "Previous Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan, UBSan passed; macOS runner job cancelled before starting. Targeted rerun 153947579224 later completed successfully on that old Head.",
         "merge_commit": "910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7",
         "ci_run": "49963662503; Ubuntu bootstrap/product-batch/ASan/UBSan success; macOS skipped/deferred, not passed.",
         "merge_policy_result": "Ordinary GitHub merge accepted; no admin, force, auto-merge, or bypass. Branch protection API returned 403; full rules were not read."
+      },
+      {
+        "slice": "Remote Capability query and restricted invocation",
+        "pr": 63,
+        "url": "https://github.com/zwdjoin/uim/pull/63",
+        "implementation_commit": "cdf9000149de8fce8a9c51206c3ce5079381ded5",
+        "merge_commit": "5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a",
+        "status": "MERGED by ordinary GitHub merge at 2026-12-17T04:10:23Z.",
+        "local_validation": "Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 44/44; two-real-Core authenticated Capability query and read-only temperature operation demo.",
+        "ci_run": "Runs 49972919843 and 49972966978 at exact Head cdf9000149de8fce8a9c51206c3ce5079381ded5: Ubuntu bootstrap, product-batch, ASan and UBSan success; macOS skipped/deferred, not passed.",
+        "independent_review": "PASS; deadline wake, status response decoding, payload minimum and terminal queue reservation verified. One low-priority request-committed/service-error behavior recorded in RESULT.",
+        "evidence_directory": "engineering/reports/product-mvp/network-stage/remote-capability/",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
+        "merge_policy_result": "Ordinary GitHub merge accepted; no admin, force, auto-merge, or bypass."
+      },
+      {
+        "slice": "1/2/10/100 real Core network closed-loop validation",
+        "pr": 64,
+        "url": "https://github.com/zwdjoin/uim/pull/64",
+        "implementation_commit": "b3f7f79224a545623d3180b6ea73565fa465f278",
+        "current_head": "b3f7f79224a545623d3180b6ea73565fa465f278",
+        "status": "OPEN; product PR delivered (stage 4/4); ordinary integration pending.",
+        "local_validation": "Debug, strict C11/C++17, ASan+LSan, UBSan full CTest each 46/46. Actual 100-Core network query/invoke and clean close; 201 Provider requests/responses, 200 completion consumptions; four identical deterministic digests.",
+        "independent_review": "PASS on exact implementation Head b3f7f79224a545623d3180b6ea73565fa465f278; no blockers.",
+        "macos_validation": "Skipped under approved stage policy; deferred/backlog, not passed.",
+        "evidence_directory": "engineering/reports/product-mvp/network-stage/network-scale/",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
       }
     ],
     "ci_policy_adjustment": {

@@ -1,0 +1,7 @@
+Test project /tmp/uim-remote-asan
+    Start 45: simulation_runtime_scale
+1/1 Test #45: simulation_runtime_scale .........   Passed   40.13 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  40.13 sec
