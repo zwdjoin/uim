@@ -9,6 +9,8 @@
 #include "uim/core_provider_registry.h"
 #include "uim/core_messaging.h"
 #include "uim/core_identity.h"
+#include "uim/core_capability.h"
+#include "uim/core_remote_capability.h"
 #include "virtual_temperature_provider.hpp"
 
 #include <array>
@@ -62,6 +64,10 @@ struct RuntimeHostConfig {
   std::uint64_t identity_hello_interval_ns = 10;
   std::uint64_t identity_neighbor_lease_ns = 30;
   std::uint64_t identity_max_neighbors = 100;
+  bool remote_capability_enabled = false;
+  std::vector<uim_core_remote_capability_peer_v1_t>
+      remote_capability_allowed_peers;
+  std::uint64_t remote_capability_timeout_ns = 1000;
 };
 
 struct TemperatureSample {
@@ -132,6 +138,18 @@ public:
       const uim_time_point_v1_t *received_at) noexcept;
   [[nodiscard]] uim_status_t identity_poll(
       const uim_time_point_v1_t *now) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_query(
+      const std::uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+      std::uint32_t cursor, const uim_time_point_v1_t *now,
+      std::uint64_t *out_request_id) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_invoke(
+      const uim_remote_capability_reference_v1_t *reference,
+      std::uint32_t operation_kind, const uim_time_point_v1_t *now,
+      std::uint64_t *out_request_id) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_retry(
+      std::uint64_t request_id, const uim_time_point_v1_t *now) noexcept;
+  [[nodiscard]] uim_status_t remote_capability_response_next(
+      uim_core_remote_capability_response_v1_t *out) noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_count(
       const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept;
   [[nodiscard]] uim_status_t identity_neighbor_at(
@@ -202,6 +220,8 @@ private:
   bool started_ = false;
   bool quiescing_ = false;
   bool provider_registered_ = false;
+  uim_capability_id_v1_t temperature_capability_id_{};
+  bool capability_registered_ = false;
   std::int32_t last_core_status_ = UIM_OK;
   std::int32_t last_duplicate_response_status_ = UIM_OK;
   RuntimeHostMetrics metrics_{};

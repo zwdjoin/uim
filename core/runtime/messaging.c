@@ -424,6 +424,7 @@ static uim_status_t message_deliver_at_ns(
   uim_identity_message_info_t identity_message;
   uim_identity_acceptance_t identity_acceptance;
   int identity_hello = 0;
+  int remote_handled = 0;
   if (runtime == NULL || frame == NULL)
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime->messaging_configured || runtime->faulted)
@@ -458,6 +459,16 @@ static uim_status_t message_deliver_at_ns(
     if (identity_hello) {
       uim_identity_commit(runtime->identity, &identity_acceptance);
       return UIM_OK;
+    }
+    if (runtime->remote_capabilities != NULL) {
+      status = uim_remote_capability_handle(runtime,
+          runtime->remote_capabilities, &identity_message, message.source,
+          message.session, now_ns, &remote_handled);
+      if (status != UIM_OK) return status;
+      if (remote_handled) {
+        uim_identity_commit(runtime->identity, &identity_acceptance);
+        return UIM_OK;
+      }
     }
   } else if (message.type == UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1 ||
              message.type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 ||

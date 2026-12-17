@@ -12,6 +12,9 @@ uim_status_t uim_capability_registry_create(uim_capability_registry_t *,
     const uim_capability_descriptor_v1_t *, uim_capability_id_v1_t *);
 uim_status_t uim_capability_registry_query(const uim_capability_registry_t *,
     const uim_capability_id_v1_t *, uim_capability_view_v1_t *);
+size_t uim_capability_registry_count(const uim_capability_registry_t *);
+uim_status_t uim_capability_registry_at(const uim_capability_registry_t *,
+    size_t, uim_capability_id_v1_t *, uim_capability_view_v1_t *);
 uim_status_t uim_capability_registry_release(uim_capability_registry_t *,
     const uim_capability_id_v1_t *);
 uim_status_t uim_capability_registry_preflight_close(

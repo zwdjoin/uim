@@ -4,9 +4,9 @@
 
 第二项“设备身份绑定与邻居发现”当前分支 `feature/identity-neighbor-discovery`，基于 PR #61 合并主线。实现采用 OpenSSL EVP Ed25519、预配置仿真信任表、Core 签名 Hello、64 序号重放窗口和有界邻居租约；Simulator 仅把广播按直连链路扇出，不向 Core 暴露拓扑。身份启用时应用消息必须发往已发现邻居并通过签名验证；租约使用接收 Core 本地时钟。模拟凭据是固定测试域派生数据，与生产凭据隔离。
 
-第二项 PR #62 当前 Head 在 GitHub 实时查询；产品实现提交 `27d3556e8f1ec7373fd9c39d9203b2b7bde28618` 的本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40，Demo 与原始日志 SHA 位于 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。独立安全/API 评审及广播哨兵修复复核通过。PR #62 原 Head `faf2339f81e61c866cda890c8cdda8a0cae677d6` 的 Ubuntu、product-batch、ASan 和 UBSan 已通过；macOS runner 未执行且在排队期间取消。按维护者临时决定，保留 macOS job 和测试步骤，PR/push 事件跳过该 job（状态为 skipped，不作通过记录），通过手动 workflow_dispatch 可执行；macOS 兼容性列入 Backlog。该 CI 配置更新不计产品 PR、不延长授权。新 Head CI 与普通合并条件待核实。
+第二项 PR #62 Head `9e038e422652189aaea539cf05429b0c59c6d8fe` 已普通合并，merge commit `910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7`。精确 Head Ubuntu bootstrap、product-batch、ASan、UBSan 全部通过；macOS job 为 `SKIPPED`，不是通过，仍列入最终 PR Head 验证 Backlog。旧 Head `faf2339` 的 targeted macOS rerun `153947579224` 后来成功；main commit 的 workflow_dispatch run `49970209100` 全部成功（macOS job `154026329871`），只证明保留路径在该 main commit 可运行，不替代最终 PR Head 验证。该临时 CI 调整不计产品 PR、不延长授权。产品实现提交 `27d3556e8f1ec7373fd9c39d9203b2b7bde28618` 的本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40；独立安全/API 评审及广播哨兵修复复核通过，原始证据和 SHA 在 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。阶段计数仍 2/4。
 
-后续顺序为远程只读受限 Capability、真实 1/2/10/100 Core 网络闭环。多跳、真实无线、生产密钥、不可逆远程执行不在授权范围。
+当前主线为 `910afa8e40cbbf0a81ae1c2e79ddd22d54c2f5b7`。第三切片远程只读受限 Capability 正在 `feature/remote-capability` 开展；之后实施真实 1/2/10/100 Core 网络闭环。多跳、真实无线、生产密钥、不可逆远程执行不在授权范围。
 
 ---
 

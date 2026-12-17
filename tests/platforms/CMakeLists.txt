@@ -39,6 +39,18 @@ endif()
 add_test(NAME simulation_identity_discovery
   COMMAND test_simulation_identity_discovery)
 
+add_executable(test_simulation_remote_capability
+  test_simulation_remote_capability.cpp)
+target_link_libraries(test_simulation_remote_capability PRIVATE
+  uim_simulation_runtime_session)
+target_compile_features(test_simulation_remote_capability PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_simulation_remote_capability PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME simulation_remote_capability
+  COMMAND test_simulation_remote_capability)
+
 add_executable(test_simulation_runtime_lifecycle
   test_simulation_runtime_lifecycle.cpp)
 target_link_libraries(test_simulation_runtime_lifecycle PRIVATE
