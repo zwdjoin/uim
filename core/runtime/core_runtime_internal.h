@@ -15,6 +15,7 @@
 #include "resource_internal.h"
 #include "routing_internal.h"
 #include "timer_internal.h"
+#include "task_manager_internal.h"
 #include "uim/core_runtime.h"
 
 struct uim_core_runtime {
@@ -32,10 +33,13 @@ struct uim_core_runtime {
   uim_remote_capability_manager_t *remote_capabilities;
   uim_resource_manager_t *resources;
   uim_core_routing_manager_t *routing;
+  uim_task_manager_t *tasks;
   uint64_t domain, epoch, last_now, request_cursor, submit_sequence,
       cancel_cursor, message_local_address, message_session_generation,
       message_next_sequence;
   size_t message_max_payload;
+  size_t max_request_bytes;
+  size_t max_timer_payload_bytes;
   unsigned char has_now, quiescing, faulted, messaging_configured,
       message_sequence_exhausted;
 };

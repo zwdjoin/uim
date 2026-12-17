@@ -2,8 +2,11 @@
 #define UIM_CORE_POLL_INTERNAL_H
 
 #include "operation_internal.h"
+#include "event_queue_internal.h"
 #include "provider_source_internal.h"
 #include "timer_internal.h"
+
+struct uim_task_manager;
 
 typedef struct uim_poll_result {
   size_t timers_enqueued;
@@ -35,7 +38,9 @@ uim_poll_status_t uim_core_poll_step(uim_core_t *owner,
 uim_poll_status_t
 uim_core_poll_step_with_sources(uim_core_t *, uim_timer_manager_t *,
                                 uim_operation_manager_t *,
-                                uim_provider_source_manager_t *, uint64_t,
-                                size_t, uint64_t *, int, uim_poll_result_t *);
+                                uim_provider_source_manager_t *,
+                                struct uim_task_manager *, uim_event_queue_t *,
+                                uint64_t, size_t, uint64_t *, int,
+                                uim_poll_result_t *);
 
 #endif

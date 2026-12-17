@@ -1,0 +1,120 @@
+Internal ctest changing into directory: /workspace/uim-capability-auto-discovery/build/bootstrap
+Test project /workspace/uim-capability-auto-discovery/build/bootstrap
+      Start  1: bootstrap_header_c
+ 1/57 Test  #1: bootstrap_header_c ..................................   Passed    0.00 sec
+      Start  2: bootstrap_header_cpp
+ 2/57 Test  #2: bootstrap_header_cpp ................................   Passed    0.00 sec
+      Start  3: core_lifecycle
+ 3/57 Test  #3: core_lifecycle ......................................   Passed    0.00 sec
+      Start  4: core_memory
+ 4/57 Test  #4: core_memory .........................................   Passed    0.00 sec
+      Start  5: core_abi_c
+ 5/57 Test  #5: core_abi_c ..........................................   Passed    0.00 sec
+      Start  6: core_abi_cpp
+ 6/57 Test  #6: core_abi_cpp ........................................   Passed    0.00 sec
+      Start  7: core_handle
+ 7/57 Test  #7: core_handle .........................................   Passed    0.00 sec
+      Start  8: core_event_queue
+ 8/57 Test  #8: core_event_queue ....................................   Passed    0.00 sec
+      Start  9: core_timer
+ 9/57 Test  #9: core_timer ..........................................   Passed    0.00 sec
+      Start 10: core_operation
+10/57 Test #10: core_operation ......................................   Passed    0.00 sec
+      Start 11: core_poll
+11/57 Test #11: core_poll ...........................................   Passed    0.00 sec
+      Start 12: core_runtime
+12/57 Test #12: core_runtime ........................................   Passed    0.00 sec
+      Start 13: core_provider_source
+13/57 Test #13: core_provider_source ................................   Passed    0.00 sec
+      Start 14: core_runtime_abi_cpp
+14/57 Test #14: core_runtime_abi_cpp ................................   Passed    0.00 sec
+      Start 15: core_provider_registry
+15/57 Test #15: core_provider_registry ..............................   Passed    0.00 sec
+      Start 16: core_provider_registry_abi
+16/57 Test #16: core_provider_registry_abi ..........................   Passed    0.00 sec
+      Start 17: core_capability_registry
+17/57 Test #17: core_capability_registry ............................   Passed    0.00 sec
+      Start 18: core_task
+18/57 Test #18: core_task ...........................................   Passed    0.00 sec
+      Start 19: core_task_abi_c
+19/57 Test #19: core_task_abi_c .....................................   Passed    0.00 sec
+      Start 20: core_task_abi_cpp
+20/57 Test #20: core_task_abi_cpp ...................................   Passed    0.00 sec
+      Start 21: core_capability_abi
+21/57 Test #21: core_capability_abi .................................   Passed    0.00 sec
+      Start 22: core_capability_abi_cpp
+22/57 Test #22: core_capability_abi_cpp .............................   Passed    0.00 sec
+      Start 23: core_messaging
+23/57 Test #23: core_messaging ......................................   Passed    0.00 sec
+      Start 24: core_identity
+24/57 Test #24: core_identity .......................................   Passed    0.02 sec
+      Start 25: core_resource_abi_c
+25/57 Test #25: core_resource_abi_c .................................   Passed    0.00 sec
+      Start 26: core_resource_abi_cpp
+26/57 Test #26: core_resource_abi_cpp ...............................   Passed    0.00 sec
+      Start 27: core_messaging_abi_c
+27/57 Test #27: core_messaging_abi_c ................................   Passed    0.00 sec
+      Start 28: core_messaging_abi_cpp
+28/57 Test #28: core_messaging_abi_cpp ..............................   Passed    0.00 sec
+      Start 29: core_identity_abi_c
+29/57 Test #29: core_identity_abi_c .................................   Passed    0.00 sec
+      Start 30: core_identity_abi_cpp
+30/57 Test #30: core_identity_abi_cpp ...............................   Passed    0.00 sec
+      Start 31: core_routing_abi_c
+31/57 Test #31: core_routing_abi_c ..................................   Passed    0.00 sec
+      Start 32: core_routing_abi_cpp
+32/57 Test #32: core_routing_abi_cpp ................................   Passed    0.00 sec
+      Start 33: core_remote_capability_abi_c
+33/57 Test #33: core_remote_capability_abi_c ........................   Passed    0.00 sec
+      Start 34: core_remote_capability_abi_cpp
+34/57 Test #34: core_remote_capability_abi_cpp ......................   Passed    0.00 sec
+      Start 35: temperature_sampling_demo_smoke
+35/57 Test #35: temperature_sampling_demo_smoke .....................   Passed    0.00 sec
+      Start 36: temperature_sampling_demo_rejects_invalid_devices
+36/57 Test #36: temperature_sampling_demo_rejects_invalid_devices ...   Passed    0.00 sec
+      Start 37: two_core_message_demo_smoke
+37/57 Test #37: two_core_message_demo_smoke .........................   Passed    0.00 sec
+      Start 38: two_core_identity_demo_smoke
+38/57 Test #38: two_core_identity_demo_smoke ........................   Passed    0.00 sec
+      Start 39: two_core_remote_capability_demo_smoke
+39/57 Test #39: two_core_remote_capability_demo_smoke ...............   Passed    0.01 sec
+      Start 40: network_scale_demo_smoke
+40/57 Test #40: network_scale_demo_smoke ............................   Passed    0.01 sec
+      Start 41: network_scale_demo_configurable_topology
+41/57 Test #41: network_scale_demo_configurable_topology ............   Passed    0.01 sec
+      Start 42: network_scale_demo_rejects_unsupported_size
+42/57 Test #42: network_scale_demo_rejects_unsupported_size .........   Passed    0.00 sec
+      Start 43: network_scale_demo_rejects_invalid_explicit_link
+43/57 Test #43: network_scale_demo_rejects_invalid_explicit_link ....   Passed    0.00 sec
+      Start 44: simulator_virtual_clock
+44/57 Test #44: simulator_virtual_clock .............................   Passed    0.00 sec
+      Start 45: simulator_indexed_event_heap
+45/57 Test #45: simulator_indexed_event_heap ........................   Passed    0.00 sec
+      Start 46: simulator_event_scheduler
+46/57 Test #46: simulator_event_scheduler ...........................   Passed    0.00 sec
+      Start 47: simulator_des_loop
+47/57 Test #47: simulator_des_loop ..................................   Passed    0.00 sec
+      Start 48: simulation_clock_timer_hal
+48/57 Test #48: simulation_clock_timer_hal ..........................   Passed    0.00 sec
+      Start 49: simulation_runtime_host
+49/57 Test #49: simulation_runtime_host .............................   Passed    0.00 sec
+      Start 50: simulation_runtime_session
+50/57 Test #50: simulation_runtime_session ..........................   Passed    0.05 sec
+      Start 51: simulation_identity_discovery
+51/57 Test #51: simulation_identity_discovery .......................   Passed    0.01 sec
+      Start 52: simulation_multihop
+52/57 Test #52: simulation_multihop .................................   Passed    0.12 sec
+      Start 53: simulation_remote_capability
+53/57 Test #53: simulation_remote_capability ........................   Passed    5.41 sec
+      Start 54: simulation_distributed_resources
+54/57 Test #54: simulation_distributed_resources ....................   Passed    0.02 sec
+      Start 55: simulation_runtime_lifecycle
+55/57 Test #55: simulation_runtime_lifecycle ........................   Passed    0.00 sec
+      Start 56: simulation_runtime_scale
+56/57 Test #56: simulation_runtime_scale ............................   Passed    0.12 sec
+      Start 57: simulation_provider_routes
+57/57 Test #57: simulation_provider_routes ..........................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 57
+
+Total Test time (real) =   5.88 sec
