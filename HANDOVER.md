@@ -1,10 +1,10 @@
 ## 当前交接（2026-12-16：多设备网络互联研发）
 
-主线 `main` / `origin/main` 当前为 `67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588`。授权为 2026-12-16 生效，确切原始时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`，或四个产品 PR 孰先；当前计数 1/4。PR #61 已普通合并。MAEF 采用维护者明确批准的局部产品例外，不生成 lease/revision/fencing，不改正式 GATE-M0、DAG、REQ/TC、任务状态或 M0/M1 验收。
+主线 `main` / `origin/main` 当前为 `67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588`。授权为 2026-12-16 生效，确切原始时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`，或四个产品 PR 孰先；当前计数 2/4。PR #61 已普通合并。MAEF 采用维护者明确批准的局部产品例外，不生成 lease/revision/fencing，不改正式 GATE-M0、DAG、REQ/TC、任务状态或 M0/M1 验收。
 
 第二项“设备身份绑定与邻居发现”当前分支 `feature/identity-neighbor-discovery`，基于 PR #61 合并主线。实现采用 OpenSSL EVP Ed25519、预配置仿真信任表、Core 签名 Hello、64 序号重放窗口和有界邻居租约；Simulator 仅把广播按直连链路扇出，不向 Core 暴露拓扑。身份启用时应用消息必须发往已发现邻居并通过签名验证；租约使用接收 Core 本地时钟。模拟凭据是固定测试域派生数据，与生产凭据隔离。
 
-第二项 PR #62 已创建，当前 PR Head `8462641e3f821e5b50516044f3b6fdba804268fd`（产品实现提交 `27d3556e8f1ec7373fd9c39d9203b2b7bde28618`），CI 正在运行；阶段计数 2/4。该产品实现提交本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40，Demo 与原始日志 SHA 位于 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。独立安全/API 评审及广播哨兵修复复核通过。PR 仍未合并，最终 Head CI/实际合并条件需核实。
+第二项 PR #62 当前 Head 在 GitHub 实时查询；产品实现提交 `27d3556e8f1ec7373fd9c39d9203b2b7bde28618` 的本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40，Demo 与原始日志 SHA 位于 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。独立安全/API 评审及广播哨兵修复复核通过。PR #62 原 Head `faf2339f81e61c866cda890c8cdda8a0cae677d6` 的 Ubuntu、product-batch、ASan 和 UBSan 已通过；macOS runner 未执行且在排队期间取消。按维护者临时决定，保留 macOS job 和测试步骤，PR/push 事件跳过该 job（状态为 skipped，不作通过记录），通过手动 workflow_dispatch 可执行；macOS 兼容性列入 Backlog。该 CI 配置更新不计产品 PR、不延长授权。新 Head CI 与普通合并条件待核实。
 
 后续顺序为远程只读受限 Capability、真实 1/2/10/100 Core 网络闭环。多跳、真实无线、生产密钥、不可逆远程执行不在授权范围。
 

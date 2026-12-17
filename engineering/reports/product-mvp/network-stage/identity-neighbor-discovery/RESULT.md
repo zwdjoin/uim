@@ -26,3 +26,8 @@ Linux x86_64，GCC/G++ 14.2.0，CMake 4.5.1，OpenSSL 3.5.7。C11/C++17 extensio
 ## 已知边界
 
 此切片只提供预置信任下的身份认证、直连邻居发现和消息防重放。没有公钥签发/撤销/轮换、访问控制策略、远程 Capability、可靠重传、业务幂等或多跳路由。不同 Core 的仿真时间必须由同一 Session domain/epoch 驱动；跨会话的 session generation 由调用方配置，必须避免在需识别旧会话帧的场景中复用。正式 REQ/TC、DAG、GATE-M0、任务状态和 M0/M1 结论均未改变。
+
+
+## PR CI 平台状态更新（2026-12-17）
+
+PR #62 旧精确 Head `faf2339f81e61c866cda890c8cdda8a0cae677d6` 的 Ubuntu bootstrap、product-batch、ASan 和 UBSan 均通过。macOS Job 长时间未分配 runner，最终为取消且无执行步骤；该结论属于平台验证未执行，不是产品代码失败，也不是 macOS 测试通过。维护者已批准本阶段临时将 macOS 调整为非阻塞：`.github/workflows/bootstrap.yml` 保留 macOS runner 和同一验证命令，PR/push 事件跳过并显示 skipped；手动 workflow_dispatch 会运行 macOS Job。待 runner 恢复后补测，现列为 Backlog。Ubuntu、产品功能、sanitizer、ABI 兼容和独立评审门禁不变。CI 策略修改不计产品 PR，不延长授权；正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 结论未更改。

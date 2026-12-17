@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_MERGED; SLICE_2_PR_OPEN",
+    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_MERGED; SLICE_2_PR_OPEN; MACOS_BACKLOG_NONBLOCKING",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -931,8 +931,8 @@
     "current_checkpoint": {
       "branch": "feature/identity-neighbor-discovery",
       "base_main": "67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588",
-      "product_pr_status": "PR #62 OPEN; current Head 8462641e3f821e5b50516044f3b6fdba804268fd; CI running; no merge. Product code commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618.",
-      "validation_status": "At implementation commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618: Debug, strict C11/C++17, ASan+LSan, UBSan full repository CTest 40/40 each; independent security/API review PASS. PR exact-Head CI is running.",
+      "product_pr_status": "PR #62 OPEN; product implementation commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618; latest PR Head must be read from GitHub after the CI policy update; no merge yet. Previous Head faf2339f81e61c866cda890c8cdda8a0cae677d6 had Ubuntu/product-batch/ASan/UBSan passing and macOS runner cancelled before any step.",
+      "validation_status": "Implementation commit local Debug, strict C11/C++17, ASan+LSan, UBSan full CTest 40/40 each; independent security/API review PASS. Previous exact Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan and UBSan passed; macOS was cancelled without runner assignment or test steps. macOS is deferred/backlog, not passed.",
       "test_evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
       "review_findings": "Broadcast sentinel local-address ambiguity fixed and targeted independent re-review PASS; reject non-identity broadcast send; cleanse private seed on configuration failure.",
       "previous_delivery": {
@@ -982,13 +982,22 @@
         "pr": 62,
         "url": "https://github.com/zwdjoin/uim/pull/62",
         "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
-        "status": "OPEN; exact PR Head CI running; no merge yet.",
+        "status": "OPEN; CI policy update pending exact-Head CI; no merge yet.",
         "independent_review": "PASS; broadcast sentinel fix and seed cleanup targeted follow-up PASS.",
         "local_validation": "Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 40/40; two-real-Core authenticated discovery demo.",
         "evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
         "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
-        "current_pr_head": "8462641e3f821e5b50516044f3b6fdba804268fd"
+        "current_pr_head": "Use live GitHub PR #62 head; workflow policy and checkpoint changes follow prior head faf2339f81e61c866cda890c8cdda8a0cae677d6.",
+        "ci_status_before_policy_update": "Exact Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan and UBSan passed. macOS job 153621780114 was cancelled before runner assignment (no steps); single-job rerun 153947579224 remained queued with no runner. macOS deferred to Backlog, not passed."
       }
-    ]
+    ],
+    "ci_policy_adjustment": {
+      "approval": "Explicit maintainer approval in this conversation for the current multi-device network stage only.",
+      "scope": "Keep macOS CI configuration and test commands; on push/pull_request the macOS check is skipped so unavailable macOS runners do not block PR CI; workflow_dispatch runs the macOS bootstrap checks.",
+      "reporting": "Skipped, cancelled, or unexecuted macOS validation is deferred/backlog and must never be recorded as passed.",
+      "unchanged_gates": "Ubuntu, product tests, ASan/LSan, UBSan, ABI compatibility, independent review, ordinary merge, and all formal acceptance state remain unchanged.",
+      "stage_count": "No product PR count change; authorization expiry is unchanged.",
+      "branch_protection": "Protection details API previously returned 403. Do not claim rules were inspected or bypass them; report any actual required-check blocker."
+    }
   }
 }
