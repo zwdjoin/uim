@@ -96,6 +96,54 @@ void test_three_real_cores_route_on_chain() {
   assert(session.stats().cores_closed == 3U);
 }
 
+void test_ring_discovery_suppresses_duplicate_delivery() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 4U;
+  config.topology = RuntimeTopologyKind::Ring;
+  config.period_ns = 100U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.routing_enabled = true;
+  config.network_latency_ns = 20U;
+  config.identity_hello_interval_ns = 10U;
+  config.identity_neighbor_lease_ns = 100U;
+  config.route_pending_timeout_ns = 200U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(20U) == RuntimeSessionStatus::Ok);
+
+  constexpr char payload[] = "ring-single-delivery";
+  assert(session.send_message(0U, 2U, 82U, payload,
+      sizeof(payload) - 1U) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(250U) == RuntimeSessionStatus::Ok);
+  receive(session, 82U, payload);
+  assert(session.run_until(500U) == RuntimeSessionStatus::Ok);
+  std::array<unsigned char, 64U> output{};
+  uim_core_authenticated_message_view_v1_t view{};
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+  std::uint64_t required = 0U;
+  assert(session.receive_authenticated_message(2U, &view, output.data(),
+      output.size(), &required) == UIM_CORE_RUNTIME_ERR_EMPTY);
+
+  std::uint64_t duplicate_drops = 0U;
+  for (std::size_t device = 0U; device < config.device_count; ++device) {
+    RuntimeHostMetrics metrics{};
+    assert(session.device_metrics(device, &metrics));
+    duplicate_drops += metrics.routing.duplicates_dropped;
+  }
+  assert(duplicate_drops != 0U);
+  for (std::size_t device = 0U; device < config.device_count; ++device)
+    assert(session.set_device_network_online(device, false));
+  assert(session.run_until(540U) == RuntimeSessionStatus::Ok);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  TemperatureSample sample{};
+  for (std::size_t device = 0U; device < config.device_count; ++device)
+    while (session.take_sample(device, &sample)) {}
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  assert(session.stats().cores_closed == config.device_count);
+}
+
 void test_ttl_stops_flood_before_destination() {
   SimulationRuntimeSession session;
   RuntimeSessionConfig config{};
@@ -211,6 +259,7 @@ void test_pending_route_keeps_stop_recoverable() {
 
 int main() {
   test_three_real_cores_route_on_chain();
+  test_ring_discovery_suppresses_duplicate_delivery();
   test_ttl_stops_flood_before_destination();
   test_pending_message_capacity_backpressures_sends();
   test_pending_route_keeps_stop_recoverable();

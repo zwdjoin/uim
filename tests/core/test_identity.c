@@ -61,7 +61,8 @@ static int derive_public(const uint8_t seed[32], uint8_t public_key[32]) {
 
 static int open_node(node_t *node, const uim_identity_trusted_device_v1_t *peers,
                      uint64_t peer_count, uint64_t max_neighbors,
-                     uint64_t inbound_capacity) {
+                     uint64_t inbound_capacity,
+                     uint64_t session_generation) {
   uim_core_config_v1_t core_config = {0};
   uim_allocator_v1_t allocator = {0};
   uim_core_runtime_config_v1_t runtime_config = {0};
@@ -95,7 +96,7 @@ static int open_node(node_t *node, const uim_identity_trusted_device_v1_t *peers
   messaging.struct_size = sizeof(messaging);
   messaging.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
   messaging.local_address = node->address;
-  messaging.session_generation = 7U;
+  messaging.session_generation = session_generation;
   messaging.outbound_capacity = 1U;
   messaging.inbound_capacity = inbound_capacity;
   messaging.max_payload_bytes = UIM_CORE_MESSAGE_MAX_PAYLOAD_V1;
@@ -130,6 +131,46 @@ static void write_u32(unsigned char *p, uint32_t value) {
   p[1] = (unsigned char)(value >> 16U);
   p[2] = (unsigned char)(value >> 8U);
   p[3] = (unsigned char)value;
+}
+
+static void write_u64(unsigned char *p, uint64_t value) {
+  size_t i;
+  for (i = 0U; i < 8U; ++i)
+    p[7U - i] = (unsigned char)(value >> (i * 8U));
+}
+
+static int sign_identity_frame(node_t *signer, uint64_t source_address,
+                              uint64_t destination_address,
+                              uint64_t session_generation, uint64_t sequence,
+                              uint32_t message_type, const void *payload,
+                              size_t payload_size,
+                              unsigned char *out_frame,
+                              size_t out_capacity, size_t *out_size) {
+  unsigned char envelope[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+  size_t envelope_size = 0U;
+  if (out_frame == NULL || out_size == NULL ||
+      out_capacity < UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 ||
+      uim_identity_sign(signer->runtime->identity, source_address,
+          destination_address, session_generation, sequence, message_type,
+          payload, payload_size, envelope, sizeof(envelope),
+          &envelope_size) != UIM_OK ||
+      envelope_size > out_capacity - UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1)
+    return 0;
+  memset(out_frame, 0, UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1);
+  memcpy(out_frame, "UIM1", 4U);
+  out_frame[5] = (unsigned char)UIM_CORE_MESSAGE_WIRE_VERSION_1;
+  out_frame[7] = (unsigned char)UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1;
+  write_u32(out_frame + 8U, UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1);
+  write_u64(out_frame + 16U, source_address);
+  write_u64(out_frame + 24U, destination_address);
+  write_u64(out_frame + 32U, session_generation);
+  write_u64(out_frame + 40U, sequence);
+  write_u32(out_frame + 48U, (uint32_t)envelope_size);
+  memcpy(out_frame + UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1, envelope,
+         envelope_size);
+  *out_size = UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 + envelope_size;
+  OPENSSL_cleanse(envelope, sizeof(envelope));
+  return 1;
 }
 
 static uim_time_point_v1_t at(uint64_t ns);
@@ -200,7 +241,7 @@ static int close_node(node_t *node) {
 }
 
 int main(void) {
-  node_t a = {0}, b = {0}, c = {0};
+  node_t a = {0}, b = {0}, c = {0}, a_new = {0};
   uim_identity_trusted_device_v1_t trust_a = {0};
   uim_identity_trusted_device_v1_t trust_b[2] = {{0}, {0}};
   uim_core_identity_neighbor_v1_t neighbor = {0};
@@ -234,9 +275,9 @@ int main(void) {
   memcpy(trust_b[0].public_key, a.public_key, 32U);
   memcpy(trust_b[1].device_id, c.id, 16U);
   memcpy(trust_b[1].public_key, c.public_key, 32U);
-  CHECK(open_node(&a, &trust_a, 1U, 1U, 8U));
-  CHECK(open_node(&b, trust_b, 2U, 2U, 1U));
-  CHECK(open_node(&c, NULL, 0U, 0U, 8U));
+  CHECK(open_node(&a, &trust_a, 1U, 1U, 8U, 7U));
+  CHECK(open_node(&b, trust_b, 2U, 2U, 1U, 7U));
+  CHECK(open_node(&c, NULL, 0U, 0U, 8U, 7U));
 
   CHECK(uim_core_runtime_message_send(a.runtime, b.address, 70U, "x", 1U,
                                       &id) ==
@@ -497,6 +538,71 @@ int main(void) {
     b.runtime->last_now = 260U;
     b.runtime->has_now = 1U;
 
+    /* A route proof from an old source session is rejected even when its
+       request nonce matches an outstanding discovery. */
+    {
+      uim_time_point_v1_t refresh_now = at(260U);
+      uim_time_point_v1_t advance_now = at(300U);
+      uim_identity_message_info_t info;
+      uim_identity_acceptance_t acceptance;
+      unsigned char advance_envelope[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+      unsigned char proof_payload[48U] = {0};
+      unsigned char proof_frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+      size_t advance_size = 0U, proof_size = 0U;
+      uim_core_message_id_v1_t request_id = {0};
+      uim_core_routing_metrics_v1_t before = {0}, after = {0};
+      const unsigned char marker = 0x5aU;
+
+      CHECK(uim_core_runtime_identity_poll(a.runtime, &refresh_now) == UIM_OK);
+      CHECK(take_frame(&a, a_frame, &a_size));
+      CHECK(uim_core_runtime_message_deliver_at(b.runtime, a_frame, a_size,
+          &refresh_now) == UIM_OK);
+      a_new.address = a.address;
+      memcpy(a_new.id, a.id, sizeof(a.id));
+      memcpy(a_new.seed, a.seed, sizeof(a.seed));
+      CHECK(derive_public(a_new.seed, a_new.public_key));
+      CHECK(open_node(&a_new, &trust_a, 1U, 1U, 1U, 8U));
+      CHECK(uim_identity_sign(a_new.runtime->identity, a_new.address,
+          b.address, 8U, 1U, 78U, &marker, sizeof(marker), advance_envelope,
+          sizeof(advance_envelope), &advance_size) == UIM_OK);
+      CHECK(uim_identity_verify_origin(b.runtime->identity, a.address,
+          b.address, 8U, 1U, advance_envelope, advance_size, 261U,
+          &info, &acceptance) == UIM_OK);
+      uim_identity_commit(b.runtime->identity, &acceptance);
+
+      CHECK(uim_core_runtime_identity_poll(b.runtime, &advance_now) == UIM_OK);
+      CHECK(take_frame(&b, b_frame, &b_size));
+      c_now = at(300U);
+      CHECK(uim_core_runtime_identity_poll(c.runtime, &c_now) == UIM_OK);
+      CHECK(take_frame(&c, c_frame, &c_size));
+      CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size,
+          &c_now) == UIM_OK);
+      CHECK(uim_core_runtime_routed_message_send(b.runtime, a.id, 79U,
+          "await-proof", 12U, &request_id) == UIM_OK);
+
+      memcpy(proof_payload, b.id, 16U);
+      write_u64(proof_payload + 16U, request_id.session_generation);
+      write_u64(proof_payload + 24U, request_id.sequence);
+      memcpy(proof_payload + 32U, a.id, 16U);
+      CHECK(sign_identity_frame(&a, a.address,
+          UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1, 7U, 2000U,
+          UINT32_C(0x7fff0013), proof_payload, sizeof(proof_payload),
+          proof_frame, sizeof(proof_frame), &proof_size));
+      before.struct_size = sizeof(before);
+      before.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      CHECK(uim_core_runtime_routing_metrics(b.runtime, &before) == UIM_OK);
+      CHECK(before.discovery_count != 0U && before.pending_count != 0U);
+      CHECK(relay_inner(&c, &b, proof_frame, proof_size, 3U, 301U) ==
+            UIM_CORE_IDENTITY_ERR_REPLAY);
+      after.struct_size = sizeof(after);
+      after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
+      CHECK(after.route_count == before.route_count);
+      OPENSSL_cleanse(advance_envelope, sizeof(advance_envelope));
+      OPENSSL_cleanse(proof_payload, sizeof(proof_payload));
+      OPENSSL_cleanse(proof_frame, sizeof(proof_frame));
+    }
+
     /* A trusted relay cannot publish a route proof for a different Device ID,
        even with a valid signature and matching origin request nonce. */
     {
@@ -524,7 +630,7 @@ int main(void) {
           UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1, UINT32_C(0x7fff0013),
           proof, sizeof(proof), proof_frame, sizeof(proof_frame), &proof_size,
           &id) == UIM_OK);
-      CHECK(relay_inner(&c, &b, proof_frame, proof_size, 3U, 260U) ==
+      CHECK(relay_inner(&c, &b, proof_frame, proof_size, 3U, 302U) ==
             UIM_ERR_INVALID_ARGUMENT);
       after.struct_size = sizeof(after);
       after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
@@ -538,12 +644,13 @@ int main(void) {
           UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1, UINT32_C(0x7fff0013),
           proof, sizeof(proof), proof_frame, sizeof(proof_frame), &proof_size,
           &id) == UIM_OK);
-      CHECK(relay_inner(&c, &b, proof_frame, proof_size, 3U, 261U) == UIM_OK);
+      CHECK(relay_inner(&c, &b, proof_frame, proof_size, 3U, 303U) == UIM_OK);
       after.struct_size = sizeof(after);
       after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
       CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
       CHECK(after.route_count == before.route_count);
-      CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 5000U) == UIM_OK);
+      for (size_t i = 0U; i < 16U; ++i)
+        CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 5000U) == UIM_OK);
       after.struct_size = sizeof(after);
       after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
       CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
@@ -554,6 +661,7 @@ int main(void) {
   CHECK(close_node(&a));
   CHECK(close_node(&b));
   CHECK(close_node(&c));
+  CHECK(close_node(&a_new));
   puts("CORE identity: Ed25519 trust, signed discovery, replay window and bounded message ownership passed");
   return 0;
 }
