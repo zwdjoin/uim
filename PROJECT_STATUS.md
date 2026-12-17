@@ -2,11 +2,11 @@
 
 ## 当前阶段检查点（2026-12-17，分布式协作 Demo）
 
-主线 `main`/`origin/main` 为 `98e7694d2585757e254779d0db0d5dbcac149990`，PR #76 已合并；本阶段已集成4/5。功能五实现提交 `0339a711b1f589227ae6c8adf7c01c66e266292c`，分支 `feature/distributed-collaboration-demo`，尚未推送/创建产品 PR。独立 JSONL CLI 用实际 C11 Core 与 Simulator/Runtime/ DES/Virtual HAL 运行环境监测协作任务，并报告生命周期、资源、请求响应和结果。资源缓存空槽/过期槽优先修复含容量和 TTL 回归。
+主线 `main`/`origin/main` 为 `98e7694d2585757e254779d0db0d5dbcac149990`，PR #76 已合并；本阶段已集成4/5。功能五实现提交 `0339a711b1f589227ae6c8adf7c01c66e266292c`，分支 `feature/distributed-collaboration-demo` 已推送，PR #77 OPEN；记录时观察 Head `b74b89ad9f18d496e327763b374d7baf6f76d5f7` 的 Actions run `50107421522` 运行中。查询后续最新 Head/CI 以GitHub实时状态为准。独立 JSONL CLI 用实际 C11 Core 与 Simulator/Runtime/ DES/Virtual HAL 运行环境监测协作任务，并报告生命周期、资源、请求响应和结果。资源缓存空槽/过期槽优先修复含容量和 TTL 回归。
 
 精确实现 SHA 本地 Debug、ASan+LSan、UBSan 全仓 CTest 各59/59。真实 1/2/3链式、10/100星型均成功；100 Core 两次运行 digest 一致。100 Core 场景8个任务成功，10,008 Provider requests/responses，10,000 external completions，allocator 峰值合计13,215,904 B，进程 RSS峰值约19,914,752 B；全部100 Core关闭，帧丢弃/积压为0。100 Core没有做链式多跳实测。结果、原始日志与SHA见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/`。虚拟能耗仅为1uJ/帧的虚拟账本模型；任务观测时间是固定轮询窗上界，不代表精确完成延迟。
 
-独立复核发现并推动修正指标语义；对修正后精确 SHA 的独立复核、远端推送、产品 PR 精确 Head CI 均待完成。下一步完成这些后按普通流程合并，计数达到5/5即结束本授权。macOS 延期验证不记通过。MAEF recover `NEEDS_REVALIDATION` 历史诊断保留，Issue #117已存在；本地执行例外允许继续产品工作。正式 GATE-M0/M3、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
+独立复核发现并推动修正指标语义；修正后精确 SHA 的独立复核已通过，PR Head `b74b89ad9f18d496e327763b374d7baf6f76d5f7` 的证据/记录一致性复核也通过。远端推送已完成；最新 PR Head CI 尚在运行。下一步重查最新 Head、检查和评审，满足条件后普通合并，计数达到5/5即结束本授权。macOS 延期验证不记通过。MAEF recover `NEEDS_REVALIDATION` 历史诊断保留，Issue #117已存在；本地执行例外允许继续产品工作。正式 GATE-M0/M3、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
 ## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
 
 当时主线为 `d4207441f52681b407fe143ddda61d7e42843591`，功能一/二已合并，功能三在分支 `feature/distributed-task-management` 实现。该时点 2/5、57/57 本地验证及 PR 待创建状态现已被上方 PR #75 合并事实取代；历史证据保留在功能三原报告目录。

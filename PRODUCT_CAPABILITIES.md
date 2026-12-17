@@ -1,5 +1,5 @@
 # 产品能力地图
-2026-12-17 当前阶段检查点：分布式自主协作阶段五项功能已合并4/5（PR #73–#76）。功能五独立协作 Demo 已在本地实现提交 `0339a711b1f589227ae6c8adf7c01c66e266292c`，真实Core 1/2/3/10/100 实测及三种全仓回归证据见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`。100 Core 星型场景全部安全关闭、8项任务成功，重复运行 digest 一致；不是百节点多跳链测试，虚拟能耗不是硬件功耗，任务观测上界不是精确延迟。功能五 PR/CI/集成待完成；正式验收状态不变。
+2026-12-17 当前阶段检查点：分布式自主协作阶段五项功能已合并4/5（PR #73–#76）。功能五独立协作 Demo 已在本地实现提交 `0339a711b1f589227ae6c8adf7c01c66e266292c`，真实Core 1/2/3/10/100 实测及三种全仓回归证据见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`。100 Core 星型场景全部安全关闭、8项任务成功，重复运行 digest 一致；不是百节点多跳链测试，虚拟能耗不是硬件功耗，任务观测上界不是精确延迟。功能五 PR #77 已OPEN；记录时观察 Head `b74b89ad9f18d496e327763b374d7baf6f76d5f7` 的 CI run `50107421522` 运行中，实时状态须查询 GitHub；正式验收状态不变。
 
 2026-12-17 当前阶段：分布式自主协作研发获批，基线 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`。功能一设备能力自主发现与功能二分布式资源管理已由 PR #73、#74 普通合并至 `d4207441f52681b407fe143ddda61d7e42843591`，阶段计数 2/5。功能二提供真实 Core 有界资源快照、认证远端资源查询和带 TTL 的本地观测缓存；它不把虚拟能耗或链路指标表示为真实 Core 资源。精确 Head `71d17fc285b265405640feda7f4acfd76ff185e4` 的 Ubuntu Bootstrap、product-batch、ASan、UBSan CI 通过，macOS skipped/deferred；本地 Debug、ASan/LSan、UBSan 全仓 CTest 各 54/54，日志见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/distributed-resources/`。下一项为版本化、有界的分布式任务描述与生命周期。正式验收状态不变。
 

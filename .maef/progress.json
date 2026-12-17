@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 28,
+  "revision": 29,
   "history": [
     {
       "revision": 1,
@@ -1422,6 +1422,69 @@
           "next_action": "功能五实现提交0339a711已完成；Linux Debug/ASan+LSan/UBSan全仓CTest均59/59，真实Core 1/2/3链/10星/100星运行通过且100 Core重复digest一致。证据在 engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md。当前产品阶段集成计数4/5，功能五PR尚未创建；下一步精确Head独立复核、推送并创建产品PR，等待实际CI后普通合并。该合并触发5/5并结束授权。授权保守截止2026-12-31T00:00:00Z；不延期。",
           "blockers": [
             "功能五 PR 尚未创建；最终 Head CI 和独立复核待完成。",
+            "MAEF progress recover 历史 NEEDS_REVALIDATION 诊断保留；上游 Issue #117 已存在，当前产品基线由 main/PR #76 实际集成事实和本地证据独立核对；不声称正式恢复/验收通过。",
+            "macOS 验证延期 Backlog，不记为通过。",
+            "不声明正式 MAEF lease/revision/fencing/Runner 执行证据；正式任务/DAG/REQ/TC/GATE/M0/M3/M0/M1状态不变。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 29,
+      "note": "记录功能五PR #77已开启及当时精确Head/CI观察；集成状态4/5，保留正式验收和MAEF历史恢复边界。",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "distributed-autonomous-collaboration-20261217",
+          "head_commit": "0339a711b1f589227ae6c8adf7c01c66e266292c",
+          "current_task": null,
+          "next_action": "功能五实现提交0339a711已完成；Linux Debug/ASan+LSan/UBSan全仓CTest均59/59，真实Core 1/2/3链/10星/100星运行通过且100 Core重复digest一致。PR #77已OPEN；记录时观察Head b74b89ad9f18d496e327763b374d7baf6f76d5f7、base main 98e7694d2585757e254779d0db0d5dbcac149990、workflow run 50107421522运行中；随后当前PR Head/CI以GitHub实时查询为准。计数仍4/5，PR未合并，正式验收未发生。普通合并后达到5/5并结束授权。保守截止2026-12-31T00:00:00Z，不延期。",
+          "blockers": [
+            "PR #77 OPEN，记录时的精确Head b74b89ad9f18d496e327763b374d7baf6f76d5f7 workflow run 50107421522运行中；检查最新PR Head和CI后按普通流程集成。",
             "MAEF progress recover 历史 NEEDS_REVALIDATION 诊断保留；上游 Issue #117 已存在，当前产品基线由 main/PR #76 实际集成事实和本地证据独立核对；不声称正式恢复/验收通过。",
             "macOS 验证延期 Backlog，不记为通过。",
             "不声明正式 MAEF lease/revision/fencing/Runner 执行证据；正式任务/DAG/REQ/TC/GATE/M0/M3/M0/M1状态不变。"
