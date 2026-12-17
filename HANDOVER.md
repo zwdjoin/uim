@@ -1,11 +1,10 @@
-# 当前交接（2026-12-17，分布式自主协作 Demo）
+# 当前交接（2026-12-17，分布式自主协作阶段收尾）
 
-- 主线 `main`/`origin/main`：`98e7694d2585757e254779d0db0d5dbcac149990`（PR #76 已普通合并）。当前功能分支 `feature/distributed-collaboration-demo`，worktree `/workspace/uim-sim-hal-review`，实现 HEAD `0339a711b1f589227ae6c8adf7c01c66e266292c`；分支已推送，PR #77 已创建并 OPEN。记录时观察 Head `b74b89ad9f18d496e327763b374d7baf6f76d5f7`、base `98e7694d2585757e254779d0db0d5dbcac149990`，Actions run `50107421522` 运行中；PR 之后的真实 Head/检查状态以 GitHub 实时查询为准。
-- 本阶段授权覆盖五项分布式自主协作功能；当前已合并4/5，保守截止 `2026-12-31T00:00:00Z` 或五个独立产品 PR 孰先，不延期。MAEF 0.3.25 限定本地执行例外有效；无 lease/revision/fencing/Runner 凭据，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 或 M0/M1 验收。
-- 功能五实现独立 JSONL Demo，使用真实 Core/Runtime Host/Simulator/DES/Virtual HAL，发现真实 Capability/资源并执行有界只读温度协作任务；报告按初始化/发现/执行/关闭计时、资源、Provider/completion、帧、虚拟能耗模型、结果和确定性 digest。另修复资源缓存优先用空槽/过期槽的错误替换行为并扩展容量/过期回归。
-- 实现提交 `63d605c606c0ffdfe3dff9d3af577ece13c58d57`，修正统计口径和 digest 的提交 `0339a711b1f589227ae6c8adf7c01c66e266292c`。Debug、ASan+LSan、UBSan 全仓 CTest 各 59/59。真实1/2/3链、10星、100星运行通过；100 Core 两次摘要一致，8项任务成功，100 Core 全部安全关闭。实测和证据 SHA 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md` 与 `SHA256SUMS-0339a71.txt`。100 Core 仅星型，不宣称百节点多跳链；虚拟能耗不是实测硬件功耗；任务观测间隔只是轮询上界，不是精确完成延迟。
-- 独立复核指出初始指标把固定轮询窗误写为完成延迟；已修为明确的结果观测上界，并修正 digest；修正实现 SHA `0339a711b1f589227ae6c8adf7c01c66e266292c` 的独立复核通过；复核者同时核对了PR Head `b74b89ad9f18d496e327763b374d7baf6f76d5f7` 的记录与证据一致性。下一步按GitHub实时状态确认最新Head CI和独立复核后，满足实际条件时普通合并，达到5/5结束授权。
-- MAEF `progress recover` 对 PR #76 集成后的旧检查点仍报告 `NEEDS_REVALIDATION`；其历史诊断和上游 Issue #117 保留，不在 UIM workaround，不声称恢复通过。macOS 为延期 Backlog，不记为通过。
+- `main` / `origin/main` 已同步至 `77c433bfe6062305335e9af87172ef0823d00ff8`，包含 PR #77 的合并提交；PR #77 Head `1138eef772767ecd2acaee5ddf47b45f321244bd` 于 `2026-12-17T17:04:35Z` 普通合并。
+- 分布式自主协作阶段五项产品功能全部交付，计数5/5，阶段授权结束，不自动续期。授权保守截止 `2026-12-31T00:00:00Z` 未延长。不得从该阶段授权推导新产品开发权限。
+- 功能五是独立可运行 JSONL 环境监测协作 Demo，基于真实 Core/Runtime/Simulator/DES/Virtual HAL。1/2/3链、10/100星型运行成功；100 Core 两次摘要一致、8个任务成功并安全关闭。Debug/ASan+LSan/UBSan全仓CTest各59/59。完整原始结果和SHA见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`。100 Core星型运行不等于100节点多跳链验证；能耗是虚拟模型，任务观察时间是轮询上界。
+- PR #77 精确Head workflow run `50108002682` 的 product-batch、Ubuntu Bootstrap、ASan、UBSan成功；macOS跳过且仍延期，不记通过。独立评审无阻断并记于PR。
+- MAEF progress recover 历史 `NEEDS_REVALIDATION` 保留，Issue #117已存在；未声称正式恢复通过。无lease/revision/fencing/Runner证据。正式任务/DAG/REQ/TC/GATE-M0/M3/M0/M1验收未变。
 ---
 
 ## 历史交接（2026-12-17：分布式自主协作阶段启动）
