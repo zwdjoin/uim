@@ -1070,7 +1070,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "Approval date is known but exact original message time is unavailable; conservative bound is the start of the 14th calendar day after 2026-12-17, never later than the authorized 14-day limit.",
     "approval_baseline_main": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
-    "delivery_count": "2/5; feature 1 PR #66 merged at c53b27d9d835e4cc2430d6775f53515d8ed7ffba; feature 2 PR #67 merged ordinarily with merge commit 2b340030c321c93d609fd0a0c24feb7927265d78.",
+    "delivery_count": "3/5; feature 1 PR #66, feature 2 PR #67, and feature 3 PR #68 have merged ordinarily. PR #68 merge commit ca1eb16249741653fdf6667352ef36be1ec3ab18.",
     "authorized_slices_in_order": [
       "Configurable virtual topology and performance/resource baseline.",
       "Bounded on-demand multihop messaging and distributed forwarding.",
@@ -1078,7 +1078,7 @@
       "Controlled sleep/wake with minimal neighbor coordination and virtual energy accounting.",
       "Concurrent restricted remote Capability calls and real 1/2/10/100 Core complex-network validation; 1000 Core is exploratory only."
     ],
-    "current_slice": "Dynamic device/link topology and safe recovery.",
+    "current_slice": "Feature 4: controlled sleep/wake, minimal neighbor coordination, and virtual energy accounting; begin after test-only multihop security follow-up integration.",
     "execution_mode": "Limited native product implementation exception explicitly approved because MAEF formal Runner/scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
     "scope_policy": "Product-feature scope authorization; ordinary technical decisions and necessary related cross-module fixes/tests are allowed within the five approved features. Major product, architecture, security, incompatible ABI, or authority changes require maintainer decision.",
     "quality_gates": [
@@ -1098,18 +1098,18 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/dynamic-topology",
-      "base_main": "2b340030c321c93d609fd0a0c24feb7927265d78",
-      "previous_feature_merge": "PR #67 exact Head 11b1aea267ab55727ea010f930ae00355a2de69b merged ordinarily at 2b340030c321c93d609fd0a0c24feb7927265d78; feature 2 is counted 2/5.",
-      "product_pr_status": "PR #68 https://github.com/zwdjoin/uim/pull/68 remains open. Dynamic membership implementation is committed as ee3ea9379717517830d6342ebe93695b193d8b73; independent review passed and local Debug/ASan+LSan/UBSan each passed 51/51. This code update must be pushed and applicable CI rerun on the exact resulting PR Head; macOS remains skipped/deferred. Ordinary merge only after exact-Head CI, independent review, and applicable merge conditions.",
-      "validation_status": "Feature 3 local verification on source commit ee3ea9379717517830d6342ebe93695b193d8b73: strict C11/C++17 project CTest 51/51 in Debug, ASan+LSan, and UBSan. Covers endpoint and directed-link quick down/up generation fencing, stale in-flight frame drops, offline outbox fairness, lease expiry, authenticated rediscovery, multihop recovery, and shutdown mutation rejection. Independent technical review found no blocker. Raw logs and SHA256: engineering/reports/product-mvp/dynamic-topology/dynamic-membership/.",
+      "branch": "test/multihop-security-regressions",
+      "base_main": "ca1eb16249741653fdf6667352ef36be1ec3ab18",
+      "previous_feature_merge": "PR #68 feature 3 exact Head b62a29ac24c7de2b43d0a107824d0f8755739753 merged ordinarily at ca1eb16249741653fdf6667352ef36be1ec3ab18; product-feature count is 3/5.",
+      "product_pr_status": "PR #69 https://github.com/zwdjoin/uim/pull/69 is open as a test-only multihop security follow-up. Test implementation commit is 23f531a31b623023a5bbcaa04f305b3d6ec080b9; evidence checkpoint commit before this status refresh was bf99d46cdc904d0e9d640ce2c4cb958646c90726. This is not a new product feature and count remains 3/5. The status refresh changes the branch tip; run and review applicable CI on the resulting exact PR Head, then ordinarily merge.",
+      "validation_status": "Feature 3 PR #68 local Debug/ASan+LSan/UBSan full CTest each 51/51 and final-Head Ubuntu bootstrap/product-batch/ASan/UBSan passed; macOS skipped/deferred. Independent topology review passed. Multihop security follow-up test commit 23f531a31b623023a5bbcaa04f305b3d6ec080b9: Debug/ASan+LSan/UBSan full CTest each 51/51; independent review passed after adding discovery/pending precondition assertions. Raw logs/SHA in engineering/reports/product-mvp/dynamic-topology/multihop-security-followup/.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog.",
-      "next_action": "Push the committed feature 3 changes, wait for exact resulting PR #68 Head applicable CI, and ordinarily merge only when review and conditions are satisfied; then continue feature 4 sleep/wake and virtual energy within the original authorization.",
+      "next_action": "Push this recovery-status update, verify exact-head PR #69 CI and independent review, merge ordinarily, then immediately branch from updated main and implement authorized feature 4 sleep/wake and virtual energy.",
       "maef_progress_revision": 19,
       "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance.",
-      "head_commit": "ee3ea9379717517830d6342ebe93695b193d8b73",
-      "remote_ci_run": "The prior PR #68 CI runs refer to an older Head and are not final evidence. Push the current branch and validate the exact resulting Head; macOS skipped/deferred."
+      "head_commit": "23f531a31b623023a5bbcaa04f305b3d6ec080b9",
+      "remote_ci_run": "Prior CI created on initial PR creation is not final evidence because the recovery-status commit changes the head. Await applicable checks on the resulting final PR #69 Head; macOS deferred."
     }
   }
 }

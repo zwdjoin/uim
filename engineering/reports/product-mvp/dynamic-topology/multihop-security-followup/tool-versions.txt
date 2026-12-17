@@ -1,0 +1,5 @@
+OS: Linux x86_64
+GCC: 14.2.0
+G++: 14.2.0
+CMake: 4.5.1
+OpenSSL: 3.5.7
