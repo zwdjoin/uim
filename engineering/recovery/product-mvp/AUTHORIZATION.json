@@ -1114,7 +1114,7 @@
     "end_reason": "Reached five independent product-feature PR deliveries; current stage authorization ended. No next-stage product implementation is authorized by this checkpoint."
   },
   "distributed_autonomous_collaboration_stage_authorization": {
-    "status": "APPROVED_LIMITED_LOCAL_EXECUTION; ACTIVE",
+    "status": "ENDED_AT_5_OF_5; LIMITED_LOCAL_EXECUTION_EXCEPTION_CLOSED",
     "approval_source": "Explicit current user authorization: UIM 分布式自主协作阶段实施授权确认; five product functions and a limited local execution exception approved; formal task state/DAG/gates remain unchanged.",
     "approval_date_utc": "2026-12-17",
     "effective_at_utc": null,
@@ -1124,7 +1124,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "The approval message timestamp is unavailable. Conservative operational bound is 2026-12-31T00:00:00Z, earlier than 14 days after any time on 2026-12-17.",
     "approval_baseline_main": "9bcc25c7abb5e1b37046e31cbeed6b765e32fee1",
-    "delivery_count": "4/5; features 1-4 integrated in PRs #73-#76; feature 5 local implementation complete on branch, product PR not yet created.",
+    "delivery_count": "5/5; fifth feature PR #77 ordinarily merged at 77c433bfe6062305335e9af87172ef0823d00ff8.",
     "authorized_features": [
       "Device autonomous capability discovery from actual Provider and Capability instances, including bounded remote discovery/query/cache/expiry/invalidation.",
       "Distributed bounded resource management and authenticated remote resource status queries; virtual energy is not real hardware power.",
@@ -1150,22 +1150,24 @@
     "not_authorized": "No real UAV/actuator control, real wireless, production key management, GUI/cloud/database, unrestricted scaling, formal baseline changes, MAEF framework changes, force/admin/bypass merges or automatic extension.",
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/distributed-collaboration-demo",
+      "branch": "main",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "98e7694d2585757e254779d0db0d5dbcac149990",
-      "head_commit": "0339a711b1f589227ae6c8adf7c01c66e266292c",
-      "product_pr_status": "Feature 5 PR #77 is OPEN on main. At the recorded observation, PR Head was b74b89ad9f18d496e327763b374d7baf6f76d5f7, base main 98e7694d2585757e254779d0db0d5dbcac149990, workflow run 50107421522 was in progress; query GitHub for the current Head/checks before integration. This is not merged or formally accepted.",
+      "base_main": "77c433bfe6062305335e9af87172ef0823d00ff8",
+      "head_commit": "77c433bfe6062305335e9af87172ef0823d00ff8",
+      "product_pr_status": "PR #77 https://github.com/zwdjoin/uim/pull/77 ordinarily merged at exact PR Head 1138eef772767ecd2acaee5ddf47b45f321244bd; merge commit 77c433bfe6062305335e9af87172ef0823d00ff8 at 2026-12-17T17:04:35Z. Exact Head workflow run 50108002682 completed success for product-batch, bootstrap Ubuntu, ASan and UBSan; macOS bootstrap skipped per approved policy and remains deferred backlog. Local main fast-forwarded to merge commit and contains it.",
       "current_slice": "Feature 5 runnable distributed environmental-monitoring collaboration Demo and 1/2/3/10/100 real-Core validation.",
       "implementation_scope": "Adds a standalone JSONL CLI using real C11 Core/Runtime Host/Simulator/DES/Virtual HAL, authenticated capability/resource discovery and bounded remote task execution; fixes resource cache slot selection and tests capacity/expiry; reports truthful virtual energy model and observation-delay upper-bound semantics. No formal task, ABI, DAG, gates, or acceptance status changed.",
       "validation_status": "On implementation SHA 0339a711b1f589227ae6c8adf7c01c66e266292c: local Debug full CTest 59/59, ASan+LSan 59/59, UBSan 59/59. Real 1/2/3-chain/10-star/100-star Core runs passed; 100 Core repeat digest 99c714362f89c4ab matched. Raw logs/results and SHA256 manifest: engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md and SHA256SUMS-0339a71.txt. Observation-delay statistic is explicitly an upper bound from 1000 ns polling windows, not exact completion latency. Local evidence is not MAEF Runner evidence or formal acceptance.",
-      "independent_review_status": "Independent reviewer reviewed implementation SHA 0339a711b1f589227ae6c8adf7c01c66e266292c with no blocker and checked PR Head b74b89ad9f18d496e327763b374d7baf6f76d5f7 docs/evidence consistency; no blocker. New PR commits require review-current-head check.",
+      "independent_review_status": "Independent review of implementation SHA 0339a711b1f589227ae6c8adf7c01c66e266292c and PR Head 1138eef772767ecd2acaee5ddf47b45f321244bd had no blocker; review recorded on PR #77.",
       "formal_task_status": "Unchanged; no formal task lease/revision/fencing/Runner evidence or formal acceptance claimed.",
       "macos_status": "Deferred backlog; not passed.",
-      "recovery_status": "MAEF progress recover on current PR #76 merge originally remained NEEDS_REVALIDATION at rev27 with stale PR summary and historical issue #117; actual main/PR #76 merge reconciled. Updating via supported progress record; do not claim diagnosis cleared.",
-      "next_action": "Recheck live PR #77 Head, CI and review. The observed Head b74b89ad9f18d496e327763b374d7baf6f76d5f7 had workflow run 50107421522 in progress. Merge only through ordinary GitHub workflow when current-head checks and actual protections are satisfied. Fifth product PR delivery ends this stage at 5/5; do not start another feature under this authorization.",
-      "product_feature_count": "4/5 integrated; PR #77 is open with feature 5, not merged. Stage ends at 5/5 product PR delivery or conservative expiry 2026-12-31T00:00:00Z.",
+      "recovery_status": "MAEF progress recover historical NEEDS_REVALIDATION remains visible and was not represented as cleared; current repository main and PR #77 merge/CI were verified live. Upstream Issue #117 exists. No UIM workaround.",
+      "next_action": "Stage ended at 5/5; no further product implementation is authorized by this stage. Keep macOS validation in deferred backlog and MAEF recover NEEDS_REVALIDATION/Issue #117 visible. Future product development requires a new explicit authorization.",
+      "product_feature_count": "5/5; stage ended with ordinary merge of PR #77 at 77c433bfe6062305335e9af87172ef0823d00ff8. No remaining slot and no carry-forward.",
       "evidence_path": "engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md"
     },
-    "end_condition": "14 days from actual authorization or five independent product-feature PRs, whichever comes first. End immediately at limit; no implicit extension."
+    "end_condition": "14 days from actual authorization or five independent product-feature PRs, whichever comes first. End immediately at limit; no implicit extension.",
+    "completed_at_utc": "2026-12-17T17:04:35Z",
+    "end_reason": "Fifth independent product feature PR #77 delivered and ordinarily merged; stage ended at 5/5. No product authorization carries forward. Original conservative expiry 2026-12-31T00:00:00Z was not extended."
   }
 }
