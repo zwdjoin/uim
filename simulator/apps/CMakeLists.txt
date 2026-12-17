@@ -67,3 +67,22 @@ add_test(NAME network_scale_demo_rejects_invalid_explicit_link
   COMMAND network_scale_demo --devices 2 --topology explicit --link 1:1)
 set_tests_properties(network_scale_demo_rejects_invalid_explicit_link
   PROPERTIES WILL_FAIL TRUE)
+
+add_executable(distributed_collaboration_demo
+  distributed_collaboration_demo.cpp)
+target_link_libraries(distributed_collaboration_demo PRIVATE
+  uim_simulation_runtime_session)
+target_compile_features(distributed_collaboration_demo PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(distributed_collaboration_demo PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME distributed_collaboration_demo_smoke
+  COMMAND distributed_collaboration_demo --devices 3 --tasks 2 --topology chain)
+set_tests_properties(distributed_collaboration_demo_smoke PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"cores_closed\":3.*\"tasks_succeeded\":2.*\"virtual_energy_rx_uj\":[1-9][0-9]*.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_rejects_task_over_capacity
+  COMMAND distributed_collaboration_demo --devices 2 --tasks 2)
+set_tests_properties(distributed_collaboration_demo_rejects_task_over_capacity
+  PROPERTIES WILL_FAIL TRUE)

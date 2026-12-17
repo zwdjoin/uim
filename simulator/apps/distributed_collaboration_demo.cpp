@@ -1,0 +1,487 @@
+#include "runtime_session.hpp"
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <chrono>
+#include <cstdint>
+#include <cstdlib>
+#include <cstdio>
+#include <cstring>
+#include <limits>
+#include <string_view>
+#include <sys/resource.h>
+#include <vector>
+
+namespace {
+using namespace uim::platforms::simulation;
+
+struct Options {
+  std::size_t devices = 2U;
+  std::size_t tasks = 0U;
+  RuntimeTopologyKind topology = RuntimeTopologyKind::FullMesh;
+};
+
+template <typename T>
+bool parse_integer(std::string_view text, T *out) noexcept {
+  if (out == nullptr || text.empty()) return false;
+  T value{};
+  const auto parsed = std::from_chars(text.data(), text.data() + text.size(), value);
+  if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size())
+    return false;
+  *out = value;
+  return true;
+}
+
+bool parse_topology(std::string_view value, RuntimeTopologyKind *out) {
+  if (out == nullptr) return false;
+  if (value == "full") *out = RuntimeTopologyKind::FullMesh;
+  else if (value == "chain") *out = RuntimeTopologyKind::Chain;
+  else if (value == "ring") *out = RuntimeTopologyKind::Ring;
+  else if (value == "grid") *out = RuntimeTopologyKind::Grid;
+  else if (value == "star") *out = RuntimeTopologyKind::Star;
+  else return false;
+  return true;
+}
+
+const char *topology_name(RuntimeTopologyKind topology) {
+  switch (topology) {
+  case RuntimeTopologyKind::FullMesh: return "full";
+  case RuntimeTopologyKind::Chain: return "chain";
+  case RuntimeTopologyKind::Ring: return "ring";
+  case RuntimeTopologyKind::Grid: return "grid";
+  case RuntimeTopologyKind::Star: return "star";
+  case RuntimeTopologyKind::Explicit: return "explicit";
+  }
+  return "invalid";
+}
+
+bool parse_options(int argc, char **argv, Options *out) {
+  if (out == nullptr) return false;
+  bool tasks_set = false;
+  bool topology_set = false;
+  for (int i = 1; i < argc; ++i) {
+    const std::string_view key(argv[i]);
+    if (key == "--help") return false;
+    if (i + 1 >= argc) return false;
+    const std::string_view value(argv[++i]);
+    if (key == "--devices") {
+      if (!parse_integer(value, &out->devices) || out->devices == 0U ||
+          out->devices > 100U) return false;
+    } else if (key == "--tasks") {
+      if (!parse_integer(value, &out->tasks) || out->tasks > 16U) return false;
+      tasks_set = true;
+    } else if (key == "--topology") {
+      if (!parse_topology(value, &out->topology)) return false;
+      topology_set = true;
+    } else {
+      return false;
+    }
+  }
+  if (!tasks_set && out->devices > 1U)
+    out->tasks = std::min<std::size_t>(8U, out->devices - 1U);
+  if (!topology_set)
+    out->topology = out->devices <= 3U
+        ? RuntimeTopologyKind::Chain : RuntimeTopologyKind::Star;
+  return out->tasks <= out->devices - 1U;
+}
+
+std::uint64_t peak_rss_bytes() {
+  struct rusage usage {};
+  if (getrusage(RUSAGE_SELF, &usage) != 0 || usage.ru_maxrss < 0) return 0U;
+#if defined(__APPLE__)
+  return static_cast<std::uint64_t>(usage.ru_maxrss);
+#else
+  return static_cast<std::uint64_t>(usage.ru_maxrss) * UINT64_C(1024);
+#endif
+}
+
+std::uint64_t elapsed_ns(std::chrono::steady_clock::time_point start,
+                         std::chrono::steady_clock::time_point finish) {
+  return static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start)
+          .count());
+}
+
+std::uint64_t hash_word(std::uint64_t value, std::uint64_t hash) {
+  for (unsigned int shift = 0U; shift < 64U; shift += 8U) {
+    hash ^= (value >> shift) & UINT64_C(0xff);
+    hash *= UINT64_C(1099511628211);
+  }
+  return hash;
+}
+
+int fail(SimulationRuntimeSession &session, const char *message) {
+  std::fprintf(stderr, "%s\n", message);
+  RuntimeSessionStatus stop_status = session.request_stop();
+  for (std::uint32_t attempt = 0U;
+       stop_status == RuntimeSessionStatus::Busy && attempt < 1000U; ++attempt) {
+    TemperatureSample sample{};
+    for (std::size_t device = 0U; device < 100U; ++device)
+      while (session.take_sample(device, &sample)) {}
+    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
+      break;
+    stop_status = session.request_stop();
+  }
+  const RuntimeSessionStatus close_status = stop_status == RuntimeSessionStatus::Ok
+      ? session.close() : RuntimeSessionStatus::Busy;
+  if (close_status != RuntimeSessionStatus::Ok) {
+    std::fprintf(stderr, "close unresolved (stop=%d close=%d); Core safety guard retained\n",
+                 static_cast<int>(stop_status), static_cast<int>(close_status));
+    std::fflush(stderr);
+    std::exit(EXIT_FAILURE);
+  }
+  return 1;
+}
+
+bool read_task_state(SimulationRuntimeSession &session,
+                     const uim_task_id_v1_t &id, std::uint32_t *state) {
+  uim_task_view_v1_t view{};
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+  return session.task_query(0U, &id, &view) == UIM_OK && state != nullptr &&
+         ((*state = view.state), true);
+}
+
+} // namespace
+
+int main(int argc, char **argv) {
+  Options options{};
+  if (!parse_options(argc, argv, &options)) {
+    std::fprintf(stderr,
+        "usage: distributed_collaboration_demo [--devices 1..100] "
+        "[--tasks 0..16] [--topology full|chain|ring|grid|star]\n"
+        "With one device, tasks default to zero; otherwise up to eight "
+        "remote temperature tasks are created.\n");
+    return 2;
+  }
+
+  RuntimeSessionConfig config{};
+  config.device_count = options.devices;
+  config.topology = options.devices == 1U
+      ? RuntimeTopologyKind::FullMesh : options.topology;
+  config.period_ns = 100U;
+  config.sample_capacity_per_device = 64U;
+  config.max_events_per_run = 100000U;
+  config.network_enabled = options.devices > 1U;
+  config.identity_enabled = options.devices > 1U;
+  config.routing_enabled = options.devices > 1U;
+  config.remote_capability_enabled = options.devices > 1U;
+  config.resource_management_enabled = options.devices > 1U;
+  config.task_management_enabled = options.devices > 1U;
+  config.identity_hello_interval_ns = options.devices <= 3U
+      ? 10U : UINT64_C(1000000);
+  config.identity_neighbor_lease_ns = UINT64_C(5000000);
+  config.network_latency_ns = 1U;
+  config.remote_capability_timeout_ns = UINT64_C(1000000000);
+  config.route_lease_ns = UINT64_C(1000000000);
+  config.route_pending_timeout_ns = UINT64_C(1000000000);
+  config.virtual_energy.tx_uj_per_frame = 1U;
+  config.virtual_energy.rx_uj_per_delivered_frame = 1U;
+  config.resource_cache_ttl_ns = UINT64_C(1000000000);
+  config.resource_request_timeout_ns = UINT64_C(1000000000);
+  config.resource_cache_capacity_per_device =
+      std::max<std::size_t>(16U, std::min<std::size_t>(100U, options.devices));
+  config.resource_response_capacity_per_device = 8U;
+  config.resource_max_in_flight_per_device = 4U;
+  config.task_capacity_per_device = 16U;
+  config.network_packet_capacity = options.topology ==
+          RuntimeTopologyKind::FullMesh
+      ? options.devices * options.devices + options.devices
+      : std::max<std::size_t>(256U, options.devices * 4U);
+  config.remote_capability_grants.reserve(options.devices - 1U);
+  config.resource_query_grants.reserve(options.devices - 1U);
+  for (std::size_t peer = 1U; peer < options.devices; ++peer) {
+    config.remote_capability_grants.emplace_back(0U, peer);
+    config.resource_query_grants.emplace_back(0U, peer);
+  }
+
+  SimulationRuntimeSession session;
+  const auto wall_start = std::chrono::steady_clock::now();
+  auto phase_start = wall_start;
+  const RuntimeSessionStatus open_status = session.open(config);
+  if (open_status != RuntimeSessionStatus::Ok) {
+    std::fprintf(stderr, "session open failed status=%d\n",
+                 static_cast<int>(open_status));
+    return 1;
+  }
+  const std::uint64_t initialize_ns =
+      elapsed_ns(phase_start, std::chrono::steady_clock::now());
+
+  phase_start = std::chrono::steady_clock::now();
+  const std::uint64_t discovery_end = session.now_ns() + 20U;
+  if (session.run_until(discovery_end) != RuntimeSessionStatus::Ok)
+    return fail(session, "identity/DES initialization failed");
+  const std::uint64_t discovery_ns =
+      elapsed_ns(phase_start, std::chrono::steady_clock::now());
+
+  std::size_t discovered_peers = 0U;
+  std::size_t providers_queried = 0U;
+  for (std::size_t peer = 1U; peer <= options.tasks; ++peer) {
+    std::uint64_t capability_request = 0U;
+    std::uint64_t resource_request = 0U;
+    if (session.remote_capability_query(0U, peer, 0U, &capability_request) != UIM_OK ||
+        session.resource_query(0U, peer, &resource_request) != UIM_OK)
+      return fail(session, "capability/resource query could not be queued");
+    uim_core_remote_capability_response_v1_t capability{};
+    uim_core_resource_response_v1_t resource{};
+    uim_status_t capability_status = UIM_CORE_RUNTIME_ERR_EMPTY;
+    uim_status_t resource_status = UIM_CORE_RUNTIME_ERR_EMPTY;
+    for (std::uint32_t attempt = 0U; attempt < 100U &&
+         (capability_status == UIM_CORE_RUNTIME_ERR_EMPTY ||
+          resource_status == UIM_CORE_RUNTIME_ERR_EMPTY); ++attempt) {
+      if (capability_status == UIM_CORE_RUNTIME_ERR_EMPTY)
+        capability_status =
+            session.remote_capability_response_next(0U, &capability);
+      if (resource_status == UIM_CORE_RUNTIME_ERR_EMPTY)
+        resource_status = session.resource_response_next(0U, &resource);
+      if (capability_status != UIM_CORE_RUNTIME_ERR_EMPTY &&
+          resource_status != UIM_CORE_RUNTIME_ERR_EMPTY)
+        break;
+      if (session.run_until(session.now_ns() + 1000U) != RuntimeSessionStatus::Ok)
+        return fail(session, "capability/resource discovery failed");
+      TemperatureSample sample{};
+      for (std::size_t device = 0U; device < options.devices; ++device)
+        while (session.take_sample(device, &sample)) {}
+    }
+    if (capability_status != UIM_OK ||
+        capability.request_id != capability_request ||
+        capability.status != UIM_CORE_REMOTE_CAPABILITY_STATUS_OK ||
+        capability.capability_count == 0U || resource_status != UIM_OK ||
+        resource.request_id != resource_request ||
+        resource.status != UIM_CORE_RESOURCE_STATUS_OK) {
+      std::fprintf(stderr,
+          "peer=%zu cap_rc=%d cap_id=%llu/%llu cap_status=%u caps=%u "
+          "res_rc=%d res_id=%llu/%llu res_status=%u\n",
+          peer, capability_status,
+          static_cast<unsigned long long>(capability.request_id),
+          static_cast<unsigned long long>(capability_request),
+          capability.status, capability.capability_count, resource_status,
+          static_cast<unsigned long long>(resource.request_id),
+          static_cast<unsigned long long>(resource_request), resource.status);
+      return fail(session, "peer capability/resource evidence invalid");
+    }
+    ++discovered_peers;
+    ++providers_queried;
+  }
+
+  std::vector<uim_task_id_v1_t> task_ids(options.tasks);
+  std::vector<std::array<std::uint8_t,
+      UIM_CORE_IDENTITY_DEVICE_ID_BYTES>> executor_ids(options.tasks);
+  std::vector<std::uint64_t> task_started_at_ns(options.tasks, 0U);
+  std::vector<std::uint64_t> task_virtual_latencies_ns;
+  task_virtual_latencies_ns.reserve(options.tasks);
+  std::uint64_t cached_capabilities = 0U;
+  std::uint64_t cached_resources = 0U;
+  if (options.tasks != 0U) {
+    (void)session.remote_capability_cache_count(0U, &cached_capabilities);
+    (void)session.resource_cache_count(0U, &cached_resources);
+    if (cached_capabilities < options.tasks || cached_resources < options.tasks)
+      return fail(session, "bounded discovery cache lacks eligible peers");
+  }
+  for (std::size_t index = 0U; index < options.tasks; ++index) {
+    uim_task_descriptor_v1_t descriptor{};
+    descriptor.struct_size = sizeof(descriptor);
+    descriptor.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+    descriptor.task_kind = 1U; /* read-only environmental observation */
+    descriptor.required_capability_kind =
+        UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+    descriptor.operation_kind =
+        UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1;
+    if (session.task_submit(0U, &descriptor, &task_ids[index]) != UIM_OK)
+      return fail(session, "task submission failed");
+  }
+
+  phase_start = std::chrono::steady_clock::now();
+  std::size_t assigned = 0U;
+  std::size_t succeeded = 0U;
+  std::size_t failed = 0U;
+  std::size_t unknown = 0U;
+  std::int64_t temperature_sum_millic = 0;
+  std::uint64_t digest = UINT64_C(14695981039346656037);
+  digest = hash_word(options.devices, digest);
+  digest = hash_word(options.tasks, digest);
+  digest = hash_word(static_cast<std::uint64_t>(config.topology), digest);
+  constexpr std::size_t kTaskBatch = 4U;
+  for (std::size_t batch = 0U; batch < task_ids.size(); batch += kTaskBatch) {
+    const std::size_t batch_end =
+        std::min(task_ids.size(), batch + kTaskBatch);
+    for (std::size_t index = batch; index < batch_end; ++index) {
+      uim_task_assignment_v1_t assignment{};
+      assignment.struct_size = sizeof(assignment);
+      assignment.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
+      const uim_status_t assignment_status = session.task_assign_remote(
+          0U, &task_ids[index], &assignment);
+      if (assignment_status != UIM_OK ||
+          assignment.state != UIM_CORE_TASK_STATE_SUBMITTED) {
+        std::fprintf(stderr, "assignment failed status=%d state=%u\n",
+                     assignment_status, assignment.state);
+        return fail(session, "no eligible remote executor for task");
+      }
+      std::memcpy(executor_ids[index].data(), assignment.device_id,
+                  executor_ids[index].size());
+      task_started_at_ns[index] = session.now_ns();
+      ++assigned;
+    }
+    if (session.run_until(session.now_ns() + 1000U) != RuntimeSessionStatus::Ok)
+      return fail(session, "distributed task execution failed");
+    for (std::size_t index = batch; index < batch_end; ++index) {
+    std::uint32_t state = 0U;
+    if (!read_task_state(session, task_ids[index], &state))
+      return fail(session, "task state query failed");
+    if (state == UIM_CORE_TASK_STATE_OUTCOME_UNKNOWN) {
+      ++unknown;
+      return fail(session, "task outcome remains UNKNOWN; retained safely");
+    }
+    std::uint64_t required = 0U;
+    std::array<std::uint8_t, 4U> result{};
+    if (session.task_result_consume(0U, &task_ids[index], result.data(),
+            result.size(), &required) != UIM_OK)
+      return fail(session, "task completion consume failed");
+    digest = hash_word(state, digest);
+    for (const std::uint8_t byte : executor_ids[index])
+      digest = hash_word(byte, digest);
+    for (const std::uint8_t byte : executor_ids[index])
+      digest = hash_word(byte, digest);
+    if (state == UIM_CORE_TASK_STATE_SUCCEEDED) {
+      if (required != result.size())
+        return fail(session, "successful task result has invalid size");
+      const std::uint32_t milli_c =
+          static_cast<std::uint32_t>(result[0]) |
+          (static_cast<std::uint32_t>(result[1]) << 8U) |
+          (static_cast<std::uint32_t>(result[2]) << 16U) |
+          (static_cast<std::uint32_t>(result[3]) << 24U);
+      temperature_sum_millic += static_cast<std::int32_t>(milli_c);
+      const std::uint64_t virtual_latency =
+          session.now_ns() - task_started_at_ns[index];
+      task_virtual_latencies_ns.push_back(virtual_latency);
+      digest = hash_word(virtual_latency, digest);
+      char executor_hex[UIM_CORE_IDENTITY_DEVICE_ID_BYTES * 2U + 1U]{};
+      for (std::size_t byte = 0U; byte < executor_ids[index].size(); ++byte)
+        std::snprintf(executor_hex + byte * 2U, 3U, "%02x",
+                      executor_ids[index][byte]);
+      std::printf("{\"type\":\"task_result\",\"task\":%zu,"
+                  "\"executor_device_id\":\"%s\","
+                  "\"temperature_millic\":%d,"
+                  "\"virtual_latency_ns\":%llu,"
+                  "\"state\":\"succeeded\"}\n",
+                  index, executor_hex, static_cast<std::int32_t>(milli_c),
+                  static_cast<unsigned long long>(virtual_latency));
+      digest = hash_word(milli_c, digest);
+      ++succeeded;
+    } else {
+      ++failed;
+    }
+    const uim_status_t release_status = session.task_release(0U, &task_ids[index]);
+    if (release_status != UIM_OK) {
+      std::fprintf(stderr, "task release status=%d\n", release_status);
+      return fail(session, "task release failed after terminal result");
+    }
+    }
+  }
+  const std::uint64_t task_wall_ns =
+      elapsed_ns(phase_start, std::chrono::steady_clock::now());
+
+  for (std::size_t device = 0U; device < options.devices; ++device) {
+    TemperatureSample sample{};
+    while (session.take_sample(device, &sample)) {}
+  }
+  const auto close_start = std::chrono::steady_clock::now();
+  RuntimeSessionStatus stop_status = session.request_stop();
+  for (std::uint32_t attempt = 0U;
+       stop_status == RuntimeSessionStatus::Busy && attempt < 1000U; ++attempt) {
+    TemperatureSample sample{};
+    for (std::size_t device = 0U; device < options.devices; ++device)
+      while (session.take_sample(device, &sample)) {}
+    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
+      break;
+    stop_status = session.request_stop();
+  }
+  if (stop_status != RuntimeSessionStatus::Ok ||
+      session.close() != RuntimeSessionStatus::Ok)
+    return fail(session, "safe stop/drain/close failed");
+  const std::uint64_t close_ns =
+      elapsed_ns(close_start, std::chrono::steady_clock::now());
+  const RuntimeSessionStats stats = session.stats();
+  const RuntimeSessionResourceMetrics resources = session.resource_metrics();
+  if (stats.cores_created != options.devices ||
+      stats.cores_closed != options.devices ||
+      stats.network.frames_dropped != 0U || stats.network.frames_pending != 0U ||
+      (options.devices > 1U && stats.network.frames_delivered != 0U &&
+       (stats.virtual_energy.tx_uj == 0U ||
+        stats.virtual_energy.rx_uj == 0U)))
+    return 3;
+  digest = hash_word(stats.provider_requests, digest);
+  digest = hash_word(stats.provider_responses, digest);
+  digest = hash_word(stats.network.frames_delivered, digest);
+  std::sort(task_virtual_latencies_ns.begin(), task_virtual_latencies_ns.end());
+  const std::uint64_t latency_min = task_virtual_latencies_ns.empty()
+      ? 0U : task_virtual_latencies_ns.front();
+  const std::uint64_t latency_p50 = task_virtual_latencies_ns.empty()
+      ? 0U : task_virtual_latencies_ns[(task_virtual_latencies_ns.size() - 1U) / 2U];
+  const std::size_t p95_index = task_virtual_latencies_ns.empty() ? 0U :
+      (95U * task_virtual_latencies_ns.size() + 99U) / 100U - 1U;
+  const std::uint64_t latency_p95 = task_virtual_latencies_ns.empty()
+      ? 0U : task_virtual_latencies_ns[p95_index];
+  const std::uint64_t latency_max = task_virtual_latencies_ns.empty()
+      ? 0U : task_virtual_latencies_ns.back();
+
+  const std::uint64_t total_wall_ns =
+      elapsed_ns(wall_start, std::chrono::steady_clock::now());
+  std::printf(
+      "{\"type\":\"session_summary\",\"configured_cores\":%zu,"
+      "\"cores_created\":%zu,\"cores_closed\":%zu,\"topology\":\"%s\","
+      "\"discovered_peers\":%zu,\"providers_queried\":%zu,"
+      "\"tasks_submitted\":%zu,\"tasks_assigned\":%zu,"
+      "\"tasks_succeeded\":%zu,\"tasks_failed\":%zu,"
+      "\"tasks_unknown\":%zu,\"temperature_samples_aggregated\":%zu,"
+      "\"temperature_mean_millic\":%lld,\"provider_requests\":%llu,"
+      "\"provider_responses\":%llu,\"internal_completions\":%llu,"
+      "\"external_completions\":%llu,\"events\":%llu,"
+      "\"frames_accepted\":%llu,\"frames_delivered\":%llu,"
+      "\"frames_dropped\":%llu,\"frames_pending\":%zu,"
+      "\"task_virtual_latency_ns\":{\"min\":%llu,\"p50\":%llu,"
+      "\"p95\":%llu,\"max\":%llu,\"samples\":%zu},"
+      "\"duplicate_task_submissions\":0,"
+      "\"core_allocator_peak_sum_bytes\":%llu,"
+      "\"accounted_storage_bytes\":%llu,\"process_peak_rss_bytes\":%llu,"
+      "\"virtual_energy_tx_uj\":%llu,\"virtual_energy_rx_uj\":%llu,"
+      "\"virtual_energy_model\":\"1 uJ per accepted TX frame and delivered RX frame; modeled, not measured hardware power\","
+      "\"phase_wall_ns\":{\"initialize\":%llu,\"discovery\":%llu,"
+      "\"task_execution\":%llu,\"shutdown\":%llu,\"total\":%llu},"
+      "\"virtual_time_ns\":%llu,\"deterministic_digest\":\"%016llx\","
+      "\"close\":\"ok\"}\n",
+      options.devices, stats.cores_created, stats.cores_closed,
+      topology_name(config.topology), discovered_peers, providers_queried,
+      options.tasks, assigned, succeeded, failed, unknown,
+      succeeded,
+      static_cast<long long>(succeeded == 0U ? 0 :
+          temperature_sum_millic / static_cast<std::int64_t>(succeeded)),
+      static_cast<unsigned long long>(stats.provider_requests),
+      static_cast<unsigned long long>(stats.provider_responses),
+      static_cast<unsigned long long>(stats.internal_completions_consumed),
+      static_cast<unsigned long long>(stats.external_completions_consumed),
+      static_cast<unsigned long long>(stats.events_dispatched),
+      static_cast<unsigned long long>(stats.network.frames_accepted),
+      static_cast<unsigned long long>(stats.network.frames_delivered),
+      static_cast<unsigned long long>(stats.network.frames_dropped),
+      stats.network.frames_pending,
+      static_cast<unsigned long long>(latency_min),
+      static_cast<unsigned long long>(latency_p50),
+      static_cast<unsigned long long>(latency_p95),
+      static_cast<unsigned long long>(latency_max),
+      task_virtual_latencies_ns.size(),
+      static_cast<unsigned long long>(resources.core_allocator_peak_sum_bytes),
+      static_cast<unsigned long long>(resources.accounted_owned_storage_bytes),
+      static_cast<unsigned long long>(peak_rss_bytes()),
+      static_cast<unsigned long long>(stats.virtual_energy.tx_uj),
+      static_cast<unsigned long long>(stats.virtual_energy.rx_uj),
+      static_cast<unsigned long long>(initialize_ns),
+      static_cast<unsigned long long>(discovery_ns),
+      static_cast<unsigned long long>(task_wall_ns),
+      static_cast<unsigned long long>(close_ns),
+      static_cast<unsigned long long>(total_wall_ns),
+      static_cast<unsigned long long>(session.now_ns()),
+      static_cast<unsigned long long>(digest));
+  return failed == 0U && unknown == 0U && succeeded == options.tasks ? 0 : 4;
+}

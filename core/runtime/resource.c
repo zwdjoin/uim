@@ -261,14 +261,24 @@ static int cache_expired(const resource_cache_t *c, uint64_t now) {
 }
 static void cache_insert(uim_resource_manager_t *m,
     const uim_core_resource_response_v1_t *v, uint64_t received_at) {
-  size_t i, selected = SIZE_MAX; uint64_t oldest = UINT64_MAX;
+  size_t i, selected = SIZE_MAX, free_slot = SIZE_MAX;
+  size_t oldest_slot = SIZE_MAX;
+  uint64_t oldest = UINT64_MAX;
   for (i = 0U; i < m->cache_capacity; ++i) {
     resource_cache_t *c = &m->cache[i];
     if (c->active && memcmp(c->entry.device_id, v->source_device_id,
         UIM_CORE_IDENTITY_DEVICE_ID_BYTES) == 0) { selected = i; break; }
-    if (cache_expired(c, received_at)) { if (selected == SIZE_MAX) selected = i; continue; }
-    if (c->entry.observed_at_ns < oldest) { oldest = c->entry.observed_at_ns; if (selected == SIZE_MAX) selected = i; }
+    if (cache_expired(c, received_at)) {
+      if (free_slot == SIZE_MAX) free_slot = i;
+      continue;
+    }
+    if (c->entry.observed_at_ns < oldest) {
+      oldest = c->entry.observed_at_ns;
+      oldest_slot = i;
+    }
   }
+  if (selected == SIZE_MAX)
+    selected = free_slot != SIZE_MAX ? free_slot : oldest_slot;
   if (selected == SIZE_MAX) return;
   resource_cache_t *c = &m->cache[selected]; memset(c, 0, sizeof(*c)); c->active = 1U;
   c->entry.struct_size = sizeof(c->entry); c->entry.abi_version = UIM_CORE_RESOURCE_CACHE_ABI_VERSION_1;
