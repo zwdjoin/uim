@@ -1,5 +1,6 @@
 #include "core_runtime_internal.h"
 #include "memory_internal.h"
+#include "routing_internal.h"
 #include "uim/core_messaging.h"
 
 #include <openssl/crypto.h>
@@ -12,6 +13,7 @@
 #define UIM_MESSAGE_FRAME_HEADER_SIZE ((size_t)UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1)
 #define UIM_MESSAGE_FRAME_MAX ((size_t)UIM_CORE_MESSAGE_MAX_FRAME_V1)
 #define UIM_MESSAGE_PAYLOAD_MAX ((size_t)UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)
+#define UIM_CORE_MESSAGE_TYPE_ROUTE_PROOF_INTERNAL UINT32_C(0x7fff0013)
 
 typedef struct decoded_message {
   uint32_t type;
@@ -253,6 +255,15 @@ static uim_status_t message_send_impl(
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime->messaging_configured || runtime->faulted)
     return UIM_ERR_INVALID_STATE;
+  if (message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1 &&
+      identity_hello != 2)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (message_type == UIM_CORE_MESSAGE_TYPE_ROUTED_APPLICATION_V1 &&
+      identity_hello != 2)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_PROOF_INTERNAL &&
+      identity_hello != 2)
+    return UIM_ERR_INVALID_ARGUMENT;
   if (destination_address == UIM_CORE_MESSAGE_BROADCAST_ADDRESS &&
       (!identity_hello || runtime->identity == NULL))
     return UIM_ERR_INVALID_ARGUMENT;
@@ -270,10 +281,10 @@ static uim_status_t message_send_impl(
   if (runtime->identity != NULL) {
     if (message_type == UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1 ||
         (message_type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 &&
-         (!identity_hello || destination_address !=
+         (identity_hello != 1 || destination_address !=
                                   UIM_CORE_MESSAGE_BROADCAST_ADDRESS)) ||
         (message_type != UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 &&
-         (identity_hello || destination_address ==
+         (identity_hello == 1 || destination_address ==
                                 UIM_CORE_MESSAGE_BROADCAST_ADDRESS ||
           !uim_identity_address_is_neighbor(runtime->identity,
                                             destination_address,
@@ -344,6 +355,84 @@ uim_status_t uim_core_runtime_message_send(
     uim_core_message_id_v1_t *out_id) {
   return message_send_impl(runtime, destination_address, message_type, payload,
                            payload_size, out_id, 0);
+}
+
+uim_status_t uim_core_runtime_message_send_direct(
+    uim_core_runtime_t *runtime, uint64_t destination, uint32_t type,
+    const void *payload, uint64_t payload_size,
+    uim_core_message_id_v1_t *out_id) {
+  return message_send_impl(runtime, destination, type, payload, payload_size,
+                           out_id, 0);
+}
+
+uim_status_t uim_core_runtime_message_send_routing_protocol(
+    uim_core_runtime_t *runtime, uint64_t destination, const void *payload,
+    uint64_t payload_size, uim_core_message_id_v1_t *out_id) {
+  return message_send_impl(runtime, destination,
+      UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1, payload, payload_size,
+      out_id, 2);
+}
+
+uim_status_t uim_core_runtime_message_sign_frame(
+    uim_core_runtime_t *runtime, uint64_t destination, uint32_t type,
+    const void *payload, size_t payload_size, unsigned char *out_frame,
+    size_t frame_capacity, size_t *out_size,
+    uim_core_message_id_v1_t *out_id) {
+  unsigned char envelope[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+  size_t envelope_size = 0U, frame_size;
+  uint64_t sequence;
+  uim_core_state_t state;
+  uim_status_t status;
+  if (runtime == NULL || out_frame == NULL || out_size == NULL || out_id == NULL ||
+      destination == 0U || destination == UIM_CORE_MESSAGE_BROADCAST_ADDRESS ||
+      type == 0U || type == UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1 ||
+      (payload_size != 0U && payload == NULL))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!runtime->messaging_configured || runtime->identity == NULL ||
+      runtime->faulted || runtime->quiescing)
+    return UIM_ERR_INVALID_STATE;
+  status = uim_core_get_state(runtime->core, &state);
+  if (status != UIM_OK) return status;
+  if (state != UIM_STATE_RUNNING) return UIM_ERR_INVALID_STATE;
+  if (runtime->message_sequence_exhausted)
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  if (payload_size > runtime->message_max_payload -
+                         UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1)
+    return UIM_ERR_INVALID_ARGUMENT;
+  sequence = runtime->message_next_sequence;
+  status = uim_identity_sign(runtime->identity, runtime->message_local_address,
+      destination, runtime->message_session_generation, sequence, type,
+      payload, payload_size, envelope, sizeof(envelope), &envelope_size);
+  if (status != UIM_OK) return status;
+  frame_size = UIM_MESSAGE_FRAME_HEADER_SIZE + envelope_size;
+  if (frame_capacity < frame_size) {
+    OPENSSL_cleanse(envelope, sizeof(envelope));
+    return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
+  }
+  out_frame[0] = (unsigned char)'U';
+  out_frame[1] = (unsigned char)'I';
+  out_frame[2] = (unsigned char)'M';
+  out_frame[3] = (unsigned char)'1';
+  write_u16(out_frame + 4U, UIM_CORE_MESSAGE_WIRE_VERSION_1);
+  write_u16(out_frame + 6U, UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1);
+  write_u32(out_frame + 8U, UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1);
+  write_u32(out_frame + 12U, 0U);
+  write_u64(out_frame + 16U, runtime->message_local_address);
+  write_u64(out_frame + 24U, destination);
+  write_u64(out_frame + 32U, runtime->message_session_generation);
+  write_u64(out_frame + 40U, sequence);
+  write_u32(out_frame + 48U, (uint32_t)envelope_size);
+  write_u32(out_frame + 52U, 0U);
+  memcpy(out_frame + UIM_MESSAGE_FRAME_HEADER_SIZE, envelope, envelope_size);
+  memset(out_id, 0, sizeof(*out_id));
+  out_id->source_address = runtime->message_local_address;
+  out_id->session_generation = runtime->message_session_generation;
+  out_id->sequence = sequence;
+  *out_size = frame_size;
+  if (sequence == UINT64_MAX) runtime->message_sequence_exhausted = 1U;
+  else runtime->message_next_sequence = sequence + 1U;
+  OPENSSL_cleanse(envelope, sizeof(envelope));
+  return UIM_OK;
 }
 
 uim_status_t uim_core_runtime_message_send_identity_hello(
@@ -460,6 +549,17 @@ static uim_status_t message_deliver_at_ns(
       uim_identity_commit(runtime->identity, &identity_acceptance);
       return UIM_OK;
     }
+    if (identity_message.message_type ==
+        UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1) {
+      if (runtime->routing == NULL) return UIM_ERR_INVALID_STATE;
+      status = uim_routing_handle(runtime, runtime->routing, &identity_message,
+                                  message.source, now_ns);
+      if (status == UIM_OK)
+        uim_identity_commit(runtime->identity, &identity_acceptance);
+      return status;
+    }
+    if (identity_message.message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_PROOF_INTERNAL)
+      return UIM_ERR_INVALID_ARGUMENT;
     if (runtime->remote_capabilities != NULL) {
       status = uim_remote_capability_handle(runtime,
           runtime->remote_capabilities, &identity_message, message.source,
@@ -479,6 +579,62 @@ static uim_status_t message_deliver_at_ns(
                                            message.type, frame, size));
   if (status == UIM_OK && runtime->identity != NULL)
     uim_identity_commit(runtime->identity, &identity_acceptance);
+  return status;
+}
+
+uim_status_t uim_core_runtime_message_deliver_routed_frame(
+    uim_core_runtime_t *runtime, const unsigned char *frame, size_t frame_size,
+    uint64_t now_ns) {
+  decoded_message_t message;
+  uim_identity_message_info_t identity_message;
+  uim_identity_message_info_t application_message;
+  uim_identity_acceptance_t acceptance;
+  uint8_t target_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+  uint8_t local_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+  size_t payload_size;
+  int remote_handled = 0;
+  uim_status_t status;
+  if (runtime == NULL || frame == NULL || runtime->routing == NULL ||
+      runtime->identity == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  status = decode_frame(runtime, frame, frame_size, &message);
+  if (status != UIM_OK) return status;
+  if (message.destination != UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1 ||
+      message.type != UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1)
+    return UIM_CORE_RUNTIME_ERR_OWNER_MISMATCH;
+  payload_size = message.payload_size;
+  status = uim_identity_verify_origin(runtime->identity, message.source,
+      message.destination, message.session, message.sequence,
+      frame + UIM_MESSAGE_FRAME_HEADER_SIZE, payload_size, now_ns,
+      &identity_message, &acceptance);
+  if (status != UIM_OK) return status;
+  if (!uim_identity_local_device_id(runtime->identity, local_device_id))
+    return UIM_ERR_INVALID_STATE;
+  status = uim_routing_unwrap_application(&identity_message,
+      target_device_id, &application_message);
+  if (status != UIM_OK ||
+      memcmp(target_device_id, local_device_id, sizeof(local_device_id)) != 0)
+    return UIM_CORE_RUNTIME_ERR_OWNER_MISMATCH;
+  if (application_message.message_type ==
+          UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1 ||
+      application_message.message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_PROOF_INTERNAL ||
+      application_message.message_type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 ||
+      application_message.message_type ==
+          UIM_CORE_MESSAGE_TYPE_ROUTED_APPLICATION_V1)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (runtime->remote_capabilities != NULL) {
+    status = uim_remote_capability_handle(runtime,
+        runtime->remote_capabilities, &application_message, message.source,
+        message.session, now_ns, &remote_handled);
+    if (status != UIM_OK) return status;
+    if (remote_handled) {
+      uim_identity_commit(runtime->identity, &acceptance);
+      return UIM_OK;
+    }
+  }
+  status = map_queue(uim_event_queue_push(runtime->message_inbox,
+      message.type, frame, frame_size));
+  if (status == UIM_OK) uim_identity_commit(runtime->identity, &acceptance);
   return status;
 }
 
@@ -599,6 +755,17 @@ uim_status_t uim_core_runtime_authenticated_message_receive(
   if (status != UIM_OK ||
       identity.message_type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1)
     return UIM_ERR_INTERNAL;
+  if (identity.message_type == UIM_CORE_MESSAGE_TYPE_ROUTED_APPLICATION_V1) {
+    uint8_t target_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+    uint8_t local_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+    uim_identity_message_info_t application;
+    if (uim_routing_unwrap_application(&identity, target_device_id,
+                                       &application) != UIM_OK ||
+        !uim_identity_local_device_id(runtime->identity, local_device_id) ||
+        memcmp(target_device_id, local_device_id, sizeof(local_device_id)) != 0)
+      return UIM_ERR_INTERNAL;
+    identity = application;
+  }
   if (capacity < identity.payload_size) {
     *required = (uint64_t)identity.payload_size;
     return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;

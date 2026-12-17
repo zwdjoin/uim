@@ -182,7 +182,9 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
          config.network_packet_capacity < 2U) ||
         config.message_queue_capacity_per_core == 0U ||
         config.message_max_payload_bytes == 0U ||
-        config.message_max_payload_bytes > UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)) ||
+      config.message_max_payload_bytes > UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)) ||
+      (config.routing_enabled &&
+       (!config.network_enabled || !config.identity_enabled)) ||
       config.initial_time_ns >
           std::numeric_limits<std::uint64_t>::max() - config.period_ns ||
       config.device_count >
@@ -276,9 +278,21 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
           config.message_queue_capacity_per_core;
       host_config.message_inbound_capacity =
           config.message_queue_capacity_per_core;
-      host_config.message_max_payload_bytes =
-          config.message_max_payload_bytes;
+      host_config.message_max_payload_bytes = config.routing_enabled
+          ? UIM_CORE_MESSAGE_MAX_PAYLOAD_V1
+          : config.message_max_payload_bytes;
       host_config.identity_enabled = config.identity_enabled;
+      host_config.routing_enabled = config.routing_enabled;
+      host_config.route_capacity = config.route_capacity_per_core;
+      host_config.route_discovery_capacity =
+          config.route_discovery_capacity_per_core;
+      host_config.route_pending_capacity =
+          config.route_pending_capacity_per_core;
+      host_config.route_duplicate_capacity =
+          config.route_duplicate_capacity_per_core;
+      host_config.route_max_hops = config.route_max_hops;
+      host_config.route_lease_ns = config.route_lease_ns;
+      host_config.route_pending_timeout_ns = config.route_pending_timeout_ns;
       host_config.remote_capability_enabled =
           config.remote_capability_enabled;
       host_config.remote_capability_timeout_ns =
@@ -448,6 +462,14 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
   if (!opened_)
     return RuntimeSessionStatus::InvalidState;
   if (network_ && !network_->empty()) return RuntimeSessionStatus::Busy;
+  /* Keep the identity tick alive while bounded route work is pending. It
+     drives delivery or expiry; quiescing first would strand that storage and
+     make a later close permanently busy. The caller can advance DES time and
+     retry request_stop(). */
+  for (const auto &host : hosts_) {
+    if (host->metrics().routing.pending_count != 0U)
+      return RuntimeSessionStatus::Busy;
+  }
   stopping_ = true;
   if (identity_tick_scheduled_) {
     if (des_->scheduler().cancel(identity_tick_token_) !=
@@ -631,12 +653,18 @@ RuntimeSessionStatus SimulationRuntimeSession::send_message(
               config_.network_latency_ns)
     return RuntimeSessionStatus::InvalidArgument;
   uim_core_message_id_v1_t id{};
-  const uim_status_t status = hosts_[source_device]->send_message(
-      kNetworkAddressBase + destination_device, message_type,
-      payload, payload_size, &id);
+  const uim_status_t status = config_.routing_enabled
+      ? hosts_[source_device]->send_routed_message(
+            hosts_[destination_device]->device_id().data(), message_type,
+            payload, payload_size, &id)
+      : hosts_[source_device]->send_message(
+            kNetworkAddressBase + destination_device, message_type,
+            payload, payload_size, &id);
   if (status == UIM_OK)
     return RuntimeSessionStatus::Ok;
   if (status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
+    return RuntimeSessionStatus::Capacity;
+  if (status == UIM_ERR_BUSY)
     return RuntimeSessionStatus::Capacity;
   if (status == UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR)
     return RuntimeSessionStatus::NotNeighbor;

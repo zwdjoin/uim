@@ -109,6 +109,9 @@ target_link_libraries(test_core_messaging PRIVATE uim_core)
 add_test(NAME core_messaging COMMAND test_core_messaging)
 
 add_executable(test_core_identity test_identity.c)
+target_include_directories(test_core_identity PRIVATE
+  ${PROJECT_SOURCE_DIR}/core/runtime
+  ${PROJECT_SOURCE_DIR}/core/capability)
 target_link_libraries(test_core_identity PRIVATE uim_core)
 add_test(NAME core_identity COMMAND test_core_identity)
 
@@ -133,6 +136,17 @@ add_executable(test_core_identity_abi_cpp
 target_link_libraries(test_core_identity_abi_cpp PRIVATE uim_core)
 target_compile_features(test_core_identity_abi_cpp PRIVATE cxx_std_17)
 add_test(NAME core_identity_abi_cpp COMMAND test_core_identity_abi_cpp)
+
+add_executable(test_core_routing_abi_c test_routing_abi.c)
+target_link_libraries(test_core_routing_abi_c PRIVATE uim_core)
+add_test(NAME core_routing_abi_c COMMAND test_core_routing_abi_c)
+configure_file(test_routing_abi.c
+  ${CMAKE_CURRENT_BINARY_DIR}/test_routing_abi_cpp.cpp COPYONLY)
+add_executable(test_core_routing_abi_cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/test_routing_abi_cpp.cpp)
+target_link_libraries(test_core_routing_abi_cpp PRIVATE uim_core)
+target_compile_features(test_core_routing_abi_cpp PRIVATE cxx_std_17)
+add_test(NAME core_routing_abi_cpp COMMAND test_core_routing_abi_cpp)
 
 add_executable(test_core_remote_capability_abi_c
   test_remote_capability_abi.c)

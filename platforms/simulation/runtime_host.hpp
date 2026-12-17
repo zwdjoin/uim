@@ -9,6 +9,7 @@
 #include "uim/core_provider_registry.h"
 #include "uim/core_messaging.h"
 #include "uim/core_identity.h"
+#include "uim/core_routing.h"
 #include "uim/core_capability.h"
 #include "uim/core_remote_capability.h"
 #include "virtual_temperature_provider.hpp"
@@ -58,6 +59,14 @@ struct RuntimeHostConfig {
   std::uint64_t message_inbound_capacity = 4;
   std::uint64_t message_max_payload_bytes = 256;
   bool identity_enabled = false;
+  bool routing_enabled = false;
+  std::uint64_t route_capacity = 64;
+  std::uint64_t route_discovery_capacity = 128;
+  std::uint64_t route_pending_capacity = 32;
+  std::uint64_t route_duplicate_capacity = 128;
+  std::uint64_t route_max_hops = 16;
+  std::uint64_t route_lease_ns = 1000;
+  std::uint64_t route_pending_timeout_ns = 1000;
   std::array<std::uint8_t, UIM_CORE_IDENTITY_DEVICE_ID_BYTES> device_id{};
   std::array<std::uint8_t, UIM_CORE_IDENTITY_PRIVATE_SEED_BYTES> private_seed{};
   std::vector<uim_identity_trusted_device_v1_t> trusted_devices;
@@ -85,6 +94,7 @@ struct RuntimeHostMetrics {
   std::uint64_t samples_produced = 0;
   std::uint64_t core_allocator_current_bytes = 0;
   std::uint64_t core_allocator_peak_bytes = 0;
+  uim_core_routing_metrics_v1_t routing{};
 };
 
 class SimulationRuntimeHost final {
@@ -130,6 +140,12 @@ public:
       std::uint64_t destination, std::uint32_t type, const void *payload,
       std::uint64_t payload_size,
       uim_core_message_id_v1_t *out_id) noexcept;
+  [[nodiscard]] uim_status_t send_routed_message(
+      const std::uint8_t destination_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+      std::uint32_t type, const void *payload, std::uint64_t payload_size,
+      uim_core_message_id_v1_t *out_id) noexcept;
+  [[nodiscard]] const std::array<std::uint8_t,
+      UIM_CORE_IDENTITY_DEVICE_ID_BYTES> &device_id() const noexcept;
   [[nodiscard]] uim_status_t peek_message(
       uim_core_message_view_v1_t *out_view, void *frame,
       std::uint64_t frame_capacity, std::uint64_t *out_required) const noexcept;

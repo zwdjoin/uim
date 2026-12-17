@@ -4,7 +4,9 @@
 
 MAEF 正式 Runner/调度不可用；维护者已明确批准本阶段五项功能的限定原生执行例外。不得声称或生成 MAEF lease/revision/fencing，不改变正式任务状态、DAG、GATE-M0、REQ/TC 或 M0/M1 验收。macOS 验证保留为延期 Backlog，不记为通过；Linux、严格 C11/C++17、ASan/LSan、UBSan、ABI 兼容、精确 Head CI、必要独立评审及普通合并要求不变。
 
-当前功能一分支 `feature/configurable-topology-baseline`，基线即上述 main；计数 0/5，产品 PR 尚未创建。实现已完成，独立评审无阻断。PR #66 已创建，Head `314af8d4886ff08c02c2536eaea58b393968e9ec`，当前等待 CI 与普通合并。Debug、ASan+LSan、UBSan 全仓 CTest 各 48/48；1/2/10/100 个真实 Core 以及 FullMesh/Chain/Ring/Grid/Star/Explicit 实跑，100 Core FullMesh 重复两次 digest 一致。详细输出和校验文件见 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。待提交、推送、创建独立 PR 并验证精确 Head CI 后普通合并，再继续多跳功能。当前分类内存估算明确不含 VirtualNetwork pump 的瞬态标准库临时 vector 和 allocator 元数据，另报进程 RSS。
+功能一已通过 PR #66 普通合并，当前 main 为 `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`，阶段交付计数为 1/5。其 Debug、ASan+LSan、UBSan 回归各 48/48，1/2/10/100 真实 Core 与六种拓扑测试及原始证据保留在 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。
+
+当前工作分支 `feature/multihop-messaging` 基于该 main，功能二实现提交为 `ebf659ab073aa836b1db63edee3228c11a302aef`，检查点提交为 `1d0e4fa398e141d468d5f1da5dba2efd21da7968`。PR #67 已创建，精确 Head 为检查点提交；Ubuntu 与产品/ sanitizer CI 仍在运行，macOS 检查为 SKIPPED/延期，不记为通过。独立安全评审通过，Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51。中继篡改签名字段、伪造/错关联路由证明、响应队列满/超时重试和重复业务交付的测试已加入。原始日志在 `engineering/reports/product-mvp/dynamic-topology/multihop-device-id/`。分支保护详情 API 返回 403，未读取全部规则；PR mergeStateStatus 当前 UNSTABLE，等待实际 CI、评审及普通合并条件。多跳远程 Capability 业务闭环尚未实现，留在后续已授权切片。正式 GATE-M0、DAG、REQ/TC、任务和验收状态不变。
 
 ## 当前交接（2026-12-17：多设备网络互联阶段收尾）
 
