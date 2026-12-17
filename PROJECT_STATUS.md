@@ -1,13 +1,12 @@
 # 项目状态
 
-## 当前阶段检查点（2026-12-17，分布式自主任务分配）
+## 当前阶段检查点（2026-12-17，分布式协作 Demo）
 
-主线 `main`/本地 `origin/main` 为 `f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`。功能一至三已由 PR #73/#74/#75 普通合并，当前计数 3/5。PR #75 精确 Head `6a07bb484e5b7d5053b6bbcb585df69a98597f52` 的 GitHub Actions run `50088551418` 成功；merge commit 即当前 main。
+主线 `main`/`origin/main` 为 `98e7694d2585757e254779d0db0d5dbcac149990`，PR #76 已合并；本阶段已集成4/5。功能五实现提交 `0339a711b1f589227ae6c8adf7c01c66e266292c`，分支 `feature/distributed-collaboration-demo`，尚未推送/创建产品 PR。独立 JSONL CLI 用实际 C11 Core 与 Simulator/Runtime/ DES/Virtual HAL 运行环境监测协作任务，并报告生命周期、资源、请求响应和结果。资源缓存空槽/过期槽优先修复含容量和 TTL 回归。
 
-功能四“自主任务分配与恢复”在分支 `feature/autonomous-task-assignment` 实现，产品代码提交 `a8cc83b60cb265c954266924de9ecde5c3624064`。它使用新鲜认证 Capability 缓存和匹配会话的远端资源缓存作确定性选择，调用真实多跳 Runtime 的只读温度 Capability；无候选/过期资源时不分派，超时与无远端取消握手保留 UNKNOWN/BUSY；任务完成同步和 bulk Timer 关闭修复已加入专项回归。Linux strict C11/C++17 Debug、ASan+LSan、UBSan 全仓 CTest 各 57/57，原始日志和 SHA256 在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。独立复核精确实现 SHA 无阻断。PR #76 已创建；最近记录 Head `464f15e98286b29fa1bb52a898e2d89a539e9f98` 的 Actions run `50098357964` 初查运行中，Head 有更新时需重查。上述为本地产品验证，不是 MAEF Runner 证据或正式验收；macOS 继续延期不记通过。
+精确实现 SHA 本地 Debug、ASan+LSan、UBSan 全仓 CTest 各59/59。真实 1/2/3链式、10/100星型均成功；100 Core 两次运行 digest 一致。100 Core 场景8个任务成功，10,008 Provider requests/responses，10,000 external completions，allocator 峰值合计13,215,904 B，进程 RSS峰值约19,914,752 B；全部100 Core关闭，帧丢弃/积压为0。100 Core没有做链式多跳实测。结果、原始日志与SHA见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/`。虚拟能耗仅为1uJ/帧的虚拟账本模型；任务观测时间是固定轮询窗上界，不代表精确完成延迟。
 
-下一步核对 PR #76 最新 Head、CI 和评审，满足全部实际条件后普通合并；随后在相同授权内直接开始功能五 Demo/规模验证。授权保守截止 `2026-12-31T00:00:00Z` 或五个独立产品 PR 孰先，不延期。MAEF progress recover 历史 `NEEDS_REVALIDATION` 诊断保留；PR #75 已独立核对合并，诊断非阻塞；上游 Issue #117 已存在。正式 GATE-M0/M3、DAG、REQ/TC、任务状态和 M0/M1 验收不变。
-
+独立复核发现并推动修正指标语义；对修正后精确 SHA 的独立复核、远端推送、产品 PR 精确 Head CI 均待完成。下一步完成这些后按普通流程合并，计数达到5/5即结束本授权。macOS 延期验证不记通过。MAEF recover `NEEDS_REVALIDATION` 历史诊断保留，Issue #117已存在；本地执行例外允许继续产品工作。正式 GATE-M0/M3、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
 ## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
 
 当时主线为 `d4207441f52681b407fe143ddda61d7e42843591`，功能一/二已合并，功能三在分支 `feature/distributed-task-management` 实现。该时点 2/5、57/57 本地验证及 PR 待创建状态现已被上方 PR #75 合并事实取代；历史证据保留在功能三原报告目录。
