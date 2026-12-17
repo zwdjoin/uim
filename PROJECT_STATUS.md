@@ -1,10 +1,14 @@
 # 项目状态
 
-## 当前阶段检查点（2026-12-17，最后一项并发网络验证）
+## 历史阶段检查点（2026-12-17，低功耗网络与动态拓扑阶段已结束）
+
+主线 `main` / `origin/main` 为 `66ef4da08468b9259b01f1e734302cb5332e7092`。PR #71 已普通合并，授权的五个产品功能交付计数 5/5，阶段授权结束、不自动续期。精确 Head `f1043193473cc98e85508deeb441131dc666e7a1` 的 Bootstrap Ubuntu、product-batch、ASan、UBSan 均通过；macOS 跳过，保留延期验证 Backlog。Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51。100 Core Ring 和并发远程 Capability 实际数据及原始证据见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/RESULT.md`。后续产品研发需新的明确授权；正式 GATE-M0、DAG、REQ/TC、任务状态和 M0/M1 验收不变。
+
+## 历史阶段检查点（2026-12-17，最后一项并发网络验证）
 
 主线 `main` / `origin/main` 为 `ece0f6e0fa88f31bbd48021e554b571f9f8837ef`，功能四 PR #70 普通合并后阶段计数为 4/5。当前 `feature/concurrent-remote-capability` 验证功能五：真实 C11 Core 多调用者、多 Provider 并发远程 Capability 及 1/2/10/100 Core Ring 网络。Debug、ASan/LSan、UBSan 全仓 CTest 各 51/51；100 Core 关闭成功，功能与证据见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/RESULT.md`。PR/远端精确 Head CI 尚待完成；macOS 继续延期验证，不记为通过。授权不得晚于 `2026-12-31T00:00:00Z` 且五个产品 PR 即结束，不延期。正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收不变。
 
-## 当前阶段检查点（2026-12-17，多设备网络互联）
+## 历史阶段检查点（2026-12-17，多设备网络互联）
 
 当前主线 `main` / `origin/main` 为 `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`，PR #63 已普通合并。阶段授权保守截止 `2026-12-30T00:00:00Z` 或四个独立产品 PR 孰先，四项均已交付并合并，计数 4/4，阶段授权结束、不自动延期。PR #64 最终 Head `b1f0106583eae77dbb19b3d18603abdf239153d8` 普通合并，merge `66b6337345a6857b28e7e7eeba8f529e02a8d212`；本地 main 已快进。第四项真实网络测试覆盖 2/10/100 Core；独立 CLI 支持 1/2/10/100。100 Core 全部创建/关闭，远程 Capability 查询与温度调用成功，201 Provider 请求/响应、200 completion 消费、10,104 DES 事件、9,904 帧送达、0 丢帧、0 待处理包；三次 deterministic digest 一致。Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 46/46。细节及原始证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。
 
@@ -43,7 +47,7 @@ CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。�
 
 # 项目状态
 
-## 当前阶段检查点（2026-12-17，大规模低功耗网络与动态拓扑）
+## 历史阶段检查点（2026-12-17，大规模低功耗网络与动态拓扑）
 
 批准基线 main `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88`。五项产品功能按拓扑/性能基线 → 多跳 → 动态拓扑恢复 → 休眠唤醒与虚拟能耗 → 并发远程调用及规模验证实施；期限为 14 天或五个独立产品 PR 孰先结束，保守截止 `2026-12-31T00:00:00Z`，不延期。功能一 PR #66 已普通合并至 `c53b27d9d835e4cc2430d6775f53515d8ed7ffba`，当前阶段产品功能计数 3/5（功能一至三已合并）。授权详情见 `engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization`。
 
@@ -51,7 +55,7 @@ MAEF 正式调度不可用时，维护者批准的限定原生执行例外仅覆
 
 功能三动态拓扑通过 PR #68 在精确 Head `b62a29ac24c7de2b43d0a107824d0f8755739753` 普通合并，merge commit `ca1eb16249741653fdf6667352ef36be1ec3ab18`；阶段计数为 3/5。新增预配置 Core 成员在线/离线控制，源/目的成员及有向链路代次绑定排期帧，快速离/重入或断/复链均丢弃旧帧。独立评审通过；Debug、ASan+LSan、UBSan 全仓 CTest 各 51/51；最终 Head Ubuntu bootstrap/product-batch/ASan/UBSan 成功，macOS skipped/deferred。原始证据见 `engineering/reports/product-mvp/dynamic-topology/dynamic-membership/`。多跳安全复核未发现生产代码阻断；测试提交 `23f531a31b623023a5bbcaa04f305b3d6ec080b9` 补充旧会话 proof 与环形重复发现负测，局部三套全仓测试各 51/51，独立评审通过。测试专用 follow-up PR #69（https://github.com/zwdjoin/uim/pull/69）已创建，当前仅含测试与证据，不计为产品功能 PR；最终 Head CI 通过后普通合并并继续功能四。正式验收状态未变化。
 
-## 当前阶段检查点（2026-12-16，多设备网络互联）
+## 历史阶段检查点（2026-12-16，多设备网络互联）
 
 主线及 `origin/main` 为 PR #61 普通合并提交 `67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588`。授权为 14 天或 4 个独立产品 PR 孰先；确切原始消息时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`。产品 PR 计数 2/4，第一切片 PR #61 已合并，第二切片在 `feature/identity-neighbor-discovery` 开发。局部实施不创建 MAEF lease/revision/fencing，正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 结论不变。
 
@@ -63,7 +67,7 @@ MAEF 正式调度不可用时，维护者批准的限定原生执行例外仅覆
 
 ---
 
-## 当前阶段检查点（2026-12-03，main 99b9583）
+## 历史阶段检查点（2026-12-03，main 99b9583）
 
 PR #30 已合并，最新主线 `99b9583be7cfa30ab98e46e0fcd980cee85ead95`；PR #29 的 CORE-001 生命周期/C ABI 已在此前进入主线。当前 M1 阶段授权见 `engineering/recovery/product-mvp/AUTHORIZATION.json#m1_stage`，保守截止 `2026-12-16T16:00:00Z`，六个不同产品功能 PR 或到期孰先复评。已交付1个产品PR（PR #31，计数1/6；OPEN、未合并）。
 

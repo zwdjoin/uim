@@ -1,6 +1,6 @@
 # 产品能力地图
 
-2026-12-17 当前阶段：功能四 PR #70 已普通合并至 `ece0f6e0fa88f31bbd48021e554b571f9f8837ef`，阶段计数 4/5。功能五正在 `feature/concurrent-remote-capability` 完成并发远程 Capability 与 1/2/10/100 真实 Core 网络验证。Debug、ASan/LSan、UBSan 全仓各 51/51；100 Core 和并发测试的实际输出、原始日志及 SHA256 见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/`。独立评审通过，PR/远端精确 Head CI 待完成。macOS 仍是延期 Backlog；正式验收状态不变。
+2026-12-17 阶段复评：低功耗网络与动态拓扑授权的五项产品功能均已交付，PR #71 普通合并至 `66ef4da08468b9259b01f1e734302cb5332e7092`，计数 5/5，授权结束。功能五的全仓 Debug、ASan/LSan、UBSan 各 51/51；100 Core Ring 和双调用者并发远程能力数据、原始日志及 SHA256 见 `engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/`。macOS 验证仍为延期 Backlog。正式验收状态不变；下一阶段产品实施需要新授权。
 
 2026-12-17 当前阶段：基于批准基线 `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88` 开展大规模低功耗设备网络与动态拓扑研发，期限为 14 天或 5 个独立产品 PR 孰先结束，当前已合并 2/5。PR #66 配置拓扑/性能基线和 PR #67 逻辑 Device ID 多跳均已普通合并。当前分支 `feature/dynamic-topology` 开展功能三：动态链路和预配置 Core 网络成员加入/退出及恢复。新增 Session API 只改变虚拟网络可达状态，不停止或销毁 Core；离网时屏蔽端点收发，在途帧按断链丢弃，重新上线使用已有认证发现和路由恢复。Debug、ASan+LSan、UBSan 全仓回归证据保存在 `engineering/reports/product-mvp/dynamic-topology/dynamic-membership/`。macOS 仍为延期 Backlog；正式验收状态不变。
 
