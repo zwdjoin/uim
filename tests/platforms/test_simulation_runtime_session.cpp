@@ -389,6 +389,132 @@ void test_configurable_virtual_topologies_and_resource_metrics() {
     assert(invalid.open(config) == RuntimeSessionStatus::InvalidArgument);
   }
 }
+
+void test_coordinated_sleep_wake_and_virtual_energy() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 3U;
+  config.topology = RuntimeTopologyKind::Chain;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.routing_enabled = true;
+  config.period_ns = 10U;
+  config.identity_hello_interval_ns = 100U;
+  config.identity_neighbor_lease_ns = 300U;
+  config.network_latency_ns = 1U;
+  config.network_packet_capacity = 32U;
+  config.sample_capacity_per_device = 256U;
+  config.virtual_energy.tx_uj_per_frame = 3U;
+  config.virtual_energy.rx_uj_per_delivered_frame = 5U;
+  config.virtual_energy.compute_uj_per_host_service = 7U;
+  config.virtual_energy.idle_power_uw = 5000000U;
+  config.virtual_energy.sleep_power_uw = 1000000U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(20U) == RuntimeSessionStatus::Ok);
+
+  /* The middle node is an articulation relay: both neighbors would be left
+     with no other authenticated peer, so they must veto its sleep request. */
+  assert(session.request_device_sleep(1U, 1000U) ==
+         RuntimeSessionStatus::Busy);
+  RuntimeSessionStats stats = session.stats();
+  assert(stats.sleep.requests == 1U && stats.sleep.vetoes == 1U &&
+         stats.sleep.commits == 0U);
+
+  /* A leaf can sleep because its neighbor has an alternate authenticated
+     neighbor. Core timers continue while only the network interface sleeps. */
+  assert(session.request_device_sleep(0U, 1000U) == RuntimeSessionStatus::Ok);
+  bool sleeping = false;
+  assert(session.device_sleeping(0U, &sleeping) && sleeping);
+  assert(session.set_device_network_online(0U, true) == false);
+  assert(session.run_until(1010U) == RuntimeSessionStatus::Ok);
+  assert(session.device_sleeping(0U, &sleeping) && sleeping);
+  TemperatureSample sample{};
+  assert(session.take_sample(0U, &sample));
+  assert(sample.virtual_time_ns == 10U);
+
+  assert(session.run_until(1020U) == RuntimeSessionStatus::Ok);
+  assert(session.device_sleeping(0U, &sleeping) && !sleeping);
+  bool online = false;
+  assert(session.device_network_online(0U, &online) && online);
+  stats = session.stats();
+  assert(stats.sleep.approvals == 1U && stats.sleep.commits == 1U &&
+         stats.sleep.wakeups == 1U && stats.sleep.devices_sleeping == 0U);
+  assert(stats.virtual_energy.tx_uj > 0U && stats.virtual_energy.rx_uj > 0U &&
+         stats.virtual_energy.compute_uj > 0U &&
+         stats.virtual_energy.idle_uj > 0U &&
+         stats.virtual_energy.sleep_uj > 0U);
+  uim::platforms::simulation::RuntimeVirtualEnergyMetrics leaf_energy{};
+  assert(session.device_virtual_energy(0U, &leaf_energy));
+  assert(leaf_energy.sleep_uj == 1U);
+  assert(stats.virtual_energy.tx_uj ==
+         stats.network.frames_accepted * config.virtual_energy.tx_uj_per_frame);
+  assert(stats.virtual_energy.rx_uj ==
+         stats.network.frames_delivered *
+             config.virtual_energy.rx_uj_per_delivered_frame);
+  assert(session.run_until(1025U) == RuntimeSessionStatus::Ok);
+
+  constexpr char message[] = "awake-again";
+  assert(session.send_message(1U, 0U, 99U, message,
+                              sizeof(message) - 1U) ==
+         RuntimeSessionStatus::Ok);
+  assert(session.run_until(1200U) == RuntimeSessionStatus::Ok);
+  std::array<unsigned char, 32U> payload{};
+  uim_core_authenticated_message_view_v1_t view{};
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+  std::uint64_t required = 0U;
+  assert(session.receive_authenticated_message(0U, &view, payload.data(),
+      payload.size(), &required) == UIM_OK);
+  assert(view.message_type == 99U && required == sizeof(message) - 1U &&
+         std::memcmp(payload.data(), message, required) == 0);
+
+  assert(session.run_until(2510U) == RuntimeSessionStatus::Ok);
+  for (std::size_t device = 0U; device < 3U; ++device)
+    while (session.take_sample(device, &sample)) {}
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  stats = session.stats();
+  assert(stats.cores_closed == 3U && stats.sleep.wakeups == 1U &&
+         stats.virtual_energy.sleep_uj > 0U);
+}
+
+void test_close_cancels_pending_sleep_wake() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 3U;
+  config.topology = RuntimeTopologyKind::Chain;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.period_ns = 1000U;
+  config.identity_hello_interval_ns = 10U;
+  config.identity_neighbor_lease_ns = 30U;
+  config.network_latency_ns = 1U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
+  assert(session.request_device_sleep(0U, 100U) == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  assert(session.stats().cores_closed == 3U);
+  assert(session.run_until(200U) == RuntimeSessionStatus::InvalidState);
+}
+
+void test_sleep_veto_preserves_last_authenticated_neighbor() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 2U;
+  config.topology = RuntimeTopologyKind::Chain;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.period_ns = 1000U;
+  config.identity_hello_interval_ns = 10U;
+  config.identity_neighbor_lease_ns = 30U;
+  config.network_latency_ns = 1U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(2U) == RuntimeSessionStatus::Ok);
+  assert(session.request_device_sleep(0U, 100U) == RuntimeSessionStatus::Busy);
+  assert(session.stats().sleep.vetoes == 1U);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+}
 } // namespace
 
 int main() {
@@ -400,4 +526,7 @@ int main() {
   test_two_core_virtual_message_delivery_and_safe_close();
   test_virtual_network_drop_duplicate_reorder_and_disconnect();
   test_configurable_virtual_topologies_and_resource_metrics();
+  test_coordinated_sleep_wake_and_virtual_energy();
+  test_close_cancels_pending_sleep_wake();
+  test_sleep_veto_preserves_last_authenticated_neighbor();
 }

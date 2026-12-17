@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <limits>
 #include <new>
 #include <exception>
@@ -21,6 +22,10 @@ constexpr std::size_t kMaximumBufferedSamples = 1000000U;
 constexpr std::size_t kMaximumEventsPerRun = 1000100U;
 constexpr std::uint64_t kHostEventCapacity = 8U;
 constexpr std::uint64_t kIdentityTickEvent = UINT64_C(1) << 62U;
+constexpr std::uint64_t kSleepEvent = UINT64_C(1) << 61U;
+constexpr std::uint64_t kSleepGenerationMask = UINT64_C(0x1fffffff);
+constexpr std::uint64_t kSleepDeviceMask = UINT64_C(0xffffffff);
+constexpr std::uint64_t kNanosecondsPerSecond = UINT64_C(1000000000);
 constexpr std::uint64_t kMaximumEventPayload = 64U;
 constexpr std::uint64_t kSingleTimerAndOperation = 1U;
 constexpr std::uint64_t kRequestBytes = 1U;
@@ -87,6 +92,31 @@ void add_saturating(std::uint64_t *value, std::uint64_t amount) noexcept {
     *value = std::numeric_limits<std::uint64_t>::max();
   else
     *value += amount;
+}
+
+std::uint64_t multiply_saturating(std::uint64_t left,
+                                  std::uint64_t right) noexcept {
+  return left != 0U && right > std::numeric_limits<std::uint64_t>::max() / left
+      ? std::numeric_limits<std::uint64_t>::max() : left * right;
+}
+
+void integrate_power_uw(std::uint64_t power_uw, std::uint64_t elapsed_ns,
+                        std::uint64_t *fraction_numerator,
+                        std::uint64_t *out_energy_uj) noexcept {
+  const std::uint64_t rate_whole = power_uw / kNanosecondsPerSecond;
+  const std::uint64_t rate_fraction = power_uw % kNanosecondsPerSecond;
+  const std::uint64_t elapsed_whole = elapsed_ns / kNanosecondsPerSecond;
+  const std::uint64_t elapsed_fraction = elapsed_ns % kNanosecondsPerSecond;
+  const std::uint64_t integer_part = multiply_saturating(rate_whole,
+                                                         elapsed_ns);
+  const std::uint64_t fractional_whole = multiply_saturating(rate_fraction,
+                                                              elapsed_whole);
+  const std::uint64_t numerator = rate_fraction * elapsed_fraction +
+                                  *fraction_numerator;
+  add_saturating(out_energy_uj, integer_part);
+  add_saturating(out_energy_uj, fractional_whole);
+  add_saturating(out_energy_uj, numerator / kNanosecondsPerSecond);
+  *fraction_numerator = numerator % kNanosecondsPerSecond;
 }
 } // namespace
 
@@ -177,7 +207,8 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
        (config.network_packet_capacity == 0U ||
         config.network_session_generation == 0U ||
         config.network_packet_capacity >
-            std::numeric_limits<std::size_t>::max() - config.device_count ||
+            std::numeric_limits<std::size_t>::max() -
+                config.device_count * 2U ||
         (config.network_duplicate_every_n != 0U &&
          config.network_packet_capacity < 2U) ||
         config.message_queue_capacity_per_core == 0U ||
@@ -208,6 +239,8 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
   }
   counters_ = RuntimeSessionStats{};
   last_time_ns_ = config.initial_time_ns;
+  energy_last_accounted_ns_ = config.initial_time_ns;
+  sleep_metrics_ = RuntimeSleepMetrics{};
   metrics_absorbed_ = false;
   counters_.configured_devices = config.device_count;
   SimulationIdentityCredentials identity_credentials{};
@@ -215,7 +248,7 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       !make_simulation_credentials(&identity_credentials, config.device_count))
     return RuntimeSessionStatus::Capacity;
   try {
-    const std::size_t scheduler_capacity = config.device_count +
+    const std::size_t scheduler_capacity = config.device_count * 2U +
         (config.network_enabled ? config.network_packet_capacity : 0U) +
         (config.identity_enabled ? 1U : 0U);
     des_ = std::make_unique<uim::sim::DesLoop>(
@@ -234,6 +267,10 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
           config.network_reorder_delay_ns);
     pending_service_.resize(config.device_count, 0U);
     host_faults_.resize(config.device_count, RuntimeHostStatus::Ok);
+    sleep_states_.resize(config.device_count);
+    energy_states_.resize(config.device_count);
+    network_tx_seen_.resize(config.device_count, 0U);
+    network_rx_seen_.resize(config.device_count, 0U);
   } catch (...) {
     clear_closed_resources();
     return RuntimeSessionStatus::Capacity;
@@ -374,8 +411,9 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
     now.time_domain_id = config.time_domain_id;
     now.epoch_id = config.epoch_id;
     now.nanoseconds = config.initial_time_ns;
-    for (const auto &host : hosts_) {
-      const uim_status_t status = host->identity_poll(&now);
+    for (std::size_t i = 0U; i < hosts_.size(); ++i) {
+      charge_compute(i);
+      const uim_status_t status = hosts_[i]->identity_poll(&now);
       if (status != UIM_OK) {
         (void)close();
         return RuntimeSessionStatus::HostError;
@@ -417,6 +455,7 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
   for (std::size_t i = 0U; i < hosts_.size(); ++i) {
     if (pending_service_[i] == 0U || host_faults_[i] != RuntimeHostStatus::Capacity)
       continue;
+    charge_compute(i);
     const RuntimeHostStatus status = hosts_[i]->service();
     if (status == RuntimeHostStatus::Ok) {
       pending_service_[i] = 0U;
@@ -435,6 +474,7 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
   add_saturating(&counters_.events_dispatched,
                  static_cast<std::uint64_t>(result.events_dispatched));
   last_time_ns_ = des_->clock().now_ns();
+  account_energy_until(last_time_ns_);
   switch (result.status) {
   case uim::sim::DesStatus::Ok:
     for (const RuntimeHostStatus fault : host_faults_) {
@@ -471,6 +511,16 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
       return RuntimeSessionStatus::Busy;
   }
   stopping_ = true;
+  for (DeviceSleepState &state : sleep_states_) {
+    if (!state.wake_scheduled) continue;
+    if (des_->scheduler().cancel(state.wake_token) !=
+        uim::sim::SchedulerStatus::Ok) {
+      last_host_status_ = RuntimeHostStatus::HalError;
+      return RuntimeSessionStatus::HostError;
+    }
+    state.wake_scheduled = false;
+    state.wake_token = {};
+  }
   if (identity_tick_scheduled_) {
     if (des_->scheduler().cancel(identity_tick_token_) !=
         uim::sim::SchedulerStatus::Ok) {
@@ -503,6 +553,21 @@ RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
     result.network = network_->metrics();
   if (metrics_absorbed_)
     return result;
+  result.sleep = sleep_metrics_;
+  for (std::size_t i = 0U; i < sleep_states_.size(); ++i) {
+    if (sleep_states_[i].sleeping)
+      add_saturating(&result.sleep.devices_sleeping, 1U);
+    add_saturating(&result.virtual_energy.tx_uj,
+                   energy_states_[i].metrics.tx_uj);
+    add_saturating(&result.virtual_energy.rx_uj,
+                   energy_states_[i].metrics.rx_uj);
+    add_saturating(&result.virtual_energy.compute_uj,
+                   energy_states_[i].metrics.compute_uj);
+    add_saturating(&result.virtual_energy.idle_uj,
+                   energy_states_[i].metrics.idle_uj);
+    add_saturating(&result.virtual_energy.sleep_uj,
+                   energy_states_[i].metrics.sleep_uj);
+  }
   for (const auto &host : hosts_) {
     const RuntimeHostMetrics metrics = host->metrics();
     add_saturating(&result.provider_requests, metrics.provider_requests);
@@ -520,6 +585,138 @@ RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
                    metrics.core_allocator_peak_bytes);
   }
   return result;
+}
+
+void SimulationRuntimeSession::account_energy_until(
+    std::uint64_t now_ns) noexcept {
+  if (now_ns < energy_last_accounted_ns_) return;
+  const std::uint64_t elapsed = now_ns - energy_last_accounted_ns_;
+  if (elapsed == 0U) return;
+  for (std::size_t i = 0U; i < energy_states_.size(); ++i) {
+    DeviceEnergyState &state = energy_states_[i];
+    if (i < sleep_states_.size() && sleep_states_[i].sleeping) {
+      integrate_power_uw(config_.virtual_energy.sleep_power_uw, elapsed,
+                         &state.sleep_fraction_numerator,
+                         &state.metrics.sleep_uj);
+    } else {
+      integrate_power_uw(config_.virtual_energy.idle_power_uw, elapsed,
+                         &state.idle_fraction_numerator,
+                         &state.metrics.idle_uj);
+    }
+  }
+  energy_last_accounted_ns_ = now_ns;
+}
+
+void SimulationRuntimeSession::sync_network_energy() noexcept {
+  if (!network_) return;
+  for (std::size_t i = 0U; i < energy_states_.size(); ++i) {
+    VirtualNetworkEndpointMetrics endpoint{};
+    if (!network_->endpoint_metrics(kNetworkAddressBase + i, &endpoint))
+      continue;
+    const std::uint64_t tx_delta = endpoint.transmitted_frames >=
+            network_tx_seen_[i]
+        ? endpoint.transmitted_frames - network_tx_seen_[i] : 0U;
+    const std::uint64_t rx_delta = endpoint.received_frames >=
+            network_rx_seen_[i]
+        ? endpoint.received_frames - network_rx_seen_[i] : 0U;
+    add_saturating(&energy_states_[i].metrics.tx_uj,
+        multiply_saturating(config_.virtual_energy.tx_uj_per_frame, tx_delta));
+    add_saturating(&energy_states_[i].metrics.rx_uj,
+        multiply_saturating(
+            config_.virtual_energy.rx_uj_per_delivered_frame, rx_delta));
+    network_tx_seen_[i] = endpoint.transmitted_frames;
+    network_rx_seen_[i] = endpoint.received_frames;
+  }
+}
+
+void SimulationRuntimeSession::charge_compute(std::size_t device_index) noexcept {
+  if (device_index >= energy_states_.size()) return;
+  add_saturating(&energy_states_[device_index].metrics.compute_uj,
+                 config_.virtual_energy.compute_uj_per_host_service);
+}
+
+bool SimulationRuntimeSession::sleep_is_safe(
+    std::size_t device_index, std::uint64_t now_ns) const noexcept {
+  if (device_index >= hosts_.size() || !config_.identity_enabled)
+    return false;
+  std::array<std::array<unsigned char, kMaximumDevices>, kMaximumDevices>
+      adjacent{};
+  std::array<std::size_t, kMaximumDevices> candidate_neighbors{};
+  std::array<std::size_t, kMaximumDevices> queue{};
+  std::array<unsigned char, kMaximumDevices> visited{};
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = now_ns;
+
+  /* Build a bounded view from each Core's own authenticated neighbor list.
+     This deliberately does not inspect VirtualNetwork links or configured
+     topology; asymmetric or unmapped observations conservatively veto sleep. */
+  for (std::size_t i = 0U; i < hosts_.size(); ++i) {
+    std::uint64_t count = 0U;
+    if (hosts_[i]->identity_neighbor_count(&now, &count) != UIM_OK)
+      return false;
+    for (std::uint64_t n = 0U; n < count; ++n) {
+      uim_core_identity_neighbor_v1_t neighbor{};
+      neighbor.struct_size = sizeof(neighbor);
+      neighbor.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+      if (hosts_[i]->identity_neighbor_at(&now, n, &neighbor) != UIM_OK)
+        return false;
+      std::size_t peer_index = hosts_.size();
+      for (std::size_t j = 0U; j < hosts_.size(); ++j) {
+        if (std::memcmp(hosts_[j]->device_id().data(), neighbor.device_id,
+                        UIM_CORE_IDENTITY_DEVICE_ID_BYTES) == 0) {
+          peer_index = j;
+          break;
+        }
+      }
+      if (peer_index == hosts_.size() || peer_index == i) return false;
+      adjacent[i][peer_index] = 1U;
+    }
+  }
+
+  std::size_t neighbor_count = 0U;
+  for (std::size_t i = 0U; i < hosts_.size(); ++i) {
+    if (adjacent[device_index][i] == 0U) continue;
+    if (adjacent[i][device_index] == 0U || sleep_states_[i].sleeping)
+      return false;
+    candidate_neighbors[neighbor_count++] = i;
+  }
+  if (neighbor_count == 0U) return true;
+  if (neighbor_count == 1U) {
+    const std::size_t peer = candidate_neighbors[0U];
+    for (std::size_t alternate = 0U; alternate < hosts_.size(); ++alternate) {
+      if (alternate == device_index || alternate == peer ||
+          sleep_states_[alternate].sleeping)
+        continue;
+      if (adjacent[peer][alternate] != 0U &&
+          adjacent[alternate][peer] != 0U)
+        return true;
+    }
+    return false;
+  }
+
+  std::size_t head = 0U;
+  std::size_t tail = 0U;
+  const std::size_t origin = candidate_neighbors[0U];
+  visited[origin] = 1U;
+  queue[tail++] = origin;
+  while (head < tail) {
+    const std::size_t current = queue[head++];
+    for (std::size_t next = 0U; next < hosts_.size(); ++next) {
+      if (next == device_index || visited[next] != 0U ||
+          adjacent[current][next] == 0U || adjacent[next][current] == 0U ||
+          sleep_states_[next].sleeping)
+        continue;
+      visited[next] = 1U;
+      queue[tail++] = next;
+    }
+  }
+  for (std::size_t i = 1U; i < neighbor_count; ++i)
+    if (visited[candidate_neighbors[i]] == 0U) return false;
+  return true;
 }
 
 RuntimeSessionResourceMetrics
@@ -561,6 +758,14 @@ SimulationRuntimeSession::resource_metrics() const noexcept {
                sizeof(unsigned char));
   add_capacity(&result.other_owned_storage_bytes, host_faults_.capacity(),
                sizeof(RuntimeHostStatus));
+  add_capacity(&result.other_owned_storage_bytes, sleep_states_.capacity(),
+               sizeof(DeviceSleepState));
+  add_capacity(&result.other_owned_storage_bytes, energy_states_.capacity(),
+               sizeof(DeviceEnergyState));
+  add_capacity(&result.other_owned_storage_bytes, network_tx_seen_.capacity(),
+               sizeof(std::uint64_t));
+  add_capacity(&result.other_owned_storage_bytes, network_rx_seen_.capacity(),
+               sizeof(std::uint64_t));
   add_capacity(&result.other_owned_storage_bytes,
                config_.remote_capability_grants.capacity(),
                sizeof(std::pair<std::size_t, std::size_t>));
@@ -602,6 +807,7 @@ RuntimeSessionStatus SimulationRuntimeSession::retry_host(
       continue;
     if (host_faults_[i] == RuntimeHostStatus::Ok)
       return RuntimeSessionStatus::InvalidState;
+    charge_compute(i);
     const RuntimeHostStatus status = hosts_[i]->service();
     if (status == RuntimeHostStatus::Ok) {
       host_faults_[i] = RuntimeHostStatus::Ok;
@@ -644,6 +850,7 @@ RuntimeSessionStatus SimulationRuntimeSession::send_message(
     point.time_domain_id = config_.time_domain_id;
     point.epoch_id = config_.epoch_id;
     point.nanoseconds = now;
+    charge_compute(source_device);
     const uim_status_t polled = hosts_[source_device]->identity_poll(&point);
     if (polled != UIM_OK)
       return polled == UIM_CORE_RUNTIME_ERR_QUEUE_FULL
@@ -721,12 +928,16 @@ uim_status_t SimulationRuntimeSession::remote_capability_query(
       caller_device >= hosts_.size() || provider_device >= hosts_.size() ||
       caller_device == provider_device || out_request_id == nullptr)
     return UIM_ERR_INVALID_ARGUMENT;
+  if (sleep_states_[caller_device].sleeping ||
+      !network_->endpoint_online(kNetworkAddressBase + caller_device))
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
   uim_time_point_v1_t now{};
   now.struct_size = sizeof(now);
   now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
   now.time_domain_id = config_.time_domain_id;
   now.epoch_id = config_.epoch_id;
   now.nanoseconds = des_->clock().now_ns();
+  charge_compute(caller_device);
   const uim_status_t poll = hosts_[caller_device]->identity_poll(&now);
   if (poll != UIM_OK) return poll;
   std::uint64_t count = 0U;
@@ -744,6 +955,7 @@ uim_status_t SimulationRuntimeSession::remote_capability_query(
       const uim_status_t queued = hosts_[caller_device]->remote_capability_query(
           neighbor.device_id, cursor, &now, out_request_id);
       if (queued != UIM_OK) return queued;
+      charge_compute(caller_device);
       const RuntimeHostStatus serviced = hosts_[caller_device]->service();
       return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
     }
@@ -757,17 +969,22 @@ uim_status_t SimulationRuntimeSession::remote_capability_invoke(
     std::uint32_t operation_kind, std::uint64_t *out_request_id) noexcept {
   if (!opened_ || !config_.remote_capability_enabled || caller_device >= hosts_.size())
     return UIM_ERR_INVALID_STATE;
+  if (network_ && (sleep_states_[caller_device].sleeping ||
+      !network_->endpoint_online(kNetworkAddressBase + caller_device)))
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
   uim_time_point_v1_t now{};
   now.struct_size = sizeof(now);
   now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
   now.time_domain_id = config_.time_domain_id;
   now.epoch_id = config_.epoch_id;
   now.nanoseconds = des_->clock().now_ns();
+  charge_compute(caller_device);
   const uim_status_t poll = hosts_[caller_device]->identity_poll(&now);
   if (poll != UIM_OK) return poll;
   const uim_status_t queued = hosts_[caller_device]->remote_capability_invoke(
       reference, operation_kind, &now, out_request_id);
   if (queued != UIM_OK) return queued;
+  charge_compute(caller_device);
   const RuntimeHostStatus serviced = hosts_[caller_device]->service();
   return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
 }
@@ -776,6 +993,9 @@ uim_status_t SimulationRuntimeSession::remote_capability_retry(
     std::size_t caller_device, std::uint64_t request_id) noexcept {
   if (!opened_ || !config_.remote_capability_enabled || caller_device >= hosts_.size())
     return UIM_ERR_INVALID_STATE;
+  if (network_ && (sleep_states_[caller_device].sleeping ||
+      !network_->endpoint_online(kNetworkAddressBase + caller_device)))
+    return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
   uim_time_point_v1_t now{};
   now.struct_size = sizeof(now);
   now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
@@ -785,6 +1005,7 @@ uim_status_t SimulationRuntimeSession::remote_capability_retry(
   const uim_status_t queued =
       hosts_[caller_device]->remote_capability_retry(request_id, &now);
   if (queued != UIM_OK) return queued;
+  charge_compute(caller_device);
   const RuntimeHostStatus serviced = hosts_[caller_device]->service();
   return serviced == RuntimeHostStatus::Ok ? UIM_OK : UIM_ERR_INTERNAL;
 }
@@ -828,6 +1049,7 @@ bool SimulationRuntimeSession::set_device_network_online(
     std::size_t device_index, bool online) noexcept {
   if (!opened_ || stopping_ || !network_ || device_index >= hosts_.size())
     return false;
+  if (sleep_states_[device_index].sleeping) return false;
   return network_->set_endpoint_online(kNetworkAddressBase + device_index,
                                        online);
 }
@@ -847,6 +1069,77 @@ bool SimulationRuntimeSession::network_direct_peer_count(
       device_index >= hosts_.size())
     return false;
   *out_count = network_->direct_peer_count(kNetworkAddressBase + device_index);
+  return true;
+}
+
+RuntimeSessionStatus SimulationRuntimeSession::request_device_sleep(
+    std::size_t device_index, std::uint64_t duration_ns) noexcept {
+  if (!opened_ || stopping_ || !network_ || !config_.identity_enabled)
+    return RuntimeSessionStatus::InvalidState;
+  if (device_index >= hosts_.size() || duration_ns == 0U)
+    return RuntimeSessionStatus::InvalidArgument;
+  DeviceSleepState &state = sleep_states_[device_index];
+  if (state.sleeping || state.wake_scheduled ||
+      host_faults_[device_index] != RuntimeHostStatus::Ok)
+    return RuntimeSessionStatus::InvalidState;
+  if (!network_->endpoint_online(kNetworkAddressBase + device_index) ||
+      !network_->endpoint_membership_generation_has_room(
+          kNetworkAddressBase + device_index, 2U))
+    return RuntimeSessionStatus::Capacity;
+  const std::uint64_t now_ns = des_->clock().now_ns();
+  if (duration_ns > std::numeric_limits<std::uint64_t>::max() - now_ns ||
+      state.generation >= kSleepGenerationMask)
+    return RuntimeSessionStatus::InvalidArgument;
+  add_saturating(&sleep_metrics_.requests, 1U);
+  account_energy_until(now_ns);
+  if (!sleep_is_safe(device_index, now_ns)) {
+    add_saturating(&sleep_metrics_.vetoes, 1U);
+    return RuntimeSessionStatus::Busy;
+  }
+
+  const std::uint32_t generation = state.generation + 1U;
+  const std::uint64_t event_key = kSleepEvent |
+      (static_cast<std::uint64_t>(generation) << 32U) |
+      static_cast<std::uint64_t>(device_index);
+  uim::sim::EventToken token{};
+  if (des_->scheduler().schedule(now_ns + duration_ns, 0U, event_key,
+                                 &token) != uim::sim::SchedulerStatus::Ok)
+    return RuntimeSessionStatus::Capacity;
+  if (!network_->set_endpoint_online(kNetworkAddressBase + device_index,
+                                     false)) {
+    if (des_->scheduler().cancel(token) != uim::sim::SchedulerStatus::Ok) {
+      state.generation = generation;
+      state.wake_scheduled = true;
+      state.wake_token = token;
+      return RuntimeSessionStatus::HostError;
+    }
+    return RuntimeSessionStatus::Capacity;
+  }
+  state.generation = generation;
+  state.sleeping = true;
+  state.wake_scheduled = true;
+  state.wake_token = token;
+  add_saturating(&sleep_metrics_.approvals, 1U);
+  add_saturating(&sleep_metrics_.commits, 1U);
+  return RuntimeSessionStatus::Ok;
+}
+
+bool SimulationRuntimeSession::device_sleeping(
+    std::size_t device_index, bool *out_sleeping) const noexcept {
+  if (!opened_ || out_sleeping == nullptr ||
+      device_index >= sleep_states_.size())
+    return false;
+  *out_sleeping = sleep_states_[device_index].sleeping;
+  return true;
+}
+
+bool SimulationRuntimeSession::device_virtual_energy(
+    std::size_t device_index,
+    RuntimeVirtualEnergyMetrics *out_metrics) const noexcept {
+  if (!opened_ || out_metrics == nullptr ||
+      device_index >= energy_states_.size())
+    return false;
+  *out_metrics = energy_states_[device_index].metrics;
   return true;
 }
 
@@ -892,6 +1185,7 @@ RuntimeSessionStatus SimulationRuntimeSession::close() noexcept {
   }
   if (result != RuntimeSessionStatus::Ok)
     return result;
+  const RuntimeSessionStats final_stats = stats();
   if (!metrics_absorbed_) {
     for (const auto &host : hosts_) {
       const RuntimeHostMetrics metrics = host->metrics();
@@ -911,6 +1205,8 @@ RuntimeSessionStatus SimulationRuntimeSession::close() noexcept {
     }
     metrics_absorbed_ = true;
   }
+  counters_.virtual_energy = final_stats.virtual_energy;
+  counters_.sleep = final_stats.sleep;
   if (network_)
     counters_.network = network_->metrics();
   clear_closed_resources();
@@ -928,6 +1224,7 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
   auto *session = static_cast<SimulationRuntimeSession *>(context);
   if (session == nullptr || !session->hal_)
     return uim::sim::DispatchStatus::Failed;
+  session->account_energy_until(session->des_->clock().now_ns());
   /* Session HAL slot indexes are limited to [0, 99], so its
      (slot_index << 32) | generation keys cannot set bit 63. Network events
      reserve that bit as a disjoint type tag. */
@@ -951,6 +1248,8 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
   }
   if (event_key == kIdentityTickEvent)
     return session->dispatch_identity_tick();
+  if ((event_key & kSleepEvent) != 0U)
+    return session->dispatch_sleep_wake(event_key);
   std::uint64_t owner = 0U;
   if (session->hal_->consume_wake_event(event_key, &owner) !=
       ClockTimerStatus::Ok) {
@@ -963,6 +1262,7 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
       continue;
     if (session->host_faults_[i] != RuntimeHostStatus::Ok)
       return uim::sim::DispatchStatus::Ok;
+    session->charge_compute(i);
     const RuntimeHostStatus status = host->on_wake();
     if (status == RuntimeHostStatus::Ok) {
       session->pending_service_[i] = 0U;
@@ -985,6 +1285,53 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
   return uim::sim::DispatchStatus::Failed;
 }
 
+uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_sleep_wake(
+    std::uint64_t event_key) noexcept {
+  if ((event_key & ~(kSleepEvent |
+        (kSleepGenerationMask << 32U) | kSleepDeviceMask)) != 0U)
+    return uim::sim::DispatchStatus::Failed;
+  const std::size_t device_index = static_cast<std::size_t>(
+      event_key & kSleepDeviceMask);
+  const std::uint64_t generation =
+      (event_key >> 32U) & kSleepGenerationMask;
+  if ((event_key & kSleepEvent) == 0U || device_index >= sleep_states_.size())
+    return uim::sim::DispatchStatus::Failed;
+  DeviceSleepState &state = sleep_states_[device_index];
+  if (!state.wake_scheduled || state.generation != generation)
+    return uim::sim::DispatchStatus::Failed;
+  state.wake_scheduled = false;
+  state.wake_token = {};
+  if (!state.sleeping) return uim::sim::DispatchStatus::Ok;
+  if (!network_ || !network_->set_endpoint_online(
+          kNetworkAddressBase + device_index, true)) {
+    last_host_status_ = RuntimeHostStatus::HalError;
+    return uim::sim::DispatchStatus::Failed;
+  }
+  state.sleeping = false;
+  add_saturating(&sleep_metrics_.wakeups, 1U);
+
+  const std::uint64_t now_ns = des_->clock().now_ns();
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = now_ns;
+  charge_compute(device_index);
+  const uim_status_t identity = hosts_[device_index]->identity_poll(&now);
+  if (identity != UIM_OK && identity != UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
+    last_host_status_ = RuntimeHostStatus::CoreError;
+    return uim::sim::DispatchStatus::Failed;
+  }
+  const VirtualNetworkStatus pumped = pump_network();
+  if (pumped != VirtualNetworkStatus::Ok &&
+      pumped != VirtualNetworkStatus::Capacity) {
+    last_host_status_ = RuntimeHostStatus::HalError;
+    return uim::sim::DispatchStatus::Failed;
+  }
+  return uim::sim::DispatchStatus::Ok;
+}
+
 uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_identity_tick()
     noexcept {
   if (!identity_tick_scheduled_ || !config_.identity_enabled || !des_)
@@ -998,8 +1345,10 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_identity_tick()
   now.time_domain_id = config_.time_domain_id;
   now.epoch_id = config_.epoch_id;
   now.nanoseconds = now_ns;
-  for (const auto &host : hosts_) {
-    const uim_status_t status = host->identity_poll(&now);
+  for (std::size_t i = 0U; i < hosts_.size(); ++i) {
+    if (sleep_states_[i].sleeping) continue;
+    charge_compute(i);
+    const uim_status_t status = hosts_[i]->identity_poll(&now);
     if (status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
       last_host_status_ = RuntimeHostStatus::Capacity;
       continue;
@@ -1057,7 +1406,10 @@ RuntimeSessionStatus SimulationRuntimeSession::map_host_status(
 VirtualNetworkStatus SimulationRuntimeSession::pump_network() noexcept {
   if (!network_)
     return VirtualNetworkStatus::Ok;
-  return network_->pump(network_hosts_, des_->clock().now_ns());
+  const VirtualNetworkStatus status =
+      network_->pump(network_hosts_, des_->clock().now_ns());
+  sync_network_energy();
+  return status;
 }
 
 bool SimulationRuntimeSession::configure_network_topology() noexcept {
@@ -1127,6 +1479,10 @@ void SimulationRuntimeSession::clear_closed_resources() noexcept {
   network_hosts_.clear();
   pending_service_.clear();
   host_faults_.clear();
+  sleep_states_.clear();
+  energy_states_.clear();
+  network_tx_seen_.clear();
+  network_rx_seen_.clear();
   providers_.clear();
   network_.reset();
   hal_.reset();

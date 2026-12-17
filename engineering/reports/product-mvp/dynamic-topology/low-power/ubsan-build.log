@@ -1,0 +1,68 @@
+[  1%] Built target bootstrap_header_cpp
+[  2%] Built target bootstrap_header_c
+[ 14%] Built target uim_core
+[ 18%] Built target uim_sim_kernel
+[ 19%] Built target test_core_lifecycle
+[ 21%] Built target test_core_abi_c
+[ 23%] Built target test_core_memory
+[ 24%] Built target test_core_abi_c_layout
+[ 26%] Built target test_core_handle
+[ 28%] Built target test_core_operation
+[ 30%] Built target test_core_event_queue
+[ 32%] Built target test_core_timer
+[ 35%] Built target test_core_poll
+[ 36%] Built target test_core_runtime
+[ 38%] Built target test_core_provider_source
+[ 40%] Built target test_core_provider_registry
+[ 41%] Built target test_core_runtime_abi_c_layout
+[ 42%] Built target test_core_provider_registry_abi
+[ 44%] Built target test_core_capability_registry
+[ 46%] Built target test_core_capability_abi
+[ 47%] Built target test_core_messaging
+[ 48%] Built target test_core_capability_abi_cpp
+[ 50%] Built target test_core_identity
+[ 52%] Built target test_core_messaging_abi_c
+[ 53%] Built target test_core_messaging_abi_cpp
+[ 55%] Built target test_core_identity_abi_cpp
+[ 56%] Built target test_core_identity_abi_c
+[ 58%] Built target test_core_routing_abi_cpp
+[ 59%] Built target test_core_routing_abi_c
+[ 60%] Built target test_core_remote_capability_abi_c
+[ 62%] Built target test_core_remote_capability_abi_cpp
+[ 63%] Built target uim_simulation_clock_timer_hal
+[ 65%] Built target test_virtual_clock
+[ 66%] Built target test_event_scheduler
+[ 68%] Built target test_des_loop
+[ 70%] Built target test_indexed_event_heap
+[ 71%] Built target test_simulation_clock_timer_hal
+[ 73%] Built target test_core_runtime_abi_cpp
+[ 74%] Built target test_core_abi_cpp
+[ 77%] Built target uim_simulation_runtime_host
+[ 79%] Built target test_simulation_runtime_host
+[ 82%] Built target test_simulation_provider_routes
+[ 83%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_session.dir/runtime_session.cpp.o
+[ 84%] Linking CXX static library libuim_simulation_runtime_session.a
+[ 85%] Built target uim_simulation_runtime_session
+[ 85%] Linking CXX executable temperature_sampling_demo
+[ 86%] Linking CXX executable two_core_message_demo
+[ 87%] Linking CXX executable two_core_identity_demo
+[ 88%] Linking CXX executable two_core_remote_capability_demo
+[ 88%] Built target two_core_identity_demo
+[ 89%] Linking CXX executable network_scale_demo
+[ 90%] Built target temperature_sampling_demo
+[ 90%] Built target two_core_remote_capability_demo
+[ 90%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_session.dir/test_simulation_runtime_session.cpp.o
+[ 91%] Linking CXX executable test_simulation_identity_discovery
+[ 92%] Built target two_core_message_demo
+[ 92%] Linking CXX executable test_simulation_multihop
+[ 93%] Built target network_scale_demo
+[ 94%] Linking CXX executable test_simulation_remote_capability
+[ 95%] Built target test_simulation_identity_discovery
+[ 96%] Linking CXX executable test_simulation_runtime_lifecycle
+[ 97%] Built target test_simulation_multihop
+[ 98%] Linking CXX executable test_simulation_runtime_scale
+[ 98%] Built target test_simulation_runtime_lifecycle
+[ 98%] Built target test_simulation_remote_capability
+[ 99%] Built target test_simulation_runtime_scale
+[100%] Linking CXX executable test_simulation_runtime_session
+[100%] Built target test_simulation_runtime_session

@@ -39,6 +39,37 @@ enum class RuntimeTopologyKind {
   Explicit,
 };
 
+/* These rates form a deterministic virtual accounting model. Frame charges
+   count Core frames accepted by the medium and frames actually delivered;
+   compute charges count Host identity/service/wake calls. Power is integrated
+   as uW * virtual ns / 1e9 into integer uJ with a retained fractional
+   remainder. Activity charges add to awake/sleep baseline power. These values
+   are not calibrated predictions of physical device power. */
+struct RuntimeVirtualEnergyConfig {
+  std::uint64_t tx_uj_per_frame = 0U;
+  std::uint64_t rx_uj_per_delivered_frame = 0U;
+  std::uint64_t compute_uj_per_host_service = 0U;
+  std::uint64_t idle_power_uw = 0U;
+  std::uint64_t sleep_power_uw = 0U;
+};
+
+struct RuntimeVirtualEnergyMetrics {
+  std::uint64_t tx_uj = 0U;
+  std::uint64_t rx_uj = 0U;
+  std::uint64_t compute_uj = 0U;
+  std::uint64_t idle_uj = 0U;
+  std::uint64_t sleep_uj = 0U;
+};
+
+struct RuntimeSleepMetrics {
+  std::uint64_t requests = 0U;
+  std::uint64_t approvals = 0U;
+  std::uint64_t vetoes = 0U;
+  std::uint64_t commits = 0U;
+  std::uint64_t wakeups = 0U;
+  std::uint64_t devices_sleeping = 0U;
+};
+
 struct RuntimeSessionConfig {
   std::size_t device_count = 1;
   /* FullMesh preserves the historical default. Grid is row-major and uses
@@ -80,6 +111,7 @@ struct RuntimeSessionConfig {
   std::uint64_t network_drop_every_n = 0;
   std::uint64_t network_duplicate_every_n = 0;
   std::uint64_t network_reorder_delay_ns = 0;
+  RuntimeVirtualEnergyConfig virtual_energy{};
   /* (caller device index, provider device index). No grants means default deny. */
   std::vector<std::pair<std::size_t, std::size_t>>
       remote_capability_grants;
@@ -101,6 +133,8 @@ struct RuntimeSessionStats {
   std::uint64_t core_allocator_current_bytes = 0;
   std::uint64_t sum_core_allocator_peak_bytes = 0;
   VirtualNetworkMetrics network{};
+  RuntimeSleepMetrics sleep{};
+  RuntimeVirtualEnergyMetrics virtual_energy{};
 };
 
 struct RuntimeSessionResourceMetrics {
@@ -178,6 +212,16 @@ public:
                                            bool *out_online) const noexcept;
   [[nodiscard]] bool network_direct_peer_count(
       std::size_t device_index, std::size_t *out_count) const noexcept;
+  /* Sleeps the virtual network interface while the Core and its local timers
+     continue. A neighbor vetoes sleep when it would lose its last other
+     authenticated live neighbor. duration_ns must be nonzero. */
+  [[nodiscard]] RuntimeSessionStatus request_device_sleep(
+      std::size_t device_index, std::uint64_t duration_ns) noexcept;
+  [[nodiscard]] bool device_sleeping(std::size_t device_index,
+                                     bool *out_sleeping) const noexcept;
+  [[nodiscard]] bool device_virtual_energy(
+      std::size_t device_index,
+      RuntimeVirtualEnergyMetrics *out_metrics) const noexcept;
   [[nodiscard]] bool device_metrics(std::size_t device_index,
                                     RuntimeHostMetrics *out) const noexcept;
   [[nodiscard]] bool take_sample(std::size_t device_index,
@@ -191,7 +235,14 @@ private:
   static uim::sim::DispatchStatus dispatch(std::uint64_t event_key,
                                            void *context) noexcept;
   [[nodiscard]] uim::sim::DispatchStatus dispatch_identity_tick() noexcept;
+  [[nodiscard]] uim::sim::DispatchStatus dispatch_sleep_wake(
+      std::uint64_t event_key) noexcept;
   [[nodiscard]] VirtualNetworkStatus pump_network() noexcept;
+  void account_energy_until(std::uint64_t now_ns) noexcept;
+  void sync_network_energy() noexcept;
+  void charge_compute(std::size_t device_index) noexcept;
+  [[nodiscard]] bool sleep_is_safe(std::size_t device_index,
+                                   std::uint64_t now_ns) const noexcept;
   [[nodiscard]] bool configure_network_topology() noexcept;
   [[nodiscard]] RuntimeSessionStatus map_host_status(
       RuntimeHostStatus) const noexcept;
@@ -207,6 +258,23 @@ private:
   std::vector<SimulationRuntimeHost *> network_hosts_;
   std::vector<unsigned char> pending_service_;
   std::vector<RuntimeHostStatus> host_faults_;
+  struct DeviceSleepState {
+    bool sleeping = false;
+    bool wake_scheduled = false;
+    std::uint32_t generation = 0U;
+    uim::sim::EventToken wake_token{};
+  };
+  struct DeviceEnergyState {
+    RuntimeVirtualEnergyMetrics metrics{};
+    std::uint64_t idle_fraction_numerator = 0U;
+    std::uint64_t sleep_fraction_numerator = 0U;
+  };
+  std::vector<DeviceSleepState> sleep_states_;
+  std::vector<DeviceEnergyState> energy_states_;
+  std::vector<std::uint64_t> network_tx_seen_;
+  std::vector<std::uint64_t> network_rx_seen_;
+  RuntimeSleepMetrics sleep_metrics_{};
+  std::uint64_t energy_last_accounted_ns_ = 0U;
   RuntimeSessionStats counters_{};
   uim::sim::EventToken identity_tick_token_{};
   bool identity_tick_scheduled_ = false;

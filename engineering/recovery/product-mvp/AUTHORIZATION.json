@@ -1078,7 +1078,7 @@
       "Controlled sleep/wake with minimal neighbor coordination and virtual energy accounting.",
       "Concurrent restricted remote Capability calls and real 1/2/10/100 Core complex-network validation; 1000 Core is exploratory only."
     ],
-    "current_slice": "Feature 4: controlled sleep/wake, minimal neighbor coordination, and virtual energy accounting; begin after test-only multihop security follow-up integration.",
+    "current_slice": "Feature 4 implemented on feature/low-power-network; local Debug/ASan+LSan/UBSan full CTest each 51/51. Independent review and PR/merge remain pending; feature count stays 3/5.",
     "execution_mode": "Limited native product implementation exception explicitly approved because MAEF formal Runner/scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
     "scope_policy": "Product-feature scope authorization; ordinary technical decisions and necessary related cross-module fixes/tests are allowed within the five approved features. Major product, architecture, security, incompatible ABI, or authority changes require maintainer decision.",
     "quality_gates": [
@@ -1098,18 +1098,17 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve checkpoint.",
     "current_checkpoint": {
-      "branch": "test/multihop-security-regressions",
-      "base_main": "ca1eb16249741653fdf6667352ef36be1ec3ab18",
-      "previous_feature_merge": "PR #68 feature 3 exact Head b62a29ac24c7de2b43d0a107824d0f8755739753 merged ordinarily at ca1eb16249741653fdf6667352ef36be1ec3ab18; product-feature count is 3/5.",
-      "product_pr_status": "PR #69 https://github.com/zwdjoin/uim/pull/69 is open as a test-only multihop security follow-up. Test implementation commit is 23f531a31b623023a5bbcaa04f305b3d6ec080b9; evidence checkpoint commit before this status refresh was bf99d46cdc904d0e9d640ce2c4cb958646c90726. This is not a new product feature and count remains 3/5. The status refresh changes the branch tip; run and review applicable CI on the resulting exact PR Head, then ordinarily merge.",
-      "validation_status": "Feature 3 PR #68 local Debug/ASan+LSan/UBSan full CTest each 51/51 and final-Head Ubuntu bootstrap/product-batch/ASan/UBSan passed; macOS skipped/deferred. Independent topology review passed. Multihop security follow-up test commit 23f531a31b623023a5bbcaa04f305b3d6ec080b9: Debug/ASan+LSan/UBSan full CTest each 51/51; independent review passed after adding discovery/pending precondition assertions. Raw logs/SHA in engineering/reports/product-mvp/dynamic-topology/multihop-security-followup/.",
+      "branch": "feature/low-power-network",
+      "base_main": "eafde42d022a28b4a44d867f732f4c6ab0873f0e",
+      "previous_feature_merge": "PR #68 feature 3 exact Head b62a29ac24c7de2b43d0a107824d0f8755739753 merged ordinarily at ca1eb16249741653fdf6667352ef36be1ec3ab18; product-feature count remains 3/5.",
+      "product_pr_status": "Feature 4 implementation is being prepared for its independent product PR. No PR created yet; no product count increment. PR #69 test-only multihop follow-up is merged at eafde42d022a28b4a44d867f732f4c6ab0873f0e and is not a product feature.",
+      "implementation_scope": "SimulationRuntimeSession sleep/wake and bounded authenticated-neighbor coordination, VirtualNetwork endpoint frame metrics, deterministic virtual energy accounting, and product regression tests.",
+      "validation_status": "Local Debug, ASan/LSan, and UBSan complete CTest each 51/51 passed. Raw build/test logs and SHA256 are in engineering/reports/product-mvp/dynamic-topology/low-power/. Independent review, exact-head remote CI and ordinary merge pending. macOS remains deferred and not passed.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog.",
-      "next_action": "Push this recovery-status update, verify exact-head PR #69 CI and independent review, merge ordinarily, then immediately branch from updated main and implement authorized feature 4 sleep/wake and virtual energy.",
-      "maef_progress_revision": 19,
-      "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance.",
-      "head_commit": "23f531a31b623023a5bbcaa04f305b3d6ec080b9",
-      "remote_ci_run": "Prior CI created on initial PR creation is not final evidence because the recovery-status commit changes the head. Await applicable checks on the resulting final PR #69 Head; macOS deferred."
+      "next_action": "Complete independent review, commit implementation and evidence, push/create feature 4 PR, satisfy exact-head CI and ordinary merge conditions, then continue feature 5 within existing expiry and scope.",
+      "head_commit": "eafde42d022a28b4a44d867f732f4c6ab0873f0e",
+      "product_feature_count": "3/5; PR #69 is test-only and excluded."
     }
   }
 }

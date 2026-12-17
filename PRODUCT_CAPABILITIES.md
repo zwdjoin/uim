@@ -1,5 +1,8 @@
 # 产品能力地图
 
+2026-12-18 当前阶段：阶段授权计数 3/5；功能四低功耗睡眠/唤醒与虚拟能耗已在 `feature/low-power-network` 本地实现，Debug/ASan+LSan/UBSan 全仓 CTest 各 51/51，独立评审通过，PR/远端 CI/合并尚待完成。休眠只关闭网络接口，Core 本地定时器继续运行；协调只使用 Core 认证邻居状态。能耗是参数化仿真模型，不代表真实硬件功耗。macOS 延期，不记为通过；正式验收状态不变。
+
+
 2026-12-17 当前阶段：基于批准基线 `8af70e56315a038fe5eeb5ee8cb4ef82dfefec88` 开展大规模低功耗设备网络与动态拓扑研发，期限为 14 天或 5 个独立产品 PR 孰先结束，当前已合并 2/5。PR #66 配置拓扑/性能基线和 PR #67 逻辑 Device ID 多跳均已普通合并。当前分支 `feature/dynamic-topology` 开展功能三：动态链路和预配置 Core 网络成员加入/退出及恢复。新增 Session API 只改变虚拟网络可达状态，不停止或销毁 Core；离网时屏蔽端点收发，在途帧按断链丢弃，重新上线使用已有认证发现和路由恢复。Debug、ASan+LSan、UBSan 全仓回归证据保存在 `engineering/reports/product-mvp/dynamic-topology/dynamic-membership/`。macOS 仍为延期 Backlog；正式验收状态不变。
 
 上一阶段多设备网络阶段已完成：PR #61–#63 进入主线（main `5a09046e4850ae2b097cb0ff57e7c794dd2fcd1a`）；PR #64 普通合并至 `66b6337345a6857b28e7e7eeba8f529e02a8d212`，交付计数 4/4。历史 100-Core 网络闭环证据见 `engineering/reports/product-mvp/network-stage/network-scale/`。最终 Head macOS 未执行项列 Backlog，不代表通过。
