@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 25,
+  "revision": 26,
   "history": [
     {
       "revision": 1,
@@ -1236,6 +1236,69 @@
             "Feature 4 branch a8cc83b60cb265c954266924de9ecde5c3624064 is currently local/unpushed; GitHub PR and exact-head CI are pending.",
             "macOS validation remains deferred backlog, not passed.",
             "Formal MAEF task lease/revision/fencing/Runner evidence is not available and is not claimed; formal task state/DAG/REQ/TC/GATE-M0/M3 and M0/M1 acceptance remain unchanged."
+          ]
+        }
+      }
+    },
+    {
+      "revision": 26,
+      "note": "更新现有恢复检查点：PR #76 功能四已推送，当前观察Head 4cc804cc；精确Head CI运行中，保持3/5直到普通集成，正式状态和历史恢复诊断不变。",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "distributed-autonomous-collaboration-20261217",
+          "head_commit": "a8cc83b60cb265c954266924de9ecde5c3624064",
+          "current_task": null,
+          "next_action": "Feature 4 implementation a8cc83b60cb265c954266924de9ecde5c3624064 passed Linux Debug, ASan+LSan and UBSan full CTest 57/57, with independent review finding no blocker. PR #76 is open on main; observed PR Head 4cc804cc67af359b4b83859180ed9fa50ac4e884 and pull_request workflow run 50097823323 was in progress at last query. Recheck exact current Head, CI, final incremental review, and ordinary merge conditions; then update delivery count to 4/5 and continue feature 5 Demo/real-Core scale work under the same authorization.",
+          "blockers": [
+            "MAEF progress recover still reports historical NEEDS_REVALIDATION. Current baseline was reconciled to merged PR #75 and main f1d331c; diagnosis remains visible and is nonblocking under the explicit limited local execution exception. Upstream MAEF Issue #117 tracks the defect; no UIM workaround.",
+            "PR #76 is open; exact current-Head CI and final PR-head review are pending. Do not merge until actual required conditions pass.",
+            "macOS validation remains deferred backlog, not passed.",
+            "No formal MAEF task lease/revision/fencing/Runner evidence is claimed; formal task/DAG/REQ/TC/GATE-M0/M3 and M0/M1 acceptance remain unchanged."
           ]
         }
       }

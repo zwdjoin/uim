@@ -39,7 +39,7 @@ Task-owned 远程响应在 Runtime 接收时按 request ID、来源设备和 ses
 - 旧文件 `asan-lsan-ctest.log` 是较早尝试，保留作历史记录；本次最终证据为 `asan-ctest.log`。
 - macOS 验证仍为延期 Backlog，不记为通过。
 
-GitHub 产品 PR 与精确 Head CI 尚未创建/验证。独立评审和本地测试不能代替 GitHub CI、受保护分支条件或正式验收。
+产品 PR #76 已创建。其初始 Head 为 `4cc804cc67af359b4b83859180ed9fa50ac4e884`，触发的 GitHub Actions run `50097823323` 在首次检查时仍为运行中；任何后续提交都需重新核对当时 PR 的最新 Head 和 CI。独立评审和本地测试不能代替 GitHub CI、受保护分支条件或正式验收。
 
 ## 阶段与后续
 
