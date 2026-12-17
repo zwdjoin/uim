@@ -1,0 +1,56 @@
+[ 12%] Built target uim_core
+[ 13%] Built target bootstrap_header_cpp
+[ 14%] Built target bootstrap_header_c
+[ 18%] Built target uim_sim_kernel
+[ 19%] Built target test_core_abi_c_layout
+[ 21%] Built target test_core_memory
+[ 22%] Built target test_core_lifecycle
+[ 24%] Built target test_core_abi_c
+[ 26%] Built target test_core_handle
+[ 28%] Built target test_core_timer
+[ 30%] Built target test_core_event_queue
+[ 32%] Built target test_core_operation
+[ 34%] Built target test_core_provider_source
+[ 37%] Built target test_core_poll
+[ 39%] Built target test_core_runtime
+[ 39%] Built target test_core_runtime_abi_c_layout
+[ 41%] Built target test_core_capability_abi
+[ 42%] Built target test_core_provider_registry_abi
+[ 44%] Built target test_core_provider_registry
+[ 46%] Built target test_core_capability_registry
+[ 47%] Built target test_core_capability_abi_cpp
+[ 49%] Building C object tests/core/CMakeFiles/test_core_identity.dir/test_identity.c.o
+[ 49%] Built target test_core_messaging
+[ 51%] Built target test_core_messaging_abi_c
+[ 52%] Built target test_core_messaging_abi_cpp
+[ 53%] Built target test_core_identity_abi_c
+[ 55%] Built target test_core_identity_abi_cpp
+[ 56%] Built target test_core_routing_abi_c
+[ 57%] Built target test_core_remote_capability_abi_c
+[ 59%] Built target test_core_routing_abi_cpp
+[ 61%] Built target test_core_remote_capability_abi_cpp
+[ 63%] Built target test_indexed_event_heap
+[ 64%] Built target uim_simulation_clock_timer_hal
+[ 66%] Built target test_virtual_clock
+[ 67%] Built target test_event_scheduler
+[ 69%] Built target test_des_loop
+[ 70%] Built target test_simulation_clock_timer_hal
+[ 71%] Built target test_core_abi_cpp
+[ 73%] Built target test_core_runtime_abi_cpp
+[ 76%] Built target uim_simulation_runtime_host
+[ 78%] Built target test_simulation_runtime_host
+[ 81%] Built target test_simulation_provider_routes
+[ 84%] Built target uim_simulation_runtime_session
+[ 86%] Built target two_core_message_demo
+[ 87%] Built target temperature_sampling_demo
+[ 88%] Built target two_core_identity_demo
+[ 89%] Built target two_core_remote_capability_demo
+[ 91%] Built target network_scale_demo
+[ 92%] Linking C executable test_core_identity
+[ 93%] Built target test_simulation_runtime_session
+[ 95%] Built target test_simulation_identity_discovery
+[ 96%] Built target test_simulation_multihop
+[ 97%] Built target test_simulation_runtime_lifecycle
+[ 98%] Built target test_simulation_remote_capability
+[100%] Built target test_simulation_runtime_scale
+[100%] Built target test_core_identity
