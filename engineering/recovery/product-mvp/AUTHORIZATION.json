@@ -1070,7 +1070,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "Approval date is known but exact original message time is unavailable; conservative bound is the start of the 14th calendar day after 2026-12-17, never later than the authorized 14-day limit.",
     "approval_baseline_main": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
-    "delivery_count": "3/5; feature 1 PR #66, feature 2 PR #67, and feature 3 PR #68 have merged ordinarily. PR #68 merge commit ca1eb16249741653fdf6667352ef36be1ec3ab18.",
+    "delivery_count": "4/5; PR #66 topology/performance, #67 multihop, #68 dynamic topology, and #70 low-power have merged ordinarily.",
     "authorized_slices_in_order": [
       "Configurable virtual topology and performance/resource baseline.",
       "Bounded on-demand multihop messaging and distributed forwarding.",
@@ -1078,7 +1078,7 @@
       "Controlled sleep/wake with minimal neighbor coordination and virtual energy accounting.",
       "Concurrent restricted remote Capability calls and real 1/2/10/100 Core complex-network validation; 1000 Core is exploratory only."
     ],
-    "current_slice": "Feature 4 implemented on feature/low-power-network; local Debug/ASan+LSan/UBSan full CTest each 51/51. Independent review and PR/merge remain pending; feature count stays 3/5.",
+    "current_slice": "Feature 5: concurrent remote Capability calls and real 1/2/10/100 Core complex-network validation. Test-only changes and evidence are prepared on feature/concurrent-remote-capability; PR not yet created.",
     "execution_mode": "Limited native product implementation exception explicitly approved because MAEF formal Runner/scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
     "scope_policy": "Product-feature scope authorization; ordinary technical decisions and necessary related cross-module fixes/tests are allowed within the five approved features. Major product, architecture, security, incompatible ABI, or authority changes require maintainer decision.",
     "quality_gates": [
@@ -1098,17 +1098,17 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/low-power-network",
-      "base_main": "eafde42d022a28b4a44d867f732f4c6ab0873f0e",
-      "previous_feature_merge": "PR #68 feature 3 exact Head b62a29ac24c7de2b43d0a107824d0f8755739753 merged ordinarily at ca1eb16249741653fdf6667352ef36be1ec3ab18; product-feature count remains 3/5.",
-      "product_pr_status": "Feature 4 implementation is being prepared for its independent product PR. No PR created yet; no product count increment. PR #69 test-only multihop follow-up is merged at eafde42d022a28b4a44d867f732f4c6ab0873f0e and is not a product feature.",
-      "implementation_scope": "SimulationRuntimeSession sleep/wake and bounded authenticated-neighbor coordination, VirtualNetwork endpoint frame metrics, deterministic virtual energy accounting, and product regression tests.",
-      "validation_status": "Local Debug, ASan/LSan, and UBSan complete CTest each 51/51 passed. Raw build/test logs and SHA256 are in engineering/reports/product-mvp/dynamic-topology/low-power/. Independent review, exact-head remote CI and ordinary merge pending. macOS remains deferred and not passed.",
+      "branch": "feature/concurrent-remote-capability",
+      "base_main": "ece0f6e0fa88f31bbd48021e554b571f9f8837ef",
+      "previous_feature_merge": "Feature 4 PR #70 exact Head 768c8612a5106c30003808b4eaf24d02615085b8 merged ordinarily as ece0f6e0fa88f31bbd48021e554b571f9f8837ef. Exact-head Ubuntu/product-batch/ASan/UBSan passed; macOS skipped and remains deferred.",
+      "product_pr_status": "Feature 5 changes prepared; independent review passed; PR not yet created. Product delivery count remains 4/5 until PR delivery. No auto merge or branch protection bypass.",
+      "implementation_scope": "Real-Core multi-caller, multi-Provider remote Capability concurrency and 1/2/10/100 Core ring-network validation; existing ABI and product implementation unchanged.",
+      "validation_status": "Local Debug, ASan/LSan and UBSan full CTest each 51/51. Targeted scale outputs and exact logs/SHA256 are in engineering/reports/product-mvp/dynamic-topology/concurrent-remote-capability/. 100-Core concurrent case: 100 created/closed, two callers, ten distinct Providers, eight accepted concurrent operations, two bounded queue-full responses then two retries accepted; 210 Provider requests/responses, ten internal and 200 external completion consumptions, zero drops/pending packets. Independent review passed. Remote exact-head CI pending PR creation. macOS remains deferred, not passed.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
-      "macos_status": "Deferred backlog.",
-      "next_action": "Complete independent review, commit implementation and evidence, push/create feature 4 PR, satisfy exact-head CI and ordinary merge conditions, then continue feature 5 within existing expiry and scope.",
-      "head_commit": "eafde42d022a28b4a44d867f732f4c6ab0873f0e",
-      "product_feature_count": "3/5; PR #69 is test-only and excluded."
+      "macos_status": "Deferred backlog, not passed.",
+      "next_action": "Review final diff/evidence, commit and push feature 5, create independent PR, satisfy exact-head CI and ordinary merge conditions; then close stage at 5/5 without extending authorization.",
+      "head_commit": "ece0f6e0fa88f31bbd48021e554b571f9f8837ef plus current uncommitted feature 5 changes",
+      "product_feature_count": "4/5; PR #70 delivered feature 4. Feature 5 not delivered yet."
     }
   }
 }
