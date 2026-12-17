@@ -1,12 +1,12 @@
 # Dynamic network membership and recovery
 
-Status: implementation source commit `4d0193550b84fa59755a6c9f8875862e5af35c6f`; local verification only until exact-Head PR CI and integration.
+Status: implementation source commit `ee3ea9379717517830d6342ebe93695b193d8b73`; local verification 51/51 in Debug, ASan+LSan, and UBSan. Exact-Head PR CI and ordinary integration remain pending.
 
 ## Product behavior
 
 `SimulationRuntimeSession::set_device_network_online` toggles network membership for a preconfigured Core/Host. It does not stop, destroy, or recreate that Core, and it does not grant trust: identities and trusted public keys still come from the Session's explicit simulation configuration. `set_link` remains the directional link control. Both mutations are rejected once Session shutdown starts.
 
-An offline endpoint is excluded from peer counts; Session-level direct sends from it or to it are rejected. Any in-flight packet is dropped at dispatch if either endpoint is offline or the directed link is down. Frames still queued by an offline Core are consumed in bounded round-robin order and counted as dropped so they cannot leak into a later online period. On rejoin, the existing signed Hello, neighbor lease, and route-discovery behavior rebuilds reachability. Core and Host lifecycle and safe close behavior are unchanged.
+An offline endpoint is excluded from peer counts; Session-level direct sends from it or to it are rejected. Each endpoint has a bounded uint64 membership generation, advanced on every online/offline transition without wrap; exhausted generation refuses the transition. Every directed link also has a bounded generation advanced on actual up/down transitions; `clear_links` preflights generation capacity and applies atomically. Each scheduled packet captures source, destination, and directed-link generations. Dispatch drops the packet if any generation changed, even if a device or link is already back up. Frames still queued by an offline Core are consumed in bounded round-robin order and counted as dropped so they cannot leak into a later online period. On rejoin, the existing signed Hello, neighbor lease, and route-discovery behavior rebuilds reachability. Core and Host lifecycle and safe close behavior are unchanged.
 
 No C ABI, Core protocol, or formal requirement/task state changed.
 

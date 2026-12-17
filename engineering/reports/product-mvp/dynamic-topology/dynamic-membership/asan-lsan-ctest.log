@@ -30,7 +30,7 @@ Test project /workspace/uim-sim-hal-review/build/dynamic-asan
       Start 15: core_provider_registry
 15/51 Test #15: core_provider_registry ..............................   Passed    0.01 sec
       Start 16: core_provider_registry_abi
-16/51 Test #16: core_provider_registry_abi ..........................   Passed    0.00 sec
+16/51 Test #16: core_provider_registry_abi ..........................   Passed    0.01 sec
       Start 17: core_capability_registry
 17/51 Test #17: core_capability_registry ............................   Passed    0.01 sec
       Start 18: core_capability_abi
@@ -76,11 +76,11 @@ Test project /workspace/uim-sim-hal-review/build/dynamic-asan
       Start 38: network_scale_demo_rejects_invalid_explicit_link
 38/51 Test #38: network_scale_demo_rejects_invalid_explicit_link ....   Passed    0.01 sec
       Start 39: simulator_virtual_clock
-39/51 Test #39: simulator_virtual_clock .............................   Passed    0.00 sec
+39/51 Test #39: simulator_virtual_clock .............................   Passed    0.01 sec
       Start 40: simulator_indexed_event_heap
 40/51 Test #40: simulator_indexed_event_heap ........................   Passed    0.01 sec
       Start 41: simulator_event_scheduler
-41/51 Test #41: simulator_event_scheduler ...........................   Passed    0.00 sec
+41/51 Test #41: simulator_event_scheduler ...........................   Passed    0.01 sec
       Start 42: simulator_des_loop
 42/51 Test #42: simulator_des_loop ..................................   Passed    0.01 sec
       Start 43: simulation_clock_timer_hal
@@ -94,14 +94,14 @@ Test project /workspace/uim-sim-hal-review/build/dynamic-asan
       Start 47: simulation_multihop
 47/51 Test #47: simulation_multihop .................................   Passed    0.06 sec
       Start 48: simulation_remote_capability
-48/51 Test #48: simulation_remote_capability ........................   Passed    0.04 sec
+48/51 Test #48: simulation_remote_capability ........................   Passed    0.05 sec
       Start 49: simulation_runtime_lifecycle
 49/51 Test #49: simulation_runtime_lifecycle ........................   Passed    0.01 sec
       Start 50: simulation_runtime_scale
-50/51 Test #50: simulation_runtime_scale ............................   Passed    1.58 sec
+50/51 Test #50: simulation_runtime_scale ............................   Passed    1.68 sec
       Start 51: simulation_provider_routes
 51/51 Test #51: simulation_provider_routes ..........................   Passed    0.01 sec
 
 100% tests passed out of 51
 
-Total Test time (real) =   2.10 sec
+Total Test time (real) =   2.25 sec

@@ -1,68 +1,79 @@
-[  1%] Built target bootstrap_header_c
-[  5%] Built target bootstrap_header_cpp
-[ 14%] Built target uim_core
+[ 12%] Built target uim_core
+[ 13%] Built target bootstrap_header_cpp
+[ 14%] Built target bootstrap_header_c
 [ 18%] Built target uim_sim_kernel
-[ 19%] Built target test_core_lifecycle
-[ 21%] Built target test_core_memory
-[ 22%] Built target test_core_abi_c_layout
-[ 24%] Built target test_core_abi_c
-[ 26%] Built target test_core_event_queue
-[ 28%] Built target test_core_handle
-[ 30%] Built target test_core_timer
+[ 20%] Built target test_core_memory
+[ 22%] Built target test_core_abi_c
+[ 23%] Built target test_core_abi_c_layout
+[ 24%] Built target test_core_lifecycle
+[ 27%] Built target test_core_event_queue
+[ 28%] Built target test_core_timer
+[ 30%] Built target test_core_handle
 [ 32%] Built target test_core_operation
-[ 33%] Built target test_core_runtime
-[ 36%] Built target test_core_poll
-[ 38%] Built target test_core_provider_source
+[ 34%] Built target test_core_provider_source
+[ 37%] Built target test_core_poll
+[ 38%] Built target test_core_runtime
 [ 39%] Built target test_core_runtime_abi_c_layout
 [ 41%] Built target test_core_provider_registry
 [ 42%] Built target test_core_provider_registry_abi
 [ 44%] Built target test_core_capability_registry
-[ 46%] Built target test_core_capability_abi
-[ 47%] Built target test_core_messaging
-[ 48%] Built target test_core_capability_abi_cpp
-[ 50%] Built target test_core_messaging_abi_c
-[ 51%] Built target test_core_identity_abi_c
-[ 52%] Built target test_core_messaging_abi_cpp
-[ 54%] Built target test_core_identity
-[ 55%] Built target test_core_routing_abi_c
-[ 57%] Built target test_core_identity_abi_cpp
-[ 58%] Built target test_core_remote_capability_abi_c
-[ 60%] Built target test_core_routing_abi_cpp
+[ 45%] Built target test_core_capability_abi_cpp
+[ 48%] Built target test_core_capability_abi
+[ 48%] Built target test_core_messaging
+[ 50%] Built target test_core_identity
+[ 52%] Built target test_core_messaging_abi_c
+[ 53%] Built target test_core_messaging_abi_cpp
+[ 54%] Built target test_core_identity_abi_c
+[ 56%] Built target test_core_routing_abi_cpp
+[ 58%] Built target test_core_identity_abi_cpp
+[ 59%] Built target test_core_routing_abi_c
+[ 60%] Built target test_core_remote_capability_abi_c
 [ 62%] Built target test_core_remote_capability_abi_cpp
-[ 63%] Built target uim_simulation_clock_timer_hal
-[ 65%] Built target test_virtual_clock
-[ 67%] Built target test_indexed_event_heap
+[ 64%] Built target test_virtual_clock
+[ 66%] Built target test_indexed_event_heap
+[ 67%] Built target uim_simulation_clock_timer_hal
 [ 68%] Built target test_event_scheduler
-[ 69%] Built target test_simulation_clock_timer_hal
 [ 71%] Built target test_des_loop
-[ 72%] Built target test_core_abi_cpp
-[ 74%] Built target test_core_runtime_abi_cpp
-[ 77%] Built target uim_simulation_runtime_host
-[ 79%] Built target test_simulation_runtime_host
-[ 82%] Built target test_simulation_provider_routes
-[ 83%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_session.dir/runtime_session.cpp.o
-[ 84%] Linking CXX static library libuim_simulation_runtime_session.a
+[ 73%] Built target test_core_runtime_abi_cpp
+[ 71%] Built target test_core_abi_cpp
+[ 76%] Built target uim_simulation_runtime_host
+[ 77%] Built target test_simulation_clock_timer_hal
+[ 80%] Built target test_simulation_provider_routes
+[ 81%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_session.dir/virtual_network.cpp.o
+[ 83%] Built target test_simulation_runtime_host
+[ 84%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_session.dir/runtime_session.cpp.o
+[ 85%] Linking CXX static library libuim_simulation_runtime_session.a
 [ 85%] Built target uim_simulation_runtime_session
-[ 86%] Linking CXX executable two_core_identity_demo
-[ 87%] Linking CXX executable two_core_message_demo
-[ 88%] Linking CXX executable two_core_remote_capability_demo
-[ 88%] Linking CXX executable temperature_sampling_demo
-[ 89%] Built target temperature_sampling_demo
-[ 89%] Built target two_core_remote_capability_demo
-[ 90%] Linking CXX executable network_scale_demo
-[ 91%] Linking CXX executable test_simulation_runtime_session
+[ 86%] Building CXX object simulator/apps/CMakeFiles/temperature_sampling_demo.dir/temperature_sampling_demo.cpp.o
+[ 86%] Building CXX object simulator/apps/CMakeFiles/two_core_remote_capability_demo.dir/two_core_remote_capability_demo.cpp.o
+[ 87%] Building CXX object simulator/apps/CMakeFiles/two_core_message_demo.dir/two_core_message_demo.cpp.o
+[ 87%] Building CXX object simulator/apps/CMakeFiles/two_core_identity_demo.dir/two_core_identity_demo.cpp.o
+[ 88%] Linking CXX executable two_core_message_demo
+[ 88%] Built target two_core_message_demo
+[ 89%] Building CXX object simulator/apps/CMakeFiles/network_scale_demo.dir/network_scale_demo.cpp.o
+[ 90%] Linking CXX executable two_core_identity_demo
+[ 91%] Linking CXX executable two_core_remote_capability_demo
 [ 91%] Built target two_core_identity_demo
+[ 91%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_session.dir/test_simulation_runtime_session.cpp.o
+[ 91%] Built target two_core_remote_capability_demo
 [ 92%] Building CXX object tests/platforms/CMakeFiles/test_simulation_identity_discovery.dir/test_simulation_identity_discovery.cpp.o
-[ 93%] Built target two_core_message_demo
-[ 93%] Linking CXX executable test_simulation_multihop
-[ 93%] Built target test_simulation_runtime_session
-[ 94%] Linking CXX executable test_simulation_remote_capability
-[ 95%] Built target network_scale_demo
-[ 96%] Linking CXX executable test_simulation_runtime_lifecycle
+[ 92%] Linking CXX executable temperature_sampling_demo
+[ 93%] Linking CXX executable test_simulation_identity_discovery
+[ 93%] Built target temperature_sampling_demo
+[ 94%] Building CXX object tests/platforms/CMakeFiles/test_simulation_multihop.dir/test_simulation_multihop.cpp.o
+[ 94%] Built target test_simulation_identity_discovery
+[ 95%] Linking CXX executable test_simulation_runtime_session
+[ 95%] Building CXX object tests/platforms/CMakeFiles/test_simulation_remote_capability.dir/test_simulation_remote_capability.cpp.o
+[ 96%] Linking CXX executable network_scale_demo
+[ 96%] Built target test_simulation_runtime_session
+[ 96%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_lifecycle.dir/test_simulation_runtime_lifecycle.cpp.o
+[ 96%] Linking CXX executable test_simulation_multihop
+[ 96%] Built target network_scale_demo
+[ 97%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_scale.dir/test_simulation_runtime_scale.cpp.o
 [ 97%] Built target test_simulation_multihop
-[ 97%] Built target test_simulation_remote_capability
-[ 98%] Linking CXX executable test_simulation_runtime_scale
-[ 99%] Linking CXX executable test_simulation_identity_discovery
+[ 98%] Linking CXX executable test_simulation_remote_capability
+[ 99%] Linking CXX executable test_simulation_runtime_lifecycle
+[ 99%] Built target test_simulation_remote_capability
+[ 99%] Built target test_simulation_runtime_lifecycle
+[100%] Linking CXX executable test_simulation_runtime_scale
 [100%] Built target test_simulation_runtime_scale
-[100%] Built target test_simulation_runtime_lifecycle
-[100%] Built target test_simulation_identity_discovery

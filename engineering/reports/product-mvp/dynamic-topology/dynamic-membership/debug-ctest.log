@@ -88,20 +88,20 @@ Test project /workspace/uim-sim-hal-review/build/bootstrap
       Start 44: simulation_runtime_host
 44/51 Test #44: simulation_runtime_host .............................   Passed    0.00 sec
       Start 45: simulation_runtime_session
-45/51 Test #45: simulation_runtime_session ..........................   Passed    0.02 sec
+45/51 Test #45: simulation_runtime_session ..........................   Passed    0.03 sec
       Start 46: simulation_identity_discovery
 46/51 Test #46: simulation_identity_discovery .......................   Passed    0.01 sec
       Start 47: simulation_multihop
-47/51 Test #47: simulation_multihop .................................   Passed    0.04 sec
+47/51 Test #47: simulation_multihop .................................   Passed    0.06 sec
       Start 48: simulation_remote_capability
-48/51 Test #48: simulation_remote_capability ........................   Passed    0.02 sec
+48/51 Test #48: simulation_remote_capability ........................   Passed    0.04 sec
       Start 49: simulation_runtime_lifecycle
-49/51 Test #49: simulation_runtime_lifecycle ........................   Passed    0.00 sec
+49/51 Test #49: simulation_runtime_lifecycle ........................   Passed    0.01 sec
       Start 50: simulation_runtime_scale
-50/51 Test #50: simulation_runtime_scale ............................   Passed    1.32 sec
+50/51 Test #50: simulation_runtime_scale ............................   Passed    1.40 sec
       Start 51: simulation_provider_routes
 51/51 Test #51: simulation_provider_routes ..........................   Passed    0.00 sec
 
 100% tests passed out of 51
 
-Total Test time (real) =   1.56 sec
+Total Test time (real) =   1.70 sec

@@ -1101,15 +1101,15 @@
       "branch": "feature/dynamic-topology",
       "base_main": "2b340030c321c93d609fd0a0c24feb7927265d78",
       "previous_feature_merge": "PR #67 exact Head 11b1aea267ab55727ea010f930ae00355a2de69b merged ordinarily at 2b340030c321c93d609fd0a0c24feb7927265d78; feature 2 is counted 2/5.",
-      "product_pr_status": "PR #68 https://github.com/zwdjoin/uim/pull/68 is open at exact Head 9291748dc70ec922e791f9054d5945ee9e25c7d4. CI PR run 50011324699 and push run 50011279799 are in progress; macOS jobs are skipped/deferred, not passed. reviewDecision is empty and mergeStateStatus is UNSTABLE. Do not merge until independent review and applicable exact-Head checks/ordinary merge conditions are satisfied.",
-      "validation_status": "Feature 3 local verification: full strict C11/C++17 project CTest 51/51 in Debug, ASan+LSan, and UBSan. Includes offline direct send rejection, in-flight/offline-outbox stale message discard, neighbor lease expiration, rejoin and authenticated discovery, multihop relay leave/rejoin route recovery, and shutdown mutation rejection. Raw logs and SHA256: engineering/reports/product-mvp/dynamic-topology/dynamic-membership/.",
+      "product_pr_status": "PR #68 https://github.com/zwdjoin/uim/pull/68 remains open. Dynamic membership implementation is committed as ee3ea9379717517830d6342ebe93695b193d8b73; independent review passed and local Debug/ASan+LSan/UBSan each passed 51/51. This code update must be pushed and applicable CI rerun on the exact resulting PR Head; macOS remains skipped/deferred. Ordinary merge only after exact-Head CI, independent review, and applicable merge conditions.",
+      "validation_status": "Feature 3 local verification on source commit ee3ea9379717517830d6342ebe93695b193d8b73: strict C11/C++17 project CTest 51/51 in Debug, ASan+LSan, and UBSan. Covers endpoint and directed-link quick down/up generation fencing, stale in-flight frame drops, offline outbox fairness, lease expiry, authenticated rediscovery, multihop recovery, and shutdown mutation rejection. Independent technical review found no blocker. Raw logs and SHA256: engineering/reports/product-mvp/dynamic-topology/dynamic-membership/.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog.",
-      "next_action": "Wait for PR #68 exact-Head applicable CI, complete independent technical review and check ordinary merge conditions; then ordinarily merge if satisfied. Continue feature 4 sleep/wake and virtual energy after integration within current authorization.",
+      "next_action": "Push the committed feature 3 changes, wait for exact resulting PR #68 Head applicable CI, and ordinarily merge only when review and conditions are satisfied; then continue feature 4 sleep/wake and virtual energy within the original authorization.",
       "maef_progress_revision": 19,
       "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance.",
-      "head_commit": "9291748dc70ec922e791f9054d5945ee9e25c7d4",
-      "remote_ci_run": "PR run 50011324699 and push run 50011279799 in progress at exact PR #68 Head 9291748dc70ec922e791f9054d5945ee9e25c7d4; macOS skipped/deferred."
+      "head_commit": "ee3ea9379717517830d6342ebe93695b193d8b73",
+      "remote_ci_run": "The prior PR #68 CI runs refer to an older Head and are not final evidence. Push the current branch and validate the exact resulting Head; macOS skipped/deferred."
     }
   }
 }
