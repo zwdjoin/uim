@@ -3,8 +3,8 @@
 - 主线 `main`/本地 `origin/main`：`f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`。当前分支 `feature/autonomous-task-assignment`，工作树 `/workspace/uim-sim-hal-review`。
 - 本阶段授权：五项分布式自主协作功能；14 天或 5 个独立产品 PR 孰先，保守截止不晚于 `2026-12-31T00:00:00Z`。MAEF 0.3.25 限定本地执行例外有效，不伪造 lease/revision/fencing/Runner 证据，不改变正式任务、DAG、REQ/TC、GATE-M0/M3 或 M0/M1 验收。
 - 功能一至三已分别通过 PR #73、#74、#75 集成，当前计数 3/5。PR #75 精确 Head `6a07bb484e5b7d5053b6bbcb585df69a98597f52` 普通合并为 `f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`，GitHub Actions run `50088551418` 成功。
-- 功能四实现提交 `a8cc83b60cb265c954266924de9ecde5c3624064`：按新鲜远端 Capability 与同会话资源状态做确定性分配，复用已认证只读温度调用；UNKNOWN 不自动重试；Task Invoke 结果不依赖通用响应 ring 弹出；bulk Timer 取消后清理任务 Timer 所有权。精确实现 SHA 独立只读复核无阻断。Debug、ASan/LSan、UBSan 全仓 CTest 各 57/57；原始日志和 SHA256 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。PR #76 已创建并推送，当前记录的 Head 为 `4cc804cc67af359b4b83859180ed9fa50ac4e884`；该 Head 的 Actions run `50097823323` 初查为运行中，最终 PR Head 的 CI/增量复核需重查。
-- 下一步提交该切片的验证与恢复记录，推送并创建独立产品 PR；满足精确 Head CI、评审和普通合并条件后计数更新至 4/5，直接继续功能五协作 Demo 和规模验证。macOS 仍为延期验证，不记通过。
+- 功能四实现提交 `a8cc83b60cb265c954266924de9ecde5c3624064`：按新鲜远端 Capability 与同会话资源状态做确定性分配，复用已认证只读温度调用；UNKNOWN 不自动重试；Task Invoke 结果不依赖通用响应 ring 弹出；bulk Timer 取消后清理任务 Timer 所有权。精确实现 SHA 独立只读复核无阻断。Debug、ASan/LSan、UBSan 全仓 CTest 各 57/57；原始日志和 SHA256 见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。PR #76 已创建并推送；最近记录的 Head 为 `464f15e98286b29fa1bb52a898e2d89a539e9f98`，Actions run `50098357964` 初查运行中，最终 PR Head CI/增量复核仍待确认。
+- 下一步核对 PR #76 最新 Head、CI 和评审；满足精确 Head CI、独立评审和普通合并条件后普通合并，计数更新至 4/5，再直接继续功能五协作 Demo 和规模验证。macOS 仍为延期验证，不记通过。
 - MAEF `progress recover` 的历史诊断 `NEEDS_REVALIDATION` 保留；该检查点现在核对到真实 PR #75 merge 和本地主线，不声称 MAEF 正式调度/恢复验收。上游 Issue #117 已存在；不在 UIM 增加 workaround。
 
 ---

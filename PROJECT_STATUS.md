@@ -4,7 +4,7 @@
 
 主线 `main`/本地 `origin/main` 为 `f1d331c06acca7680a0ad8edb7a9da6f6ce2a156`。功能一至三已由 PR #73/#74/#75 普通合并，当前计数 3/5。PR #75 精确 Head `6a07bb484e5b7d5053b6bbcb585df69a98597f52` 的 GitHub Actions run `50088551418` 成功；merge commit 即当前 main。
 
-功能四“自主任务分配与恢复”在分支 `feature/autonomous-task-assignment` 实现，提交 `a8cc83b60cb265c954266924de9ecde5c3624064`，尚未推送和创建 PR。它使用新鲜认证 Capability 缓存和匹配会话的远端资源缓存作确定性选择，调用真实多跳 Runtime 的只读温度 Capability；无候选/过期资源时不分派，超时与无远端取消握手保留 UNKNOWN/BUSY；任务完成同步和 bulk Timer 关闭修复已加入专项回归。Linux strict C11/C++17 Debug、ASan+LSan、UBSan 全仓 CTest 各 57/57，原始日志和 SHA256 在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。独立复核精确实现 SHA 无阻断。上述为本地产品验证，不是 MAEF Runner 证据或正式验收；GitHub 精确 Head CI 待 PR，macOS 继续延期不记通过。
+功能四“自主任务分配与恢复”在分支 `feature/autonomous-task-assignment` 实现，产品代码提交 `a8cc83b60cb265c954266924de9ecde5c3624064`。它使用新鲜认证 Capability 缓存和匹配会话的远端资源缓存作确定性选择，调用真实多跳 Runtime 的只读温度 Capability；无候选/过期资源时不分派，超时与无远端取消握手保留 UNKNOWN/BUSY；任务完成同步和 bulk Timer 关闭修复已加入专项回归。Linux strict C11/C++17 Debug、ASan+LSan、UBSan 全仓 CTest 各 57/57，原始日志和 SHA256 在 `engineering/reports/product-mvp/distributed-autonomous-collaboration/task-assignment/`。独立复核精确实现 SHA 无阻断。PR #76 已创建；最近记录 Head `464f15e98286b29fa1bb52a898e2d89a539e9f98` 的 Actions run `50098357964` 初查运行中，Head 有更新时需重查。上述为本地产品验证，不是 MAEF Runner 证据或正式验收；macOS 继续延期不记通过。
 
 下一步核对 PR #76 最新 Head、CI 和评审，满足全部实际条件后普通合并；随后在相同授权内直接开始功能五 Demo/规模验证。授权保守截止 `2026-12-31T00:00:00Z` 或五个独立产品 PR 孰先，不延期。MAEF progress recover 历史 `NEEDS_REVALIDATION` 诊断保留；PR #75 已独立核对合并，诊断非阻塞；上游 Issue #117 已存在。正式 GATE-M0/M3、DAG、REQ/TC、任务状态和 M0/M1 验收不变。
 
