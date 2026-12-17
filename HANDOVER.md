@@ -4,7 +4,7 @@
 
 MAEF 正式 Runner/调度不可用；维护者已明确批准本阶段五项功能的限定原生执行例外。不得声称或生成 MAEF lease/revision/fencing，不改变正式任务状态、DAG、GATE-M0、REQ/TC 或 M0/M1 验收。macOS 验证保留为延期 Backlog，不记为通过；Linux、严格 C11/C++17、ASan/LSan、UBSan、ABI 兼容、精确 Head CI、必要独立评审及普通合并要求不变。
 
-当前功能一分支 `feature/configurable-topology-baseline`，基线即上述 main；计数 0/5，产品 PR 尚未创建。实现已完成，独立评审无阻断。Debug、ASan+LSan、UBSan 全仓 CTest 各 48/48；1/2/10/100 个真实 Core 以及 FullMesh/Chain/Ring/Grid/Star/Explicit 实跑，100 Core FullMesh 重复两次 digest 一致。详细输出和校验文件见 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。待提交、推送、创建独立 PR 并验证精确 Head CI 后普通合并，再继续多跳功能。当前分类内存估算明确不含 VirtualNetwork pump 的瞬态标准库临时 vector 和 allocator 元数据，另报进程 RSS。
+当前功能一分支 `feature/configurable-topology-baseline`，基线即上述 main；计数 0/5，产品 PR 尚未创建。实现已完成，独立评审无阻断。PR #66 已创建，Head `314af8d4886ff08c02c2536eaea58b393968e9ec`，当前等待 CI 与普通合并。Debug、ASan+LSan、UBSan 全仓 CTest 各 48/48；1/2/10/100 个真实 Core 以及 FullMesh/Chain/Ring/Grid/Star/Explicit 实跑，100 Core FullMesh 重复两次 digest 一致。详细输出和校验文件见 `engineering/reports/product-mvp/dynamic-topology/configurable-topology/`。待提交、推送、创建独立 PR 并验证精确 Head CI 后普通合并，再继续多跳功能。当前分类内存估算明确不含 VirtualNetwork pump 的瞬态标准库临时 vector 和 allocator 元数据，另报进程 RSS。
 
 ## 当前交接（2026-12-17：多设备网络互联阶段收尾）
 

@@ -1100,13 +1100,15 @@
     "current_checkpoint": {
       "branch": "feature/configurable-topology-baseline",
       "base_main": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
-      "product_pr_status": "Feature 1 implementation and local Debug/ASan+LSan/UBSan validation complete on working tree; PR not yet created; independent review passed.",
+      "product_pr_status": "PR #66 open at https://github.com/zwdjoin/uim/pull/66, exact Head 314af8d4886ff08c02c2536eaea58b393968e9ec; Ubuntu bootstrap, product-batch, ASan and UBSan CI running; macOS skipped/deferred under the approved stage policy, not passed.",
       "validation_status": "Linux full CTest 48/48 in Debug, ASan+LSan, and UBSan; 1/2/10/100 real Core and five topology modes measured; two 100-Core FullMesh runs had identical digest. Evidence: engineering/reports/product-mvp/dynamic-topology/configurable-topology/. Results are local working-tree evidence, not remote Head CI.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog.",
-      "next_action": "Commit feature 1, push/create its independent product PR, satisfy exact-Head CI and normal merge requirements; then continue feature 2 within the same authorization.",
-      "maef_progress_revision": 18,
-      "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance."
+      "next_action": "Wait for exact-Head CI and normal merge gate for PR #66; then merge ordinarily and continue feature 2 on a fresh branch from main.",
+      "maef_progress_revision": 19,
+      "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance.",
+      "head_commit": "314af8d4886ff08c02c2536eaea58b393968e9ec",
+      "remote_ci_run": "49991418964"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 18,
+  "revision": 19,
   "history": [
     {
       "revision": 1,
@@ -800,6 +800,63 @@
           "head_commit": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
           "current_task": null,
           "next_action": "Local limited-exception work on Feature 1 (not a formal MAEF task) is implemented and independently reviewed. Debug, ASan+LSan, and UBSan full CTest each 48/48; real Core topology runs and raw evidence are in engineering/reports/product-mvp/dynamic-topology/configurable-topology/. Commit/push/create independent product PR, verify exact-Head CI, then ordinary merge. Stage count remains 0/5 until product delivery; continue feature 2 only within the already approved stage scope. No formal lease/revision/fencing or acceptance is claimed.",
+          "blockers": [
+            "MAEF formal Runner/scheduler remains unavailable; explicit user-approved local exception covers only the five authorized product features. No lease/revision/fencing is claimed.",
+            "Formal GATE-M0, DAG, REQ/TC, task states, and M0/M1 acceptance remain unchanged.",
+            "macOS validation remains deferred backlog, not passed."
+          ]
+        }
+      }
+    },
+    {
+      "revision": 19,
+      "note": "更新功能一 PR #66 精确 Head 与 CI 等待状态；本阶段计数在合并前保持0/5",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary",
+          "run_id": "large-low-power-dynamic-topology-20261217",
+          "head_commit": "314af8d4886ff08c02c2536eaea58b393968e9ec",
+          "current_task": null,
+          "next_action": "PR #66 is open at exact Head 314af8d4886ff08c02c2536eaea58b393968e9ec. Wait for final Ubuntu/bootstrap/product/ASan/UBSan CI and normal merge; macOS is skipped/deferred, not passed. After ordinary merge, continue Feature 2 on a fresh branch from main. Local feature-1 Debug/ASan+LSan/UBSan full CTest each 48/48, independent review no blockers; evidence in engineering/reports/product-mvp/dynamic-topology/configurable-topology/. Product delivery count remains 0/5 until PR merge; no formal MAEF task credential or acceptance is claimed.",
           "blockers": [
             "MAEF formal Runner/scheduler remains unavailable; explicit user-approved local exception covers only the five authorized product features. No lease/revision/fencing is claimed.",
             "Formal GATE-M0, DAG, REQ/TC, task states, and M0/M1 acceptance remain unchanged.",
