@@ -898,7 +898,7 @@
     "stage_status": "ENDED_AT_PRODUCT_PR_LIMIT_NO_AUTOMATIC_EXTENSION"
   },
   "network_interconnect_stage_authorization": {
-    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_PR_OPEN",
+    "status": "APPROVED_LOCAL_PRODUCT_SCOPE; SLICE_1_MERGED; SLICE_2_PR_OPEN; MACOS_BACKLOG_NONBLOCKING",
     "approval_source": "Explicit maintainer instruction in this conversation: UIM 下一阶段：多设备网络互联研发授权.",
     "approval_date_utc": "2026-12-16",
     "effective_at_utc": null,
@@ -908,14 +908,14 @@
     "conservative_expiry_bound_utc": "2026-12-30T00:00:00Z",
     "expiry_basis": "Conservative bound no later than 14 calendar days from any approval time on 2026-12-16; it may shorten the stage but cannot extend it.",
     "approval_baseline_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-    "delivery_count": "1/4; first independent product PR created.",
+    "delivery_count": "2/4; PR #61 merged and PR #62 created as the second independent product slice.",
     "authorized_slices_in_order": [
       "Deterministic virtual direct network and bounded message transport.",
       "Device identity binding and neighbor discovery.",
       "Remote Capability query and restricted invocation.",
       "1/2/10/100 real Core network closed-loop validation."
     ],
-    "current_slice": "Slice 1, PR #61 open; implementation commit 316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5.",
+    "current_slice": "Slice 2, device identity binding and neighbor discovery; PR #62 OPEN.",
     "execution_mode": "Explicit limited local product implementation exception; do not fabricate MAEF lease, revision, fencing, or Runner credentials.",
     "architecture_constraints": [
       "C11 Device Core owns message, identity, neighbor, and remote Capability business logic.",
@@ -929,26 +929,41 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve current checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/direct-core-messaging",
-      "base_main": "87594431e22ae85dae7805b462de19105bcffe5b",
-      "product_pr_status": "PULL_REQUEST_CREATED; CI_IN_PROGRESS",
-      "validation_status": "Independent technical review PASS; local full Debug and ASan/LSan/UBSan CTest pass; product PR not yet created.",
-      "test_evidence_directory": "engineering/reports/product-mvp/network-stage/direct-core-messaging/",
-      "raw_evidence_sha256": {
-        "asan_lsan_ubsan_ctest": "34a4ff3b2373743b2d9831a33d8fe157527ff44d2ddab85a9ffef7d4c3f878f5",
-        "asan_ubsan_build": "00f107418b74f5e6e51f4eddf6e88dd757e04f1b28836c1953176ba467f0b472",
-        "debug_build": "33ed68474ee7bdae37fa9c76cae1db6c50e7686154f4a0fb32f43b576234ce18",
-        "debug_ctest": "9c3fd1b99a0bca3183d89ed28e59556afc9f4650561c4109067db32b313a01a5",
-        "two_core_demo_json": "fe537e3061232a842dc997ed9c85350b978512d512f84806825c764a47770887",
-        "strict_c11_build": "586d5ba3da12b7993075650264cf4a6185a02fa85847ef419e70d66689552aa2",
-        "tool_versions": "8a2f8d71954a4af587b670745836892ca948d860339b6e8d9d034ca7b52eb111"
+      "branch": "feature/identity-neighbor-discovery",
+      "base_main": "67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588",
+      "product_pr_status": "PR #62 OPEN; product implementation commit 27d3556e8f1ec7373fd9c39d9203b2b7bde28618; latest PR Head must be read from GitHub after the CI policy update; no merge yet. Previous Head faf2339f81e61c866cda890c8cdda8a0cae677d6 had Ubuntu/product-batch/ASan/UBSan passing and macOS runner cancelled before any step.",
+      "validation_status": "Implementation commit local Debug, strict C11/C++17, ASan+LSan, UBSan full CTest 40/40 each; independent security/API review PASS. Previous exact Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan and UBSan passed; macOS was cancelled without runner assignment or test steps. macOS is deferred/backlog, not passed.",
+      "test_evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
+      "review_findings": "Broadcast sentinel local-address ambiguity fixed and targeted independent re-review PASS; reject non-identity broadcast send; cleanse private seed on configuration failure.",
+      "previous_delivery": {
+        "slice": "Deterministic virtual direct network and bounded message transport",
+        "pr": 61,
+        "url": "https://github.com/zwdjoin/uim/pull/61",
+        "implementation_commit": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5",
+        "merge_commit": "67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588",
+        "status": "Merged by ordinary GitHub merge; no bypass."
       },
-      "results": "Debug full CTest 35/35; ASan+LSan+UBSan combined full CTest 35/35; two-real-Core virtual direct-message demo succeeded.",
-      "independent_review": "PASS on current final worktree: no blocker in ABI, Core queue/lifecycle, event-key namespace, fairness, session close, or independent transport-address mapping.",
-      "product_pr": 61,
-      "product_pr_url": "https://github.com/zwdjoin/uim/pull/61",
-      "implementation_commit": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5",
-      "pr_head_at_creation": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5"
+      "raw_evidence_sha256": {
+        "strict-configure.log": "dfdae5188c4f6719afbe8cb1ca24a8e73549c0b9d214c1961dae6a3733bb8f6a",
+        "strict-build.log": "d4b615e36d35894fe037b6a7bfc8dfbd17bafd60c81c0b3ed1363e98ce5dd995",
+        "strict-ctest.log": "da1f092ea6b672365c2ed16b20f81630c078013a6eb5f809943a283f6d51d996",
+        "debug-build.log": "6724d08fe247130fa9ad3c021fb195cc179ae0b7e6f519f089288b72a402abac",
+        "debug-ctest.log": "d6ef1b77a857e6464ca24eadfacc67bb2e956a56eba54ef3999323724182de79",
+        "asan-configure.log": "e7ff251626fae1588859c45cd2feee327782b7f2a94f16b13afb683ce1987b2f",
+        "asan-build.log": "8b310feb71c05e95b41abfc1f4fba5a901ed3d9446fa8a8d4ac4aee7fe990246",
+        "asan-ctest.log": "938e4c19f03dc23c0a6a5587d86b769311179f5af0affa72da3020334f2c7b32",
+        "ubsan-configure.log": "6d7b9b8d8799343d3d8ce261dc3b787f2646cf72e12e34ace211226026182725",
+        "ubsan-build.log": "07dbfb4032834578019d486abd894fd7e3cdc449fa230c1b75666c31396c07ef",
+        "ubsan-ctest.log": "368295f7682c9d4e94a9d652eb78947c9dc9b4d8bd5112526a943cbe4ecce9b5",
+        "two-core-identity-demo.json": "3c278c4a7c7b9dcb601feb57314d1f346e43cd8847f79a29dcd0767b70894586",
+        "tool-versions.txt": "dbfc6ca936fd56f2dadb72c6cf6102706b3eda974654efa9c987903166295ed6"
+      },
+      "results": "Debug 40/40; strict C11/C++17 40/40; ASan+LSan 40/40; UBSan 40/40; two real Core neighbors and authenticated message exchanged at 2 ns virtual latency, then closed.",
+      "independent_review": "PASS. Broadcast sentinel local-address ambiguity found and fixed; targeted follow-up review PASS. Review was source-only and did not independently execute tests.",
+      "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
+      "product_pr": 62,
+      "product_pr_url": "https://github.com/zwdjoin/uim/pull/62",
+      "current_pr_head": "8462641e3f821e5b50516044f3b6fdba804268fd"
     },
     "deliveries": [
       {
@@ -956,11 +971,33 @@
         "pr": 61,
         "url": "https://github.com/zwdjoin/uim/pull/61",
         "implementation_commit": "316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5",
-        "status": "OPEN; exact PR Head CI in progress; no merge yet.",
+        "status": "MERGED by ordinary GitHub merge; merge commit 67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588.",
         "independent_review": "PASS on final implementation worktree.",
-        "local_validation": "Debug full CTest 35/35; ASan+LSan+UBSan combined full CTest 35/35; strict C11 messaging test; two-real-Core demo.",
-        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged."
+        "local_validation": "Debug and ASan+LSan+UBSan full CTest 35/35; two-real-Core direct-message CLI demo.",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
+        "product_pr_url": "https://github.com/zwdjoin/uim/pull/61"
+      },
+      {
+        "slice": "Device identity binding and neighbor discovery",
+        "pr": 62,
+        "url": "https://github.com/zwdjoin/uim/pull/62",
+        "implementation_commit": "27d3556e8f1ec7373fd9c39d9203b2b7bde28618",
+        "status": "OPEN; CI policy update pending exact-Head CI; no merge yet.",
+        "independent_review": "PASS; broadcast sentinel fix and seed cleanup targeted follow-up PASS.",
+        "local_validation": "Debug, strict C11/C++17, ASan+LSan and UBSan full CTest each 40/40; two-real-Core authenticated discovery demo.",
+        "evidence_directory": "engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/",
+        "formal_acceptance": "Not granted; formal GATE-M0, DAG, REQ/TC, task state, and M0/M1 conclusions unchanged.",
+        "current_pr_head": "Use live GitHub PR #62 head; workflow policy and checkpoint changes follow prior head faf2339f81e61c866cda890c8cdda8a0cae677d6.",
+        "ci_status_before_policy_update": "Exact Head faf2339f81e61c866cda890c8cdda8a0cae677d6: Ubuntu bootstrap, product-batch, ASan and UBSan passed. macOS job 153621780114 was cancelled before runner assignment (no steps); single-job rerun 153947579224 remained queued with no runner. macOS deferred to Backlog, not passed."
       }
-    ]
+    ],
+    "ci_policy_adjustment": {
+      "approval": "Explicit maintainer approval in this conversation for the current multi-device network stage only.",
+      "scope": "Keep macOS CI configuration and test commands; on push/pull_request the macOS check is skipped so unavailable macOS runners do not block PR CI; workflow_dispatch runs the macOS bootstrap checks.",
+      "reporting": "Skipped, cancelled, or unexecuted macOS validation is deferred/backlog and must never be recorded as passed.",
+      "unchanged_gates": "Ubuntu, product tests, ASan/LSan, UBSan, ABI compatibility, independent review, ordinary merge, and all formal acceptance state remain unchanged.",
+      "stage_count": "No product PR count change; authorization expiry is unchanged.",
+      "branch_protection": "Protection details API previously returned 403. Do not claim rules were inspected or bypass them; report any actual required-check blocker."
+    }
   }
 }

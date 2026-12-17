@@ -995,6 +995,10 @@ uim_status_t uim_core_runtime_close(uim_core_runtime_t **inout) {
     r->faulted = 1U;
     return UIM_ERR_INTERNAL;
   }
+  if (uim_identity_close(&r->identity) != UIM_OK) {
+    r->faulted = 1U;
+    return UIM_ERR_INTERNAL;
+  }
   if (r->capabilities != NULL) {
     if (uim_capability_registry_close(&r->capabilities) != UIM_OK) {
       r->faulted = 1U;

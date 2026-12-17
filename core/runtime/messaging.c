@@ -2,6 +2,8 @@
 #include "memory_internal.h"
 #include "uim/core_messaging.h"
 
+#include <openssl/crypto.h>
+
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -193,6 +195,7 @@ uim_status_t uim_core_runtime_messaging_configure(
       config->abi_version != UIM_CORE_MESSAGING_ABI_VERSION_1)
     return UIM_ERR_ABI_MISMATCH;
   if (!zeros64(config->reserved, 2U) || config->local_address == 0U ||
+      config->local_address == UIM_CORE_MESSAGE_BROADCAST_ADDRESS ||
       config->session_generation == 0U || config->outbound_capacity == 0U ||
       config->inbound_capacity == 0U || config->max_payload_bytes == 0U ||
       config->max_payload_bytes > UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)
@@ -231,13 +234,17 @@ uim_status_t uim_core_runtime_messaging_configure(
   return UIM_OK;
 }
 
-uim_status_t uim_core_runtime_message_send(
+static uim_status_t message_send_impl(
     uim_core_runtime_t *runtime, uint64_t destination_address,
     uint32_t message_type, const void *payload, uint64_t payload_size,
-    uim_core_message_id_v1_t *out_id) {
+    uim_core_message_id_v1_t *out_id, int identity_hello) {
   unsigned char frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+  unsigned char envelope[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
   uim_core_state_t state;
   size_t size;
+  size_t encoded_payload_size = 0U;
+  const unsigned char *encoded_payload = (const unsigned char *)payload;
+  uint32_t encoded_type = message_type;
   uint64_t sequence;
   uim_status_t status;
   uim_core_message_id_v1_t id;
@@ -246,6 +253,9 @@ uim_status_t uim_core_runtime_message_send(
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime->messaging_configured || runtime->faulted)
     return UIM_ERR_INVALID_STATE;
+  if (destination_address == UIM_CORE_MESSAGE_BROADCAST_ADDRESS &&
+      (!identity_hello || runtime->identity == NULL))
+    return UIM_ERR_INVALID_ARGUMENT;
   if (payload_size > (uint64_t)runtime->message_max_payload ||
       payload_size > UINT32_MAX)
     return UIM_ERR_INVALID_ARGUMENT;
@@ -256,28 +266,64 @@ uim_status_t uim_core_runtime_message_send(
     return status;
   if (state != UIM_STATE_RUNNING || runtime->quiescing)
     return UIM_ERR_INVALID_STATE;
-  size = UIM_MESSAGE_FRAME_HEADER_SIZE + (size_t)payload_size;
   sequence = runtime->message_next_sequence;
+  if (runtime->identity != NULL) {
+    if (message_type == UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1 ||
+        (message_type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 &&
+         (!identity_hello || destination_address !=
+                                  UIM_CORE_MESSAGE_BROADCAST_ADDRESS)) ||
+        (message_type != UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 &&
+         (identity_hello || destination_address ==
+                                UIM_CORE_MESSAGE_BROADCAST_ADDRESS ||
+          !uim_identity_address_is_neighbor(runtime->identity,
+                                            destination_address,
+                                            runtime->last_now))))
+      return UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR;
+    if (payload_size > runtime->message_max_payload -
+                           UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1)
+      return UIM_ERR_INVALID_ARGUMENT;
+    status = uim_identity_sign(runtime->identity,
+                               runtime->message_local_address,
+                               destination_address,
+                               runtime->message_session_generation, sequence,
+                               message_type, payload, (size_t)payload_size,
+                               envelope, sizeof(envelope),
+                               &encoded_payload_size);
+    if (status != UIM_OK) return status;
+    encoded_type = UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1;
+    encoded_payload = envelope;
+  }
+  size = UIM_MESSAGE_FRAME_HEADER_SIZE +
+         (runtime->identity != NULL ? encoded_payload_size
+                                    : (size_t)payload_size);
   frame[0] = (unsigned char)'U';
   frame[1] = (unsigned char)'I';
   frame[2] = (unsigned char)'M';
   frame[3] = (unsigned char)'1';
   write_u16(frame + 4U, UIM_CORE_MESSAGE_WIRE_VERSION_1);
   write_u16(frame + 6U, UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1);
-  write_u32(frame + 8U, message_type);
+  write_u32(frame + 8U, encoded_type);
   write_u32(frame + 12U, 0U);
   write_u64(frame + 16U, runtime->message_local_address);
   write_u64(frame + 24U, destination_address);
   write_u64(frame + 32U, runtime->message_session_generation);
   write_u64(frame + 40U, sequence);
-  write_u32(frame + 48U, (uint32_t)payload_size);
+  write_u32(frame + 48U, (uint32_t)(runtime->identity != NULL
+                                        ? encoded_payload_size
+                                        : (size_t)payload_size));
   write_u32(frame + 52U, 0U);
-  if (payload_size != 0U)
-    memcpy(frame + UIM_MESSAGE_FRAME_HEADER_SIZE, payload, (size_t)payload_size);
+  if ((runtime->identity != NULL && encoded_payload_size != 0U) ||
+      (runtime->identity == NULL && payload_size != 0U))
+    memcpy(frame + UIM_MESSAGE_FRAME_HEADER_SIZE, encoded_payload,
+           runtime->identity != NULL ? encoded_payload_size
+                                     : (size_t)payload_size);
   status = map_queue(uim_event_queue_push(runtime->message_outbox,
-                                           message_type, frame, size));
-  if (status != UIM_OK)
+                                           encoded_type, frame, size));
+  if (status != UIM_OK) {
+    OPENSSL_cleanse(envelope, sizeof(envelope));
+    OPENSSL_cleanse(frame, sizeof(frame));
     return status;
+  }
   memset(&id, 0, sizeof(id));
   id.source_address = runtime->message_local_address;
   id.session_generation = runtime->message_session_generation;
@@ -287,7 +333,28 @@ uim_status_t uim_core_runtime_message_send(
     runtime->message_sequence_exhausted = 1U;
   else
     runtime->message_next_sequence = sequence + 1U;
+  OPENSSL_cleanse(envelope, sizeof(envelope));
+  OPENSSL_cleanse(frame, sizeof(frame));
   return UIM_OK;
+}
+
+uim_status_t uim_core_runtime_message_send(
+    uim_core_runtime_t *runtime, uint64_t destination_address,
+    uint32_t message_type, const void *payload, uint64_t payload_size,
+    uim_core_message_id_v1_t *out_id) {
+  return message_send_impl(runtime, destination_address, message_type, payload,
+                           payload_size, out_id, 0);
+}
+
+uim_status_t uim_core_runtime_message_send_identity_hello(
+    uim_core_runtime_t *runtime) {
+  uim_core_message_id_v1_t id;
+  if (runtime == NULL || runtime->identity == NULL)
+    return UIM_ERR_INVALID_STATE;
+  memset(&id, 0, sizeof(id));
+  return message_send_impl(runtime, UIM_CORE_MESSAGE_BROADCAST_ADDRESS,
+                           UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1, NULL, 0U,
+                           &id, 1);
 }
 
 uim_status_t uim_core_runtime_message_outbound_peek(
@@ -347,12 +414,16 @@ uim_status_t uim_core_runtime_message_outbound_consume(
   return pop_queue(runtime->message_outbox, scratch, sizeof(scratch), NULL);
 }
 
-uim_status_t uim_core_runtime_message_deliver(
-    uim_core_runtime_t *runtime, const void *frame, uint64_t frame_size) {
+static uim_status_t message_deliver_at_ns(
+    uim_core_runtime_t *runtime, const void *frame, uint64_t frame_size,
+    uint64_t now_ns) {
   decoded_message_t message;
   size_t size;
   uim_core_state_t state;
   uim_status_t status;
+  uim_identity_message_info_t identity_message;
+  uim_identity_acceptance_t identity_acceptance;
+  int identity_hello = 0;
   if (runtime == NULL || frame == NULL)
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime->messaging_configured || runtime->faulted)
@@ -362,15 +433,68 @@ uim_status_t uim_core_runtime_message_deliver(
   status = decode_frame(runtime, frame, size, &message);
   if (status != UIM_OK)
     return status;
-  if (message.destination != runtime->message_local_address)
+  if (message.destination != runtime->message_local_address &&
+      message.destination != UIM_CORE_MESSAGE_BROADCAST_ADDRESS)
     return UIM_CORE_RUNTIME_ERR_OWNER_MISMATCH;
   status = uim_core_get_state(runtime->core, &state);
   if (status != UIM_OK)
     return status;
   if (state != UIM_STATE_RUNNING || runtime->quiescing)
     return UIM_ERR_INVALID_STATE;
-  return map_queue(uim_event_queue_push(runtime->message_inbox,
-                                         message.type, frame, size));
+  if (runtime->identity != NULL) {
+    if (message.type != UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1)
+      return UIM_CORE_IDENTITY_ERR_AUTH_REQUIRED;
+    status = uim_identity_verify(runtime->identity, message.source,
+                                 message.destination, message.session,
+                                 message.sequence,
+                                 (const unsigned char *)frame +
+                                     UIM_MESSAGE_FRAME_HEADER_SIZE,
+                                 message.payload_size,
+                                 runtime->message_local_address, now_ns,
+                                 &identity_message, &identity_acceptance);
+    if (status != UIM_OK) return status;
+    identity_hello = identity_message.message_type ==
+                     UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1;
+    if (identity_hello) {
+      uim_identity_commit(runtime->identity, &identity_acceptance);
+      return UIM_OK;
+    }
+  } else if (message.type == UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1 ||
+             message.type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 ||
+             message.destination == UIM_CORE_MESSAGE_BROADCAST_ADDRESS) {
+    return UIM_CORE_IDENTITY_ERR_AUTH_REQUIRED;
+  }
+  status = map_queue(uim_event_queue_push(runtime->message_inbox,
+                                           message.type, frame, size));
+  if (status == UIM_OK && runtime->identity != NULL)
+    uim_identity_commit(runtime->identity, &identity_acceptance);
+  return status;
+}
+
+uim_status_t uim_core_runtime_message_deliver(
+    uim_core_runtime_t *runtime, const void *frame, uint64_t frame_size) {
+  if (runtime == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (runtime->identity != NULL && !runtime->has_now)
+    return UIM_ERR_INVALID_STATE;
+  return message_deliver_at_ns(runtime, frame, frame_size, runtime->last_now);
+}
+
+uim_status_t uim_core_runtime_message_deliver_at(
+    uim_core_runtime_t *runtime, const void *frame, uint64_t frame_size,
+    const uim_time_point_v1_t *received_at) {
+  if (runtime == NULL || received_at == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (received_at->struct_size != sizeof(*received_at) ||
+      received_at->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1)
+    return UIM_ERR_ABI_MISMATCH;
+  if (!zeros64(received_at->reserved, 2U) ||
+      received_at->uncertainty_ns != 0U)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (received_at->time_domain_id != runtime->domain ||
+      received_at->epoch_id != runtime->epoch)
+    return UIM_CORE_RUNTIME_ERR_TIME_DOMAIN_MISMATCH;
+  return message_deliver_at_ns(runtime, frame, frame_size,
+                               received_at->nanoseconds);
 }
 
 uim_status_t uim_core_runtime_message_receive(
@@ -385,6 +509,8 @@ uim_status_t uim_core_runtime_message_receive(
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime->messaging_configured || runtime->faulted)
     return UIM_ERR_INVALID_STATE;
+  if (runtime->identity != NULL)
+    return UIM_CORE_IDENTITY_ERR_AUTH_REQUIRED;
   if (!to_size(payload_capacity, &capacity))
     return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
   status = peek_queue(runtime->message_inbox, frame, sizeof(frame),
@@ -405,6 +531,74 @@ uim_status_t uim_core_runtime_message_receive(
     memcpy(payload, frame + UIM_MESSAGE_FRAME_HEADER_SIZE, message.payload_size);
   write_view(view, &message);
   *required = (uint64_t)message.payload_size;
+  return UIM_OK;
+}
+
+static int valid_authenticated_view(
+    const uim_core_authenticated_message_view_v1_t *view) {
+  return view != NULL && view->struct_size == sizeof(*view) &&
+         view->abi_version == UIM_CORE_IDENTITY_ABI_VERSION_1 &&
+         view->flags == 0U && zeros64(view->reserved, 2U);
+}
+
+static void write_authenticated_view(
+    uim_core_authenticated_message_view_v1_t *out,
+    const decoded_message_t *message,
+    const uim_identity_message_info_t *identity) {
+  uim_core_authenticated_message_view_v1_t value;
+  memset(&value, 0, sizeof(value));
+  value.struct_size = sizeof(value);
+  value.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+  value.message_type = identity->message_type;
+  memcpy(value.source_device_id, identity->source_device_id, 16U);
+  value.source_address = message->source;
+  value.destination_address = message->destination;
+  value.session_generation = message->session;
+  value.sequence = message->sequence;
+  value.payload_size = (uint64_t)identity->payload_size;
+  *out = value;
+}
+
+uim_status_t uim_core_runtime_authenticated_message_receive(
+    uim_core_runtime_t *runtime,
+    uim_core_authenticated_message_view_v1_t *view, void *payload,
+    uint64_t payload_capacity, uint64_t *required) {
+  unsigned char frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+  decoded_message_t message;
+  uim_identity_message_info_t identity;
+  size_t capacity, frame_size = 0U, popped_size = 0U;
+  uim_status_t status;
+  if (runtime == NULL || !valid_authenticated_view(view) || required == NULL ||
+      (payload == NULL && payload_capacity != 0U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (!runtime->messaging_configured || runtime->faulted ||
+      runtime->identity == NULL)
+    return UIM_CORE_IDENTITY_ERR_AUTH_REQUIRED;
+  if (!to_size(payload_capacity, &capacity))
+    return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
+  status = peek_queue(runtime->message_inbox, frame, sizeof(frame),
+                      &frame_size);
+  if (status != UIM_OK) return status;
+  status = decode_frame(runtime, frame, frame_size, &message);
+  if (status != UIM_OK) return UIM_ERR_INTERNAL;
+  if (message.type != UIM_CORE_MESSAGE_TYPE_AUTH_ENVELOPE_V1)
+    return UIM_ERR_INTERNAL;
+  status = uim_identity_unpack(frame + UIM_MESSAGE_FRAME_HEADER_SIZE,
+                               message.payload_size, &identity);
+  if (status != UIM_OK ||
+      identity.message_type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1)
+    return UIM_ERR_INTERNAL;
+  if (capacity < identity.payload_size) {
+    *required = (uint64_t)identity.payload_size;
+    return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
+  }
+  status = pop_queue(runtime->message_inbox, frame, sizeof(frame), &popped_size);
+  if (status != UIM_OK || popped_size != frame_size)
+    return UIM_ERR_INTERNAL;
+  if (identity.payload_size != 0U)
+    memcpy(payload, identity.payload, identity.payload_size);
+  write_authenticated_view(view, &message, &identity);
+  *required = (uint64_t)identity.payload_size;
   return UIM_OK;
 }
 

@@ -8,6 +8,7 @@
 #include "uim/core_runtime.h"
 #include "uim/core_provider_registry.h"
 #include "uim/core_messaging.h"
+#include "uim/core_identity.h"
 #include "virtual_temperature_provider.hpp"
 
 #include <array>
@@ -54,6 +55,13 @@ struct RuntimeHostConfig {
   std::uint64_t message_outbound_capacity = 4;
   std::uint64_t message_inbound_capacity = 4;
   std::uint64_t message_max_payload_bytes = 256;
+  bool identity_enabled = false;
+  std::array<std::uint8_t, UIM_CORE_IDENTITY_DEVICE_ID_BYTES> device_id{};
+  std::array<std::uint8_t, UIM_CORE_IDENTITY_PRIVATE_SEED_BYTES> private_seed{};
+  std::vector<uim_identity_trusted_device_v1_t> trusted_devices;
+  std::uint64_t identity_hello_interval_ns = 10;
+  std::uint64_t identity_neighbor_lease_ns = 30;
+  std::uint64_t identity_max_neighbors = 100;
 };
 
 struct TemperatureSample {
@@ -119,6 +127,19 @@ public:
       const uim_core_message_id_v1_t *id) noexcept;
   [[nodiscard]] uim_status_t deliver_message(
       const void *frame, std::uint64_t frame_size) noexcept;
+  [[nodiscard]] uim_status_t deliver_message_at(
+      const void *frame, std::uint64_t frame_size,
+      const uim_time_point_v1_t *received_at) noexcept;
+  [[nodiscard]] uim_status_t identity_poll(
+      const uim_time_point_v1_t *now) noexcept;
+  [[nodiscard]] uim_status_t identity_neighbor_count(
+      const uim_time_point_v1_t *now, std::uint64_t *out_count) const noexcept;
+  [[nodiscard]] uim_status_t identity_neighbor_at(
+      const uim_time_point_v1_t *now, std::uint64_t index,
+      uim_core_identity_neighbor_v1_t *out_neighbor) const noexcept;
+  [[nodiscard]] uim_status_t receive_authenticated_message(
+      uim_core_authenticated_message_view_v1_t *out_view, void *payload,
+      std::uint64_t payload_capacity, std::uint64_t *out_required) noexcept;
   [[nodiscard]] uim_status_t receive_message(
       uim_core_message_view_v1_t *out_view, void *payload,
       std::uint64_t payload_capacity,

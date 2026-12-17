@@ -31,13 +31,13 @@ CORE-008 正式依赖 CORE-001/003/GATE-M0；CAP-001 依赖 CORE-008/GATE-M0。�
 
 ## 当前阶段检查点（2026-12-16，多设备网络互联）
 
-主线基线及 `origin/main` 为 `87594431e22ae85dae7805b462de19105bcffe5b`。维护者已批准 14 天或 4 个独立产品 PR 孰先的多设备网络研发阶段，授权日期为 2026-12-16；原始消息精确时间未暴露，AUTHORIZATION.json 记录了这一精度限制及不晚于 `2026-12-30T00:00:00Z` 的保守截止。当前计数 1/4；正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 验收结论不变，未创建 MAEF lease/revision/fencing 凭据。
+主线及 `origin/main` 为 PR #61 普通合并提交 `67eb6a857208bdcc6c68a7e61edd4f6cfc0bd588`。授权为 14 天或 4 个独立产品 PR 孰先；确切原始消息时间未暴露，保守截止不晚于 `2026-12-30T00:00:00Z`。产品 PR 计数 2/4，第一切片 PR #61 已合并，第二切片在 `feature/identity-neighbor-discovery` 开发。局部实施不创建 MAEF lease/revision/fencing，正式 GATE-M0、DAG、REQ/TC、任务状态及 M0/M1 结论不变。
 
-第一切片在 `feature/direct-core-messaging` 基于上述主线开发，已创建 PR #61（当前 CI 运行中），实现提交 `316e8dcc3fbbbd4b82592a3dc35ccf3028e267b5`。内容为新增版本化 Core 公共消息 C ABI、Core-owned 有界出入队列、确定性 DES 直连介质、固定延迟/故障注入和双真实 Core CLI 演示。Debug 全仓 CTest 35/35；ASan+LSan+UBSan 组合全仓 CTest 35/35。原始构建、测试日志及 SHA256 位于 `engineering/reports/product-mvp/network-stage/direct-core-messaging/`。独立技术评审 PASS。该分支验证不构成正式需求验收或主线交付。
+第二切片新增 Core Identity C ABI 与 Ed25519 签名/验证、可信身份表、签名 Hello 邻居发现、64 位重放窗口及邻居租约；VirtualNetwork 将广播帧按直连边定序扇出，Core 只处理经过认证的逻辑消息，不依赖拓扑。Session 使用隔离的仿真测试凭据。PR #62 的产品实现提交为 `27d3556e8f1ec7373fd9c39d9203b2b7bde28618`，本地 Debug、strict C11/C++17、ASan+LSan、UBSan 全仓 CTest 各 40/40；独立安全/API 评审及广播哨兵修复复核通过。原始证据及 SHA 位于 `engineering/reports/product-mvp/network-stage/identity-neighbor-discovery/`。精确 Head `faf2339f81e61c866cda890c8cdda8a0cae677d6` 的 Ubuntu、product-batch、ASan 和 UBSan 已通过，macOS job 在 runner 未分配时取消。维护者批准将 macOS 保留为本阶段非阻塞验证：PR/push 中该 job 显示 skipped，workflow_dispatch 仍能运行相同 macOS 测试；未执行/取消均记录为延期，不算通过，列入 Backlog。相关 CI 配置更新不计产品 PR或延长授权。PR #62 未合并，正式验收未发生。
 
 ## 2026-12-16 多设备网络阶段交接
 
-当前下一步是完成第一切片独立评审、解决评审问题、精确 Head 复测并创建普通 PR；集成后继续身份绑定与邻居发现。Core v1 地址只作传输定位，不是认证身份；本切片不声称身份认证、防重放或远程 Capability 已实现。授权仅覆盖四项获批产品功能，禁止多跳、真实无线、生产密钥管理及不可逆远程执行。MAEF 正式调度未作为本地例外前置条件，不补造任何凭据。
+当前继续身份绑定与邻居发现，之后是远程只读受限 Capability，再进行 1/2/10/100 个真实 Core 网络闭环验证。禁止多跳、真实无线、生产密钥管理及不可逆远程执行。MAEF 正式调度不作为局部例外前置条件，不补造任何凭据。
 
 ---
 

@@ -12,6 +12,7 @@ extern "C" {
 #define UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 UINT32_C(56)
 #define UIM_CORE_MESSAGE_MAX_PAYLOAD_V1 UINT64_C(1024)
 #define UIM_CORE_MESSAGE_MAX_FRAME_V1 UINT64_C(1080)
+#define UIM_CORE_MESSAGE_BROADCAST_ADDRESS UINT64_MAX
 
 typedef struct uim_core_messaging_config_v1 {
   uint32_t struct_size;
@@ -73,6 +74,11 @@ uim_status_t uim_core_runtime_message_outbound_consume(
  * mean the application processed it. */
 uim_status_t uim_core_runtime_message_deliver(
     uim_core_runtime_t *, const void *frame, uint64_t frame_size);
+/* Time-aware variant for authenticated identity/neighbor processing. The
+ * timestamp must use this Runtime's configured domain and epoch. */
+uim_status_t uim_core_runtime_message_deliver_at(
+    uim_core_runtime_t *, const void *frame, uint64_t frame_size,
+    const uim_time_point_v1_t *received_at);
 
 /* Reads and consumes one application message. BUFFER_TOO_SMALL preserves the
  * inbox head. The returned source address is unauthenticated in v1. */

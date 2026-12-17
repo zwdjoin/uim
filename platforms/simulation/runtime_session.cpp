@@ -2,6 +2,11 @@
 
 #include "des_loop.hpp"
 
+#include <openssl/crypto.h>
+#include <openssl/evp.h>
+
+#include <algorithm>
+#include <array>
 #include <limits>
 #include <new>
 #include <exception>
@@ -15,6 +20,7 @@ constexpr std::uint64_t kNetworkAddressBase = UINT64_C(0x100000000);
 constexpr std::size_t kMaximumBufferedSamples = 1000000U;
 constexpr std::size_t kMaximumEventsPerRun = 1000100U;
 constexpr std::uint64_t kHostEventCapacity = 8U;
+constexpr std::uint64_t kIdentityTickEvent = UINT64_C(1) << 62U;
 constexpr std::uint64_t kMaximumEventPayload = 64U;
 constexpr std::uint64_t kSingleTimerAndOperation = 1U;
 constexpr std::uint64_t kRequestBytes = 1U;
@@ -22,6 +28,59 @@ constexpr std::uint64_t kResultBytes = 4U;
 constexpr std::uint64_t kTimerEventsPerPoll = 8U;
 constexpr std::size_t kServiceIterations = 8U;
 constexpr std::uint32_t kTemperatureOperation = 1U;
+
+struct SimulationIdentityCredential {
+  std::array<std::uint8_t, UIM_CORE_IDENTITY_DEVICE_ID_BYTES> id{};
+  std::array<std::uint8_t, UIM_CORE_IDENTITY_PRIVATE_SEED_BYTES> seed{};
+  std::array<std::uint8_t, UIM_CORE_IDENTITY_PUBLIC_KEY_BYTES> public_key{};
+};
+
+struct SimulationIdentityCredentials {
+  std::array<SimulationIdentityCredential, kMaximumDevices> devices{};
+  ~SimulationIdentityCredentials() {
+    OPENSSL_cleanse(devices.data(), sizeof(devices));
+  }
+};
+
+bool make_simulation_credentials(SimulationIdentityCredentials *out,
+                                std::size_t count) noexcept {
+  if (out == nullptr || count > out->devices.size()) return false;
+  for (std::size_t i = 0U; i < count; ++i) {
+    auto &credential = out->devices[i];
+    static constexpr unsigned char label[] = "UIM simulation test identity v1";
+    EVP_MD_CTX *digest = EVP_MD_CTX_new();
+    unsigned int digest_size = 0U;
+    const std::uint64_t ordinal = static_cast<std::uint64_t>(i + 1U);
+    unsigned char ordinal_bytes[8]{};
+    for (std::size_t b = 0U; b < 8U; ++b)
+      ordinal_bytes[b] = static_cast<unsigned char>(ordinal >> (56U - b * 8U));
+    const bool hashed = digest != nullptr &&
+        EVP_DigestInit_ex(digest, EVP_sha256(), nullptr) == 1 &&
+        EVP_DigestUpdate(digest, label, sizeof(label)) == 1 &&
+        EVP_DigestUpdate(digest, ordinal_bytes, sizeof(ordinal_bytes)) == 1 &&
+        EVP_DigestFinal_ex(digest, credential.seed.data(), &digest_size) == 1 &&
+        digest_size == UIM_CORE_IDENTITY_PRIVATE_SEED_BYTES;
+    EVP_MD_CTX_free(digest);
+    OPENSSL_cleanse(ordinal_bytes, sizeof(ordinal_bytes));
+    if (!hashed) return false;
+    static constexpr std::uint8_t id_prefix[8] =
+        {'U', 'I', 'M', 'S', 'I', 'M', 1U, 0U};
+    std::copy(std::begin(id_prefix), std::end(id_prefix), credential.id.begin());
+    for (std::size_t b = 0U; b < 8U; ++b)
+      credential.id[8U + b] = static_cast<std::uint8_t>(ordinal >> (56U - b * 8U));
+    EVP_PKEY *key = EVP_PKEY_new_raw_private_key(
+        EVP_PKEY_ED25519, nullptr, credential.seed.data(),
+        credential.seed.size());
+    std::size_t public_size = credential.public_key.size();
+    const bool derived = key != nullptr &&
+        EVP_PKEY_get_raw_public_key(key, credential.public_key.data(),
+                                    &public_size) == 1 &&
+        public_size == credential.public_key.size();
+    EVP_PKEY_free(key);
+    if (!derived) return false;
+  }
+  return true;
+}
 
 void add_saturating(std::uint64_t *value, std::uint64_t amount) noexcept {
   if (amount > std::numeric_limits<std::uint64_t>::max() - *value)
@@ -40,6 +99,16 @@ SimulationRuntimeSession::~SimulationRuntimeSession() noexcept {
 
 RuntimeSessionStatus SimulationRuntimeSession::open(
     const RuntimeSessionConfig &config) noexcept {
+  const bool invalid_identity_config = config.identity_enabled &&
+      (!config.network_enabled || config.identity_hello_interval_ns == 0U ||
+       config.identity_neighbor_lease_ns < config.identity_hello_interval_ns ||
+       config.message_max_payload_bytes <
+           UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1 ||
+       (config.device_count > 1U &&
+        config.network_packet_capacity < config.device_count - 1U) ||
+       (config.network_duplicate_every_n != 0U &&
+        config.device_count > 1U &&
+        config.network_packet_capacity < 2U * (config.device_count - 1U)));
   if (opened_ || des_ || hal_ || !hosts_.empty() || !providers_.empty())
     return RuntimeSessionStatus::InvalidState;
   if (config.device_count == 0U || config.device_count > kMaximumDevices ||
@@ -50,6 +119,7 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       config.max_events_per_run == 0U ||
       config.max_events_per_run > kMaximumEventsPerRun ||
       config.allocator_budget_bytes == 0U ||
+      invalid_identity_config ||
       (config.network_enabled &&
        (config.network_packet_capacity == 0U ||
         config.network_session_generation == 0U ||
@@ -71,9 +141,14 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
   last_time_ns_ = config.initial_time_ns;
   metrics_absorbed_ = false;
   counters_.configured_devices = config.device_count;
+  SimulationIdentityCredentials identity_credentials{};
+  if (config.identity_enabled &&
+      !make_simulation_credentials(&identity_credentials, config.device_count))
+    return RuntimeSessionStatus::Capacity;
   try {
     const std::size_t scheduler_capacity = config.device_count +
-        (config.network_enabled ? config.network_packet_capacity : 0U);
+        (config.network_enabled ? config.network_packet_capacity : 0U) +
+        (config.identity_enabled ? 1U : 0U);
     des_ = std::make_unique<uim::sim::DesLoop>(
         config.initial_time_ns, scheduler_capacity);
     hal_ = std::make_unique<SimulationClockTimerHal>(
@@ -136,8 +211,33 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
           config.message_queue_capacity_per_core;
       host_config.message_max_payload_bytes =
           config.message_max_payload_bytes;
+      host_config.identity_enabled = config.identity_enabled;
+      if (config.identity_enabled) {
+        host_config.device_id = identity_credentials.devices[i].id;
+        host_config.private_seed = identity_credentials.devices[i].seed;
+        host_config.identity_hello_interval_ns =
+            config.identity_hello_interval_ns;
+        host_config.identity_neighbor_lease_ns =
+            config.identity_neighbor_lease_ns;
+        host_config.identity_max_neighbors = config.device_count - 1U;
+        host_config.trusted_devices.reserve(config.device_count - 1U);
+        for (std::size_t peer_index = 0U;
+             peer_index < config.device_count; ++peer_index) {
+          if (peer_index == i) continue;
+          uim_identity_trusted_device_v1_t trusted{};
+          std::copy(identity_credentials.devices[peer_index].id.begin(),
+                    identity_credentials.devices[peer_index].id.end(),
+                    trusted.device_id);
+          std::copy(identity_credentials.devices[peer_index].public_key.begin(),
+                    identity_credentials.devices[peer_index].public_key.end(),
+                    trusted.public_key);
+          host_config.trusted_devices.push_back(trusted);
+        }
+      }
       hosts_.push_back(std::make_unique<SimulationRuntimeHost>(
           *hal_, *providers_.back(), host_config));
+      OPENSSL_cleanse(host_config.private_seed.data(),
+                      host_config.private_seed.size());
     } catch (...) {
       (void)close();
       return RuntimeSessionStatus::Capacity;
@@ -168,6 +268,40 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       return map_host_status(host_started);
     }
     ++counters_.cores_started;
+  }
+  if (config.identity_enabled) {
+    uim_time_point_v1_t now{};
+    now.struct_size = sizeof(now);
+    now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    now.time_domain_id = config.time_domain_id;
+    now.epoch_id = config.epoch_id;
+    now.nanoseconds = config.initial_time_ns;
+    for (const auto &host : hosts_) {
+      const uim_status_t status = host->identity_poll(&now);
+      if (status != UIM_OK) {
+        (void)close();
+        return RuntimeSessionStatus::HostError;
+      }
+    }
+    const VirtualNetworkStatus pumped = pump_network();
+    if (pumped != VirtualNetworkStatus::Ok &&
+        pumped != VirtualNetworkStatus::Capacity) {
+      (void)close();
+      return RuntimeSessionStatus::Capacity;
+    }
+    if (config.identity_hello_interval_ns >
+        std::numeric_limits<std::uint64_t>::max() - config.initial_time_ns) {
+      (void)close();
+      return RuntimeSessionStatus::InvalidArgument;
+    }
+    const auto scheduled = des_->scheduler().schedule(
+        config.initial_time_ns + config.identity_hello_interval_ns, 0,
+        kIdentityTickEvent, &identity_tick_token_);
+    if (scheduled != uim::sim::SchedulerStatus::Ok) {
+      (void)close();
+      return RuntimeSessionStatus::Capacity;
+    }
+    identity_tick_scheduled_ = true;
   }
   return RuntimeSessionStatus::Ok;
 }
@@ -231,6 +365,15 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
   if (network_ && !network_->empty())
     return RuntimeSessionStatus::Busy;
   stopping_ = true;
+  if (identity_tick_scheduled_) {
+    if (des_->scheduler().cancel(identity_tick_token_) !=
+        uim::sim::SchedulerStatus::Ok) {
+      last_host_status_ = RuntimeHostStatus::HalError;
+      return RuntimeSessionStatus::HostError;
+    }
+    identity_tick_scheduled_ = false;
+    identity_tick_token_ = {};
+  }
   RuntimeSessionStatus result = RuntimeSessionStatus::Ok;
   for (std::size_t i = 0U; i < hosts_.size(); ++i) {
     const RuntimeHostStatus status = hosts_[i]->stop();
@@ -319,10 +462,23 @@ RuntimeSessionStatus SimulationRuntimeSession::send_message(
     std::size_t source_device, std::size_t destination_device,
     std::uint32_t message_type, const void *payload,
     std::uint64_t payload_size) noexcept {
-  if (!opened_ || !network_ || source_device >= hosts_.size() ||
+  if (!opened_ || stopping_ || !network_ || source_device >= hosts_.size() ||
       destination_device >= hosts_.size() || source_device == destination_device)
     return RuntimeSessionStatus::InvalidArgument;
   const std::uint64_t now = des_->clock().now_ns();
+  if (config_.identity_enabled) {
+    uim_time_point_v1_t point{};
+    point.struct_size = sizeof(point);
+    point.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    point.time_domain_id = config_.time_domain_id;
+    point.epoch_id = config_.epoch_id;
+    point.nanoseconds = now;
+    const uim_status_t polled = hosts_[source_device]->identity_poll(&point);
+    if (polled != UIM_OK)
+      return polled == UIM_CORE_RUNTIME_ERR_QUEUE_FULL
+                 ? RuntimeSessionStatus::Capacity
+                 : RuntimeSessionStatus::HostError;
+  }
   if (config_.network_latency_ns >
           std::numeric_limits<std::uint64_t>::max() - now ||
       config_.network_reorder_delay_ns >
@@ -337,6 +493,8 @@ RuntimeSessionStatus SimulationRuntimeSession::send_message(
     return RuntimeSessionStatus::Ok;
   if (status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
     return RuntimeSessionStatus::Capacity;
+  if (status == UIM_CORE_IDENTITY_ERR_NOT_NEIGHBOR)
+    return RuntimeSessionStatus::NotNeighbor;
   return status == UIM_ERR_INVALID_ARGUMENT
              ? RuntimeSessionStatus::InvalidArgument
              : RuntimeSessionStatus::HostError;
@@ -350,6 +508,43 @@ uim_status_t SimulationRuntimeSession::receive_message(
     return UIM_ERR_INVALID_STATE;
   return hosts_[device_index]->receive_message(out_view, payload,
                                                 payload_capacity, out_required);
+}
+
+uim_status_t SimulationRuntimeSession::identity_neighbor_count(
+    std::size_t device_index, std::uint64_t *out_count) const noexcept {
+  if (!opened_ || !config_.identity_enabled || device_index >= hosts_.size())
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  return hosts_[device_index]->identity_neighbor_count(&now, out_count);
+}
+
+uim_status_t SimulationRuntimeSession::identity_neighbor_at(
+    std::size_t device_index, std::uint64_t index,
+    uim_core_identity_neighbor_v1_t *out_neighbor) const noexcept {
+  if (!opened_ || !config_.identity_enabled || device_index >= hosts_.size())
+    return UIM_ERR_INVALID_STATE;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  return hosts_[device_index]->identity_neighbor_at(&now, index, out_neighbor);
+}
+
+uim_status_t SimulationRuntimeSession::receive_authenticated_message(
+    std::size_t device_index,
+    uim_core_authenticated_message_view_v1_t *out_view, void *payload,
+    std::uint64_t payload_capacity, std::uint64_t *out_required) noexcept {
+  if (!opened_ || !config_.identity_enabled || device_index >= hosts_.size())
+    return UIM_ERR_INVALID_STATE;
+  return hosts_[device_index]->receive_authenticated_message(
+      out_view, payload, payload_capacity, out_required);
 }
 
 bool SimulationRuntimeSession::set_link(std::size_t source_device,
@@ -441,8 +636,14 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
      (slot_index << 32) | generation keys cannot set bit 63. Network events
      reserve that bit as a disjoint type tag. */
   if ((event_key & (UINT64_C(1) << 63U)) != 0U) {
+    uim_time_point_v1_t now{};
+    now.struct_size = sizeof(now);
+    now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    now.time_domain_id = session->config_.time_domain_id;
+    now.epoch_id = session->config_.epoch_id;
+    now.nanoseconds = session->des_->clock().now_ns();
     if (!session->network_ ||
-        session->network_->dispatch(event_key) != VirtualNetworkStatus::Ok) {
+        session->network_->dispatch(event_key, now) != VirtualNetworkStatus::Ok) {
       session->last_host_status_ = RuntimeHostStatus::HalError;
       return uim::sim::DispatchStatus::Failed;
     }
@@ -452,6 +653,8 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
                ? uim::sim::DispatchStatus::Ok
                : uim::sim::DispatchStatus::Failed;
   }
+  if (event_key == kIdentityTickEvent)
+    return session->dispatch_identity_tick();
   std::uint64_t owner = 0U;
   if (session->hal_->consume_wake_event(event_key, &owner) !=
       ClockTimerStatus::Ok) {
@@ -486,6 +689,56 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch(
   return uim::sim::DispatchStatus::Failed;
 }
 
+uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_identity_tick()
+    noexcept {
+  if (!identity_tick_scheduled_ || !config_.identity_enabled || !des_)
+    return uim::sim::DispatchStatus::Failed;
+  identity_tick_scheduled_ = false;
+  if (stopping_) return uim::sim::DispatchStatus::Ok;
+  const std::uint64_t now_ns = des_->clock().now_ns();
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = now_ns;
+  for (const auto &host : hosts_) {
+    const uim_status_t status = host->identity_poll(&now);
+    if (status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
+      last_host_status_ = RuntimeHostStatus::Capacity;
+      continue;
+    }
+    if (status != UIM_OK) {
+      last_host_status_ = status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL
+                              ? RuntimeHostStatus::Capacity
+                              : RuntimeHostStatus::CoreError;
+      return status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL
+                 ? uim::sim::DispatchStatus::Ok
+                 : uim::sim::DispatchStatus::Failed;
+    }
+  }
+  const VirtualNetworkStatus pumped = pump_network();
+  if (pumped != VirtualNetworkStatus::Ok &&
+      pumped != VirtualNetworkStatus::Capacity) {
+    last_host_status_ = RuntimeHostStatus::HalError;
+    return uim::sim::DispatchStatus::Failed;
+  }
+  if (config_.identity_hello_interval_ns >
+      std::numeric_limits<std::uint64_t>::max() - now_ns) {
+    last_host_status_ = RuntimeHostStatus::InvalidArgument;
+    return uim::sim::DispatchStatus::Failed;
+  }
+  const auto scheduled = des_->scheduler().schedule(
+      now_ns + config_.identity_hello_interval_ns, 0, kIdentityTickEvent,
+      &identity_tick_token_);
+  if (scheduled != uim::sim::SchedulerStatus::Ok) {
+    last_host_status_ = RuntimeHostStatus::HalError;
+    return uim::sim::DispatchStatus::Failed;
+  }
+  identity_tick_scheduled_ = true;
+  return uim::sim::DispatchStatus::Ok;
+}
+
 RuntimeSessionStatus SimulationRuntimeSession::map_host_status(
     RuntimeHostStatus status) const noexcept {
   switch (status) {
@@ -512,6 +765,8 @@ VirtualNetworkStatus SimulationRuntimeSession::pump_network() noexcept {
 }
 
 void SimulationRuntimeSession::clear_closed_resources() noexcept {
+  identity_tick_scheduled_ = false;
+  identity_tick_token_ = {};
   hosts_.clear();
   network_hosts_.clear();
   pending_service_.clear();

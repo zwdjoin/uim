@@ -90,6 +90,7 @@ const char *status_name(RuntimeSessionStatus status) noexcept {
   case RuntimeSessionStatus::EventBudgetExhausted:
     return "event_budget_exhausted";
   case RuntimeSessionStatus::DispatchError: return "dispatch_error";
+  case RuntimeSessionStatus::NotNeighbor: return "not_neighbor";
   case RuntimeSessionStatus::HostError: return "host_error";
   }
   return "unknown";

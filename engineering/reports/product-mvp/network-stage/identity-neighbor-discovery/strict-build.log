@@ -1,0 +1,162 @@
+[  1%] Building CXX object simulator/kernel/CMakeFiles/uim_sim_kernel.dir/virtual_clock.cpp.o
+[  2%] Building CXX object CMakeFiles/bootstrap_header_cpp.dir/tests/bootstrap/header_cpp.cpp.o
+[  3%] Building CXX object simulator/kernel/CMakeFiles/uim_sim_kernel.dir/event_scheduler.cpp.o
+[  4%] Building CXX object simulator/kernel/CMakeFiles/uim_sim_kernel.dir/indexed_event_heap.cpp.o
+[  4%] Building C object CMakeFiles/bootstrap_header_c.dir/tests/bootstrap/header_c.c.o
+[  5%] Building C object core/CMakeFiles/uim_core.dir/runtime/device.c.o
+[  6%] Linking CXX executable bootstrap_header_cpp
+[  7%] Linking C executable bootstrap_header_c
+[  8%] Building CXX object simulator/kernel/CMakeFiles/uim_sim_kernel.dir/des_loop.cpp.o
+[  9%] Building C object core/CMakeFiles/uim_core.dir/runtime/memory.c.o
+[  9%] Built target bootstrap_header_c
+[  9%] Built target bootstrap_header_cpp
+[ 10%] Building C object core/CMakeFiles/uim_core.dir/runtime/event_queue.c.o
+[ 11%] Building C object core/CMakeFiles/uim_core.dir/runtime/handle.c.o
+[ 12%] Building C object core/CMakeFiles/uim_core.dir/runtime/timer.c.o
+[ 13%] Building C object core/CMakeFiles/uim_core.dir/runtime/operation.c.o
+[ 13%] Building C object core/CMakeFiles/uim_core.dir/runtime/provider_source.c.o
+[ 14%] Building C object core/CMakeFiles/uim_core.dir/runtime/provider_registry.c.o
+[ 15%] Building C object core/CMakeFiles/uim_core.dir/runtime/messaging.c.o
+[ 16%] Building C object core/CMakeFiles/uim_core.dir/runtime/identity.c.o
+[ 17%] Building C object core/CMakeFiles/uim_core.dir/capability/capability_registry.c.o
+[ 18%] Building C object core/CMakeFiles/uim_core.dir/runtime/poll.c.o
+[ 19%] Building C object core/CMakeFiles/uim_core.dir/runtime/core_runtime.c.o
+[ 20%] Linking CXX static library libuim_sim_kernel.a
+[ 20%] Built target uim_sim_kernel
+[ 20%] Linking C static library libuim_core.a
+[ 22%] Building CXX object tests/simulator/CMakeFiles/test_des_loop.dir/test_des_loop.cpp.o
+[ 22%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_clock_timer_hal.dir/clock_timer_hal.cpp.o
+[ 22%] Building CXX object tests/simulator/CMakeFiles/test_indexed_event_heap.dir/test_indexed_event_heap.cpp.o
+[ 23%] Building CXX object tests/simulator/CMakeFiles/test_event_scheduler.dir/test_event_scheduler.cpp.o
+[ 24%] Building CXX object tests/simulator/CMakeFiles/test_virtual_clock.dir/test_virtual_clock.cpp.o
+[ 24%] Built target uim_core
+[ 24%] Building C object tests/core/CMakeFiles/test_core_lifecycle.dir/test_device_lifecycle.c.o
+[ 25%] Linking C executable test_core_lifecycle
+[ 25%] Built target test_core_lifecycle
+[ 26%] Building C object tests/core/CMakeFiles/test_core_memory.dir/test_memory.c.o
+[ 26%] Linking CXX static library libuim_simulation_clock_timer_hal.a
+[ 26%] Built target uim_simulation_clock_timer_hal
+[ 27%] Building C object tests/core/CMakeFiles/test_core_abi_c.dir/test_abi_c.c.o
+[ 28%] Linking C executable test_core_memory
+[ 28%] Linking C executable test_core_abi_c
+[ 29%] Linking CXX executable test_indexed_event_heap
+[ 29%] Built target test_core_memory
+[ 30%] Building C object tests/core/CMakeFiles/test_core_abi_c_layout.dir/test_abi_c.c.o
+[ 30%] Built target test_core_abi_c
+[ 30%] Built target test_core_abi_c_layout
+[ 30%] Built target test_indexed_event_heap
+[ 31%] Building C object tests/core/CMakeFiles/test_core_handle.dir/test_handle.c.o
+[ 32%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/test_event_queue.c.o
+[ 33%] Building C object tests/core/CMakeFiles/test_core_timer.dir/test_timer.c.o
+[ 34%] Linking CXX executable test_des_loop
+[ 34%] Building C object tests/core/CMakeFiles/test_core_timer.dir/__/__/core/runtime/timer.c.o
+[ 35%] Building C object tests/core/CMakeFiles/test_core_event_queue.dir/__/__/core/runtime/event_queue.c.o
+[ 35%] Building C object tests/core/CMakeFiles/test_core_handle.dir/__/__/core/runtime/handle.c.o
+[ 36%] Linking CXX executable test_virtual_clock
+[ 36%] Built target test_des_loop
+[ 37%] Building C object tests/core/CMakeFiles/test_core_operation.dir/test_operation.c.o
+[ 38%] Linking C executable test_core_event_queue
+[ 39%] Linking C executable test_core_handle
+[ 40%] Building C object tests/core/CMakeFiles/test_core_timer.dir/__/__/core/runtime/event_queue.c.o
+[ 41%] Linking CXX executable test_event_scheduler
+[ 41%] Built target test_virtual_clock
+[ 42%] Building C object tests/core/CMakeFiles/test_core_poll.dir/test_poll.c.o
+[ 43%] Linking C executable test_core_timer
+[ 43%] Built target test_core_handle
+[ 44%] Building C object tests/core/CMakeFiles/test_core_operation.dir/__/__/core/runtime/operation.c.o
+[ 44%] Built target test_core_event_queue
+[ 44%] Building C object tests/core/CMakeFiles/test_core_poll.dir/__/__/core/runtime/timer.c.o
+[ 45%] Building C object tests/core/CMakeFiles/test_core_runtime.dir/test_core_runtime.c.o
+[ 45%] Built target test_core_timer
+[ 46%] Building C object tests/core/CMakeFiles/test_core_poll.dir/__/__/core/runtime/event_queue.c.o
+[ 46%] Built target test_event_scheduler
+[ 46%] Building C object tests/core/CMakeFiles/test_core_provider_source.dir/test_provider_source.c.o
+[ 47%] Building C object tests/core/CMakeFiles/test_core_runtime_abi_c_layout.dir/test_core_runtime_abi.c.o
+[ 48%] Building C object tests/core/CMakeFiles/test_core_provider_registry.dir/test_provider_registry.c.o
+[ 49%] Linking C executable test_core_runtime
+[ 50%] Linking C executable test_core_operation
+[ 50%] Built target test_core_runtime_abi_c_layout
+[ 51%] Linking C executable test_core_poll
+[ 52%] Building C object tests/core/CMakeFiles/test_core_provider_registry_abi.dir/test_provider_registry_abi.c.o
+[ 53%] Linking C executable test_core_provider_source
+[ 54%] Linking C executable test_core_provider_registry
+[ 54%] Built target test_core_operation
+[ 54%] Built target test_core_runtime
+[ 55%] Building C object tests/core/CMakeFiles/test_core_capability_registry.dir/test_capability_registry.c.o
+[ 56%] Linking C executable test_core_provider_registry_abi
+[ 57%] Building C object tests/core/CMakeFiles/test_core_capability_abi.dir/test_capability_abi.c.o
+[ 57%] Built target test_core_poll
+[ 58%] Building CXX object tests/core/CMakeFiles/test_core_capability_abi_cpp.dir/test_capability_abi_cpp.cpp.o
+[ 58%] Built target test_core_provider_registry
+[ 59%] Linking C executable test_core_capability_abi
+[ 60%] Building C object tests/core/CMakeFiles/test_core_messaging.dir/test_messaging.c.o
+[ 60%] Built target test_core_provider_registry_abi
+[ 60%] Linking CXX executable test_core_capability_abi_cpp
+[ 60%] Built target test_core_capability_abi
+[ 61%] Building C object tests/core/CMakeFiles/test_core_identity.dir/test_identity.c.o
+[ 62%] Linking C executable test_core_messaging
+[ 63%] Linking C executable test_core_capability_registry
+[ 63%] Built target test_core_provider_source
+[ 64%] Building C object tests/core/CMakeFiles/test_core_messaging_abi_c.dir/test_messaging_abi.c.o
+[ 65%] Building CXX object tests/core/CMakeFiles/test_core_messaging_abi_cpp.dir/test_messaging_abi_cpp.cpp.o
+[ 65%] Built target test_core_capability_registry
+[ 65%] Built target test_core_capability_abi_cpp
+[ 65%] Linking C executable test_core_messaging_abi_c
+[ 66%] Building C object tests/core/CMakeFiles/test_core_identity_abi_c.dir/test_identity_abi.c.o
+[ 66%] Built target test_core_messaging
+[ 67%] Building CXX object tests/core/CMakeFiles/test_core_identity_abi_cpp.dir/test_identity_abi_cpp.cpp.o
+[ 68%] Linking CXX executable test_core_messaging_abi_cpp
+[ 68%] Built target test_core_messaging_abi_c
+[ 69%] Linking C executable test_core_identity_abi_c
+[ 70%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_host.dir/runtime_host.cpp.o
+[ 71%] Linking C executable test_core_identity
+[ 72%] Building CXX object tests/platforms/CMakeFiles/test_simulation_clock_timer_hal.dir/test_simulation_clock_timer_hal.cpp.o
+[ 73%] Linking CXX executable test_core_identity_abi_cpp
+[ 73%] Built target test_core_messaging_abi_cpp
+[ 73%] Built target test_core_identity_abi_c
+[ 73%] Built target test_core_identity
+[ 74%] Building CXX object tests/core/CMakeFiles/test_core_runtime_abi_cpp.dir/test_core_runtime_abi.cpp.o
+[ 75%] Building CXX object tests/core/CMakeFiles/test_core_abi_cpp.dir/test_abi_cpp.cpp.o
+[ 76%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_host.dir/virtual_temperature_provider.cpp.o
+[ 77%] Linking CXX executable test_core_runtime_abi_cpp
+[ 77%] Built target test_core_identity_abi_cpp
+[ 78%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_host.dir/provider_route_table.cpp.o
+[ 79%] Linking CXX executable test_core_abi_cpp
+[ 79%] Built target test_core_runtime_abi_cpp
+[ 79%] Built target test_core_abi_cpp
+[ 80%] Linking CXX executable test_simulation_clock_timer_hal
+[ 80%] Built target test_simulation_clock_timer_hal
+[ 81%] Linking CXX static library libuim_simulation_runtime_host.a
+[ 81%] Built target uim_simulation_runtime_host
+[ 82%] Building CXX object tests/platforms/CMakeFiles/test_simulation_provider_routes.dir/test_simulation_provider_routes.cpp.o
+[ 82%] Building CXX object tests/platforms/CMakeFiles/test_simulation_provider_routes.dir/__/__/platforms/simulation/provider_route_table.cpp.o
+[ 83%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_session.dir/runtime_session.cpp.o
+[ 84%] Building CXX object platforms/simulation/CMakeFiles/uim_simulation_runtime_session.dir/virtual_network.cpp.o
+[ 85%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_host.dir/test_simulation_runtime_host.cpp.o
+[ 86%] Linking CXX executable test_simulation_provider_routes
+[ 86%] Built target test_simulation_provider_routes
+[ 87%] Linking CXX executable test_simulation_runtime_host
+[ 87%] Built target test_simulation_runtime_host
+[ 88%] Linking CXX static library libuim_simulation_runtime_session.a
+[ 88%] Built target uim_simulation_runtime_session
+[ 89%] Building CXX object simulator/apps/CMakeFiles/temperature_sampling_demo.dir/temperature_sampling_demo.cpp.o
+[ 90%] Building CXX object simulator/apps/CMakeFiles/two_core_message_demo.dir/two_core_message_demo.cpp.o
+[ 91%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_session.dir/test_simulation_runtime_session.cpp.o
+[ 92%] Building CXX object simulator/apps/CMakeFiles/two_core_identity_demo.dir/two_core_identity_demo.cpp.o
+[ 93%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_lifecycle.dir/test_simulation_runtime_lifecycle.cpp.o
+[ 94%] Building CXX object tests/platforms/CMakeFiles/test_simulation_identity_discovery.dir/test_simulation_identity_discovery.cpp.o
+[ 94%] Linking CXX executable two_core_message_demo
+[ 95%] Linking CXX executable two_core_identity_demo
+[ 96%] Linking CXX executable test_simulation_runtime_lifecycle
+[ 97%] Linking CXX executable test_simulation_identity_discovery
+[ 98%] Linking CXX executable test_simulation_runtime_session
+[ 98%] Built target two_core_identity_demo
+[ 99%] Building CXX object tests/platforms/CMakeFiles/test_simulation_runtime_scale.dir/test_simulation_runtime_scale.cpp.o
+[ 99%] Built target two_core_message_demo
+[ 99%] Built target test_simulation_runtime_lifecycle
+[100%] Linking CXX executable temperature_sampling_demo
+[100%] Built target test_simulation_identity_discovery
+[100%] Built target test_simulation_runtime_session
+[100%] Built target temperature_sampling_demo
+[100%] Linking CXX executable test_simulation_runtime_scale
+[100%] Built target test_simulation_runtime_scale
