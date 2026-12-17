@@ -119,6 +119,16 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
             UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1 ||
         config_.trusted_devices.size() >
             UIM_CORE_IDENTITY_MAX_TRUSTED_DEVICES_V1)) ||
+      (config_.routing_enabled &&
+       (!config_.identity_enabled || !config_.messaging_enabled ||
+        config_.message_max_payload_bytes < UINT64_C(772) ||
+        config_.route_capacity == 0U ||
+        config_.route_discovery_capacity == 0U ||
+        config_.route_pending_capacity == 0U ||
+        config_.route_duplicate_capacity == 0U ||
+        config_.route_max_hops == 0U || config_.route_max_hops > 255U ||
+        config_.route_lease_ns == 0U ||
+        config_.route_pending_timeout_ns == 0U)) ||
       (config_.remote_capability_enabled &&
        (!config_.identity_enabled || !config_.messaging_enabled ||
         config_.remote_capability_allowed_peers.size() >
@@ -242,6 +252,29 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
         return map_core_status(status);
       }
       OPENSSL_cleanse(config_.private_seed.data(), config_.private_seed.size());
+    }
+    if (config_.routing_enabled) {
+      uim_core_routing_config_v1_t routing{};
+      routing.struct_size = sizeof(routing);
+      routing.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      routing.route_capacity = config_.route_capacity;
+      routing.discovery_capacity = config_.route_discovery_capacity;
+      routing.pending_capacity = config_.route_pending_capacity;
+      routing.duplicate_capacity = config_.route_duplicate_capacity;
+      routing.max_hops = config_.route_max_hops;
+      routing.route_lease_ns = config_.route_lease_ns;
+      routing.pending_timeout_ns = config_.route_pending_timeout_ns;
+      status = uim_core_runtime_routing_configure(runtime_, &routing);
+      if (status != UIM_OK) {
+        last_core_status_ = status;
+        if (uim_core_runtime_quiesce(runtime_) == UIM_OK &&
+            uim_core_runtime_close(&runtime_) == UIM_OK) {
+          (void)uim_core_destroy(&core_);
+          allocator_context_.reset();
+          (void)routes_.remove(provider_.provider_id());
+        }
+        return map_core_status(status);
+      }
     }
   }
   uim_provider_registry_config_v1_t registry_config{};
@@ -906,6 +939,11 @@ RuntimeHostMetrics SimulationRuntimeHost::metrics() const noexcept {
     result.core_allocator_current_bytes = allocator_context_->current_bytes;
     result.core_allocator_peak_bytes = allocator_context_->peak_bytes;
   }
+  if (runtime_ != nullptr && config_.routing_enabled) {
+    result.routing.struct_size = sizeof(result.routing);
+    result.routing.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+    (void)uim_core_runtime_routing_metrics(runtime_, &result.routing);
+  }
   return result;
 }
 
@@ -948,6 +986,23 @@ uim_status_t SimulationRuntimeHost::send_message(
     return UIM_ERR_INVALID_STATE;
   return uim_core_runtime_message_send(runtime_, destination, type, payload,
                                        payload_size, out_id);
+}
+
+uim_status_t SimulationRuntimeHost::send_routed_message(
+    const std::uint8_t destination_device_id[
+        UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+    std::uint32_t type, const void *payload, std::uint64_t payload_size,
+    uim_core_message_id_v1_t *out_id) noexcept {
+  if (runtime_ == nullptr || !config_.messaging_enabled ||
+      !config_.routing_enabled)
+    return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_routed_message_send(runtime_, destination_device_id,
+      type, payload, payload_size, out_id);
+}
+
+const std::array<std::uint8_t, UIM_CORE_IDENTITY_DEVICE_ID_BYTES> &
+SimulationRuntimeHost::device_id() const noexcept {
+  return config_.device_id;
 }
 
 uim_status_t SimulationRuntimeHost::peek_message(

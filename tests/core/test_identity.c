@@ -1,4 +1,8 @@
 #include "uim/core_identity.h"
+#include "uim/core_routing.h"
+#include "core_runtime_internal.h"
+#include "identity_internal.h"
+#include "routing_internal.h"
 
 #include <openssl/evp.h>
 
@@ -63,6 +67,7 @@ static int open_node(node_t *node, const uim_identity_trusted_device_v1_t *peers
   uim_core_runtime_config_v1_t runtime_config = {0};
   uim_core_messaging_config_v1_t messaging = {0};
   uim_core_identity_config_v1_t identity = {0};
+  uim_core_routing_config_v1_t routing = {0};
   core_config.struct_size = sizeof(core_config);
   core_config.abi_version = UIM_ABI_VERSION_1;
   allocator.struct_size = sizeof(allocator);
@@ -91,7 +96,7 @@ static int open_node(node_t *node, const uim_identity_trusted_device_v1_t *peers
   messaging.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
   messaging.local_address = node->address;
   messaging.session_generation = 7U;
-  messaging.outbound_capacity = 8U;
+  messaging.outbound_capacity = 1U;
   messaging.inbound_capacity = inbound_capacity;
   messaging.max_payload_bytes = UIM_CORE_MESSAGE_MAX_PAYLOAD_V1;
   if (uim_core_runtime_messaging_configure(node->runtime, &messaging) != UIM_OK)
@@ -106,7 +111,48 @@ static int open_node(node_t *node, const uim_identity_trusted_device_v1_t *peers
   if (uim_core_runtime_identity_configure(node->runtime, &identity, peers,
                                           peer_count) != UIM_OK)
     return 0;
+  routing.struct_size = sizeof(routing);
+  routing.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+  routing.route_capacity = 8U;
+  routing.discovery_capacity = 8U;
+  routing.pending_capacity = 8U;
+  routing.duplicate_capacity = 8U;
+  routing.max_hops = 8U;
+  routing.route_lease_ns = 100U;
+  routing.pending_timeout_ns = 100U;
+  if (uim_core_runtime_routing_configure(node->runtime, &routing) != UIM_OK)
+    return 0;
   return uim_core_start(node->core) == UIM_OK;
+}
+
+static void write_u32(unsigned char *p, uint32_t value) {
+  p[0] = (unsigned char)(value >> 24U);
+  p[1] = (unsigned char)(value >> 16U);
+  p[2] = (unsigned char)(value >> 8U);
+  p[3] = (unsigned char)value;
+}
+
+static uim_time_point_v1_t at(uint64_t ns);
+
+static uim_status_t relay_inner(node_t *relay, node_t *target,
+                               const unsigned char *inner, size_t inner_size,
+                               uint8_t subtype, uint64_t now_ns) {
+  unsigned char transit[12U + UIM_CORE_MESSAGE_MAX_FRAME_V1] = {0};
+  unsigned char frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+  size_t frame_size = 0U;
+  uim_core_message_id_v1_t id = {0};
+  uim_time_point_v1_t now = at(now_ns);
+  write_u32(transit + 8U, (uint32_t)inner_size);
+  memcpy(transit, "URT1", 4U);
+  transit[4] = subtype;
+  transit[5] = 8U;
+  memcpy(transit + 12U, inner, inner_size);
+  if (uim_core_runtime_message_sign_frame(relay->runtime, target->address,
+          UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1, transit,
+          12U + inner_size, frame, sizeof(frame), &frame_size, &id) != UIM_OK)
+    return UIM_ERR_INTERNAL;
+  return uim_core_runtime_message_deliver_at(target->runtime, frame,
+      frame_size, &now);
 }
 
 static uim_time_point_v1_t at(uint64_t ns) {
@@ -155,7 +201,8 @@ static int close_node(node_t *node) {
 
 int main(void) {
   node_t a = {0}, b = {0}, c = {0};
-  uim_identity_trusted_device_v1_t trust_a = {0}, trust_b = {0};
+  uim_identity_trusted_device_v1_t trust_a = {0};
+  uim_identity_trusted_device_v1_t trust_b[2] = {{0}, {0}};
   uim_core_identity_neighbor_v1_t neighbor = {0};
   uim_core_authenticated_message_view_v1_t auth_view = {0};
   uim_core_message_view_v1_t raw_view = {0};
@@ -183,10 +230,12 @@ int main(void) {
   CHECK(derive_public(c.seed, c.public_key));
   memcpy(trust_a.device_id, b.id, 16U);
   memcpy(trust_a.public_key, b.public_key, 32U);
-  memcpy(trust_b.device_id, a.id, 16U);
-  memcpy(trust_b.public_key, a.public_key, 32U);
+  memcpy(trust_b[0].device_id, a.id, 16U);
+  memcpy(trust_b[0].public_key, a.public_key, 32U);
+  memcpy(trust_b[1].device_id, c.id, 16U);
+  memcpy(trust_b[1].public_key, c.public_key, 32U);
   CHECK(open_node(&a, &trust_a, 1U, 1U, 8U));
-  CHECK(open_node(&b, &trust_b, 1U, 1U, 1U));
+  CHECK(open_node(&b, trust_b, 2U, 2U, 1U));
   CHECK(open_node(&c, NULL, 0U, 0U, 8U));
 
   CHECK(uim_core_runtime_message_send(a.runtime, b.address, 70U, "x", 1U,
@@ -220,8 +269,8 @@ int main(void) {
   CHECK(take_frame(&c, c_frame, &c_size));
   now = at(2U);
   CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size, &now) ==
-        UIM_CORE_IDENTITY_ERR_AUTHENTICATION);
-  CHECK(neighbor_count(&b, 2U, 1U));
+        UIM_OK);
+  CHECK(neighbor_count(&b, 2U, 2U));
 
   CHECK(uim_core_runtime_message_send(a.runtime, b.address, 71U, body,
                                       sizeof(body), &id) == UIM_OK);
@@ -283,7 +332,7 @@ int main(void) {
   CHECK(memcmp(received, "older", 6U) == 0);
 
   now = at(31U);
-  CHECK(neighbor_count(&b, 31U, 0U));
+  CHECK(neighbor_count(&b, 31U, 1U));
   now.time_domain_id++;
   local_id = UINT64_MAX;
   CHECK(uim_core_runtime_identity_neighbor_count(b.runtime, &now, &local_id) ==
@@ -298,6 +347,209 @@ int main(void) {
   CHECK(neighbor_count(&b, 32U, 1U));
   CHECK(uim_core_runtime_message_deliver_at(b.runtime, b_frame, b_size, &now) ==
         UIM_CORE_IDENTITY_ERR_REPLAY);
+
+  /* Origin verification must bind a currently direct peer to its observed
+     transport address, and nested origin/relay acceptance commits must merge
+     their replay windows instead of replacing one another. */
+  {
+    unsigned char origin_envelope[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+    size_t origin_size = 0U;
+    uim_identity_message_info_t origin_info;
+    uim_identity_acceptance_t first_acceptance, second_acceptance;
+    const unsigned char payload = 0x5aU;
+    now = at(33U);
+    CHECK(uim_core_runtime_identity_poll(b.runtime, &now) == UIM_OK);
+    CHECK(take_frame(&b, c_frame, &c_size));
+    CHECK(uim_core_runtime_message_deliver_at(a.runtime, c_frame, c_size,
+        &now) == UIM_OK);
+    CHECK(uim_identity_sign(b.runtime->identity, 44U, a.address, 7U,
+        1000U, 73U, &payload, 1U, origin_envelope,
+        sizeof(origin_envelope), &origin_size) == UIM_OK);
+    CHECK(uim_identity_verify_origin(a.runtime->identity, 44U, a.address,
+        7U, 1000U, origin_envelope, origin_size, now.nanoseconds,
+        &origin_info, &first_acceptance) ==
+        UIM_CORE_IDENTITY_ERR_AUTHENTICATION);
+    CHECK(uim_identity_sign(b.runtime->identity, b.address, a.address, 7U,
+        1000U, 73U, &payload, 1U, origin_envelope,
+        sizeof(origin_envelope), &origin_size) == UIM_OK);
+    CHECK(uim_identity_verify_origin(a.runtime->identity, b.address,
+        a.address, 7U, 1000U, origin_envelope, origin_size,
+        now.nanoseconds, &origin_info, &first_acceptance) == UIM_OK);
+    unsigned char next_envelope[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+    size_t next_size = 0U;
+    CHECK(uim_identity_sign(b.runtime->identity, b.address, a.address, 7U,
+        1001U, 73U, &payload, 1U, next_envelope,
+        sizeof(next_envelope), &next_size) == UIM_OK);
+    CHECK(uim_identity_verify_origin(a.runtime->identity, b.address,
+        a.address, 7U, 1001U, next_envelope, next_size,
+        now.nanoseconds, &origin_info, &second_acceptance) == UIM_OK);
+    uim_identity_commit(a.runtime->identity, &first_acceptance);
+    uim_identity_commit(a.runtime->identity, &second_acceptance);
+    now = at(34U);
+    CHECK(uim_identity_verify_origin(a.runtime->identity, b.address,
+        a.address, 7U, 1000U, origin_envelope, origin_size,
+        now.nanoseconds, &origin_info, &first_acceptance) ==
+        UIM_CORE_IDENTITY_ERR_REPLAY);
+  }
+
+  /* End-to-end routed fields remain signed even when a trusted relay signs a
+     fresh, valid per-hop envelope around the modified inner frame. */
+  {
+    unsigned char application[20U + 4U] = {0};
+    unsigned char inner[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+    unsigned char modified[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+    size_t inner_size = 0U;
+    uim_core_message_id_v1_t signed_id = {0};
+    const size_t tamper_offsets[] = {
+        UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 + 8U,
+        UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 + 32U,
+        UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 + 32U + 16U,
+        UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 + 32U + 20U,
+        16U, 32U, 40U};
+    uim_time_point_v1_t c_now = at(34U);
+    CHECK(uim_core_runtime_identity_poll(c.runtime, &c_now) == UIM_OK);
+    CHECK(take_frame(&c, c_frame, &c_size));
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size,
+        &c_now) == UIM_OK);
+    memcpy(application, b.id, sizeof(b.id));
+    write_u32(application + 16U, 74U);
+    memcpy(application + 20U, "safe", 4U);
+    CHECK(uim_core_runtime_message_sign_frame(a.runtime,
+        UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1,
+        UIM_CORE_MESSAGE_TYPE_ROUTED_APPLICATION_V1, application,
+        sizeof(application), inner, sizeof(inner), &inner_size,
+        &signed_id) == UIM_OK);
+    for (size_t i = 0U; i < sizeof(tamper_offsets) / sizeof(tamper_offsets[0]);
+         ++i) {
+      memcpy(modified, inner, inner_size);
+      modified[tamper_offsets[i]] ^= 1U;
+      CHECK(relay_inner(&c, &b, modified, inner_size, 2U, 35U + i) != UIM_OK);
+    }
+    auth_view.struct_size = sizeof(auth_view);
+    auth_view.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+    CHECK(uim_core_runtime_authenticated_message_receive(b.runtime, &auth_view,
+        received, sizeof(received), &required) == UIM_CORE_RUNTIME_ERR_EMPTY);
+
+    CHECK(uim_core_runtime_routed_message_send(a.runtime, b.id, 75U,
+        "id-target", 9U, &id) == UIM_OK);
+    CHECK(uim_routing_poll(a.runtime, a.runtime->routing, 44U) == UIM_OK);
+    CHECK(take_frame(&a, a_frame, &a_size));
+    now = at(44U);
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, a_frame, a_size,
+        &now) == UIM_OK);
+    auth_view.struct_size = sizeof(auth_view);
+    auth_view.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+    CHECK(uim_core_runtime_authenticated_message_receive(b.runtime, &auth_view,
+        received, sizeof(received), &required) == UIM_OK);
+    CHECK(auth_view.message_type == 75U && required == 9U &&
+          memcmp(received, "id-target", 9U) == 0 &&
+          memcmp(auth_view.source_device_id, a.id, 16U) == 0);
+
+    /* One bounded responder retry handles an outbound queue that remains full
+       through the first reply deadline; the same authenticated discovery is
+       checked again without redelivering its application payload. */
+    CHECK(uim_core_runtime_message_send(b.runtime, c.address, 77U, "fill", 4U,
+        &id) == UIM_OK);
+    CHECK(relay_inner(&c, &b, inner, inner_size, 1U, 55U) == UIM_OK);
+    auth_view.struct_size = sizeof(auth_view);
+    auth_view.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+    CHECK(uim_core_runtime_authenticated_message_receive(b.runtime, &auth_view,
+        received, sizeof(received), &required) == UIM_OK);
+    CHECK(required == 4U && memcmp(received, "safe", 4U) == 0);
+    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 56U) == UIM_OK);
+    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 155U) == UIM_OK);
+    c_now = at(150U);
+    CHECK(uim_core_runtime_identity_poll(c.runtime, &c_now) == UIM_OK);
+    CHECK(take_frame(&c, c_frame, &c_size));
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size,
+        &c_now) == UIM_OK);
+    CHECK(relay_inner(&c, &b, inner, inner_size, 1U, 156U) == UIM_OK);
+    CHECK(uim_core_runtime_authenticated_message_receive(b.runtime, &auth_view,
+        received, sizeof(received), &required) == UIM_CORE_RUNTIME_ERR_EMPTY);
+    CHECK(take_frame(&b, b_frame, &b_size));
+    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 157U) == UIM_OK);
+    CHECK(take_frame(&b, b_frame, &b_size));
+    {
+      uim_identity_message_info_t sent_reply;
+      CHECK(uim_identity_unpack(b_frame +
+          UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1,
+          (size_t)b_size - UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1,
+          &sent_reply) == UIM_OK);
+      CHECK(sent_reply.message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1 &&
+            sent_reply.payload_size >= 12U && sent_reply.payload[4] == 3U);
+    }
+    CHECK(relay_inner(&c, &b, inner, inner_size, 1U, 158U) == UIM_OK);
+    CHECK(!take_frame(&b, b_frame, &b_size));
+    {
+      uim_core_routing_metrics_v1_t retry_metrics = {0};
+      retry_metrics.struct_size = sizeof(retry_metrics);
+      retry_metrics.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      CHECK(uim_core_runtime_routing_metrics(b.runtime, &retry_metrics) ==
+            UIM_OK);
+      CHECK(retry_metrics.pending_count == 0U);
+    }
+    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 256U) == UIM_OK);
+    c_now = at(250U);
+    CHECK(uim_core_runtime_identity_poll(c.runtime, &c_now) == UIM_OK);
+    CHECK(take_frame(&c, c_frame, &c_size));
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size,
+        &c_now) == UIM_OK);
+    b.runtime->last_now = 260U;
+    b.runtime->has_now = 1U;
+
+    /* A trusted relay cannot publish a route proof for a different Device ID,
+       even with a valid signature and matching origin request nonce. */
+    {
+      uint8_t unknown_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES] = {0};
+      uint8_t local_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
+      unsigned char proof[48U] = {0};
+      unsigned char proof_frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+      size_t proof_size = 0U;
+      uim_core_message_id_v1_t request_id = {0};
+      uim_core_routing_metrics_v1_t before = {0}, after = {0};
+      unknown_id[15] = 0xeeU;
+      CHECK(uim_identity_local_device_id(b.runtime->identity, local_id));
+      CHECK(uim_core_runtime_routed_message_send(b.runtime, unknown_id, 76U,
+          "pending", 7U, &request_id) == UIM_OK);
+      memcpy(proof, local_id, 16U);
+      for (size_t j = 0U; j < 8U; ++j) {
+        proof[23U - j] = (unsigned char)(request_id.session_generation >> (j*8U));
+        proof[31U - j] = (unsigned char)(request_id.sequence >> (j*8U));
+      }
+      memcpy(proof + 32U, unknown_id, 16U);
+      before.struct_size = sizeof(before);
+      before.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      CHECK(uim_core_runtime_routing_metrics(b.runtime, &before) == UIM_OK);
+      CHECK(uim_core_runtime_message_sign_frame(c.runtime,
+          UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1, UINT32_C(0x7fff0013),
+          proof, sizeof(proof), proof_frame, sizeof(proof_frame), &proof_size,
+          &id) == UIM_OK);
+      CHECK(relay_inner(&c, &b, proof_frame, proof_size, 3U, 260U) ==
+            UIM_ERR_INVALID_ARGUMENT);
+      after.struct_size = sizeof(after);
+      after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
+      CHECK(after.route_count == before.route_count);
+      /* A self-authenticating proof with the wrong request sequence is also
+         ignored and must not install the claimed logical destination. */
+      memcpy(proof + 32U, c.id, 16U);
+      proof[31U] ^= 1U;
+      CHECK(uim_core_runtime_message_sign_frame(c.runtime,
+          UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1, UINT32_C(0x7fff0013),
+          proof, sizeof(proof), proof_frame, sizeof(proof_frame), &proof_size,
+          &id) == UIM_OK);
+      CHECK(relay_inner(&c, &b, proof_frame, proof_size, 3U, 261U) == UIM_OK);
+      after.struct_size = sizeof(after);
+      after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
+      CHECK(after.route_count == before.route_count);
+      CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 5000U) == UIM_OK);
+      after.struct_size = sizeof(after);
+      after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
+      CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
+      CHECK(after.pending_count == 0U && after.discovery_count == 0U);
+    }
+  }
 
   CHECK(close_node(&a));
   CHECK(close_node(&b));

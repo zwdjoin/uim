@@ -1070,7 +1070,7 @@
     "conservative_expiry_bound_utc": "2026-12-31T00:00:00Z",
     "expiry_basis": "Approval date is known but exact original message time is unavailable; conservative bound is the start of the 14th calendar day after 2026-12-17, never later than the authorized 14-day limit.",
     "approval_baseline_main": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
-    "delivery_count": "0/5 at authorization recording; no product PR delivered.",
+    "delivery_count": "1/5; feature 1 PR #66 ordinarily merged into main at c53b27d9d835e4cc2430d6775f53515d8ed7ffba. Feature 2 is in implementation; no PR delivered yet.",
     "authorized_slices_in_order": [
       "Configurable virtual topology and performance/resource baseline.",
       "Bounded on-demand multihop messaging and distributed forwarding.",
@@ -1078,7 +1078,7 @@
       "Controlled sleep/wake with minimal neighbor coordination and virtual energy accounting.",
       "Concurrent restricted remote Capability calls and real 1/2/10/100 Core complex-network validation; 1000 Core is exploratory only."
     ],
-    "current_slice": "Configurable virtual topology and performance/resource baseline.",
+    "current_slice": "Bounded on-demand multihop messaging and distributed forwarding using logical Device ID routes.",
     "execution_mode": "Limited native product implementation exception explicitly approved because MAEF formal Runner/scheduling is unavailable; no MAEF lease/revision/fencing token is claimed or fabricated.",
     "scope_policy": "Product-feature scope authorization; ordinary technical decisions and necessary related cross-module fixes/tests are allowed within the five approved features. Major product, architecture, security, incompatible ABI, or authority changes require maintainer decision.",
     "quality_gates": [
@@ -1098,17 +1098,18 @@
     "automatic_renewal": false,
     "revocation": "Maintainer may revoke; stop new work and preserve checkpoint.",
     "current_checkpoint": {
-      "branch": "feature/configurable-topology-baseline",
-      "base_main": "8af70e56315a038fe5eeb5ee8cb4ef82dfefec88",
-      "product_pr_status": "PR #66 open at https://github.com/zwdjoin/uim/pull/66, exact Head 314af8d4886ff08c02c2536eaea58b393968e9ec; Ubuntu bootstrap, product-batch, ASan and UBSan CI running; macOS skipped/deferred under the approved stage policy, not passed.",
-      "validation_status": "Linux full CTest 48/48 in Debug, ASan+LSan, and UBSan; 1/2/10/100 real Core and five topology modes measured; two 100-Core FullMesh runs had identical digest. Evidence: engineering/reports/product-mvp/dynamic-topology/configurable-topology/. Results are local working-tree evidence, not remote Head CI.",
+      "branch": "feature/multihop-messaging",
+      "base_main": "c53b27d9d835e4cc2430d6775f53515d8ed7ffba",
+      "previous_feature_merge": "PR #66 merged ordinarily; feature 1 is counted 1/5.",
+      "product_pr_status": "Feature 2 implementation is reviewed and locally validated; PR not yet created. Do not claim remote CI or merge.",
+      "validation_status": "Linux full CTest 51/51 in Debug, ASan+LSan, and UBSan on the current source tree. Includes authenticated three-Core chain delivery, TTL, bounded pending, stop recovery, end-to-end field tampering by a trusted relay, forged/mismatched route proofs, and one bounded discovery-reply retry. Raw output: engineering/reports/product-mvp/dynamic-topology/multihop-device-id/.",
       "formal_task_status": "Unchanged; no task lease/revision/fencing or formal acceptance claimed.",
       "macos_status": "Deferred backlog.",
-      "next_action": "Wait for exact-Head CI and normal merge gate for PR #66; then merge ordinarily and continue feature 2 on a fresh branch from main.",
+      "next_action": "Create and push feature 2 PR after recording implementation; verify exact-Head CI and ordinary merge conditions, then continue the authorized dynamic-topology feature.",
       "maef_progress_revision": 19,
       "maef_progress_state": "VALID coordination snapshot only; no task lease, revision/fencing credential, or formal acceptance.",
-      "head_commit": "314af8d4886ff08c02c2536eaea58b393968e9ec",
-      "remote_ci_run": "49991418964"
+      "head_commit": "WORKTREE_UNCOMMITTED",
+      "remote_ci_run": null
     }
   }
 }

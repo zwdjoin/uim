@@ -51,6 +51,22 @@ uim_status_t uim_identity_verify(
     uint64_t local_address, uint64_t now_ns,
     uim_identity_message_info_t *out_info,
     uim_identity_acceptance_t *out_acceptance);
+/* Verifies a trusted origin-signed message carried by authenticated relays.
+ * It does not require the origin to be a direct neighbor. */
+uim_status_t uim_identity_verify_origin(
+    uim_core_identity_manager_t *, uint64_t source_address,
+    uint64_t destination_address, uint64_t session_generation,
+    uint64_t sequence, const unsigned char *envelope, size_t envelope_size,
+    uint64_t now_ns, uim_identity_message_info_t *out_info,
+    uim_identity_acceptance_t *out_acceptance);
+/* Cryptographically verifies an already-seen origin frame for idempotent
+ * discovery retry handling. Call only after matching a bounded seen key; this
+ * never returns a replay-window acceptance and must not be committed. */
+uim_status_t uim_identity_verify_origin_retransmission(
+    uim_core_identity_manager_t *, uint64_t source_address,
+    uint64_t destination_address, uint64_t session_generation,
+    uint64_t sequence, const unsigned char *envelope, size_t envelope_size,
+    uint64_t now_ns, uim_identity_message_info_t *out_info);
 void uim_identity_commit(uim_core_identity_manager_t *,
                          const uim_identity_acceptance_t *);
 int uim_identity_address_is_neighbor(const uim_core_identity_manager_t *,

@@ -58,6 +58,7 @@ struct RuntimeSessionConfig {
   std::uint64_t allocator_budget_bytes = UINT64_C(1) << 20;
   bool network_enabled = false;
   bool identity_enabled = false;
+  bool routing_enabled = false;
   bool remote_capability_enabled = false;
   std::uint64_t identity_hello_interval_ns = 10;
   std::uint64_t identity_neighbor_lease_ns = 30;
@@ -68,6 +69,13 @@ struct RuntimeSessionConfig {
   std::size_t network_packet_capacity = 256;
   std::uint64_t message_queue_capacity_per_core = 8;
   std::uint64_t message_max_payload_bytes = 256;
+  std::uint64_t route_capacity_per_core = 64;
+  std::uint64_t route_discovery_capacity_per_core = 128;
+  std::uint64_t route_pending_capacity_per_core = 32;
+  std::uint64_t route_duplicate_capacity_per_core = 128;
+  std::uint64_t route_max_hops = 16;
+  std::uint64_t route_lease_ns = 1000;
+  std::uint64_t route_pending_timeout_ns = 1000;
   std::uint64_t remote_capability_timeout_ns = 1000;
   std::uint64_t network_drop_every_n = 0;
   std::uint64_t network_duplicate_every_n = 0;

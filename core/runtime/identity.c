@@ -521,21 +521,136 @@ uim_status_t uim_identity_verify(
   return UIM_OK;
 }
 
+uim_status_t uim_identity_verify_origin(
+    uim_core_identity_manager_t *manager, uint64_t source,
+    uint64_t destination, uint64_t generation, uint64_t sequence,
+    const unsigned char *envelope, size_t envelope_size, uint64_t now_ns,
+    uim_identity_message_info_t *out_info,
+    uim_identity_acceptance_t *out_acceptance) {
+  unsigned char preimage[sizeof(kSigningDomain) + 32U +
+                        UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+  uim_identity_message_info_t info;
+  uim_identity_acceptance_t candidate;
+  identity_peer_t *peer;
+  size_t preimage_size;
+  uim_status_t status;
+  if (manager == NULL || envelope == NULL || out_info == NULL ||
+      out_acceptance == NULL || source == 0U || destination == 0U ||
+      generation == 0U || sequence == 0U ||
+      envelope_size < IDENTITY_ENVELOPE_OVERHEAD ||
+      envelope_size > UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (manager->has_now && now_ns < manager->last_now_ns)
+    return UIM_CORE_RUNTIME_ERR_CLOCK_REGRESSION;
+  status = uim_identity_unpack(envelope, envelope_size, &info);
+  if (status != UIM_OK) return status;
+  if (info.message_type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 ||
+      memcmp(info.source_device_id, manager->local_device_id, 16U) == 0)
+    return UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  peer = find_peer(manager, info.source_device_id);
+  if (peer == NULL) return UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  if (peer->active_neighbor && peer->expires_at_ns > now_ns &&
+      peer->transport_address != source)
+    return UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  preimage_size = make_preimage(source, destination, generation, sequence,
+                                envelope, info.payload_size, preimage);
+  status = verify_preimage(peer->public_key, preimage, preimage_size,
+                           envelope + IDENTITY_ENVELOPE_HEADER +
+                               info.payload_size);
+  OPENSSL_cleanse(preimage, sizeof(preimage));
+  if (status != UIM_OK) return status;
+  memset(&candidate, 0, sizeof(candidate));
+  candidate.peer = peer;
+  candidate.transport_address = source;
+  candidate.accepted_at_ns = now_ns;
+  status = replay_candidate(peer, generation, sequence, &candidate);
+  if (status != UIM_OK) return status;
+  *out_info = info;
+  *out_acceptance = candidate;
+  return UIM_OK;
+}
+
+uim_status_t uim_identity_verify_origin_retransmission(
+    uim_core_identity_manager_t *manager, uint64_t source,
+    uint64_t destination, uint64_t generation, uint64_t sequence,
+    const unsigned char *envelope, size_t envelope_size, uint64_t now_ns,
+    uim_identity_message_info_t *out_info) {
+  unsigned char preimage[sizeof(kSigningDomain) + 32U +
+                        UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+  uim_identity_message_info_t info;
+  identity_peer_t *peer;
+  size_t preimage_size;
+  uim_status_t status;
+  if (manager == NULL || envelope == NULL || out_info == NULL || source == 0U ||
+      destination == 0U || generation == 0U || sequence == 0U ||
+      envelope_size < IDENTITY_ENVELOPE_OVERHEAD ||
+      envelope_size > UIM_CORE_MESSAGE_MAX_PAYLOAD_V1)
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (manager->has_now && now_ns < manager->last_now_ns)
+    return UIM_CORE_RUNTIME_ERR_CLOCK_REGRESSION;
+  status = uim_identity_unpack(envelope, envelope_size, &info);
+  if (status != UIM_OK) return status;
+  if (info.message_type == UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1 ||
+      memcmp(info.source_device_id, manager->local_device_id, 16U) == 0)
+    return UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  peer = find_peer(manager, info.source_device_id);
+  if (peer == NULL) return UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  if (peer->active_neighbor && peer->expires_at_ns > now_ns &&
+      peer->transport_address != source)
+    return UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  preimage_size = make_preimage(source, destination, generation, sequence,
+                                envelope, info.payload_size, preimage);
+  status = verify_preimage(peer->public_key, preimage, preimage_size,
+                           envelope + IDENTITY_ENVELOPE_HEADER +
+                               info.payload_size);
+  OPENSSL_cleanse(preimage, sizeof(preimage));
+  if (status != UIM_OK) return status;
+  *out_info = info;
+  return UIM_OK;
+}
+
 void uim_identity_commit(uim_core_identity_manager_t *manager,
                          const uim_identity_acceptance_t *acceptance) {
   identity_peer_t *peer;
+  uint64_t accepted_at;
   if (manager == NULL || acceptance == NULL) return;
   peer = (identity_peer_t *)acceptance->peer;
   if (peer == NULL) return;
-  peer->session_generation = acceptance->session_generation;
-  peer->highest_sequence = acceptance->highest_sequence;
-  peer->replay_window = acceptance->replay_window;
-  peer->has_session = acceptance->has_session;
-  manager->last_now_ns = acceptance->accepted_at_ns;
+  if (!peer->has_session ||
+      acceptance->session_generation > peer->session_generation) {
+    peer->session_generation = acceptance->session_generation;
+    peer->highest_sequence = acceptance->highest_sequence;
+    peer->replay_window = acceptance->replay_window;
+    peer->has_session = acceptance->has_session;
+  } else if (acceptance->session_generation == peer->session_generation &&
+             acceptance->has_session) {
+    /* Verification can nest (the routed envelope contains an independently
+       signed origin frame). Merge both candidates so the later outer commit
+       cannot erase the inner sequence from the replay window. */
+    if (acceptance->highest_sequence > peer->highest_sequence) {
+      const uint64_t shift = acceptance->highest_sequence - peer->highest_sequence;
+      const uint64_t prior = shift >= IDENTITY_WINDOW_BITS
+          ? UINT64_C(0) : peer->replay_window << shift;
+      peer->highest_sequence = acceptance->highest_sequence;
+      peer->replay_window = acceptance->replay_window | prior;
+    } else {
+      const uint64_t shift = peer->highest_sequence - acceptance->highest_sequence;
+      const uint64_t prior = shift >= IDENTITY_WINDOW_BITS
+          ? UINT64_C(0) : acceptance->replay_window << shift;
+      peer->replay_window |= prior;
+    }
+  }
+  accepted_at = acceptance->accepted_at_ns;
+  if (manager->has_now && manager->last_now_ns > accepted_at)
+    accepted_at = manager->last_now_ns;
+  manager->last_now_ns = accepted_at;
   manager->has_now = 1U;
-  manager->owner->last_now = acceptance->accepted_at_ns;
+  manager->owner->last_now = accepted_at;
   manager->owner->has_now = 1U;
-  if (acceptance->is_hello) {
+  if (acceptance->is_hello &&
+      acceptance->session_generation == peer->session_generation &&
+      (!peer->active_neighbor ||
+       acceptance->expires_at_ns > peer->expires_at_ns)) {
     peer->active_neighbor = 1U;
     peer->transport_address = acceptance->transport_address;
     peer->expires_at_ns = acceptance->expires_at_ns;
@@ -703,9 +818,14 @@ uim_status_t uim_core_runtime_identity_configure(
 
 uim_status_t uim_core_runtime_identity_poll(
     uim_core_runtime_t *runtime, const uim_time_point_v1_t *now) {
+  uim_status_t status;
   if (runtime == NULL || runtime->identity == NULL || runtime->faulted)
     return UIM_ERR_INVALID_STATE;
-  return uim_identity_poll(runtime, runtime->identity, now);
+  status = uim_identity_poll(runtime, runtime->identity, now);
+  if (status != UIM_OK) return status;
+  if (runtime->routing != NULL)
+    return uim_routing_poll(runtime, runtime->routing, now->nanoseconds);
+  return UIM_OK;
 }
 
 uim_status_t uim_core_runtime_identity_neighbor_count(

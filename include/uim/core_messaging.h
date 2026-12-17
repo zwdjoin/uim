@@ -53,8 +53,9 @@ uint32_t uim_core_messaging_abi_version(void);
 uim_status_t uim_core_runtime_messaging_configure(
     uim_core_runtime_t *, const uim_core_messaging_config_v1_t *);
 
-/* UIM_OK means the message was copied into this Core's bounded outbox. It
- * does not mean the transport accepted or delivered it. */
+/* Sends to a current-link transport locator only. This API never performs
+ * multi-hop routing. Use core_routing.h and a logical Device ID for routed
+ * delivery. UIM_OK means bounded local acceptance, not remote delivery. */
 uim_status_t uim_core_runtime_message_send(
     uim_core_runtime_t *, uint64_t destination_address, uint32_t message_type,
     const void *payload, uint64_t payload_size,
