@@ -1,3 +1,15 @@
+add_library(uim_simulation_scenario_config scenario_config.cpp)
+target_include_directories(uim_simulation_scenario_config PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${PROJECT_SOURCE_DIR}/third_party)
+target_link_libraries(uim_simulation_scenario_config PUBLIC
+  uim_simulation_runtime_session)
+target_compile_features(uim_simulation_scenario_config PUBLIC cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(uim_simulation_scenario_config PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+
 add_executable(temperature_sampling_demo temperature_sampling_demo.cpp)
 target_link_libraries(temperature_sampling_demo PRIVATE
   uim_simulation_runtime_session)
@@ -71,7 +83,7 @@ set_tests_properties(network_scale_demo_rejects_invalid_explicit_link
 add_executable(distributed_collaboration_demo
   distributed_collaboration_demo.cpp)
 target_link_libraries(distributed_collaboration_demo PRIVATE
-  uim_simulation_runtime_session)
+  uim_simulation_scenario_config)
 target_compile_features(distributed_collaboration_demo PRIVATE cxx_std_17)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(distributed_collaboration_demo PRIVATE
@@ -82,6 +94,17 @@ add_test(NAME distributed_collaboration_demo_smoke
 set_tests_properties(distributed_collaboration_demo_smoke PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"cores_closed\":3.*\"tasks_succeeded\":2.*\"virtual_energy_rx_uj\":[1-9][0-9]*.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_scenario
+  COMMAND distributed_collaboration_demo --scenario
+    ${PROJECT_SOURCE_DIR}/scenarios/runtime/three-device-chain.json)
+set_tests_properties(distributed_collaboration_demo_scenario PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"scenario_id\":\"three-device-chain-temperature-v1\".*\"cores_created\":3.*\"tasks_succeeded\":1.*\"resources\":.*\"des_owned_storage_bytes\":.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_rejects_unknown_scenario_version
+  COMMAND distributed_collaboration_demo --scenario
+    ${PROJECT_SOURCE_DIR}/scenarios/runtime/invalid-version.json)
+set_tests_properties(distributed_collaboration_demo_rejects_unknown_scenario_version
+  PROPERTIES WILL_FAIL TRUE)
 add_test(NAME distributed_collaboration_demo_rejects_task_over_capacity
   COMMAND distributed_collaboration_demo --devices 2 --tasks 2)
 set_tests_properties(distributed_collaboration_demo_rejects_task_over_capacity

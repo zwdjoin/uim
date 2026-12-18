@@ -129,6 +129,17 @@ SimulationRuntimeSession::~SimulationRuntimeSession() noexcept {
 
 RuntimeSessionStatus SimulationRuntimeSession::open(
     const RuntimeSessionConfig &config) noexcept {
+  bool invalid_device_configs = !config.device_configs.empty() &&
+      config.device_configs.size() != config.device_count;
+  for (const RuntimeDeviceConfig &device : config.device_configs) {
+    if (device.allocator_budget_bytes == 0U || device.task_capacity == 0U ||
+        device.task_capacity > UINT64_MAX - kSingleTimerAndOperation ||
+        device.initial_milli_celsius < -100000 ||
+        device.initial_milli_celsius > 200000 ||
+        device.step_milli_celsius < -100000 ||
+        device.step_milli_celsius > 100000)
+      invalid_device_configs = true;
+  }
   const bool invalid_identity_config = config.identity_enabled &&
       (!config.network_enabled || config.identity_hello_interval_ns == 0U ||
        config.identity_neighbor_lease_ns < config.identity_hello_interval_ns ||
@@ -186,6 +197,7 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
   if (opened_ || des_ || hal_ || !hosts_.empty() || !providers_.empty())
     return RuntimeSessionStatus::InvalidState;
   if (config.device_count == 0U || config.device_count > kMaximumDevices ||
+      invalid_device_configs ||
       config.time_domain_id == 0U || config.epoch_id == 0U ||
       config.period_ns == 0U || config.sample_capacity_per_device == 0U ||
       config.sample_capacity_per_device >
@@ -309,11 +321,18 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
   const std::uint64_t first_deadline =
       config.initial_time_ns + config.period_ns;
   for (std::size_t i = 0U; i < config.device_count; ++i) {
+    const RuntimeDeviceConfig device_config = config.device_configs.empty()
+        ? RuntimeDeviceConfig{true, config.initial_milli_celsius,
+                              config.step_milli_celsius,
+                              config.allocator_budget_bytes,
+                              config.task_capacity_per_device}
+        : config.device_configs[i];
     const std::uint64_t instance_ordinal = static_cast<std::uint64_t>(i) + 1U;
     VirtualTemperatureProviderConfig provider_config{};
     provider_config.provider_id = instance_ordinal;
-    provider_config.initial_milli_celsius = config.initial_milli_celsius;
-    provider_config.step_milli_celsius = config.step_milli_celsius;
+    provider_config.initial_milli_celsius =
+        device_config.initial_milli_celsius;
+    provider_config.step_milli_celsius = device_config.step_milli_celsius;
     try {
       providers_.push_back(std::make_unique<VirtualTemperatureProvider>(
           provider_config));
@@ -321,13 +340,14 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.owner_key = instance_ordinal;
       host_config.time_domain_id = config.time_domain_id;
       host_config.epoch_id = config.epoch_id;
-      host_config.allocator_budget_bytes = config.allocator_budget_bytes;
+      host_config.allocator_budget_bytes =
+          device_config.allocator_budget_bytes;
       host_config.first_deadline_ns = first_deadline;
       host_config.period_ns = config.period_ns;
       host_config.event_capacity = kHostEventCapacity;
       host_config.max_event_payload_bytes = kMaximumEventPayload;
       host_config.timer_capacity = kSingleTimerAndOperation +
-          (config.task_management_enabled ? config.task_capacity_per_device : 0U);
+          (config.task_management_enabled ? device_config.task_capacity : 0U);
       host_config.operation_capacity = kSingleTimerAndOperation;
       host_config.completion_capacity = kSingleTimerAndOperation;
       host_config.max_request_bytes = kRequestBytes;
@@ -336,6 +356,8 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.sample_capacity = config.sample_capacity_per_device;
       host_config.service_iteration_limit = kServiceIterations;
       host_config.operation_kind = kTemperatureOperation;
+      host_config.temperature_provider_enabled =
+          device_config.temperature_provider_enabled;
       host_config.messaging_enabled = config.network_enabled;
       /* Network locator uses a disjoint numeric namespace from local IDs. */
       host_config.network_address = kNetworkAddressBase + i;
@@ -376,7 +398,7 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.resource_request_timeout_ns =
           config.resource_request_timeout_ns;
       host_config.task_management_enabled = config.task_management_enabled;
-      host_config.task_capacity = config.task_capacity_per_device;
+      host_config.task_capacity = device_config.task_capacity;
       host_config.task_max_description_bytes =
           config.task_max_description_bytes;
       if (config.identity_enabled) {

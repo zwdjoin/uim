@@ -54,6 +54,9 @@ struct RuntimeHostConfig {
   std::size_t sample_capacity = 16;
   std::size_t service_iteration_limit = 8;
   std::uint32_t operation_kind = 1;
+  /* A Core may participate in networking without exposing the temperature
+     Provider used by this virtual Host. */
+  bool temperature_provider_enabled = true;
   bool messaging_enabled = false;
   std::uint64_t network_address = 0;
   std::uint64_t network_session_generation = 0;

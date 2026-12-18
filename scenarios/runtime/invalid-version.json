@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "scenario_id": "three-device-chain-temperature-v1",
+  "random": {
+    "algorithm": "pcg32-xsh-rr-v1",
+    "seed": "20261218"
+  },
+  "simulation": {
+    "initial_time_ns": 0,
+    "duration_ns": 5000,
+    "period_ns": 100,
+    "time_domain_id": 1,
+    "epoch_id": 1,
+    "max_events_per_run": 100000
+  },
+  "devices": [
+    {
+      "id": "sensor-0",
+      "type": "temperature_sensor",
+      "capabilities": ["temperature.v1"],
+      "resources": {"allocator_budget_bytes": 1048576, "task_capacity": 16},
+      "initial_state": "online",
+      "initial_temperature_millic": 20000,
+      "temperature_step_millic": 250,
+      "temperature_noise_millic": 0
+    },
+    {
+      "id": "relay-1",
+      "type": "core",
+      "capabilities": [],
+      "resources": {"allocator_budget_bytes": 1048576, "task_capacity": 16},
+      "initial_state": "online"
+    },
+    {
+      "id": "sensor-2",
+      "type": "temperature_sensor",
+      "capabilities": ["temperature.v1"],
+      "resources": {"allocator_budget_bytes": 1048576, "task_capacity": 16},
+      "initial_state": "online",
+      "initial_temperature_millic": 21500,
+      "temperature_step_millic": 100,
+      "temperature_noise_millic": 250
+    }
+  ],
+  "network": {
+    "topology": "chain",
+    "latency_ns": 1,
+    "packet_capacity": 256,
+    "drop_every_n": 0,
+    "duplicate_every_n": 0,
+    "reorder_delay_ns": 0
+  },
+  "workload": {
+    "type": "remote_temperature_read_v1",
+    "task_count": 1,
+    "concurrency": 1
+  },
+  "events": [],
+  "energy": {
+    "tx_uj_per_frame": 1,
+    "rx_uj_per_delivered_frame": 1,
+    "compute_uj_per_host_service": 0,
+    "idle_power_uw": 0,
+    "sleep_power_uw": 0
+  }
+}

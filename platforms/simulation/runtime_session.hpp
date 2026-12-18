@@ -61,6 +61,16 @@ struct RuntimeVirtualEnergyMetrics {
   std::uint64_t sleep_uj = 0U;
 };
 
+/* Optional per-Core overrides used by configured simulation scenarios. An
+   empty override list preserves the historical homogeneous Session config. */
+struct RuntimeDeviceConfig {
+  bool temperature_provider_enabled = true;
+  std::int32_t initial_milli_celsius = 20000;
+  std::int32_t step_milli_celsius = 250;
+  std::uint64_t allocator_budget_bytes = UINT64_C(1) << 20;
+  std::uint64_t task_capacity = 16;
+};
+
 struct RuntimeSleepMetrics {
   std::uint64_t requests = 0U;
   std::uint64_t approvals = 0U;
@@ -75,6 +85,8 @@ struct RuntimeSessionConfig {
   /* FullMesh preserves the historical default. Grid is row-major and uses
      grid_columns, or ceil(sqrt(device_count)) when it is zero. */
   RuntimeTopologyKind topology = RuntimeTopologyKind::FullMesh;
+  /* If present, contains exactly one bounded override per Core. */
+  std::vector<RuntimeDeviceConfig> device_configs;
   std::size_t grid_columns = 0;
   /* Explicit edges are undirected pairs; runtime set_link remains directional. */
   std::vector<std::pair<std::size_t, std::size_t>> topology_links;

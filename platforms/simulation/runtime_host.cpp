@@ -166,7 +166,8 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     return RuntimeHostStatus::Capacity;
   }
   if (!routes_.configure(1U) ||
-      !routes_.add(provider_.provider_id(), config_.operation_kind, &endpoint_))
+      (config_.temperature_provider_enabled &&
+       !routes_.add(provider_.provider_id(), config_.operation_kind, &endpoint_)))
     return RuntimeHostStatus::Capacity;
   allocator_context_->budget = config_.allocator_budget_bytes;
 
@@ -304,11 +305,13 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     uim_provider_descriptor_v1_t descriptor{};
     descriptor.struct_size = sizeof(descriptor);
     descriptor.abi_version = UIM_PROVIDER_REGISTRY_ABI_VERSION_1;
-    descriptor.logical_provider_id = provider_.provider_id();
-    descriptor.operation_kind_count = 1U;
-    descriptor.operation_kinds[0] = config_.operation_kind;
-    status = uim_core_runtime_provider_register(runtime_, &descriptor);
-    if (status == UIM_OK) provider_registered_ = true;
+    if (config_.temperature_provider_enabled) {
+      descriptor.logical_provider_id = provider_.provider_id();
+      descriptor.operation_kind_count = 1U;
+      descriptor.operation_kinds[0] = config_.operation_kind;
+      status = uim_core_runtime_provider_register(runtime_, &descriptor);
+      if (status == UIM_OK) provider_registered_ = true;
+    }
   }
   if (status == UIM_OK && (config_.remote_capability_enabled ||
                            config_.resource_management_enabled)) {
@@ -318,7 +321,8 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
     capability_registry.capacity = 1U;
     status = uim_core_capability_registry_configure(runtime_,
                                                     &capability_registry);
-    if (status == UIM_OK && config_.remote_capability_enabled) {
+    if (status == UIM_OK && config_.remote_capability_enabled &&
+        config_.temperature_provider_enabled) {
       uim_capability_descriptor_v1_t capability{};
       capability.struct_size = sizeof(capability);
       capability.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
@@ -416,24 +420,26 @@ RuntimeHostStatus SimulationRuntimeHost::start() noexcept {
   if (host_status != RuntimeHostStatus::Ok)
     return host_status;
 
-  uim_periodic_source_config_v1_t source_config{};
-  source_config.struct_size = sizeof(source_config);
-  source_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
-  source_config.provider_id = provider_.provider_id();
-  source_config.operation_kind = config_.operation_kind;
-  source_config.period_ns = config_.period_ns;
-  source_config.first_deadline =
-      time_point(hal_.now_ns(), config_.time_domain_id, config_.epoch_id);
-  source_config.first_deadline.nanoseconds = config_.first_deadline_ns;
-  source_config.template_size = 1U;
-  source_config.template_bytes = &kTemperatureRequest;
-  status = uim_core_runtime_periodic_source_start(runtime_, &source_config,
-                                                  &source_id_);
-  if (status != UIM_OK) {
-    last_core_status_ = status;
-    return map_core_status(status);
+  if (config_.temperature_provider_enabled) {
+    uim_periodic_source_config_v1_t source_config{};
+    source_config.struct_size = sizeof(source_config);
+    source_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    source_config.provider_id = provider_.provider_id();
+    source_config.operation_kind = config_.operation_kind;
+    source_config.period_ns = config_.period_ns;
+    source_config.first_deadline =
+        time_point(hal_.now_ns(), config_.time_domain_id, config_.epoch_id);
+    source_config.first_deadline.nanoseconds = config_.first_deadline_ns;
+    source_config.template_size = 1U;
+    source_config.template_bytes = &kTemperatureRequest;
+    status = uim_core_runtime_periodic_source_start(runtime_, &source_config,
+                                                    &source_id_);
+    if (status != UIM_OK) {
+      last_core_status_ = status;
+      return map_core_status(status);
+    }
+    source_active_ = true;
   }
-  source_active_ = true;
   return service();
 }
 
@@ -934,6 +940,7 @@ RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
 RuntimeHostStatus SimulationRuntimeHost::replace_provider_endpoint(
     std::uint32_t operation_kind, ProviderEndpoint *endpoint) noexcept {
   if (!opened_ || runtime_ == nullptr || !provider_registered_ ||
+      !config_.temperature_provider_enabled ||
       endpoint == nullptr || operation_kind == 0U ||
       routes_.resolve(provider_.provider_id(), config_.operation_kind) == nullptr)
     return RuntimeHostStatus::InvalidState;
