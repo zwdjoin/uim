@@ -1,13 +1,10 @@
-# 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段）
+# 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段收尾）
 
-- GitHub `main` 已通过 PR #85 普通合并更新至 `06928130e7cfe23f3195785c9195e3ea46c88ab6`。PR #85 Head `aa951caf0759adc8483ba4651c0f8f8ba1a1b106` 的 Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 检查全部成功；macOS skipped/deferred。分支保护详情 API 曾返回403，未声称读取全部规则。
-- 当前阶段功能计数4/5，保守截止 `2027-01-01T00:00:00Z` 不变。功能四资源剖析与帧缓冲优化由 PR #85 交付；功能五嵌入式平台适配准备正在 `feature/embedded-platform-prep` 上实施。
-- 功能五代码提交 `4a13963c7f706b8ad805310d37599a9dd1fa7fa3` 新增可独立配置的 C-only Core build 和 C11 平台适配 smoke demo；Core target 不配置 C++/Simulator/DES/Virtual HAL。Demo 注入有界 allocator 与 logical monotonic clock/domain/epoch，运行真实 Core create/init/open/start/poll/quiesce/stop/close/destroy，并验证分配器回到零 live bytes。
-- 独立复核发现并促成修复启动失败路径跳过 Runtime quiesce，以及 demo allocator 未校验 alignment 的问题；复核修复后无阻断。Demo allocator 明确仅接受能由 `malloc` 满足的 `max_align_t` 整除对齐，并拒绝其他请求。
-- Linux GCC 14.2/CMake 3.31.10/OpenSSL 3.5.7：Core-only Debug、ASan/LSan、UBSan CTest 各1/1；全仓 strict C11/C++17 Debug、ASan/LSan、UBSan CTest 各69/69。ABI布局回归包含在全仓测试中。macOS仍为延期验证，不记通过。
-- 当前依赖事实：Core 直接使用 C11 标准库/原子及 OpenSSL EVP Ed25519、SHA-256、`OPENSSL_cleanse`；不直接调用 POSIX clock、socket 或 pthread。Core allocator budget 不包含 OpenSSL 内部分配。当前没有 ARM/RISC-V交叉编译器、嵌入式 sysroot、目标 MCU/RTOS、硬件时钟/网络驱动或真实功耗数据；这些均未声称通过。功能五详细依赖矩阵、限制、原始日志和SHA256见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/`。
-- 本地 `main` 与 `origin/main` 已依据 GitHub API 返回并验证 SHA 的签名 merge commit 对象快进到 `0692813`；功能分支以 merge commit 的第二父提交 `aa951ca` 为祖先，其树与合并主线一致。功能五 PR #86 https://github.com/zwdjoin/uim/pull/86 已创建，初始 Head `414be20a6b5314e17acf96b1039841c3cc280ae6`；本次恢复记录更新会使其精确 Head 变化，最终 Head/CI 以 GitHub 实时状态为准。阶段仍4/5；等待最终 Head CI、独立评审及普通合并条件，合并后阶段5/5结束。
-- MAEF CLI不可用；progress revision 35、历史 `NEEDS_REVALIDATION` 与 MAEF #117保持原样。不伪造lease/revision/fencing/Runner。正式 GATE、DAG、REQ/TC、M5任务及里程碑验收状态不变。
+- 环境UTC时间核验为 `2026-12-18T08:46:43Z`；授权保守截止 `2027-01-01T00:00:00Z` 尚未到期。按授权记录及 GitHub 实际合并事实，五项功能 PR #79、#81、#82、#85、#86 已交付，计数5/5，阶段因数量上限结束。PR #80 为恢复文档、PR #84 为缺陷修复，不计产品功能 PR。
+- GitHub `main` 通过 PR #86 普通合并到 `456bf394570e546293854e800af1472a1d16d291`；精确 Head `9620ad03cca1e1f16b69bc1709d159a8f801deec` 于 `2026-12-18T08:45:42Z` 合并。Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 全部成功；macOS skipped/deferred，不记通过。分支保护详情 API 曾返回403，未声称读取全部规则；本次使用普通 GitHub merge，没有绕过。
+- 用户要求的温度/湿度/气压异构 Provider/Capability 真实闭环已经由 PR #82 合并：四个真实 C11 Core 链式场景完成三类调用、能力匹配与结果汇总；100-Core并发场景有210请求/响应、200外部与10内部 completion 消费，结果、日志SHA见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。多跳 PR #81 与即时路由唤醒 PR #84 均已进入主线；多跳链/环/网格/显式稀疏、分区恢复、安全关闭及相关Sanitizer证据见 `engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md`，文件校验和通过。
+- PR #86 功能五实现独立 C-only Core build 和真实生命周期 smoke demo；strict C11/C++17全仓 Debug、ASan/LSan、UBSan各69/69，Core-only对应各1/1。独立评审指出并促成修复失败路径quiesce与allocator alignment问题，最终复核无阻断。依赖矩阵及原始验证证据见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/`。
+- 本地 `main` / `origin/main` 已同步为 `456bf394570e546293854e800af1472a1d16d291`。原始 `feature/embedded-platform-prep` 工作区中的未跟踪 sparse-multihop 轨迹及 `work/` 文件保持未触碰，未加入收尾记录提交。MAEF CLI不可用；progress revision 35、历史 `NEEDS_REVALIDATION` 与 MAEF #117保留，不伪造lease/revision/fencing/Runner。正式 GATE、DAG、REQ/TC、M5任务及里程碑验收状态不变。
 
 ---
 

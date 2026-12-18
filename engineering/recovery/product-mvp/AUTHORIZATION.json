@@ -1171,7 +1171,7 @@
     "end_reason": "Fifth independent product feature PR #77 delivered and ordinarily merged; stage ended at 5/5. No product authorization carries forward. Original conservative expiry 2026-12-31T00:00:00Z was not extended."
   },
   "complex_scenario_embedded_stage_authorization": {
-    "status": "AUTHORIZED_LIMITED_LOCAL_EXECUTION_EXCEPTION_ACTIVE",
+    "status": "ENDED_AT_5_OF_5_PRODUCT_FEATURE_PRS",
     "approval_source": "用户明确批准《UIM 复杂场景仿真与嵌入式部署准备阶段》；本条仅记录该授权，不改正式任务或验收状态。",
     "approval_baseline_main": "e811f2be35e9e463417f1419a1bbefaffa7db812",
     "effective_at_utc": "2026-12-18T00:02:24Z",
@@ -1179,7 +1179,7 @@
     "duration": "实际授权生效后14天或5个独立产品功能PR，孰先结束。",
     "conservative_expiry_utc": "2027-01-01T00:00:00Z",
     "expiry_status": "按首次可观测授权时间的14天之前设置保守截止；更早完成5个独立产品功能PR即结束，不延期。",
-    "delivery_count": "4/5",
+    "delivery_count": "5/5; stage ended upon PR #86 delivery",
     "authorized_features_in_order": [
       "可配置JSON仿真场景与基准输出，支持确定性随机算法/种子/外部输入记录及非确定性测量分离。",
       "100个真实C11 Core在链、环、网格和显式稀疏拓扑中的多跳协作、断链/分区/恢复与安全关闭。",
@@ -1214,17 +1214,68 @@
     ],
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/embedded-platform-prep",
+      "branch": "main",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "06928130e7cfe23f3195785c9195e3ea46c88ab6",
-      "head_commit": "4a13963c7f706b8ad805310d37599a9dd1fa7fa3",
-      "product_pr_status": "PR #85 功能四已于 2026-12-18T07:50:14Z 普通合并，merge 06928130e7cfe23f3195785c9195e3ea46c88ab6。功能五独立产品 PR #86 https://github.com/zwdjoin/uim/pull/86 已创建，初始 Head 414be20a6b5314e17acf96b1039841c3cc280ae6；该 PR 包含本检查点的恢复记录，最终精确 Head 与 CI 以 GitHub 当前状态为准。当前阶段计数4/5，原截止不变；合并前不可计为功能交付。",
-      "current_slice": "功能五：新增独立 C-only Core CMake build 和最小 C11 平台适配 Demo，演示有界 allocator、domain/epoch/monotonic ns 注入、真实 Core Runtime Poll 与安全关闭。OpenSSL Crypto 仍是 Core 的直接构建依赖；未选定目标 MCU，当前没有交叉编译工具链，不声称 MCU/嵌入式 Linux 构建或硬件验收。",
-      "delivery_count": "4/5",
-      "evidence": "engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md 与 SHA256SUMS；全仓 Debug/ASan-LSan/UBSan CTest 各 69/69，Core-only CTest 在 Debug/ASan-LSan/UBSan 各 1/1。",
-      "recovery_status": "Core-only C11 构建、strict C11 smoke Demo 和正常 Runtime stop/close 均通过。独立技术复核发现并修复启动失败清理跳过 quiesce、allocator 忽略 alignment 的问题；最终复核无阻断。Linux full CTest Debug/ASan-LSan/UBSan 均 69/69。C ABI 布局及现有真实 Core 多拓扑回归包含于全仓套件。macOS 仍 deferred。",
-      "working_tree_status": "本地 main/origin/main 均为 PR #85 merge 06928130e7cfe23f3195785c9195e3ea46c88ab6。功能五本地实现提交 4a13963，恢复/证据提交 faa69bb。PR #86 remote branch 已建立，提交树以主线 0692813 为 base，包含相同的 23 个变更路径；本地 GitHub push 凭据失效时通过 GitHub Git Data API 创建了等效树。既有未跟踪 sparse-multihop 原始轨迹与 work/ 未纳入本次提交。",
+      "base_main": "456bf394570e546293854e800af1472a1d16d291",
+      "head_commit": "456bf394570e546293854e800af1472a1d16d291",
+      "product_pr_status": "阶段已结束：五个授权产品功能PR（#79、#81、#82、#85、#86）已合并。PR #86最终Head 9620ad03cca1e1f16b69bc1709d159a8f801deec 于2026-12-18T08:45:42Z普通合并至456bf394570e546293854e800af1472a1d16d291；Ubuntu bootstrap、product-batch、ASan/LSan、UBSan成功，macOS skipped/deferred。PR #80文档和PR #84缺陷修复不计数。",
+      "current_slice": "无；五项产品功能已交付，阶段授权结束。新产品代码需新的明确阶段授权。",
+      "delivery_count": "5/5; stage ended on PR #86",
+      "evidence": "PR #79/#81/#82/#84/#85/#86 的主线合并和精确Head CI；engineering/reports/product-mvp/complex-scenario/{sparse-multihop,heterogeneous-environment,resource-profiling,embedded-platform}/ 中的测试报告、原始日志及SHA256。",
+      "recovery_status": "阶段5/5完成。PR #81/#82/#84/#85/#86 CI均与各PR精确Head关联；PR #86 Ubuntu bootstrap、product-batch、ASan/LSan、UBSan成功，macOS skipped/deferred。PR #82异构闭环证据及多跳证据的SHA256均校验通过。无正式任务lease/revision/fencing/Runner声明。",
+      "working_tree_status": "GitHub main、origin/main及本地main为456bf394570e546293854e800af1472a1d16d291。当前收尾仅更新已有恢复记录；原工作区未跟踪的sparse-multihop证据与work/已保留且未纳入提交。",
       "formal_task_status": "不伪造 MAEF lease/revision/fencing/Runner；progress revision 35 和历史 NEEDS_REVALIDATION/MAEF #117 不变。正式 GATE、DAG、REQ/TC、M5及里程碑验收状态不变。macOS延期未标通过。"
-    }
+    },
+    "ended_at_utc": "2026-12-18T08:45:42Z",
+    "product_feature_prs": [
+      {
+        "pr": 79,
+        "feature": "可配置JSON仿真场景与基准输出",
+        "status": "MERGED",
+        "head": "fa020b12088505f659ef7791f0dbccda68c497cf",
+        "merge_commit": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce"
+      },
+      {
+        "pr": 81,
+        "feature": "100真实Core稀疏多跳协作与恢复",
+        "status": "MERGED",
+        "head": "44d7bbd66071066c03d3c253f10367528f90a119",
+        "merge_commit": "54ddf4eb71b44a0ef086140c6dae6f9e571f8189"
+      },
+      {
+        "pr": 82,
+        "feature": "温度/湿度/气压异构Provider与Capability闭环",
+        "status": "MERGED",
+        "head": "c362529c5f03c9350f49d1354ec5e51c03089790",
+        "merge_commit": "7b115fd8ddaa17a7c068857171196d9dfc5e535d"
+      },
+      {
+        "pr": 85,
+        "feature": "资源剖析与有界帧存储优化",
+        "status": "MERGED",
+        "head": "aa951caf0759adc8483ba4651c0f8f8ba1a1b106",
+        "merge_commit": "06928130e7cfe23f3195785c9195e3ea46c88ab6"
+      },
+      {
+        "pr": 86,
+        "feature": "独立Core-only构建与最小平台适配准备",
+        "status": "MERGED",
+        "head": "9620ad03cca1e1f16b69bc1709d159a8f801deec",
+        "merge_commit": "456bf394570e546293854e800af1472a1d16d291",
+        "merged_at_utc": "2026-12-18T08:45:42Z"
+      }
+    ],
+    "excluded_prs": [
+      {
+        "pr": 80,
+        "kind": "恢复文档PR",
+        "counted_as_product_feature_pr": false
+      },
+      {
+        "pr": 84,
+        "kind": "多跳调度缺陷修复PR",
+        "counted_as_product_feature_pr": false
+      }
+    ]
   }
 }
