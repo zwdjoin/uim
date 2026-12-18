@@ -1,12 +1,14 @@
 # 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
-- 主线 `main` / `origin/main` 为 PR #81 merge commit `54ddf4eb71b44a0ef086140c6dae6f9e571f8189`。PR #81 最终 Head `44d7bbd66071066c03d3c253f10367528f90a119` 已普通合并；没有启用自动合并或绕过门禁。
-- 五项授权功能当前交付计数2/5，原授权生效时间、14天/5 PR孰先和截止 `2027-01-01T00:00:00Z` 不变；MAEF 0.3.25限定本地执行例外有效，不伪造正式lease/revision/fencing/Runner。
+- 主线 `main` / `origin/main` 当前为 PR #84 merge commit `13f8209322a974b5628062ae863da627a82a2f99`。PR #84 最终 Head `e85cedca4dc584b46f7dcfd813750d6e3fdcd89e` 于 `2026-12-18T07:14:04Z` 普通 GitHub 合并；没有启用自动合并或绕过门禁。分支保护详情 API 返回403，未声称读取全部规则。
+- 五项授权功能当前交付计数3/5，原授权生效时间、14天/5 PR孰先和截止 `2027-01-01T00:00:00Z` 不变；MAEF 0.3.25限定本地执行例外有效，不伪造正式lease/revision/fencing/Runner。
 - 功能二多跳实现已交付：100个真实Core的chain、ring、grid、explicit chain远程任务成功，100/100安全关闭，正常拓扑零丢帧；100-Core断链恢复任务成功，注入故障丢帧如实计数、待处理帧为0；Grid Debug/ASan/UBSan结果一致。Debug、ASan/LSan、UBSan全仓各47/47；精确Head Actions run `50235975979` 的Ubuntu bootstrap、product-batch、ASan、UBSan成功。macOS skipped/deferred，仍不记通过。评审结论绑定PR Head并记录在PR评论 `issuecomment-7831837017`；本地证据见 `engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md`。
-- 当前分支 `feature/heterogeneous-environment-capabilities` 基于新主线实施功能三：温度、湿度、气压Provider/Capability真实注册、远程发现、只读调用、异构任务选择与结果汇总。四个真实Core的链式场景三种任务全部成功；Debug、ASan/LSan、UBSan各47个测试直接运行全部通过，并由独立复核未发现阻断问题。当前实现与实测证据见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。产品PR、精确Head CI及合并尚未完成，交付计数仍为2/5。
-- 当前环境没有可用MAEF CLI（`maef`命令不存在，Python模块也不可导入），故 `.maef/progress.json` revision 35 保留不变，不伪称新progress record或recover通过。MAEF历史 `NEEDS_REVALIDATION` 和Issue #117保留；PR #81合并事实已由GitHub实时核对。正式GATE、DAG、REQ/TC、M5任务定义、任务状态和里程碑验收不变。授权计数、期限及macOS延期见 `engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization`。
+- 功能三 PR #82 已交付并合并：四真实 Core 链式温度/湿度/气压三类任务均成功，100-Core并发能力回归通过。PR 首轮 CI 的四个100-Core Demo等待窗口缺陷已修复；最终 Head Ubuntu CTest、product-batch、ASan、UBSan全部通过，macOS skipped/deferred。独立复核未发现阻断。报告见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。
+- PR #84 修复 routed send 后未立即执行 Host Poll 的调度遗漏。t=220 设备89和99的双向认证租约有效，但旧路径无数据帧发出，pending route work 等到 t=300 身份公告轮次才推进；没有观察到认证拒绝帧。修复后100 Core网格89→99认证消息及时送达且零丢帧。Debug、ASan/LSan、UBSan CTest 各69/69；100 Core分区恢复任务成功，注入断链的1帧丢失如实计数。PR独立评审无阻断。macOS skipped/deferred，不计通过。
+- 当前分支 `feature/resource-profiling` 基于新主线，开始功能四：采集现有 Core/Host/DES/VirtualNetwork 的可重复资源和性能基线，并仅按实测瓶颈做局部优化；尚未作出性能改善承诺。
+- 当前环境没有可用MAEF CLI（`maef`命令不存在，Python模块也不可导入），故 `.maef/progress.json` revision 35 保留不变，不伪称新progress record或recover通过。MAEF历史 `NEEDS_REVALIDATION` 和Issue #117保留；PR #84合并事实已由GitHub实时核对。正式GATE、DAG、REQ/TC、M5任务定义、任务状态和里程碑验收不变。授权计数、期限及macOS延期见 `engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization`。
 
-功能三实施细节：公共C ABI仅新增环境 Capability/Operation 常量，既有结构布局和签名不变；真实Core注册环境 Provider，Host经现有认证路径执行读取。无周期采样的Host通过DES/HAL同刻唤醒服务入站工作，容量不足时有限次回退；样本队列满仍返回Capacity。并发100-Core专项为210/210 Provider响应、200个外部completion及10个内部completion消费，无丢帧。macOS仍延期验证。
+功能三实施细节：公共C ABI仅新增环境 Capability/Operation 常量，既有结构布局和签名不变；真实Core注册环境 Provider，Host经现有认证路径执行读取。无周期采样的Host通过DES/HAL同刻唤醒服务入站工作，容量不足时有限次回退；样本队列满仍返回Capacity。并发100-Core专项为210/210 Provider响应、200个外部completion及10个内部completion消费，无丢帧。macOS仍延期验证。阶段计数3/5，下一项功能四已获原授权。
 
 ---
 

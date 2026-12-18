@@ -1,10 +1,12 @@
 ## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
-`main` / `origin/main` 当前为 PR #81 merge commit `54ddf4eb71b44a0ef086140c6dae6f9e571f8189`。功能二 PR #81 精确 Head `44d7bbd66071066c03d3c253f10367528f90a119` 普通合并，五项授权产品功能计数2/5，截止 `2027-01-01T00:00:00Z` 不变。
+`main` / `origin/main` 当前为 PR #84 merge commit `13f8209322a974b5628062ae863da627a82a2f99`。多跳路由唤醒修复PR #84 精确 Head `e85cedca4dc584b46f7dcfd813750d6e3fdcd89e` 普通合并；五项授权产品功能计数保持3/5，截止 `2027-01-01T00:00:00Z` 不变。
 
-多跳验证覆盖真实100 Core链、环、网格、显式稀疏链及中部链路分区/恢复；四个正常拓扑均任务成功、100 Core安全关闭、零丢帧，故障场景中1帧按注入断链计入丢失，待处理帧为0。Debug、ASan/LSan、UBSan各47/47；PR Actions run `50235975979` 的Ubuntu Bootstrap、product-batch、ASan、UBSan成功，macOS skipped/deferred；独立复核记录在PR评论 `issuecomment-7831837017`。报告和SHA256见 `engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md`、`FINAL-SHA256SUMS`。
+功能三四节点真实 Core 链式异构环境场景三类任务均成功，两次确定性摘要一致；100-Core 并发 Remote Capability 回归成功。功能分支 Debug/ASan/LSan/UBSan各47个测试程序通过；最终PR Actions run `50242375421` 和 `50242381827` 的 Ubuntu Bootstrap CTest、product-batch、ASan与UBSan均成功，macOS skipped/deferred；独立复核无阻断。首轮 CI 暴露的等待窗口事件预算回归已修复，100-Core链、环、网格、显式稀疏任务Demo在Debug/ASan/UBSan均通过。报告及SHA见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。
 
-当前分支 `feature/heterogeneous-environment-capabilities` 基于上述 main 实施功能三（温度、湿度、气压真实Provider/Capability异构协作）。四节点真实Core链式场景三种远程只读任务均成功，两次运行摘要一致；Debug、ASan/LSan、UBSan各47个测试程序直接运行全部通过，独立复核无阻断。详细证据见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。产品PR、精确Head CI及合并未完成，阶段计数仍2/5。MAEF CLI当前环境不可用，progress revision 35保留；历史 `NEEDS_REVALIDATION` / MAEF #117保留。正式GATE、DAG、REQ/TC、任务状态与M0/M1及里程碑验收不变。
+多跳路由唤醒专项在t=220验证设备89和99双向认证租约仍有效；旧路径没有发出路由数据帧，pending work等到t=300身份公告时才推进，未观察到认证拒绝帧。PR #84在routed send后立即调用现有Host service并复用DES/网络泵。100 Core 89→99认证消息送达且零丢帧；Debug、ASan/LSan、UBSan全仓CTest各69/69。100 Core chain/ring/grid/explicit sparse及100 Core断链分区恢复场景通过；故障注入场景的1帧丢失按实记录。macOS skipped/deferred。独立评审未发现阻断。分支保护详情API返回403，未声称读取全部保护规则。
+
+当前分支 `feature/resource-profiling` 基于 PR #84 merge main `13f8209322a974b5628062ae863da627a82a2f99`，开始功能四：复用场景一至三建立资源/性能基线，按实测数据定位并优化瓶颈。授权计数3/5。MAEF CLI当前环境不可用，progress revision 35保留；历史 `NEEDS_REVALIDATION` / MAEF #117保留。正式GATE、DAG、REQ/TC、任务状态与M0/M1及里程碑验收不变。
 
 ## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
 

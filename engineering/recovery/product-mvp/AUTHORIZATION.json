@@ -1179,7 +1179,7 @@
     "duration": "实际授权生效后14天或5个独立产品功能PR，孰先结束。",
     "conservative_expiry_utc": "2027-01-01T00:00:00Z",
     "expiry_status": "按首次可观测授权时间的14天之前设置保守截止；更早完成5个独立产品功能PR即结束，不延期。",
-    "delivery_count": "2/5",
+    "delivery_count": "3/5",
     "authorized_features_in_order": [
       "可配置JSON仿真场景与基准输出，支持确定性随机算法/种子/外部输入记录及非确定性测量分离。",
       "100个真实C11 Core在链、环、网格和显式稀疏拓扑中的多跳协作、断链/分区/恢复与安全关闭。",
@@ -1214,16 +1214,16 @@
     ],
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/heterogeneous-environment-capabilities",
+      "branch": "feature/resource-profiling",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "54ddf4eb71b44a0ef086140c6dae6f9e571f8189",
-      "head_commit": "54ddf4eb71b44a0ef086140c6dae6f9e571f8189",
-      "product_pr_status": "功能二 PR #81 https://github.com/zwdjoin/uim/pull/81 在精确 Head 44d7bbd66071066c03d3c253f10367528f90a119 普通合并，merge commit 54ddf4eb71b44a0ef086140c6dae6f9e571f8189。PR Actions run 50235975979 的 Ubuntu bootstrap、product-batch、ASan、UBSan 均成功；macOS skipped/deferred。独立复核以 PR 评论 issuecomment-7831837017 记录。",
-      "current_slice": "功能三：温度、湿度、气压真实 Provider/Capability 注册、发现、只读调用、异构任务选择与结果汇总；首轮PR CI发现100-Core Demo等待窗口耗尽DES事件预算，已按根因修复并在Debug/ASan/UBSan重跑链/环/网格/显式稀疏拓扑；修复Head CI待完成。",
-      "delivery_count": "2/5",
+      "base_main": "13f8209322a974b5628062ae863da627a82a2f99",
+      "head_commit": "13f8209322a974b5628062ae863da627a82a2f99",
+      "product_pr_status": "功能三 PR #82 https://github.com/zwdjoin/uim/pull/82 的最终 Head c362529c5f03c9350f49d1354ec5e51c03089790 于2026-12-18T06:48:51Z 普通合并，merge commit 7b115fd8ddaa17a7c068857171196d9dfc5e535d。多跳路由唤醒修复PR #84 https://github.com/zwdjoin/uim/pull/84 的最终Head e85cedca4dc584b46f7dcfd813750d6e3fdcd89e 于2026-12-18T07:14:04Z 普通合并，merge commit 13f8209322a974b5628062ae863da627a82a2f99。PR #84 Bootstrap/product-batch/ASan/UBSan全部通过；macOS skipped/deferred。分支保护详情API返回403，未声称读取全部规则。",
+      "current_slice": "功能四：Core/仿真资源与性能剖析。复用固定场景和既有metrics，测量真实瓶颈后仅做局部优化；当前分支已从功能三合并主线创建，正在建立基线，尚无功能四实现提交。",
+      "delivery_count": "3/5",
       "evidence": "engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md 与 FINAL-SHA256SUMS；engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md 与 SHA256SUMS",
-      "recovery_status": "PR #81 的 Debug、ASan/LSan、UBSan 各47/47通过；100 Core chain/ring/grid/explicit chain 与100-Core分区恢复场景证据绑定于 PR Head。功能三分支 Core/Session全仓47个测试程序 Debug、ASan/LSan、UBSan直接运行全部通过；四节点异构链三类远程任务均成功，重复运行摘要一致；100-Core chain/ring/grid/explicit sparse Demo 在 Debug、ASan/LSan、UBSan各通过。PR首轮Bootstrap CTest曾有四个100-Core demo失败，已确定等待窗耗尽DES预算并修复，等待修复Head CI。独立复核未发现阻断。新证据见 engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md。当前环境无 MAEF CLI，progress revision 35 未更改；历史 progress recover NEEDS_REVALIDATION 与 MAEF #117 保持原状。",
-      "working_tree_status": "功能三实现提交16bfa029已推送并创建PR #82；修复提交尚待创建，PR首轮CI出现四个已定位的100-Core demo回归，不能声称集成CI或合并完成。",
+      "recovery_status": "功能三四节点异构场景3/3成功，100-Core并发Remote Capability 210/210响应；多跳路由唤醒修复PR #84后，t=220设备89→99的100-Core Grid认证消息成功交付且零丢帧。Debug/ASan/LSan/UBSan全仓CTest各69/69，100-Core chain/ring/grid/explicit sparse回归通过；partition/recovery成功且断链注入导致的1帧丢失如实计数。PR #84 macOS skipped/deferred。MAEF CLI不可用，progress revision 35未更改；历史progress recover NEEDS_REVALIDATION与MAEF #117保留。",
+      "working_tree_status": "当前分支 feature/resource-profiling 已基于PR #84 merge main；恢复记录已更新，功能四资源/性能测量继续进行。",
       "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务、DAG、REQ/TC、GATE及里程碑验收状态不变。"
     }
   }
