@@ -2,8 +2,8 @@
 
 - 当前主线 `main` / `origin/main` 为 `e811f2be35e9e463417f1419a1bbefaffa7db812`；实时 `git ls-remote` 与 PR #78 合并记录一致。PR #77 merge `77c433bfe6062305335e9af87172ef0823d00ff8`、PR #78 merge `e811f2be35e9e463417f1419a1bbefaffa7db812` 均已实时核实。
 - 维护者明确授权五项增量功能，阶段计数0/5；授权生效时间按收到授权后首次可观察UTC时钟 `2026-12-18T00:02:24Z` 记录，消息本身时间戳未单独提供。保守截止为 `2027-01-01T00:00:00Z` 或五个独立产品功能PR孰先，不延期。限定本地执行例外，不使用或伪造正式lease/revision/fencing/Runner。
-- 当前工作树 `/workspace/uim-sim-hal-review`，分支 `feature/scenario-config-baseline`，基线 `e811f2be35e9e463417f1419a1bbefaffa7db812`。功能一可配置场景与基准输出已在本地实现：版本化JSON、真实Core场景入口、可配置链路故障、确定性摘要和分阶段运行/资源基线。旧CLI兼容。Linux Debug、ASan/LSan、UBSan全仓CTest各62/62；独立复核无阻断项。原始日志和结果见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。产品PR尚未创建，交付计数仍0/5；下一步提交该功能独立PR并完成最终Head CI/普通合并。
-- MAEF 0.3.25 `progress recover --remote --summary` 返回 `NEEDS_REVALIDATION`，revision 30历史诊断保留；PR #77/#78已核实，账本有效。上游Issue #117已存在，不增加UIM workaround。新阶段授权记录已写入 `engineering/recovery/product-mvp/AUTHORIZATION.json`，MAEF progress revision 31建立当前检查点。
+- 当前工作树 `/workspace/uim-sim-hal-review`，分支 `feature/scenario-config-baseline`，基线 `e811f2be35e9e463417f1419a1bbefaffa7db812`。功能一可配置场景与基准输出已在本地实现：版本化JSON、真实Core场景入口、可配置链路故障、确定性摘要和分阶段运行/资源基线。旧CLI兼容。Linux Debug、ASan/LSan、UBSan全仓CTest各62/62；独立复核无阻断项。原始日志和结果见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。PR #79 已创建，精确Head `be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb`，CI进行中；交付计数在普通合并前仍0/5。
+- MAEF 0.3.25 `progress recover --remote --summary` 返回 `NEEDS_REVALIDATION`，revision 30历史诊断保留；PR #77/#78已核实，账本有效。上游Issue #117已存在，不增加UIM workaround。新阶段授权记录已写入 `engineering/recovery/product-mvp/AUTHORIZATION.json`，MAEF progress revision 33记录PR #79及精确Head `be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb`、CI进行中和当前验证检查点。
 - 正式GATE、DAG、REQ/TC、M5任务定义、任务状态及里程碑验收不变；无正式任务lease或验收结论。macOS验证仍是延期Backlog，不记为通过。
 
 ---
