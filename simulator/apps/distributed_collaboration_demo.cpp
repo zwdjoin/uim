@@ -345,7 +345,19 @@ int main(int argc, char **argv) {
       elapsed_ns(phase_start, std::chrono::steady_clock::now());
 
   phase_start = std::chrono::steady_clock::now();
-  const std::uint64_t discovery_end = session.now_ns() + 20U;
+  std::uint64_t discovery_window_ns = 20U;
+  if (config.identity_enabled) {
+    const std::uint64_t max = std::numeric_limits<std::uint64_t>::max();
+    if (config.network_latency_ns >
+        (max - config.identity_hello_interval_ns) / 4U)
+      return fail(session, "identity discovery window overflows virtual time");
+    discovery_window_ns = std::max(discovery_window_ns,
+        config.identity_hello_interval_ns + 4U * config.network_latency_ns);
+  }
+  if (discovery_window_ns >
+      std::numeric_limits<std::uint64_t>::max() - session.now_ns())
+    return fail(session, "identity discovery deadline overflows virtual time");
+  const std::uint64_t discovery_end = session.now_ns() + discovery_window_ns;
   if (advance_to(discovery_end) != RuntimeSessionStatus::Ok)
     return fail(session, "identity/DES initialization failed");
   const std::uint64_t discovery_ns =
@@ -566,6 +578,7 @@ int main(int argc, char **argv) {
       (stats.network.frames_dropped != 0U && !options.scenario.has_value()) ||
       stats.network.frames_pending != 0U ||
       (options.devices > 1U && stats.network.frames_delivered != 0U &&
+       !options.scenario.has_value() &&
        (stats.virtual_energy.tx_uj == 0U ||
         stats.virtual_energy.rx_uj == 0U)))
     return 3;

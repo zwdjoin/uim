@@ -1,129 +1,131 @@
 Test project /workspace/uim-sim-hal-review/build/bootstrap
-      Start 58: simulation_remote_capability
+      Start 59: simulation_remote_capability
       Start 44: distributed_collaboration_demo_smoke
+      Start 46: distributed_collaboration_demo_hundred_core_chain_baseline
       Start 45: distributed_collaboration_demo_scenario
-      Start 59: simulation_distributed_resources
- 1/62 Test #59: simulation_distributed_resources ..................................   Passed    1.20 sec
-      Start 61: simulation_runtime_scale
- 2/62 Test #44: distributed_collaboration_demo_smoke ..............................   Passed    1.82 sec
-      Start 57: simulation_multihop
- 3/62 Test #61: simulation_runtime_scale ..........................................   Passed    1.36 sec
-      Start 55: simulation_runtime_session
- 4/62 Test #57: simulation_multihop ...............................................   Passed    0.99 sec
-      Start 46: distributed_collaboration_demo_rejects_unknown_scenario_version
- 5/62 Test #45: distributed_collaboration_demo_scenario ...........................   Passed    2.81 sec
+ 1/63 Test #44: distributed_collaboration_demo_smoke ..............................   Passed    0.36 sec
+      Start 60: simulation_distributed_resources
+ 2/63 Test #60: simulation_distributed_resources ..................................   Passed    0.47 sec
+      Start 62: simulation_runtime_scale
+ 3/63 Test #45: distributed_collaboration_demo_scenario ...........................   Passed    1.05 sec
+      Start 58: simulation_multihop
+ 4/63 Test #58: simulation_multihop ...............................................   Passed    0.18 sec
+      Start 56: simulation_runtime_session
+ 5/63 Test #46: distributed_collaboration_demo_hundred_core_chain_baseline ........   Passed    1.24 sec
       Start 39: two_core_remote_capability_demo_smoke
- 6/62 Test #46: distributed_collaboration_demo_rejects_unknown_scenario_version ...   Passed    0.02 sec
+ 6/63 Test #62: simulation_runtime_scale ..........................................   Passed    0.41 sec
       Start 24: core_identity
- 7/62 Test #55: simulation_runtime_session ........................................   Passed    0.32 sec
-      Start 47: distributed_collaboration_demo_rejects_task_over_capacity
- 8/62 Test #47: distributed_collaboration_demo_rejects_task_over_capacity .........   Passed    0.02 sec
+ 7/63 Test #24: core_identity .....................................................   Passed    0.02 sec
+      Start 47: distributed_collaboration_demo_rejects_unknown_scenario_version
+ 8/63 Test #47: distributed_collaboration_demo_rejects_unknown_scenario_version ...   Passed    0.04 sec
+      Start 57: simulation_identity_discovery
+ 9/63 Test #39: two_core_remote_capability_demo_smoke .............................   Passed    0.06 sec
       Start 41: network_scale_demo_configurable_topology
- 9/62 Test #41: network_scale_demo_configurable_topology ..........................   Passed    0.07 sec
-      Start 56: simulation_identity_discovery
-10/62 Test #39: two_core_remote_capability_demo_smoke .............................   Passed    0.18 sec
-      Start 40: network_scale_demo_smoke
-11/62 Test #40: network_scale_demo_smoke ..........................................   Passed    0.03 sec
-      Start 35: temperature_sampling_demo_smoke
-12/62 Test #35: temperature_sampling_demo_smoke ...................................   Passed    0.05 sec
-      Start 38: two_core_identity_demo_smoke
-13/62 Test #24: core_identity .....................................................   Passed    0.25 sec
-      Start 52: simulator_scenario_config
-14/62 Test #38: two_core_identity_demo_smoke ......................................   Passed    0.03 sec
+10/63 Test #57: simulation_identity_discovery .....................................   Passed    0.02 sec
+      Start 48: distributed_collaboration_demo_rejects_task_over_capacity
+11/63 Test #41: network_scale_demo_configurable_topology ..........................   Passed    0.02 sec
       Start 20: core_task_abi_cpp
-15/62 Test #52: simulator_scenario_config .........................................   Passed    0.03 sec
-      Start  3: core_lifecycle
-16/62 Test  #3: core_lifecycle ....................................................   Passed    0.02 sec
-      Start 37: two_core_message_demo_smoke
-17/62 Test #56: simulation_identity_discovery .....................................   Passed    0.19 sec
-18/62 Test #20: core_task_abi_cpp .................................................   Passed    0.07 sec
-      Start 62: simulation_provider_routes
-      Start 54: simulation_runtime_host
-19/62 Test #37: two_core_message_demo_smoke .......................................   Passed    0.07 sec
-20/62 Test #54: simulation_runtime_host ...........................................   Passed    0.01 sec
-      Start 17: core_capability_registry
-      Start 60: simulation_runtime_lifecycle
-21/62 Test #62: simulation_provider_routes ........................................   Passed    0.03 sec
-22/62 Test #17: core_capability_registry ..........................................   Passed    0.01 sec
-      Start 36: temperature_sampling_demo_rejects_invalid_devices
-      Start 23: core_messaging
-23/62 Test #60: simulation_runtime_lifecycle ......................................   Passed    0.02 sec
-      Start 51: simulator_des_loop
-24/62 Test #23: core_messaging ....................................................   Passed    0.02 sec
-      Start 19: core_task_abi_c
-25/62 Test #51: simulator_des_loop ................................................   Passed    0.01 sec
-      Start 43: network_scale_demo_rejects_invalid_explicit_link
-26/62 Test #36: temperature_sampling_demo_rejects_invalid_devices .................   Passed    0.02 sec
+12/63 Test #20: core_task_abi_cpp .................................................   Passed    0.00 sec
+      Start 53: simulator_scenario_config
+13/63 Test #48: distributed_collaboration_demo_rejects_task_over_capacity .........   Passed    0.01 sec
+14/63 Test #53: simulator_scenario_config .........................................   Passed    0.01 sec
       Start 18: core_task
-27/62 Test #19: core_task_abi_c ...................................................   Passed    0.05 sec
-      Start 26: core_resource_abi_cpp
-28/62 Test #18: core_task .........................................................   Passed    0.05 sec
-      Start 15: core_provider_registry
-29/62 Test #43: network_scale_demo_rejects_invalid_explicit_link ..................   Passed    0.06 sec
-30/62 Test #26: core_resource_abi_cpp .............................................   Passed    0.01 sec
-      Start  6: core_abi_cpp
-      Start 12: core_runtime
-31/62 Test #15: core_provider_registry ............................................   Passed    0.02 sec
-32/62 Test #12: core_runtime ......................................................   Passed    0.01 sec
-      Start 14: core_runtime_abi_cpp
-      Start 50: simulator_event_scheduler
-33/62 Test #14: core_runtime_abi_cpp ..............................................   Passed    0.01 sec
-      Start 42: network_scale_demo_rejects_unsupported_size
-34/62 Test  #6: core_abi_cpp ......................................................   Passed    0.03 sec
-      Start  8: core_event_queue
-35/62 Test #50: simulator_event_scheduler .........................................   Passed    0.02 sec
-36/62 Test  #8: core_event_queue ..................................................   Passed    0.00 sec
+      Start 35: temperature_sampling_demo_smoke
+15/63 Test #18: core_task .........................................................   Passed    0.00 sec
+      Start 40: network_scale_demo_smoke
+16/63 Test #35: temperature_sampling_demo_smoke ...................................   Passed    0.01 sec
+17/63 Test #40: network_scale_demo_smoke ..........................................   Passed    0.01 sec
+      Start 37: two_core_message_demo_smoke
+      Start 19: core_task_abi_c
+18/63 Test #37: two_core_message_demo_smoke .......................................   Passed    0.00 sec
+      Start 38: two_core_identity_demo_smoke
+19/63 Test #19: core_task_abi_c ...................................................   Passed    0.01 sec
+      Start 43: network_scale_demo_rejects_invalid_explicit_link
+20/63 Test #38: two_core_identity_demo_smoke ......................................   Passed    0.01 sec
+      Start 55: simulation_runtime_host
+21/63 Test #43: network_scale_demo_rejects_invalid_explicit_link ..................   Passed    0.00 sec
+      Start 23: core_messaging
+22/63 Test #23: core_messaging ....................................................   Passed    0.00 sec
+      Start 17: core_capability_registry
+23/63 Test #55: simulation_runtime_host ...........................................   Passed    0.00 sec
+      Start 63: simulation_provider_routes
+24/63 Test #17: core_capability_registry ..........................................   Passed    0.00 sec
       Start 34: core_remote_capability_abi_cpp
-      Start 25: core_resource_abi_c
-37/62 Test #25: core_resource_abi_c ...............................................   Passed    0.00 sec
-      Start 53: simulation_clock_timer_hal
-38/62 Test #42: network_scale_demo_rejects_unsupported_size .......................   Passed    0.02 sec
-      Start 16: core_provider_registry_abi
-39/62 Test #16: core_provider_registry_abi ........................................   Passed    0.01 sec
+25/63 Test #34: core_remote_capability_abi_cpp ....................................   Passed    0.00 sec
+      Start  3: core_lifecycle
+26/63 Test #56: simulation_runtime_session ........................................   Passed    0.12 sec
+      Start 36: temperature_sampling_demo_rejects_invalid_devices
+27/63 Test #63: simulation_provider_routes ........................................   Passed    0.01 sec
+28/63 Test  #3: core_lifecycle ....................................................   Passed    0.00 sec
+      Start 61: simulation_runtime_lifecycle
+      Start  6: core_abi_cpp
+29/63 Test #36: temperature_sampling_demo_rejects_invalid_devices .................   Passed    0.01 sec
+      Start 54: simulation_clock_timer_hal
+30/63 Test #61: simulation_runtime_lifecycle ......................................   Passed    0.00 sec
+      Start 15: core_provider_registry
+31/63 Test #54: simulation_clock_timer_hal ........................................   Passed    0.00 sec
+32/63 Test  #6: core_abi_cpp ......................................................   Passed    0.01 sec
       Start 32: core_routing_abi_cpp
-40/62 Test #53: simulation_clock_timer_hal ........................................   Passed    0.07 sec
-41/62 Test #34: core_remote_capability_abi_cpp ....................................   Passed    0.07 sec
-      Start  4: core_memory
-      Start 10: core_operation
-42/62 Test #32: core_routing_abi_cpp ..............................................   Passed    0.07 sec
-      Start  5: core_abi_c
-43/62 Test  #5: core_abi_c ........................................................   Passed    0.01 sec
-      Start 13: core_provider_source
-44/62 Test #10: core_operation ....................................................   Passed    0.01 sec
-      Start 48: simulator_virtual_clock
-45/62 Test  #4: core_memory .......................................................   Passed    0.01 sec
-      Start  7: core_handle
-46/62 Test  #7: core_handle .......................................................   Passed    0.00 sec
-      Start 33: core_remote_capability_abi_c
-47/62 Test #48: simulator_virtual_clock ...........................................   Passed    0.01 sec
-      Start 49: simulator_indexed_event_heap
-48/62 Test #33: core_remote_capability_abi_c ......................................   Passed    0.01 sec
-      Start 22: core_capability_abi_cpp
-49/62 Test #13: core_provider_source ..............................................   Passed    0.02 sec
-50/62 Test #22: core_capability_abi_cpp ...........................................   Passed    0.00 sec
+      Start 26: core_resource_abi_cpp
+33/63 Test #15: core_provider_registry ............................................   Passed    0.00 sec
+      Start 52: simulator_des_loop
+34/63 Test #32: core_routing_abi_cpp ..............................................   Passed    0.00 sec
+35/63 Test #26: core_resource_abi_cpp .............................................   Passed    0.00 sec
+      Start 42: network_scale_demo_rejects_unsupported_size
+      Start 14: core_runtime_abi_cpp
+36/63 Test #52: simulator_des_loop ................................................   Passed    0.03 sec
+      Start 51: simulator_event_scheduler
+37/63 Test #14: core_runtime_abi_cpp ..............................................   Passed    0.04 sec
+38/63 Test #51: simulator_event_scheduler .........................................   Passed    0.00 sec
+      Start 12: core_runtime
       Start 31: core_routing_abi_c
+39/63 Test #31: core_routing_abi_c ................................................   Passed    0.00 sec
+      Start 50: simulator_indexed_event_heap
+40/63 Test #42: network_scale_demo_rejects_unsupported_size .......................   Passed    0.04 sec
+41/63 Test #12: core_runtime ......................................................   Passed    0.00 sec
+      Start  4: core_memory
+      Start  8: core_event_queue
+42/63 Test #50: simulator_indexed_event_heap ......................................   Passed    0.01 sec
+43/63 Test  #4: core_memory .......................................................   Passed    0.00 sec
+      Start 13: core_provider_source
+      Start 10: core_operation
+44/63 Test  #8: core_event_queue ..................................................   Passed    0.01 sec
+45/63 Test #13: core_provider_source ..............................................   Passed    0.00 sec
+      Start 25: core_resource_abi_c
+      Start  5: core_abi_c
+46/63 Test #10: core_operation ....................................................   Passed    0.01 sec
+47/63 Test #25: core_resource_abi_c ...............................................   Passed    0.00 sec
+      Start 16: core_provider_registry_abi
+      Start 49: simulator_virtual_clock
+48/63 Test  #5: core_abi_c ........................................................   Passed    0.01 sec
+49/63 Test #16: core_provider_registry_abi ........................................   Passed    0.00 sec
+      Start  7: core_handle
+      Start 33: core_remote_capability_abi_c
+50/63 Test #49: simulator_virtual_clock ...........................................   Passed    0.00 sec
+      Start 22: core_capability_abi_cpp
+51/63 Test #33: core_remote_capability_abi_c ......................................   Passed    0.00 sec
       Start  9: core_timer
-51/62 Test #49: simulator_indexed_event_heap ......................................   Passed    0.05 sec
-52/62 Test  #9: core_timer ........................................................   Passed    0.01 sec
-      Start 30: core_identity_abi_cpp
+52/63 Test  #7: core_handle .......................................................   Passed    0.00 sec
+53/63 Test #22: core_capability_abi_cpp ...........................................   Passed    0.00 sec
       Start 11: core_poll
-53/62 Test #31: core_routing_abi_c ................................................   Passed    0.05 sec
-54/62 Test #30: core_identity_abi_cpp .............................................   Passed    0.00 sec
+      Start 30: core_identity_abi_cpp
+54/63 Test  #9: core_timer ........................................................   Passed    0.00 sec
       Start 28: core_messaging_abi_cpp
+55/63 Test #11: core_poll .........................................................   Passed    0.00 sec
+56/63 Test #30: core_identity_abi_cpp .............................................   Passed    0.00 sec
+57/63 Test #28: core_messaging_abi_cpp ............................................   Passed    0.00 sec
       Start 21: core_capability_abi
-55/62 Test #11: core_poll .........................................................   Passed    0.01 sec
-56/62 Test #28: core_messaging_abi_cpp ............................................   Passed    0.01 sec
-57/62 Test #21: core_capability_abi ...............................................   Passed    0.01 sec
-      Start 27: core_messaging_abi_c
       Start  2: bootstrap_header_cpp
+      Start 27: core_messaging_abi_c
+58/63 Test #21: core_capability_abi ...............................................   Passed    0.00 sec
+59/63 Test  #2: bootstrap_header_cpp ..............................................   Passed    0.00 sec
+60/63 Test #27: core_messaging_abi_c ..............................................   Passed    0.00 sec
       Start 29: core_identity_abi_c
-58/62 Test #27: core_messaging_abi_c ..............................................   Passed    0.01 sec
       Start  1: bootstrap_header_c
-59/62 Test #29: core_identity_abi_c ...............................................   Passed    0.00 sec
-60/62 Test  #2: bootstrap_header_cpp ..............................................   Passed    0.01 sec
-61/62 Test  #1: bootstrap_header_c ................................................   Passed    0.00 sec
-62/62 Test #58: simulation_remote_capability ......................................   Passed   11.97 sec
+61/63 Test #29: core_identity_abi_c ...............................................   Passed    0.00 sec
+62/63 Test  #1: bootstrap_header_c ................................................   Passed    0.00 sec
+63/63 Test #59: simulation_remote_capability ......................................   Passed    6.17 sec
 
-100% tests passed out of 62
+100% tests passed out of 63
 
-Total Test time (real) =  11.98 sec
+Total Test time (real) =   6.18 sec

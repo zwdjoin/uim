@@ -384,6 +384,20 @@ ScenarioConfig decode(const json &root) {
     require(!network.contains("grid_columns"),
             "network.grid_columns is only valid with grid topology");
 
+  std::uint64_t discovery_window_ns = 20U;
+  if (session.identity_enabled) {
+    const std::uint64_t maximum =
+        std::numeric_limits<std::uint64_t>::max();
+    require(session.network_latency_ns <=
+                (maximum - session.identity_hello_interval_ns) / 4U,
+            "network discovery window exceeds the uint64 time range");
+    discovery_window_ns = std::max(discovery_window_ns,
+        session.identity_hello_interval_ns +
+            4U * session.network_latency_ns);
+  }
+  require(result.duration_ns >= discovery_window_ns,
+          "simulation.duration_ns is too short for identity discovery");
+
   const json &workload = root.at("workload");
   require_keys(workload, "workload", {"type", "task_count", "concurrency"});
   require(string_value(workload.at("type"), "workload.type") ==
@@ -403,8 +417,9 @@ ScenarioConfig decode(const json &root) {
   const std::uint64_t required_task_windows = result.task_count == 0U ? 0U :
       (result.task_count + result.task_concurrency - 1U) /
           result.task_concurrency;
+  session.remote_capability_timeout_ns = UINT64_C(1000000000);
   require(required_task_windows <=
-              (result.duration_ns - 20U) / UINT64_C(1000),
+              (result.duration_ns - discovery_window_ns) / UINT64_C(1000),
           "simulation.duration_ns is too short for the configured task workload");
   if (result.task_count != 0U) {
     require(result.device_initially_online[0] != 0U,
@@ -420,7 +435,6 @@ ScenarioConfig decode(const json &root) {
     require(result.device_initially_online[0] != 0U,
             "single-Core scenarios cannot start network-offline");
 
-  session.remote_capability_timeout_ns = UINT64_C(1000000000);
   session.route_lease_ns = UINT64_C(1000000000);
   session.route_pending_timeout_ns = UINT64_C(1000000000);
   session.resource_cache_ttl_ns = UINT64_C(1000000000);

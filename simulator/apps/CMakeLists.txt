@@ -100,6 +100,12 @@ add_test(NAME distributed_collaboration_demo_scenario
 set_tests_properties(distributed_collaboration_demo_scenario PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"scenario_id\":\"three-device-chain-temperature-v1\".*\"cores_created\":3.*\"tasks_succeeded\":1.*\"resources\":.*\"des_owned_storage_bytes\":.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_hundred_core_chain_baseline
+  COMMAND distributed_collaboration_demo --scenario
+    ${PROJECT_SOURCE_DIR}/scenarios/runtime/one-hundred-chain-baseline.json)
+set_tests_properties(distributed_collaboration_demo_hundred_core_chain_baseline
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"configured_cores\":100.*\"cores_created\":100.*\"cores_closed\":100.*\"topology\":\"chain\".*\"frames_dropped\":0.*\"close\":\"ok\"")
 add_test(NAME distributed_collaboration_demo_rejects_unknown_scenario_version
   COMMAND distributed_collaboration_demo --scenario
     ${PROJECT_SOURCE_DIR}/scenarios/runtime/invalid-version.json)

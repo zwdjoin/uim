@@ -1,7 +1,17 @@
 {
-  "repeat_runs": 2,
-  "input_digest": "e90c130bfdc47857",
-  "result_digest": "8c72e466205b0269",
-  "events_applied": 2,
-  "stable": true
+  "runs": [
+    {
+      "input_digest": "e90c130bfdc47857",
+      "result_digest": "8c72e466205b0269",
+      "deterministic_digest": "8c72e466205b0269",
+      "wall_clock_and_rss_in_digest": false
+    },
+    {
+      "input_digest": "e90c130bfdc47857",
+      "result_digest": "8c72e466205b0269",
+      "deterministic_digest": "8c72e466205b0269",
+      "wall_clock_and_rss_in_digest": false
+    }
+  ],
+  "same_result_digest": true
 }
