@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uim.local/schemas/simulation-scenario-v1.schema.json",
+  "title": "UIM simulation scenario v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scenario_id", "random", "simulation", "devices", "network", "workload", "events", "energy"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "scenario_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "random": {
+      "type": "object", "additionalProperties": false,
+      "required": ["algorithm", "seed"],
+      "properties": {
+        "algorithm": {"const": "pcg32-xsh-rr-v1"},
+        "seed": {"type": "string", "pattern": "^[0-9]{1,20}$"}
+      }
+    },
+    "simulation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration_ns", "period_ns"],
+      "properties": {
+        "initial_time_ns": {"type": "integer", "minimum": 0},
+        "duration_ns": {"type": "integer", "minimum": 1},
+        "period_ns": {"type": "integer", "minimum": 1},
+        "time_domain_id": {"type": "integer", "minimum": 1},
+        "epoch_id": {"type": "integer", "minimum": 1},
+        "max_events_per_run": {"type": "integer", "minimum": 1, "maximum": 1000000}
+      }
+    },
+    "devices": {
+      "type": "array", "minItems": 1, "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "type", "capabilities", "resources", "initial_state"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "maxLength": 128},
+          "type": {"enum": ["core", "temperature_sensor"]},
+          "capabilities": {"type": "array", "items": {"const": "temperature.v1"}, "uniqueItems": true},
+          "resources": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "allocator_budget_bytes": {"type": "integer", "minimum": 1, "maximum": 1073741824},
+              "task_capacity": {"type": "integer", "minimum": 1, "maximum": 4096}
+            }
+          },
+          "initial_state": {"enum": ["online", "offline"]},
+          "initial_temperature_millic": {"type": "integer", "minimum": -100000, "maximum": 200000},
+          "temperature_step_millic": {"type": "integer", "minimum": -100000, "maximum": 100000},
+          "temperature_noise_millic": {"type": "integer", "minimum": 0, "maximum": 100000}
+        },
+        "allOf": [
+          {"if": {"properties": {"type": {"const": "core"}}}, "then": {"properties": {"capabilities": {"maxItems": 0}}}},
+          {"if": {"properties": {"type": {"const": "temperature_sensor"}}}, "then": {"properties": {"capabilities": {"contains": {"const": "temperature.v1"}, "minItems": 1, "maxItems": 1}}}}
+        ]
+      }
+    },
+    "network": {
+      "type": "object", "additionalProperties": false,
+      "required": ["topology", "latency_ns"],
+      "properties": {
+        "topology": {"enum": ["full", "chain", "ring", "grid", "star", "explicit"]},
+        "grid_columns": {"type": "integer", "minimum": 1, "maximum": 100},
+        "links": {"type": "array", "maxItems": 4950, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}}},
+        "latency_ns": {"type": "integer", "minimum": 1},
+        "packet_capacity": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "drop_every_n": {"type": "integer", "minimum": 0},
+        "duplicate_every_n": {"type": "integer", "minimum": 0},
+        "reorder_delay_ns": {"type": "integer", "minimum": 0}
+      },
+      "allOf": [
+        {"if": {"properties": {"topology": {"const": "explicit"}}}, "then": {"required": ["links"]}},
+        {"if": {"properties": {"topology": {"const": "grid"}}}, "then": {"properties": {"grid_columns": {"type": "integer", "minimum": 1}}}}
+      ]
+    },
+    "workload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "task_count", "concurrency"],
+      "properties": {
+        "type": {"const": "remote_temperature_read_v1"},
+        "task_count": {"type": "integer", "minimum": 0, "maximum": 16},
+        "concurrency": {"type": "integer", "minimum": 1, "maximum": 4}
+      }
+    },
+    "events": {
+      "type": "array", "maxItems": 10000,
+      "items": {
+        "oneOf": [
+          {"type": "object", "additionalProperties": false, "required": ["kind", "time_ns", "first_device", "second_device"], "properties": {"kind": {"enum": ["link_down", "link_up"]}, "time_ns": {"type": "integer", "minimum": 0}, "first_device": {"type": "integer", "minimum": 0}, "second_device": {"type": "integer", "minimum": 0}}},
+          {"type": "object", "additionalProperties": false, "required": ["kind", "time_ns", "device"], "properties": {"kind": {"enum": ["device_offline", "device_online"]}, "time_ns": {"type": "integer", "minimum": 0}, "device": {"type": "integer", "minimum": 0}}},
+          {"type": "object", "additionalProperties": false, "required": ["kind", "time_ns", "device", "duration_ns"], "properties": {"kind": {"const": "sleep"}, "time_ns": {"type": "integer", "minimum": 0}, "device": {"type": "integer", "minimum": 0}, "duration_ns": {"type": "integer", "minimum": 1}}}
+        ]
+      }
+    },
+    "energy": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "tx_uj_per_frame": {"type": "integer", "minimum": 0},
+        "rx_uj_per_delivered_frame": {"type": "integer", "minimum": 0},
+        "compute_uj_per_host_service": {"type": "integer", "minimum": 0},
+        "idle_power_uw": {"type": "integer", "minimum": 0},
+        "sleep_power_uw": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

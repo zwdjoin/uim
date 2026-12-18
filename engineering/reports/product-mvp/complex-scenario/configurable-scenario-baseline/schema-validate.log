@@ -1,0 +1,3 @@
+jsonschema 4.26.0
+PASS scenarios/runtime/three-device-chain.json
+PASS scenarios/runtime/one-hundred-chain-baseline.json

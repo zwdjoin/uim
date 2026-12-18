@@ -1169,5 +1169,61 @@
     "end_condition": "14 days from actual authorization or five independent product-feature PRs, whichever comes first. End immediately at limit; no implicit extension.",
     "completed_at_utc": "2026-12-17T17:04:35Z",
     "end_reason": "Fifth independent product feature PR #77 delivered and ordinarily merged; stage ended at 5/5. No product authorization carries forward. Original conservative expiry 2026-12-31T00:00:00Z was not extended."
+  },
+  "complex_scenario_embedded_stage_authorization": {
+    "status": "AUTHORIZED_LIMITED_LOCAL_EXECUTION_EXCEPTION_ACTIVE",
+    "approval_source": "用户明确批准《UIM 复杂场景仿真与嵌入式部署准备阶段》；本条仅记录该授权，不改正式任务或验收状态。",
+    "approval_baseline_main": "e811f2be35e9e463417f1419a1bbefaffa7db812",
+    "effective_at_utc": "2026-12-18T00:02:24Z",
+    "effective_time_status": "平台未提供用户消息独立时间戳；这是收到本次明确授权后首次读取的UTC时钟，作为实际授权生效的可观测时间。",
+    "duration": "实际授权生效后14天或5个独立产品功能PR，孰先结束。",
+    "conservative_expiry_utc": "2027-01-01T00:00:00Z",
+    "expiry_status": "按首次可观测授权时间的14天之前设置保守截止；更早完成5个独立产品功能PR即结束，不延期。",
+    "delivery_count": "0/5",
+    "authorized_features_in_order": [
+      "可配置JSON仿真场景与基准输出，支持确定性随机算法/种子/外部输入记录及非确定性测量分离。",
+      "100个真实C11 Core在链、环、网格和显式稀疏拓扑中的多跳协作、断链/分区/恢复与安全关闭。",
+      "温度、湿度、气压真实Provider/Capability注册、发现、异构任务选择与结果汇总。",
+      "Core/仿真资源及性能剖析，并仅对实测瓶颈做同场景对比优化。",
+      "独立Core-only构建及最小平台适配Demo；Linux用户态、嵌入式Linux、MCU依赖矩阵和工具链可用时的交叉编译检查。"
+    ],
+    "execution_mode": "MAEF 0.3.25限定本地执行例外；不重新初始化，不等待MAEF V0.4，不伪造lease/revision/fencing/Runner。",
+    "scope_policy": "仅为以上五项产品功能所需的设计、实现、兼容扩展、局部重构、缺陷修复、测试、独立评审和普通PR合并；不扩展产品目标。",
+    "quality_gates": [
+      "Linux",
+      "strict C11/C++17",
+      "Debug",
+      "ASan/LSan",
+      "UBSan",
+      "ABI兼容性",
+      "必要独立技术评审",
+      "最终Head CI",
+      "普通GitHub合并"
+    ],
+    "macos_validation": "延期Backlog，未运行不得记为通过。",
+    "preserved_formal_state": "正式GATE、DAG、REQ/TC、M5任务定义及各里程碑验收状态不变；本地交付不代表正式任务执行或验收。历史progress recover NEEDS_REVALIDATION保留。",
+    "not_authorized": [
+      "真实硬件部署/无线测试/实际功耗验收",
+      "自行选择最终MCU",
+      "自研密码算法",
+      "位置/电量能力交付承诺",
+      "1000 Core强制验收",
+      "正式任务、DAG、REQ/TC或GATE状态变更",
+      "管理员/强制/绕过合并",
+      "阶段延期或自动续期"
+    ],
+    "automatic_renewal": false,
+    "current_checkpoint": {
+      "branch": "feature/scenario-config-baseline",
+      "worktree": "/workspace/uim-sim-hal-review",
+      "base_main": "e811f2be35e9e463417f1419a1bbefaffa7db812",
+      "head_commit": "13b59e7080ef1c07b8666995d6b2668804cf796d",
+      "product_pr_status": "PR #79包含产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d；Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63通过，含100个真实Core链式空任务基线。最终PR Head CI待实时核对；普通合并前仍0/5。",
+      "current_slice": "功能一：可配置场景与基准输出；版本化JSON、真实Core场景CLI、运行/资源基线与确定性摘要。",
+      "delivery_count": "0/5",
+      "evidence": "engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md",
+      "recovery_status": "MAEF 0.3.25 progress revision 34记录产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d、63/63三套回归和针对性独立复核修复。PR #79仍开放，其最终Head和CI以实时GitHub记录核对。progress recover仍为NEEDS_REVALIDATION，历史诊断保留；PR #77/#78合并基线已核实。",
+      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务和验收状态未更改。"
+    }
   }
 }

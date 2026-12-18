@@ -1,3 +1,13 @@
+# 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段）
+
+- 当前主线 `main` / `origin/main` 为 `e811f2be35e9e463417f1419a1bbefaffa7db812`；实时 `git ls-remote` 与 PR #78 合并记录一致。PR #77 merge `77c433bfe6062305335e9af87172ef0823d00ff8`、PR #78 merge `e811f2be35e9e463417f1419a1bbefaffa7db812` 均已实时核实。
+- 维护者明确授权五项增量功能，阶段计数0/5；授权生效时间按收到授权后首次可观察UTC时钟 `2026-12-18T00:02:24Z` 记录，消息本身时间戳未单独提供。保守截止为 `2027-01-01T00:00:00Z` 或五个独立产品功能PR孰先，不延期。限定本地执行例外，不使用或伪造正式lease/revision/fencing/Runner。
+- 当前工作树 `/workspace/uim-sim-hal-review`，分支 `feature/scenario-config-baseline`，基线 `e811f2be35e9e463417f1419a1bbefaffa7db812`。功能一可配置场景与基准输出已实现：版本化JSON、真实Core场景入口、可配置链路故障、确定性摘要和分阶段运行/资源基线，旧CLI兼容。独立复核发现的短时长越界问题已修复并关闭；Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63。100 Core真实链式空任务基线正常关闭，非零帧交付、0丢帧。原始日志和结果见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。PR #79待实时核对最新Head Actions；普通合并前计数仍0/5。
+- MAEF 0.3.25 `progress recover --remote --summary` 返回 `NEEDS_REVALIDATION`，历史诊断保留；PR #77/#78已核实，账本记录为VALID。上游Issue #117已存在，不增加UIM workaround。新阶段授权记录已写入 `engineering/recovery/product-mvp/AUTHORIZATION.json`，MAEF progress revision 34记录产品实现Head `13b59e7080ef1c07b8666995d6b2668804cf796d`、63/63三套回归及独立复核修复。
+- 正式GATE、DAG、REQ/TC、M5任务定义、任务状态及里程碑验收不变；无正式任务lease或验收结论。macOS验证仍是延期Backlog，不记为通过。
+
+---
+
 # 当前交接（2026-12-17，分布式自主协作阶段收尾）
 
 - `main` / `origin/main` 已同步至 `77c433bfe6062305335e9af87172ef0823d00ff8`，包含 PR #77 的合并提交；PR #77 Head `1138eef772767ecd2acaee5ddf47b45f321244bd` 于 `2026-12-17T17:04:35Z` 普通合并。

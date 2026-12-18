@@ -1,4 +1,5 @@
 #include "runtime_session.hpp"
+#include "scenario_config.hpp"
 
 #include <algorithm>
 #include <array>
@@ -9,17 +10,21 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <optional>
 #include <string_view>
 #include <sys/resource.h>
+#include <utility>
 #include <vector>
 
 namespace {
 using namespace uim::platforms::simulation;
+using namespace uim::simulator::apps;
 
 struct Options {
   std::size_t devices = 2U;
   std::size_t tasks = 0U;
   RuntimeTopologyKind topology = RuntimeTopologyKind::FullMesh;
+  std::optional<ScenarioConfig> scenario;
 };
 
 template <typename T>
@@ -60,24 +65,46 @@ bool parse_options(int argc, char **argv, Options *out) {
   if (out == nullptr) return false;
   bool tasks_set = false;
   bool topology_set = false;
+  bool legacy_option_seen = false;
   for (int i = 1; i < argc; ++i) {
     const std::string_view key(argv[i]);
     if (key == "--help") return false;
+    if (key == "--scenario") {
+      if (out->scenario.has_value() || legacy_option_seen ||
+          i + 1 >= argc)
+        return false;
+      ScenarioConfig scenario{};
+      std::string error;
+      if (!load_scenario_file(argv[++i], &scenario, &error)) {
+        std::fprintf(stderr, "scenario rejected: %s\n", error.c_str());
+        return false;
+      }
+      out->devices = scenario.session.device_count;
+      out->tasks = scenario.task_count;
+      out->topology = scenario.session.topology;
+      out->scenario = std::move(scenario);
+      continue;
+    }
+    if (out->scenario.has_value()) return false;
     if (i + 1 >= argc) return false;
     const std::string_view value(argv[++i]);
     if (key == "--devices") {
+      legacy_option_seen = true;
       if (!parse_integer(value, &out->devices) || out->devices == 0U ||
           out->devices > 100U) return false;
     } else if (key == "--tasks") {
+      legacy_option_seen = true;
       if (!parse_integer(value, &out->tasks) || out->tasks > 16U) return false;
       tasks_set = true;
     } else if (key == "--topology") {
+      legacy_option_seen = true;
       if (!parse_topology(value, &out->topology)) return false;
       topology_set = true;
     } else {
       return false;
     }
   }
+  if (out->scenario.has_value()) return true;
   if (!tasks_set && out->devices > 1U)
     out->tasks = std::min<std::size_t>(8U, out->devices - 1U);
   if (!topology_set)
@@ -143,6 +170,81 @@ bool read_task_state(SimulationRuntimeSession &session,
          ((*state = view.state), true);
 }
 
+std::uint64_t hash_text(std::string_view text) {
+  std::uint64_t hash = UINT64_C(14695981039346656037);
+  for (const unsigned char byte : text) {
+    hash ^= byte;
+    hash *= UINT64_C(1099511628211);
+  }
+  return hash;
+}
+
+const char *event_name(ScenarioEventKind kind) {
+  switch (kind) {
+  case ScenarioEventKind::LinkDown: return "link_down";
+  case ScenarioEventKind::LinkUp: return "link_up";
+  case ScenarioEventKind::DeviceOffline: return "device_offline";
+  case ScenarioEventKind::DeviceOnline: return "device_online";
+  case ScenarioEventKind::DeviceSleep: return "sleep";
+  }
+  return "invalid";
+}
+
+RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
+                                       const ScenarioConfig &scenario,
+                                       std::size_t *next_event,
+                                       std::uint64_t end_ns,
+                                       std::uint64_t *digest) {
+  if (next_event == nullptr || digest == nullptr)
+    return RuntimeSessionStatus::InvalidArgument;
+  while (*next_event < scenario.events.size() &&
+         scenario.events[*next_event].time_ns <= end_ns) {
+    const ScenarioEvent &event = scenario.events[*next_event];
+    if (event.time_ns < session.now_ns())
+      return RuntimeSessionStatus::ClockRegression;
+    RuntimeSessionStatus status = session.run_until(event.time_ns);
+    if (status != RuntimeSessionStatus::Ok) return status;
+    bool accepted = false;
+    const char *result = "ok";
+    switch (event.kind) {
+    case ScenarioEventKind::LinkDown:
+    case ScenarioEventKind::LinkUp: {
+      const bool up = event.kind == ScenarioEventKind::LinkUp;
+      accepted = session.set_link(event.first, event.second, up) &&
+                 session.set_link(event.second, event.first, up);
+      break;
+    }
+    case ScenarioEventKind::DeviceOffline:
+    case ScenarioEventKind::DeviceOnline:
+      accepted = session.set_device_network_online(event.first,
+          event.kind == ScenarioEventKind::DeviceOnline);
+      break;
+    case ScenarioEventKind::DeviceSleep:
+      status = session.request_device_sleep(event.first, event.duration_ns);
+      accepted = status == RuntimeSessionStatus::Ok;
+      if (status == RuntimeSessionStatus::Busy) result = "busy_veto";
+      else if (status != RuntimeSessionStatus::Ok)
+        return status;
+      break;
+    }
+    if (event.kind != ScenarioEventKind::DeviceSleep && !accepted)
+      return RuntimeSessionStatus::HostError;
+    *digest = hash_word(static_cast<std::uint64_t>(event.kind), *digest);
+    *digest = hash_word(event.time_ns, *digest);
+    *digest = hash_word(event.first, *digest);
+    *digest = hash_word(event.second, *digest);
+    *digest = hash_word(event.duration_ns, *digest);
+    *digest = hash_word(accepted ? 1U : 0U, *digest);
+    std::printf("{\"type\":\"scenario_event\",\"sequence\":%zu,"
+                "\"time_ns\":%llu,\"kind\":\"%s\",\"result\":\"%s\"}\n",
+                event.input_sequence,
+                static_cast<unsigned long long>(event.time_ns),
+                event_name(event.kind), result);
+    ++*next_event;
+  }
+  return session.run_until(end_ns);
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
@@ -150,50 +252,55 @@ int main(int argc, char **argv) {
   if (!parse_options(argc, argv, &options)) {
     std::fprintf(stderr,
         "usage: distributed_collaboration_demo [--devices 1..100] "
-        "[--tasks 0..16] [--topology full|chain|ring|grid|star]\n"
+        "[--tasks 0..16] [--topology full|chain|ring|grid|star] "
+        "| --scenario <versioned-json-file>\n"
         "With one device, tasks default to zero; otherwise up to eight "
         "remote temperature tasks are created.\n");
     return 2;
   }
 
   RuntimeSessionConfig config{};
-  config.device_count = options.devices;
-  config.topology = options.devices == 1U
-      ? RuntimeTopologyKind::FullMesh : options.topology;
-  config.period_ns = 100U;
-  config.sample_capacity_per_device = 64U;
-  config.max_events_per_run = 100000U;
-  config.network_enabled = options.devices > 1U;
-  config.identity_enabled = options.devices > 1U;
-  config.routing_enabled = options.devices > 1U;
-  config.remote_capability_enabled = options.devices > 1U;
-  config.resource_management_enabled = options.devices > 1U;
-  config.task_management_enabled = options.devices > 1U;
-  config.identity_hello_interval_ns = options.devices <= 3U
-      ? 10U : UINT64_C(1000000);
-  config.identity_neighbor_lease_ns = UINT64_C(5000000);
-  config.network_latency_ns = 1U;
-  config.remote_capability_timeout_ns = UINT64_C(1000000000);
-  config.route_lease_ns = UINT64_C(1000000000);
-  config.route_pending_timeout_ns = UINT64_C(1000000000);
-  config.virtual_energy.tx_uj_per_frame = 1U;
-  config.virtual_energy.rx_uj_per_delivered_frame = 1U;
-  config.resource_cache_ttl_ns = UINT64_C(1000000000);
-  config.resource_request_timeout_ns = UINT64_C(1000000000);
-  config.resource_cache_capacity_per_device =
-      std::max<std::size_t>(16U, std::min<std::size_t>(100U, options.devices));
-  config.resource_response_capacity_per_device = 8U;
-  config.resource_max_in_flight_per_device = 4U;
-  config.task_capacity_per_device = 16U;
-  config.network_packet_capacity = options.topology ==
-          RuntimeTopologyKind::FullMesh
-      ? options.devices * options.devices + options.devices
-      : std::max<std::size_t>(256U, options.devices * 4U);
-  config.remote_capability_grants.reserve(options.devices - 1U);
-  config.resource_query_grants.reserve(options.devices - 1U);
-  for (std::size_t peer = 1U; peer < options.devices; ++peer) {
-    config.remote_capability_grants.emplace_back(0U, peer);
-    config.resource_query_grants.emplace_back(0U, peer);
+  if (options.scenario.has_value()) {
+    config = options.scenario->session;
+  } else {
+    config.device_count = options.devices;
+    config.topology = options.devices == 1U
+        ? RuntimeTopologyKind::FullMesh : options.topology;
+    config.period_ns = 100U;
+    config.sample_capacity_per_device = 64U;
+    config.max_events_per_run = 100000U;
+    config.network_enabled = options.devices > 1U;
+    config.identity_enabled = options.devices > 1U;
+    config.routing_enabled = options.devices > 1U;
+    config.remote_capability_enabled = options.devices > 1U;
+    config.resource_management_enabled = options.devices > 1U;
+    config.task_management_enabled = options.devices > 1U;
+    config.identity_hello_interval_ns = options.devices <= 3U
+        ? 10U : UINT64_C(1000000);
+    config.identity_neighbor_lease_ns = UINT64_C(5000000);
+    config.network_latency_ns = 1U;
+    config.remote_capability_timeout_ns = UINT64_C(1000000000);
+    config.route_lease_ns = UINT64_C(1000000000);
+    config.route_pending_timeout_ns = UINT64_C(1000000000);
+    config.virtual_energy.tx_uj_per_frame = 1U;
+    config.virtual_energy.rx_uj_per_delivered_frame = 1U;
+    config.resource_cache_ttl_ns = UINT64_C(1000000000);
+    config.resource_request_timeout_ns = UINT64_C(1000000000);
+    config.resource_cache_capacity_per_device =
+        std::max<std::size_t>(16U, std::min<std::size_t>(100U, options.devices));
+    config.resource_response_capacity_per_device = 8U;
+    config.resource_max_in_flight_per_device = 4U;
+    config.task_capacity_per_device = 16U;
+    config.network_packet_capacity = options.topology ==
+            RuntimeTopologyKind::FullMesh
+        ? options.devices * options.devices + options.devices
+        : std::max<std::size_t>(256U, options.devices * 4U);
+    config.remote_capability_grants.reserve(options.devices - 1U);
+    config.resource_query_grants.reserve(options.devices - 1U);
+    for (std::size_t peer = 1U; peer < options.devices; ++peer) {
+      config.remote_capability_grants.emplace_back(0U, peer);
+      config.resource_query_grants.emplace_back(0U, peer);
+    }
   }
 
   SimulationRuntimeSession session;
@@ -205,19 +312,72 @@ int main(int argc, char **argv) {
                  static_cast<int>(open_status));
     return 1;
   }
+  std::uint64_t scenario_input_digest = 0U;
+  std::uint64_t scenario_event_digest = UINT64_C(14695981039346656037);
+  std::size_t next_scenario_event = 0U;
+  auto advance_to = [&](std::uint64_t end_ns) {
+    if (!options.scenario.has_value()) return session.run_until(end_ns);
+    return run_scenario_until(session, *options.scenario,
+        &next_scenario_event, end_ns, &scenario_event_digest);
+  };
+  if (options.scenario.has_value()) {
+    const ScenarioConfig &scenario = *options.scenario;
+    scenario_input_digest = hash_text(scenario.canonical_json);
+    for (std::size_t device = 0U; device < scenario.device_initially_online.size();
+         ++device) {
+      if (scenario.device_initially_online[device] == 0U &&
+          !session.set_device_network_online(device, false))
+        return fail(session, "configured initial offline state could not be applied");
+    }
+    char input_digest_text[17]{};
+    std::snprintf(input_digest_text, sizeof(input_digest_text), "%016llx",
+        static_cast<unsigned long long>(scenario_input_digest));
+    std::printf("{\"type\":\"scenario_loaded\",\"scenario_id\":\"%s\","
+                "\"schema_version\":1,\"seed\":\"%llu\","
+                "\"random_algorithm\":\"pcg32-xsh-rr-v1\","
+                "\"random_draws\":%llu,\"input_digest\":\"%s\"}\n",
+        scenario.scenario_id.c_str(),
+        static_cast<unsigned long long>(scenario.seed),
+        static_cast<unsigned long long>(scenario.random_draws),
+        input_digest_text);
+  }
   const std::uint64_t initialize_ns =
       elapsed_ns(phase_start, std::chrono::steady_clock::now());
 
   phase_start = std::chrono::steady_clock::now();
-  const std::uint64_t discovery_end = session.now_ns() + 20U;
-  if (session.run_until(discovery_end) != RuntimeSessionStatus::Ok)
+  std::uint64_t discovery_window_ns = 20U;
+  if (config.identity_enabled) {
+    const std::uint64_t max = std::numeric_limits<std::uint64_t>::max();
+    if (config.network_latency_ns >
+        (max - config.identity_hello_interval_ns) / 4U)
+      return fail(session, "identity discovery window overflows virtual time");
+    discovery_window_ns = std::max(discovery_window_ns,
+        config.identity_hello_interval_ns + 4U * config.network_latency_ns);
+  }
+  if (discovery_window_ns >
+      std::numeric_limits<std::uint64_t>::max() - session.now_ns())
+    return fail(session, "identity discovery deadline overflows virtual time");
+  const std::uint64_t discovery_end = session.now_ns() + discovery_window_ns;
+  if (advance_to(discovery_end) != RuntimeSessionStatus::Ok)
     return fail(session, "identity/DES initialization failed");
   const std::uint64_t discovery_ns =
       elapsed_ns(phase_start, std::chrono::steady_clock::now());
 
   std::size_t discovered_peers = 0U;
   std::size_t providers_queried = 0U;
-  for (std::size_t peer = 1U; peer <= options.tasks; ++peer) {
+  std::vector<std::size_t> task_provider_devices;
+  if (options.scenario.has_value()) {
+    for (const std::size_t provider :
+         options.scenario->temperature_provider_devices)
+      if (provider != 0U &&
+          options.scenario->device_initially_online[provider] != 0U)
+        task_provider_devices.push_back(provider);
+  } else {
+    for (std::size_t peer = 1U; peer < options.devices; ++peer)
+      task_provider_devices.push_back(peer);
+  }
+  for (std::size_t peer_index = 0U; peer_index < options.tasks; ++peer_index) {
+    const std::size_t peer = task_provider_devices[peer_index];
     std::uint64_t capability_request = 0U;
     std::uint64_t resource_request = 0U;
     if (session.remote_capability_query(0U, peer, 0U, &capability_request) != UIM_OK ||
@@ -238,7 +398,7 @@ int main(int argc, char **argv) {
       if (capability_status != UIM_CORE_RUNTIME_ERR_EMPTY &&
           resource_status != UIM_CORE_RUNTIME_ERR_EMPTY)
         break;
-      if (session.run_until(session.now_ns() + 1000U) != RuntimeSessionStatus::Ok)
+      if (advance_to(session.now_ns() + 1000U) != RuntimeSessionStatus::Ok)
         return fail(session, "capability/resource discovery failed");
       TemperatureSample sample{};
       for (std::size_t device = 0U; device < options.devices; ++device)
@@ -302,7 +462,9 @@ int main(int argc, char **argv) {
   digest = hash_word(options.devices, digest);
   digest = hash_word(options.tasks, digest);
   digest = hash_word(static_cast<std::uint64_t>(config.topology), digest);
-  constexpr std::size_t kTaskBatch = 4U;
+  const std::size_t task_batch = options.scenario.has_value()
+      ? options.scenario->task_concurrency : 4U;
+  const std::size_t kTaskBatch = task_batch;
   for (std::size_t batch = 0U; batch < task_ids.size(); batch += kTaskBatch) {
     const std::size_t batch_end =
         std::min(task_ids.size(), batch + kTaskBatch);
@@ -323,7 +485,7 @@ int main(int argc, char **argv) {
       task_started_at_ns[index] = session.now_ns();
       ++assigned;
     }
-    if (session.run_until(session.now_ns() + 1000U) != RuntimeSessionStatus::Ok)
+    if (advance_to(session.now_ns() + 1000U) != RuntimeSessionStatus::Ok)
       return fail(session, "distributed task execution failed");
     for (std::size_t index = batch; index < batch_end; ++index) {
     std::uint32_t state = 0U;
@@ -379,8 +541,16 @@ int main(int argc, char **argv) {
     }
     }
   }
+  if (options.scenario.has_value()) {
+    const std::uint64_t scenario_end = config.initial_time_ns +
+        options.scenario->duration_ns;
+    if (session.now_ns() > scenario_end ||
+        advance_to(scenario_end) != RuntimeSessionStatus::Ok)
+      return fail(session, "scenario events or duration could not be completed");
+  }
   const std::uint64_t task_wall_ns =
       elapsed_ns(phase_start, std::chrono::steady_clock::now());
+  const RuntimeSessionResourceMetrics resources = session.resource_metrics();
 
   for (std::size_t device = 0U; device < options.devices; ++device) {
     TemperatureSample sample{};
@@ -403,17 +573,24 @@ int main(int argc, char **argv) {
   const std::uint64_t close_ns =
       elapsed_ns(close_start, std::chrono::steady_clock::now());
   const RuntimeSessionStats stats = session.stats();
-  const RuntimeSessionResourceMetrics resources = session.resource_metrics();
   if (stats.cores_created != options.devices ||
       stats.cores_closed != options.devices ||
-      stats.network.frames_dropped != 0U || stats.network.frames_pending != 0U ||
+      (stats.network.frames_dropped != 0U && !options.scenario.has_value()) ||
+      stats.network.frames_pending != 0U ||
       (options.devices > 1U && stats.network.frames_delivered != 0U &&
+       !options.scenario.has_value() &&
        (stats.virtual_energy.tx_uj == 0U ||
         stats.virtual_energy.rx_uj == 0U)))
     return 3;
   digest = hash_word(stats.provider_requests, digest);
   digest = hash_word(stats.provider_responses, digest);
+  digest = hash_word(stats.network.frames_dropped, digest);
+  digest = hash_word(stats.network.frames_pending, digest);
   digest = hash_word(stats.network.frames_delivered, digest);
+  if (options.scenario.has_value()) {
+    digest = hash_word(scenario_input_digest, digest);
+    digest = hash_word(scenario_event_digest, digest);
+  }
   std::sort(task_virtual_observation_delays_ns.begin(),
             task_virtual_observation_delays_ns.end());
   const std::uint64_t observation_min =
@@ -434,6 +611,23 @@ int main(int argc, char **argv) {
 
   const std::uint64_t total_wall_ns =
       elapsed_ns(wall_start, std::chrono::steady_clock::now());
+  if (options.scenario.has_value()) {
+    char input_digest_text[17]{};
+    char result_digest_text[17]{};
+    std::snprintf(input_digest_text, sizeof(input_digest_text), "%016llx",
+        static_cast<unsigned long long>(scenario_input_digest));
+    std::snprintf(result_digest_text, sizeof(result_digest_text), "%016llx",
+        static_cast<unsigned long long>(digest));
+    std::printf("{\"type\":\"scenario_determinism\","
+                "\"input_digest\":\"%s\",\"result_digest\":\"%s\","
+                "\"seed\":\"%llu\",\"random_draws\":%llu,"
+                "\"events_applied\":%zu,"
+                "\"wall_clock_and_rss_in_digest\":false}\n",
+        input_digest_text, result_digest_text,
+        static_cast<unsigned long long>(options.scenario->seed),
+        static_cast<unsigned long long>(options.scenario->random_draws),
+        next_scenario_event);
+  }
   std::printf(
       "{\"type\":\"session_summary\",\"configured_cores\":%zu,"
       "\"cores_created\":%zu,\"cores_closed\":%zu,\"topology\":\"%s\","
@@ -453,9 +647,22 @@ int main(int argc, char **argv) {
       "run window; upper bound, not exact completion timestamp\","
       "\"duplicate_task_submissions\":0,"
       "\"core_allocator_peak_sum_bytes\":%llu,"
-      "\"accounted_storage_bytes\":%llu,\"process_peak_rss_bytes\":%llu,"
+      "\"resources\":{\"core_allocator_current_bytes\":%llu,"
+      "\"core_allocator_peak_sum_bytes\":%llu,"
+      "\"host_owned_storage_bytes\":%llu,"
+      "\"des_owned_storage_bytes\":%llu,"
+      "\"hal_owned_storage_bytes\":%llu,"
+      "\"virtual_network_owned_storage_bytes\":%llu,"
+      "\"other_owned_storage_bytes\":%llu,"
+      "\"accounted_owned_storage_bytes\":%llu,"
+      "\"storage_is_capacity_based\":%s,"
+      "\"sample_phase\":\"after_simulation_before_shutdown_drain\","
+      "\"process_peak_rss_bytes\":%llu},"
+      "\"virtual_energy\":{\"tx_uj\":%llu,\"rx_uj\":%llu,"
+      "\"compute_uj\":%llu,\"idle_uj\":%llu,"
+      "\"sleep_uj\":%llu},"
       "\"virtual_energy_tx_uj\":%llu,\"virtual_energy_rx_uj\":%llu,"
-      "\"virtual_energy_model\":\"1 uJ per accepted TX frame and delivered RX frame; modeled, not measured hardware power\","
+      "\"virtual_energy_model\":\"configurable microjoule frame/service charges and microwatt idle/sleep rates; modeled, not measured hardware power\","
       "\"phase_wall_ns\":{\"initialize\":%llu,\"discovery\":%llu,"
       "\"task_execution\":%llu,\"shutdown\":%llu,\"total\":%llu},"
       "\"virtual_time_ns\":%llu,\"deterministic_digest\":\"%016llx\","
@@ -481,8 +688,21 @@ int main(int argc, char **argv) {
       static_cast<unsigned long long>(observation_max),
       task_virtual_observation_delays_ns.size(),
       static_cast<unsigned long long>(resources.core_allocator_peak_sum_bytes),
+      static_cast<unsigned long long>(resources.core_allocator_current_bytes),
+      static_cast<unsigned long long>(resources.core_allocator_peak_sum_bytes),
+      static_cast<unsigned long long>(resources.host_owned_storage_bytes),
+      static_cast<unsigned long long>(resources.des_owned_storage_bytes),
+      static_cast<unsigned long long>(resources.hal_owned_storage_bytes),
+      static_cast<unsigned long long>(resources.virtual_network_owned_storage_bytes),
+      static_cast<unsigned long long>(resources.other_owned_storage_bytes),
       static_cast<unsigned long long>(resources.accounted_owned_storage_bytes),
+      resources.storage_is_capacity_based ? "true" : "false",
       static_cast<unsigned long long>(peak_rss_bytes()),
+      static_cast<unsigned long long>(stats.virtual_energy.tx_uj),
+      static_cast<unsigned long long>(stats.virtual_energy.rx_uj),
+      static_cast<unsigned long long>(stats.virtual_energy.compute_uj),
+      static_cast<unsigned long long>(stats.virtual_energy.idle_uj),
+      static_cast<unsigned long long>(stats.virtual_energy.sleep_uj),
       static_cast<unsigned long long>(stats.virtual_energy.tx_uj),
       static_cast<unsigned long long>(stats.virtual_energy.rx_uj),
       static_cast<unsigned long long>(initialize_ns),

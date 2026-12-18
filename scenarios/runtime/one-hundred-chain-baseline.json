@@ -1,0 +1,1033 @@
+{
+  "schema_version": 1,
+  "scenario_id": "one-hundred-core-chain-baseline-v1",
+  "random": {
+    "algorithm": "pcg32-xsh-rr-v1",
+    "seed": "7"
+  },
+  "simulation": {
+    "duration_ns": 5000000,
+    "period_ns": 1000000000000
+  },
+  "devices": [
+    {
+      "id": "node-0",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-1",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-2",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-3",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-4",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-5",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-6",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-7",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-8",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-9",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-10",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-11",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-12",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-13",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-14",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-15",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-16",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-17",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-18",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-19",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-20",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-21",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-22",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-23",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-24",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-25",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-26",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-27",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-28",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-29",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-30",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-31",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-32",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-33",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-34",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-35",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-36",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-37",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-38",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-39",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-40",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-41",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-42",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-43",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-44",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-45",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-46",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-47",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-48",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-49",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-50",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-51",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-52",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-53",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-54",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-55",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-56",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-57",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-58",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-59",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-60",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-61",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-62",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-63",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-64",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-65",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-66",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-67",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-68",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-69",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-70",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-71",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-72",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-73",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-74",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-75",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-76",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-77",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-78",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-79",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-80",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-81",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-82",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-83",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-84",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-85",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-86",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-87",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-88",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-89",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-90",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-91",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-92",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-93",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-94",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-95",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-96",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-97",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-98",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "node-99",
+      "type": "temperature_sensor",
+      "capabilities": [
+        "temperature.v1"
+      ],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online",
+      "initial_temperature_millic": 21000,
+      "temperature_step_millic": 10
+    }
+  ],
+  "network": {
+    "topology": "chain",
+    "latency_ns": 1,
+    "packet_capacity": 20000
+  },
+  "workload": {
+    "type": "remote_temperature_read_v1",
+    "task_count": 0,
+    "concurrency": 1
+  },
+  "events": [],
+  "energy": {
+    "tx_uj_per_frame": 1,
+    "rx_uj_per_delivered_frame": 1
+  }
+}

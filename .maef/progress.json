@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 30,
+  "revision": 34,
   "history": [
     {
       "revision": 1,
@@ -1551,6 +1551,279 @@
             "macOS验证延期Backlog，不记为通过。",
             "无正式lease/revision/fencing/Runner执行证据；正式任务/DAG/REQ/TC/GATE-M0/M3/M0/M1验收不变。",
             "当前产品阶段已结束；没有后续产品实施授权。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 31,
+      "note": "记录用户于2026-12-18授权的复杂场景仿真与嵌入式准备阶段；保留历史恢复诊断及正式状态，建立功能一检查点",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-UIM-COMPLEX-SCENARIO-EMBEDDED-20261218": {
+            "title": "复杂场景仿真与嵌入式部署准备阶段",
+            "source_ref": "2026-12-18用户明确授权；基线e811f2be35e9e463417f1419a1bbefaffa7db812；见engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "complex-scenario-embedded-20261218",
+          "head_commit": "e811f2be35e9e463417f1419a1bbefaffa7db812",
+          "current_task": null,
+          "next_action": "在feature/scenario-config-baseline基于e811f2be35e9e463417f1419a1bbefaffa7db812实施功能一：版本化JSON场景配置、兼容现有CLI、稳定确定性摘要及分阶段资源/耗时基线。当前0/5；仅本地例外，不创建正式任务凭据。",
+          "blockers": [
+            "历史progress recover NEEDS_REVALIDATION保留，PR #117已由MAEF上游跟踪；PR #77/#78和主线e811f2b已实时核实，该历史诊断不阻塞本地例外。",
+            "macOS验证延期Backlog。",
+            "正式GATE、DAG、REQ/TC、M5任务定义及里程碑验收状态不变；没有正式lease/revision/fencing/Runner证据。",
+            "阶段保守截止为2027-01-01T00:00:00Z或5个独立产品PR孰先，不延期。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 32,
+      "note": "功能一版本化仿真场景和基准输出已在限定本地例外下完成本地实现及全仓验证，记录独立评审与待交付检查点",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-UIM-COMPLEX-SCENARIO-EMBEDDED-20261218": {
+            "title": "复杂场景仿真与嵌入式部署准备阶段",
+            "source_ref": "2026-12-18用户明确授权；基线e811f2be35e9e463417f1419a1bbefaffa7db812；见engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "complex-scenario-embedded-20261218",
+          "head_commit": "be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb",
+          "current_task": null,
+          "next_action": "功能一版本化JSON场景与基准输出已提交到feature/scenario-config-baseline，代码提交be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb；Debug、ASan/LSan、UBSan全仓CTest各62/62通过，独立复核无阻断项。下一步推送并创建产品PR，交付计数仍0/5，等待精确Head CI后普通合并。",
+          "blockers": [
+            "MAEF progress recover历史NEEDS_REVALIDATION保留，PR #117上游跟踪；不影响本地执行例外。",
+            "macOS验证延期Backlog，未执行。",
+            "正式GATE、DAG、REQ/TC、M5任务定义及里程碑验收不变；没有正式lease/revision/fencing/Runner证据。",
+            "阶段保守截止2027-01-01T00:00:00Z或5个独立产品功能PR孰先，不延期。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 33,
+      "note": "创建功能一产品PR #79，记录精确Head、CI状态、独立评审及本地验证证据",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-UIM-COMPLEX-SCENARIO-EMBEDDED-20261218": {
+            "title": "复杂场景仿真与嵌入式部署准备阶段",
+            "source_ref": "2026-12-18用户明确授权；基线e811f2be35e9e463417f1419a1bbefaffa7db812；见engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "complex-scenario-embedded-20261218",
+          "head_commit": "be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb",
+          "current_task": null,
+          "next_action": "功能一版本化JSON场景与基准输出已提交到feature/scenario-config-baseline；PR #79已创建，精确Head be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb，GitHub Actions CI进行中。Debug、ASan/LSan、UBSan全仓CTest各62/62通过，独立复核无阻断项。等待最终Head CI与普通合并；交付计数仍0/5。",
+          "blockers": [
+            "MAEF progress recover历史NEEDS_REVALIDATION保留，PR #117上游跟踪；不影响本地执行例外。",
+            "macOS验证延期Backlog，未执行。",
+            "正式GATE、DAG、REQ/TC、M5任务定义及里程碑验收不变；没有正式lease/revision/fencing/Runner证据。",
+            "阶段保守截止2027-01-01T00:00:00Z或5个独立产品功能PR孰先，不延期。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 34,
+      "note": "修正PR #79功能一精确Head检查点，绑定63项回归、100-Core基线及独立复核修复证据",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-UIM-COMPLEX-SCENARIO-EMBEDDED-20261218": {
+            "title": "复杂场景仿真与嵌入式部署准备阶段",
+            "source_ref": "2026-12-18用户明确授权；基线e811f2be35e9e463417f1419a1bbefaffa7db812；见engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "complex-scenario-embedded-20261218",
+          "head_commit": "13b59e7080ef1c07b8666995d6b2668804cf796d",
+          "current_task": null,
+          "next_action": "功能一版本化JSON场景与基准输出已提交至feature/scenario-config-baseline；PR #79当前精确Head为13b59e7080ef1c07b8666995d6b2668804cf796d。Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63通过；100个真实Core链式实例化/网络基线通过；独立复核的短场景时长缺陷已修复。等待此Head CI与普通合并；计数仍0/5。",
+          "blockers": [
+            "MAEF progress recover历史NEEDS_REVALIDATION保留，PR #117上游跟踪；不影响本地执行例外。",
+            "macOS验证延期Backlog，未执行。",
+            "正式GATE、DAG、REQ/TC、M5任务定义及里程碑验收不变；没有正式lease/revision/fencing/Runner证据。",
+            "阶段保守截止2027-01-01T00:00:00Z或5个独立产品功能PR孰先，不延期。",
+            "100-Core业务任务和异构能力闭环尚未验收，分别留待后续授权功能切片。"
           ]
         }
       }
