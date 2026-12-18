@@ -604,8 +604,12 @@ int main(int argc, char **argv) {
         2U * std::min<std::uint64_t>(UINT8_MAX,
             static_cast<std::uint64_t>(options.devices - 1U)) *
             config.network_latency_ns;
-    const std::uint64_t host_poll_window_ns = std::max(
-        config.period_ns, config.identity_hello_interval_ns);
+    /* Periodic Providers already drive their Host Poll cadence. Hosts without
+       a periodic source are woken by message delivery through DES/HAL, so the
+       much slower identity announcement interval is not a task wait. Using it
+       here can exhaust the bounded DES event budget by generating irrelevant
+       periodic samples while waiting for a result. */
+    const std::uint64_t host_poll_window_ns = config.period_ns;
     if (host_poll_window_ns >
         std::numeric_limits<std::uint64_t>::max() - task_route_window_ns)
       return fail(session, "task observation window overflows virtual time");

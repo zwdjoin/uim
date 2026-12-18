@@ -20,6 +20,8 @@
 
 Debug、ASan/LSan、UBSan 各直接运行47个测试可执行文件，全部退出码0。包括 Core C/C++ ABI 测试、Remote Capability、Runtime Host/Session、身份发现、多跳、资源、生命周期、规模及场景解析测试。专项异构场景在 Debug、ASan/LSan、UBSan 下均完成并安全关闭。CMake 构建成功，`git diff --check` 与 JSON 解析通过。环境未安装 `ctest`，因此以上全仓结果来自构建树中47个测试程序的逐个直接执行，并非 CTest 报告。
 
+PR 首轮 CI 的 Bootstrap CTest 暴露四个现有 100-Core 业务拓扑场景失败，产品批次及 ASan/UBSan CI 成功。失败原因为任务等待窗口误取 `identity_hello_interval_ns`（百万 ns），而 CLI 默认每 Core 按10 ns产生周期样本，长时间推进耗尽 DES 有界事件预算。修复为用真实 Provider 周期作为 Host Poll 窗口；非周期 Host 的消息推进继续由新增的 DES/HAL 到达唤醒触发，不依赖身份公告。修复后 Debug、ASan/LSan、UBSan 下 chain、ring、grid、explicit sparse 四个100-Core任务 Demo 均为1/1成功、100/100关闭、0丢帧、0积压。最终修复 Head 的 GitHub CTest 仍待重跑确认。
+
 独立技术评审未发现阻断问题：ABI 布局未变，认证/授权检查保留，Host 唤醒与有界容量回退均有测试覆盖。评审建议已落实：修正 JSON Schema 格式，并注释说明旧的温度命名字段承载所选环境能力的 int32 读数。
 
 日志、两次场景 JSONL 输出及 SHA256 清单位于本目录。macOS 未运行，仍为延期验证；正式 GATE、DAG、REQ/TC、M5 与里程碑验收状态不变。产品 PR/CI/合并尚未完成，授权计数仍为2/5。

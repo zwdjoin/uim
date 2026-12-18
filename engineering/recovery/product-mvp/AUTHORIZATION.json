@@ -1219,11 +1219,11 @@
       "base_main": "54ddf4eb71b44a0ef086140c6dae6f9e571f8189",
       "head_commit": "54ddf4eb71b44a0ef086140c6dae6f9e571f8189",
       "product_pr_status": "功能二 PR #81 https://github.com/zwdjoin/uim/pull/81 在精确 Head 44d7bbd66071066c03d3c253f10367528f90a119 普通合并，merge commit 54ddf4eb71b44a0ef086140c6dae6f9e571f8189。PR Actions run 50235975979 的 Ubuntu bootstrap、product-batch、ASan、UBSan 均成功；macOS skipped/deferred。独立复核以 PR 评论 issuecomment-7831837017 记录。",
-      "current_slice": "功能三：温度、湿度、气压真实 Provider/Capability 注册、发现、只读调用、异构任务选择与结果汇总；分支实现和针对性/全仓本地验证已完成，PR、精确Head CI及合并待完成。",
+      "current_slice": "功能三：温度、湿度、气压真实 Provider/Capability 注册、发现、只读调用、异构任务选择与结果汇总；首轮PR CI发现100-Core Demo等待窗口耗尽DES事件预算，已按根因修复并在Debug/ASan/UBSan重跑链/环/网格/显式稀疏拓扑；修复Head CI待完成。",
       "delivery_count": "2/5",
       "evidence": "engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md 与 FINAL-SHA256SUMS；engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md 与 SHA256SUMS",
-      "recovery_status": "PR #81 的 Debug、ASan/LSan、UBSan 各47/47通过；100 Core chain/ring/grid/explicit chain 与100-Core分区恢复场景证据绑定于 PR Head。功能三当前分支 Debug、ASan/LSan、UBSan各47个测试程序直接运行全部通过；四节点异构链三类远程任务均成功，重复运行摘要一致；独立复核未发现阻断。新证据见 engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md。当前环境无 MAEF CLI，progress revision 35 未更改；历史 progress recover NEEDS_REVALIDATION 与 MAEF #117 保持原状。",
-      "working_tree_status": "功能三变更仍在工作分支，基于 main 54ddf4eb71b44a0ef086140c6dae6f9e571f8189；未声称提交、PR、CI或合并已完成。",
+      "recovery_status": "PR #81 的 Debug、ASan/LSan、UBSan 各47/47通过；100 Core chain/ring/grid/explicit chain 与100-Core分区恢复场景证据绑定于 PR Head。功能三分支 Core/Session全仓47个测试程序 Debug、ASan/LSan、UBSan直接运行全部通过；四节点异构链三类远程任务均成功，重复运行摘要一致；100-Core chain/ring/grid/explicit sparse Demo 在 Debug、ASan/LSan、UBSan各通过。PR首轮Bootstrap CTest曾有四个100-Core demo失败，已确定等待窗耗尽DES预算并修复，等待修复Head CI。独立复核未发现阻断。新证据见 engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md。当前环境无 MAEF CLI，progress revision 35 未更改；历史 progress recover NEEDS_REVALIDATION 与 MAEF #117 保持原状。",
+      "working_tree_status": "功能三实现提交16bfa029已推送并创建PR #82；修复提交尚待创建，PR首轮CI出现四个已定位的100-Core demo回归，不能声称集成CI或合并完成。",
       "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务、DAG、REQ/TC、GATE及里程碑验收状态不变。"
     }
   }
