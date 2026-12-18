@@ -66,6 +66,23 @@ int main() {
   }
 
   changed = source;
+  const std::string duration = "\"duration_ns\": 5000";
+  const auto duration_at = changed.find(duration);
+  check(duration_at != std::string::npos,
+        "sample has an explicit simulation duration");
+  if (duration_at != std::string::npos)
+    changed.replace(duration_at, duration.size(), "\"duration_ns\": 1020");
+  const auto events_at = changed.find("\"events\": [");
+  const auto events_end = changed.find("],\n  \"energy\"", events_at);
+  check(events_at != std::string::npos && events_end != std::string::npos,
+        "sample has a removable event list");
+  if (events_at != std::string::npos && events_end != std::string::npos)
+    changed.replace(events_at, events_end - events_at + 1U,
+                     "\"events\": []");
+  check(!parse_scenario_json(changed, &rejected, &error),
+        "duration must budget provider discovery and task execution windows");
+
+  changed = source;
   const std::string topology = "\"topology\": \"chain\"";
   const auto topology_at = changed.find(topology);
   check(topology_at != std::string::npos, "sample has a network topology");

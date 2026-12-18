@@ -105,7 +105,7 @@ add_test(NAME distributed_collaboration_demo_hundred_core_chain_baseline
     ${PROJECT_SOURCE_DIR}/scenarios/runtime/one-hundred-chain-baseline.json)
 set_tests_properties(distributed_collaboration_demo_hundred_core_chain_baseline
   PROPERTIES PASS_REGULAR_EXPRESSION
-    "\"configured_cores\":100.*\"cores_created\":100.*\"cores_closed\":100.*\"topology\":\"chain\".*\"frames_dropped\":0.*\"close\":\"ok\"")
+    "\"configured_cores\":100.*\"cores_created\":100.*\"cores_closed\":100.*\"topology\":\"chain\".*\"frames_delivered\":[1-9][0-9]*.*\"frames_dropped\":0.*\"close\":\"ok\"")
 add_test(NAME distributed_collaboration_demo_rejects_unknown_scenario_version
   COMMAND distributed_collaboration_demo --scenario
     ${PROJECT_SOURCE_DIR}/scenarios/runtime/invalid-version.json)

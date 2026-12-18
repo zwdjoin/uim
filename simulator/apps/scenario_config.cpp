@@ -417,8 +417,11 @@ ScenarioConfig decode(const json &root) {
   const std::uint64_t required_task_windows = result.task_count == 0U ? 0U :
       (result.task_count + result.task_concurrency - 1U) /
           result.task_concurrency;
+  const std::uint64_t required_provider_query_windows = result.task_count;
+  const std::uint64_t required_total_workload_windows =
+      required_provider_query_windows + required_task_windows;
   session.remote_capability_timeout_ns = UINT64_C(1000000000);
-  require(required_task_windows <=
+  require(required_total_workload_windows <=
               (result.duration_ns - discovery_window_ns) / UINT64_C(1000),
           "simulation.duration_ns is too short for the configured task workload");
   if (result.task_count != 0U) {
