@@ -94,6 +94,41 @@ add_test(NAME distributed_collaboration_demo_smoke
 set_tests_properties(distributed_collaboration_demo_smoke PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"cores_closed\":3.*\"tasks_succeeded\":2.*\"virtual_energy_rx_uj\":[1-9][0-9]*.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_4_core_chain_discovery
+  COMMAND distributed_collaboration_demo --devices 4 --tasks 0 --topology chain)
+set_tests_properties(distributed_collaboration_demo_4_core_chain_discovery
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"cores_created\":4.*\"cores_closed\":4.*\"frames_delivered\":[1-9][0-9]*.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_100_core_chain_multihop
+  COMMAND distributed_collaboration_demo --devices 100 --tasks 1
+    --topology chain --executor 99)
+set_tests_properties(distributed_collaboration_demo_100_core_chain_multihop
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"configured_cores\":100.*\"cores_created\":100.*\"cores_closed\":100.*\"topology\":\"chain\".*\"tasks_succeeded\":1.*\"frames_dropped\":0.*\"frames_pending\":0.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_100_core_ring_multihop
+  COMMAND distributed_collaboration_demo --devices 100 --tasks 1
+    --topology ring --executor 50)
+set_tests_properties(distributed_collaboration_demo_100_core_ring_multihop
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"configured_cores\":100.*\"cores_created\":100.*\"cores_closed\":100.*\"topology\":\"ring\".*\"tasks_succeeded\":1.*\"frames_dropped\":0.*\"frames_pending\":0.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_100_core_grid_multihop
+  COMMAND distributed_collaboration_demo --devices 100 --tasks 1
+    --topology grid --executor 99)
+set_tests_properties(distributed_collaboration_demo_100_core_grid_multihop
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"configured_cores\":100.*\"cores_created\":100.*\"cores_closed\":100.*\"topology\":\"grid\".*\"tasks_succeeded\":1.*\"frames_dropped\":0.*\"frames_pending\":0.*\"close\":\"ok\"")
+set(_uim_explicit_chain_link_args)
+foreach(_device_index RANGE 1 99)
+  math(EXPR _previous_device_index "${_device_index} - 1")
+  list(APPEND _uim_explicit_chain_link_args
+    --link "${_previous_device_index}:${_device_index}")
+endforeach()
+add_test(NAME distributed_collaboration_demo_100_core_explicit_sparse_multihop
+  COMMAND distributed_collaboration_demo --devices 100 --tasks 1
+    --topology explicit --executor 99 ${_uim_explicit_chain_link_args})
+set_tests_properties(distributed_collaboration_demo_100_core_explicit_sparse_multihop
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"configured_cores\":100.*\"cores_created\":100.*\"cores_closed\":100.*\"topology\":\"explicit\".*\"tasks_succeeded\":1.*\"frames_dropped\":0.*\"frames_pending\":0.*\"close\":\"ok\"")
 add_test(NAME distributed_collaboration_demo_scenario
   COMMAND distributed_collaboration_demo --scenario
     ${PROJECT_SOURCE_DIR}/scenarios/runtime/three-device-chain.json)

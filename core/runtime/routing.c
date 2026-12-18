@@ -3,6 +3,7 @@
 #include "core_runtime_internal.h"
 
 #include <openssl/crypto.h>
+#include <openssl/evp.h>
 #include <limits.h>
 #include <stdint.h>
 #include <string.h>
@@ -44,6 +45,8 @@ typedef struct seen_entry {
   uint64_t origin_session;
   uint64_t origin_sequence;
   uint64_t expires_at_ns;
+  unsigned char local_origin;
+  unsigned char frame_digest[32];
 } seen_entry_t;
 
 typedef struct pending_entry {
@@ -107,6 +110,14 @@ static int bytes_nonzero(const unsigned char *bytes, size_t size) {
   size_t i;
   for (i = 0U; i < size; ++i) value |= bytes[i];
   return value != 0U;
+}
+
+static int digest_frame(const unsigned char *frame, size_t frame_size,
+                        unsigned char out[32]) {
+  unsigned int digest_size = 0U;
+  return frame != NULL && frame_size != 0U && out != NULL &&
+      EVP_Digest(frame, frame_size, out, &digest_size, EVP_sha256(), NULL) == 1 &&
+      digest_size == 32U;
 }
 
 static void write_u32(unsigned char *p, uint32_t value) {
@@ -701,6 +712,24 @@ static uim_status_t handle_discovery_or_data(
     return UIM_ERR_INVALID_STATE;
   seen = find_seen(manager, origin_info.source_device_id, session, sequence,
                    now_ns);
+  if (seen != NULL &&
+      memcmp(origin_info.source_device_id, local_device_id, 16U) == 0 &&
+      seen->local_origin != 0U) {
+    unsigned char digest[32];
+    const int digest_ok = digest_frame(inner, inner_size, digest);
+    const int exact_local_frame = digest_ok &&
+        CRYPTO_memcmp(digest, seen->frame_digest, sizeof(digest)) == 0;
+    OPENSSL_cleanse(digest, sizeof(digest));
+    if (exact_local_frame) {
+      add_saturating(&manager->metrics.duplicates_dropped, 1U);
+      OPENSSL_cleanse(target_device_id, sizeof(target_device_id));
+      OPENSSL_cleanse(local_device_id, sizeof(local_device_id));
+      return UIM_OK;
+    }
+    /* A matching tuple alone cannot prove this is our looped-back frame.
+       Continue through signature and replay verification for different bytes. */
+    seen = NULL;
+  }
   if (seen != NULL) {
     status = parse_inner(runtime, inner, inner_size, now_ns, 2, &source,
                          &destination, &session, &sequence, &origin_info,
@@ -764,6 +793,11 @@ static uim_status_t handle_discovery_or_data(
     }
   }
   if (memcmp(target_device_id, local_device_id, 16U) == 0) {
+    /* Install the authenticated reverse route before delivering the inner
+       request. Its handler may immediately queue a routed response. */
+    if (previous_hop != 0U)
+      (void)install_route(manager, origin_info.source_device_id,
+                          previous_hop, now_ns);
     status = uim_core_runtime_message_deliver_routed_frame(
         runtime, inner, inner_size, now_ns);
     if (status != UIM_OK) {
@@ -771,9 +805,6 @@ static uim_status_t handle_discovery_or_data(
       list_remove_seen(manager, seen);
       return status;
     }
-    if (previous_hop != 0U)
-      (void)install_route(manager, origin_info.source_device_id,
-                          previous_hop, now_ns);
     if (discovery != NULL) {
       if (!discovery->reply_queued)
         status = send_reply(runtime, manager, discovery, now_ns);
@@ -902,7 +933,10 @@ uim_status_t uim_routing_handle(uim_core_runtime_t *runtime,
 
 static uim_status_t pending_send_one(uim_core_runtime_t *runtime,
                                      uim_core_routing_manager_t *manager,
-                                     pending_entry_t *entry, uint64_t now_ns) {
+                                     pending_entry_t *entry, uint64_t now_ns,
+                                     int *out_progress) {
+  if (out_progress == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  *out_progress = 0;
   if (expired(entry->expires_at_ns, now_ns)) {
     add_saturating(&manager->metrics.pending_expired, 1U);
     reset_reply_pending(manager, entry);
@@ -912,6 +946,7 @@ static uim_status_t pending_send_one(uim_core_runtime_t *runtime,
       if (discovery != NULL) list_remove_discovery(manager, discovery);
     }
     list_remove_pending(manager, entry);
+    *out_progress = 1;
     return UIM_OK;
   }
   if (entry->subtype == ROUTE_SUBTYPE_DATA) {
@@ -951,6 +986,7 @@ static uim_status_t pending_send_one(uim_core_runtime_t *runtime,
       if (status == UIM_OK) {
         add_saturating(&manager->metrics.messages_forwarded, 1U);
         list_remove_pending(manager, entry);
+        *out_progress = 1;
         return UIM_OK;
       } else if (status != UIM_CORE_RUNTIME_ERR_QUEUE_FULL &&
                  status != UIM_ERR_BUSY)
@@ -964,6 +1000,7 @@ static uim_status_t pending_send_one(uim_core_runtime_t *runtime,
                                           entry->previous_hop, now_ns)) {
       reset_reply_pending(manager, entry);
       list_remove_pending(manager, entry);
+      *out_progress = 1;
       return UIM_OK;
     }
     const uim_status_t status = queue_transit(runtime, entry->previous_hop,
@@ -971,11 +1008,13 @@ static uim_status_t pending_send_one(uim_core_runtime_t *runtime,
         entry->inner_size);
     if (status == UIM_OK) {
       list_remove_pending(manager, entry);
+      *out_progress = 1;
       return UIM_OK;
     }
     else if (status != UIM_CORE_RUNTIME_ERR_QUEUE_FULL && status != UIM_ERR_BUSY) {
       reset_reply_pending(manager, entry);
       list_remove_pending(manager, entry);
+      *out_progress = 1;
       return UIM_OK;
     }
     move_pending_to_tail(manager, entry);
@@ -1008,9 +1047,10 @@ static uim_status_t pending_send_one(uim_core_runtime_t *runtime,
     }
     if (selected_address == 0U) {
       if (count != 0U && entry->neighbor_cursor >= count &&
-          !entry->wait_reply)
+          !entry->wait_reply) {
         list_remove_pending(manager, entry);
-      else
+        *out_progress = 1;
+      } else
         move_pending_to_tail(manager, entry);
       return UIM_OK;
     }
@@ -1031,6 +1071,7 @@ static uim_status_t pending_send_one(uim_core_runtime_t *runtime,
       }
     }
     move_pending_to_tail(manager, entry);
+    *out_progress = 1;
   }
   return UIM_OK;
 }
@@ -1166,6 +1207,7 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
   uint64_t source, decoded_destination, session, sequence;
   uint64_t direct_address = 0U, direct_session = 0U;
   route_entry_t *route;
+  seen_entry_t *origin_seen = NULL;
   uim_status_t status;
   if (runtime == NULL || manager == NULL || out_id == NULL ||
       destination_device_id == NULL ||
@@ -1222,6 +1264,18 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
     }
   }
   route = find_route(manager, destination_device_id, runtime->last_now);
+  status = allocate_seen(manager, info.source_device_id, session, sequence,
+                         runtime->last_now, &origin_seen);
+  if (status != UIM_OK) {
+    OPENSSL_cleanse(frame, sizeof(frame));
+    return status;
+  }
+  if (!digest_frame(frame, frame_size, origin_seen->frame_digest)) {
+    list_remove_seen(manager, origin_seen);
+    OPENSSL_cleanse(frame, sizeof(frame));
+    return UIM_ERR_INTERNAL;
+  }
+  origin_seen->local_origin = 1U;
   if (route != NULL) {
     add_saturating(&manager->metrics.route_hits, 1U);
     status = add_route_message(runtime, manager, ROUTE_SUBTYPE_DATA,
@@ -1253,19 +1307,38 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
       add_saturating(&manager->metrics.discovery_started, 1U);
     }
   }
+  if (status != UIM_OK && origin_seen != NULL)
+    list_remove_seen(manager, origin_seen);
   OPENSSL_cleanse(frame, sizeof(frame));
   if (status == UIM_OK) *out_id = id;
   return status;
 }
 
+static void include_deadline(uint64_t expires_at_ns, uint64_t now_ns,
+                             int *valid, uint64_t *deadline) {
+  if (expires_at_ns > now_ns && (!*valid || expires_at_ns < *deadline)) {
+    *valid = 1;
+    *deadline = expires_at_ns;
+  }
+}
+
 uim_status_t uim_routing_poll(uim_core_runtime_t *runtime,
                               uim_core_routing_manager_t *manager,
-                              uint64_t now_ns) {
+                              uint64_t now_ns, size_t work_budget,
+                              size_t *out_work_used, int *out_immediate_work,
+                              int *out_next_wake_valid,
+                              uint64_t *out_next_wake_ns) {
   route_entry_t *route;
   discovery_entry_t *discovery;
   seen_entry_t *seen;
   pending_entry_t *pending;
+  size_t work_used = 0U, blocked_round = 0U;
+  int progressed = 0, next_wake_valid = 0;
+  uint64_t next_wake_ns = 0U;
   if (runtime == NULL || manager == NULL) return UIM_ERR_INVALID_ARGUMENT;
+  if (out_work_used == NULL || out_immediate_work == NULL ||
+      out_next_wake_valid == NULL || out_next_wake_ns == NULL)
+    return UIM_ERR_INVALID_ARGUMENT;
   if (manager->has_now && now_ns < manager->last_now_ns)
     return UIM_CORE_RUNTIME_ERR_CLOCK_REGRESSION;
   manager->last_now_ns = now_ns;
@@ -1274,6 +1347,8 @@ uim_status_t uim_routing_poll(uim_core_runtime_t *runtime,
   while (route != NULL) {
     route_entry_t *next = route->next;
     if (expired(route->expires_at_ns, now_ns)) list_remove_route(manager, route);
+    else include_deadline(route->expires_at_ns, now_ns, &next_wake_valid,
+                          &next_wake_ns);
     route = next;
   }
   discovery = manager->discoveries;
@@ -1281,16 +1356,44 @@ uim_status_t uim_routing_poll(uim_core_runtime_t *runtime,
     discovery_entry_t *next = discovery->next;
     if (expired(discovery->expires_at_ns, now_ns))
       list_remove_discovery(manager, discovery);
+    else include_deadline(discovery->expires_at_ns, now_ns,
+                          &next_wake_valid, &next_wake_ns);
     discovery = next;
   }
   seen = manager->seen;
   while (seen != NULL) {
     seen_entry_t *next = seen->next;
     if (expired(seen->expires_at_ns, now_ns)) list_remove_seen(manager, seen);
+    else include_deadline(seen->expires_at_ns, now_ns, &next_wake_valid,
+                          &next_wake_ns);
     seen = next;
   }
-  pending = manager->pending;
-  if (pending != NULL) return pending_send_one(runtime, manager, pending, now_ns);
+  while (manager->pending != NULL && work_used < work_budget) {
+    int item_progress = 0;
+    pending = manager->pending;
+    {
+      const uim_status_t status = pending_send_one(runtime, manager, pending,
+                                                    now_ns, &item_progress);
+      if (status != UIM_OK) return status;
+    }
+    ++work_used;
+    if (item_progress) {
+      progressed = 1;
+      blocked_round = 0U;
+    } else {
+      ++blocked_round;
+      if (blocked_round >= manager->pending_count) break;
+    }
+  }
+  for (pending = manager->pending; pending != NULL; pending = pending->next)
+    include_deadline(pending->expires_at_ns, now_ns, &next_wake_valid,
+                     &next_wake_ns);
+  *out_work_used = work_used;
+  *out_immediate_work = manager->pending_count != 0U &&
+      (work_budget == 0U || (progressed &&
+       (work_used >= work_budget || blocked_round < manager->pending_count)));
+  *out_next_wake_valid = next_wake_valid;
+  *out_next_wake_ns = next_wake_valid ? next_wake_ns : 0U;
   return UIM_OK;
 }
 
@@ -1338,8 +1441,8 @@ uim_status_t uim_core_runtime_routed_message_send(
   if (runtime == NULL || runtime->routing == NULL)
     return UIM_ERR_INVALID_STATE;
   return uim_routing_send(runtime, runtime->routing, destination_device_id,
-                          message_type,
-                          payload, (size_t)payload_size, out_id);
+                          message_type, payload,
+                          (size_t)payload_size, out_id);
 }
 
 uim_status_t uim_core_runtime_routing_metrics(

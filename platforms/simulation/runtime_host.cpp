@@ -480,12 +480,15 @@ RuntimeHostStatus
 SimulationRuntimeHost::service_at(std::uint64_t now_ns) noexcept {
   if (!opened_ || runtime_ == nullptr || !started_)
     return RuntimeHostStatus::InvalidState;
+  bool immediate_pending = false;
   for (std::size_t iteration = 0U; iteration < config_.service_iteration_limit;
        ++iteration) {
     uim_core_poll_result_v1_t poll{};
     RuntimeHostStatus status = poll_core(now_ns, &poll);
     if (status != RuntimeHostStatus::Ok)
       return status;
+    immediate_pending =
+        (poll.flags & UIM_CORE_POLL_IMMEDIATE_WORK) != 0U;
     bool progress = false;
     status = deliver_pending_response(now_ns, &progress);
     if (status != RuntimeHostStatus::Ok)
@@ -505,6 +508,8 @@ SimulationRuntimeHost::service_at(std::uint64_t now_ns) noexcept {
       status = poll_core(now_ns, &poll);
       if (status != RuntimeHostStatus::Ok)
         return status;
+      immediate_pending =
+          (poll.flags & UIM_CORE_POLL_IMMEDIATE_WORK) != 0U;
     }
     status = drain_completions(now_ns, &progress);
     if (status != RuntimeHostStatus::Ok)
@@ -514,6 +519,14 @@ SimulationRuntimeHost::service_at(std::uint64_t now_ns) noexcept {
       return status;
     if (!progress && (poll.flags & UIM_CORE_POLL_IMMEDIATE_WORK) == 0U)
       break;
+  }
+  /* If the bounded inline service quantum ended with runnable Core work,
+     yield through the DES at the current virtual instant. The scheduler
+     assigns a later delta cycle, so this is an event continuation rather
+     than a wall-clock or fixed-period polling loop. */
+  if (immediate_pending) {
+    core_wake_valid_ = true;
+    core_wake_ns_ = now_ns;
   }
   return arm_next_wake();
 }
@@ -1102,6 +1115,23 @@ uim_status_t SimulationRuntimeHost::identity_poll(
   if (runtime_ == nullptr || !config_.identity_enabled)
     return UIM_ERR_INVALID_STATE;
   return uim_core_runtime_identity_poll(runtime_, now);
+}
+
+uim_status_t SimulationRuntimeHost::transport_ready(
+    std::uint64_t now_ns) noexcept {
+  if (runtime_ == nullptr) return UIM_ERR_INVALID_STATE;
+  if (!config_.routing_enabled) return UIM_OK;
+  const uim_time_point_v1_t now =
+      time_point(now_ns, config_.time_domain_id, config_.epoch_id);
+  const uim_status_t status = uim_core_runtime_identity_poll(runtime_, &now);
+  last_core_status_ = status;
+  return status;
+}
+
+uim_status_t SimulationRuntimeHost::identity_wake(
+    const uim_time_point_v1_t *now) noexcept {
+  if (runtime_ == nullptr) return UIM_ERR_INVALID_STATE;
+  return uim_core_runtime_identity_wake(runtime_, now);
 }
 
 uim_status_t SimulationRuntimeHost::remote_capability_query(

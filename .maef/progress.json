@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project_id": "uim",
-  "revision": 34,
+  "revision": 35,
   "history": [
     {
       "revision": 1,
@@ -1824,6 +1824,75 @@
             "正式GATE、DAG、REQ/TC、M5任务定义及里程碑验收不变；没有正式lease/revision/fencing/Runner证据。",
             "阶段保守截止2027-01-01T00:00:00Z或5个独立产品功能PR孰先，不延期。",
             "100-Core业务任务和异构能力闭环尚未验收，分别留待后续授权功能切片。"
+          ]
+        }
+      }
+    },
+    {
+      "revision": 35,
+      "note": "PR #79普通合并后确认功能一交付并建立功能二恢复检查点，产品交付计数1/5",
+      "snapshot": {
+        "changes": {
+          "CHG-MAEF-TRIAL-20261129": {
+            "title": "试用 MAEF 原生项目文件协作与进度追踪",
+            "source_ref": "本轮用户指令（2026-11-29，Codex 会话）：明确要求在 UIM 试用 MAEF 接入准备",
+            "status": "AUTHORIZED"
+          },
+          "CHG-MAEF-MIGRATION-20261212": {
+            "title": "MAEF原生边车迁移至0.3.25",
+            "source_ref": "2026-12-12维护者UIM项目MAEF最新版本迁移任务；仅迁移/测试/提交/PR，禁止合并和产品开发",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE003": {
+            "title": "CORE003私有安全句柄",
+            "source_ref": "PR32批准§2/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE004": {
+            "title": "CORE004私有有界事件队列",
+            "source_ref": "PR32批准§3/5/6及当前维护者恢复研发指令",
+            "status": "AUTHORIZED"
+          },
+          "CHG-SIM-SCALE-DESIGN-20261213": {
+            "title": "真实 Core / Simulator 阶段复评与规模化设计准备",
+            "source_ref": "2026-12-13维护者指令：只读复评、设计准备、必要测试能力核查、独立评审和现有恢复记录整理；未批准新产品代码。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-CORE008-CAP001-LIMITED-EXCEPTION": {
+            "title": "CORE-008 Provider Registry 与 CAP-001 Capability 局部产品实施",
+            "source_ref": "当前维护者明确授权：批准 PR #53 最终候选与 19/10 条精确路径；MAEF 正式调度不可用时采用限定产品实施例外；明确禁止伪造 lease/revision/fencing 且不改正式任务状态。",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DYNAMIC-TOPOLOGY-STAGE-20261217": {
+            "title": "大规模低功耗设备网络与动态拓扑产品阶段",
+            "source_ref": "2026-12-17 current user instruction plus explicit approval of limited native execution exception; see engineering/recovery/product-mvp/AUTHORIZATION.json#large_low_power_dynamic_topology_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-DISTRIBUTED-AUTONOMOUS-COLLAB-20261217": {
+            "title": "分布式自主协作与任务执行阶段",
+            "source_ref": "当前用户明确授权：五项功能范围、14天或5个独立PR孰先、MAEF 0.3.25限定本地执行例外；正式任务/门禁/验收状态不变。见 engineering/recovery/product-mvp/AUTHORIZATION.json#distributed_autonomous_collaboration_stage_authorization",
+            "status": "AUTHORIZED"
+          },
+          "CHG-UIM-COMPLEX-SCENARIO-EMBEDDED-20261218": {
+            "title": "复杂场景仿真与嵌入式部署准备阶段",
+            "source_ref": "2026-12-18用户明确授权；基线e811f2be35e9e463417f1419a1bbefaffa7db812；见engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization",
+            "status": "AUTHORIZED"
+          }
+        },
+        "tasks": {},
+        "tests": {},
+        "checkpoint": {
+          "coordinator": "Codex primary agent",
+          "run_id": "complex-scenario-embedded-20261218",
+          "head_commit": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce",
+          "current_task": null,
+          "next_action": "功能一PR #79已在精确Head fa020b12088505f659ef7791f0dbccda68c497cf普通合并，merge commit a70dc409e6f3eee29b858d5e15ebf116b3b460ce，阶段计数1/5。开始功能二：100个真实C11 Core的链/环/网格/显式稀疏网络业务协作；优先排查当前任务在多节点场景保持SUBMITTED、completion不可消费的问题，覆盖真实多跳任务、断链分区恢复、资源不足/UNKNOWN与关闭。只记录局部产品交付，不改变正式任务状态或验收。",
+          "blockers": [
+            "MAEF progress recover历史NEEDS_REVALIDATION保留，PR #117上游跟踪；不影响本地执行例外。",
+            "macOS验证延期Backlog，未执行。",
+            "正式GATE、DAG、REQ/TC、M5任务定义及里程碑验收不变；没有正式lease/revision/fencing/Runner证据。",
+            "阶段保守截止2027-01-01T00:00:00Z或5个独立产品功能PR孰先，不延期。",
+            "复杂拓扑多节点业务任务仍待功能二验收；湿度/气压异构能力与后续剖析、嵌入式切片尚未开始。"
           ]
         }
       }

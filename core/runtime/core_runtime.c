@@ -823,6 +823,23 @@ uim_status_t uim_core_runtime_poll(uim_core_runtime_t *r,
       }
     }
   }
+  if (r->routing != NULL) {
+    size_t route_work_used = 0U;
+    const size_t route_budget = pr.work_used < (size_t)budget
+        ? (size_t)budget - pr.work_used : 0U;
+    int route_immediate = 0, route_deadline_valid = 0;
+    uint64_t route_deadline = 0U;
+    s = uim_routing_poll(r, r->routing, now->nanoseconds, route_budget,
+        &route_work_used, &route_immediate, &route_deadline_valid,
+        &route_deadline);
+    if (s != UIM_OK) return s;
+    pr.immediate_work = pr.immediate_work || route_immediate;
+    if (route_deadline_valid &&
+        (!pr.next_wake_valid || route_deadline < pr.next_wake_ns)) {
+      pr.next_wake_valid = 1;
+      pr.next_wake_ns = route_deadline;
+    }
+  }
   memset(&value, 0, sizeof(value));
   value.struct_size = sizeof(value);
   value.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;

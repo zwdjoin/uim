@@ -160,6 +160,10 @@ uim_poll_status_t uim_core_poll_step_with_sources(
         uim_timer_collect_due(timers, now_ns, remaining, &timer_count,
                               &timer_immediate, &wake_valid, &wake_ns);
     result.timers_enqueued = timer_count;
+    if (timer_count <= remaining)
+      remaining -= timer_count;
+    else
+      remaining = 0U;
     if (!capture_timer_events(events, sources, tasks, timer_count, &captured))
       return UIM_POLL_INTERNAL;
     if (captured != timer_count)
@@ -198,6 +202,7 @@ uim_poll_status_t uim_core_poll_step_with_sources(
   result.immediate_work = queue_pending || operation_pending ||
                           (source_more != 2 && timer_immediate) ||
                           source_more == 1;
+  result.work_used = max_timer_events - remaining;
   result.next_wake_valid = wake_valid;
   result.next_wake_ns = wake_valid ? wake_ns : 0U;
   if (source_more == 2 && wake_valid && wake_ns <= now_ns) {

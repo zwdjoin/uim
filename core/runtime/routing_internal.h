@@ -13,7 +13,11 @@ uim_status_t uim_routing_close(uim_core_routing_manager_t **);
 uim_status_t uim_routing_preflight_close(
     const uim_core_routing_manager_t *);
 uim_status_t uim_routing_poll(uim_core_runtime_t *,
-                              uim_core_routing_manager_t *, uint64_t now_ns);
+                              uim_core_routing_manager_t *, uint64_t now_ns,
+                              size_t work_budget, size_t *out_work_used,
+                              int *out_immediate_work,
+                              int *out_next_wake_valid,
+                              uint64_t *out_next_wake_ns);
 uim_status_t uim_routing_send(uim_core_runtime_t *,
                               uim_core_routing_manager_t *, const uint8_t[16],
                               uint32_t, const void *, size_t,

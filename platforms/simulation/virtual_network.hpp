@@ -54,6 +54,8 @@ public:
   /* Replaces the default full-mesh links with an empty bounded topology. */
   [[nodiscard]] bool clear_links() noexcept;
   [[nodiscard]] std::size_t direct_peer_count(std::uint64_t address) const noexcept;
+  [[nodiscard]] bool direct_peer_at(std::uint64_t address, std::size_t index,
+                                    std::uint64_t *out_peer) const noexcept;
   [[nodiscard]] bool endpoint_metrics(
       std::uint64_t address, VirtualNetworkEndpointMetrics *out) const noexcept;
   /* Object size plus vector backing capacities; excludes allocator overhead. */
@@ -61,7 +63,7 @@ public:
   [[nodiscard]] VirtualNetworkStatus pump(
       const std::vector<SimulationRuntimeHost *> &, std::uint64_t now_ns) noexcept;
   [[nodiscard]] VirtualNetworkStatus dispatch(std::uint64_t event_key,
-                                               const uim_time_point_v1_t &now) noexcept;
+      const uim_time_point_v1_t &now) noexcept;
   [[nodiscard]] VirtualNetworkMetrics metrics() const noexcept;
   [[nodiscard]] bool empty() const noexcept;
 

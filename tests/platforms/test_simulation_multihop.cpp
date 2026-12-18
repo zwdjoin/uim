@@ -14,13 +14,13 @@ using uim::platforms::simulation::SimulationRuntimeSession;
 using uim::platforms::simulation::TemperatureSample;
 
 void receive(SimulationRuntimeSession &session, std::uint32_t expected_type,
-             const char *expected) {
+             const char *expected, std::size_t device_index = 2U) {
   std::array<unsigned char, 64U> payload{};
   uim_core_authenticated_message_view_v1_t view{};
   view.struct_size = sizeof(view);
   view.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
   std::uint64_t required = 0U;
-  assert(session.receive_authenticated_message(2U, &view, payload.data(),
+  assert(session.receive_authenticated_message(device_index, &view, payload.data(),
       payload.size(), &required) == UIM_OK);
   assert(view.message_type == expected_type);
   assert(required == std::strlen(expected));
@@ -28,9 +28,49 @@ void receive(SimulationRuntimeSession &session, std::uint32_t expected_type,
   uim_core_identity_neighbor_v1_t source{};
   source.struct_size = sizeof(source);
   source.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
-  assert(session.identity_neighbor_at(2U, 0U, &source) == UIM_OK);
+  assert(session.identity_neighbor_at(device_index, 0U, &source) == UIM_OK);
   assert(std::memcmp(view.source_device_id, source.device_id,
       UIM_CORE_IDENTITY_DEVICE_ID_BYTES) != 0);
+}
+
+void test_grid_discovery_drops_returned_origin_frame() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 4U;
+  config.topology = RuntimeTopologyKind::Grid;
+  config.period_ns = 100U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.routing_enabled = true;
+  config.network_latency_ns = 1U;
+  config.identity_hello_interval_ns = 10U;
+  config.identity_neighbor_lease_ns = 100U;
+  config.route_pending_timeout_ns = 200U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(20U) == RuntimeSessionStatus::Ok);
+
+  constexpr char payload[] = "grid-origin-loop";
+  assert(session.send_message(0U, 3U, 80U, payload,
+      sizeof(payload) - 1U) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(300U) == RuntimeSessionStatus::Ok);
+  receive(session, 80U, payload, 3U);
+  std::uint64_t duplicate_drops = 0U;
+  for (std::size_t device = 0U; device < config.device_count; ++device) {
+    RuntimeHostMetrics metrics{};
+    assert(session.device_metrics(device, &metrics));
+    duplicate_drops += metrics.routing.duplicates_dropped;
+  }
+  assert(duplicate_drops != 0U);
+  assert(session.stats().network.frames_dropped == 0U);
+  for (std::size_t device = 0U; device < config.device_count; ++device)
+    assert(session.set_device_network_online(device, false));
+  assert(session.run_until(340U) == RuntimeSessionStatus::Ok);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  TemperatureSample sample{};
+  for (std::size_t device = 0U; device < config.device_count; ++device)
+    while (session.take_sample(device, &sample)) {}
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  assert(session.stats().cores_closed == config.device_count);
 }
 
 void test_three_real_cores_route_on_chain() {
@@ -76,8 +116,9 @@ void test_three_real_cores_route_on_chain() {
   assert(session.run_until(180U) == RuntimeSessionStatus::Ok);
   assert(session.identity_neighbor_count(0U, &count) == UIM_OK && count == 0U);
   assert(session.set_device_network_online(1U, true));
-  assert(session.run_until(220U) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(182U) == RuntimeSessionStatus::Ok);
   assert(session.identity_neighbor_count(0U, &count) == UIM_OK && count == 1U);
+  assert(session.identity_neighbor_count(1U, &count) == UIM_OK && count == 2U);
   constexpr char after_rejoin[] = "rediscovered-after-rejoin";
   assert(session.send_message(0U, 2U, 73U, after_rejoin,
       sizeof(after_rejoin) - 1U) == RuntimeSessionStatus::Ok);
@@ -258,6 +299,7 @@ void test_pending_route_keeps_stop_recoverable() {
 } // namespace
 
 int main() {
+  test_grid_discovery_drops_returned_origin_frame();
   test_three_real_cores_route_on_chain();
   test_ring_discovery_suppresses_duplicate_delivery();
   test_ttl_stops_flood_before_destination();

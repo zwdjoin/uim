@@ -714,6 +714,7 @@ uim_status_t uim_identity_poll(uim_core_runtime_t *runtime,
   uim_core_state_t state;
   identity_peer_t *peer;
   uim_status_t status;
+  int inactive_neighbor = 0;
   if (runtime == NULL || manager == NULL || manager->owner != runtime)
     return UIM_ERR_INVALID_ARGUMENT;
   status = validate_time(manager, now);
@@ -732,8 +733,11 @@ uim_status_t uim_identity_poll(uim_core_runtime_t *runtime,
       peer->active_neighbor = 0U;
       peer->transport_address = 0U;
       peer->expires_at_ns = 0U;
+      inactive_neighbor = 1;
     }
   }
+  if (inactive_neighbor && manager->next_hello_ns > now->nanoseconds)
+    manager->next_hello_ns = now->nanoseconds;
   if (now->nanoseconds < manager->next_hello_ns) return UIM_OK;
   if (manager->hello_interval_ns > UINT64_MAX - now->nanoseconds)
     return UIM_CORE_RUNTIME_ERR_EXHAUSTED;
@@ -823,9 +827,36 @@ uim_status_t uim_core_runtime_identity_poll(
     return UIM_ERR_INVALID_STATE;
   status = uim_identity_poll(runtime, runtime->identity, now);
   if (status != UIM_OK) return status;
-  if (runtime->routing != NULL)
-    return uim_routing_poll(runtime, runtime->routing, now->nanoseconds);
+  if (runtime->routing != NULL) {
+    size_t work_used = 0U;
+    int immediate = 0, deadline_valid = 0;
+    uint64_t deadline = 0U;
+    return uim_routing_poll(runtime, runtime->routing, now->nanoseconds, 1U,
+        &work_used, &immediate, &deadline_valid, &deadline);
+  }
   return UIM_OK;
+}
+
+uim_status_t uim_core_runtime_identity_wake(
+    uim_core_runtime_t *runtime, const uim_time_point_v1_t *now) {
+  uim_core_state_t state;
+  if (runtime == NULL || runtime->identity == NULL || now == NULL ||
+      runtime->faulted)
+    return UIM_ERR_INVALID_STATE;
+  if (now->struct_size != sizeof(*now) ||
+      now->abi_version != UIM_CORE_RUNTIME_ABI_VERSION_1 ||
+      now->time_domain_id != runtime->domain || now->epoch_id != runtime->epoch ||
+      now->uncertainty_ns != 0U || !zeros64(now->reserved, 2U))
+    return UIM_ERR_INVALID_ARGUMENT;
+  if (runtime->identity->has_now &&
+      now->nanoseconds < runtime->identity->last_now_ns)
+    return UIM_CORE_RUNTIME_ERR_CLOCK_REGRESSION;
+  if (runtime->core == NULL || runtime->quiescing ||
+      uim_core_get_state(runtime->core, &state) != UIM_OK ||
+      state != UIM_STATE_RUNNING)
+    return UIM_ERR_INVALID_STATE;
+  runtime->identity->next_hello_ns = now->nanoseconds;
+  return uim_core_runtime_identity_poll(runtime, now);
 }
 
 uim_status_t uim_core_runtime_identity_neighbor_count(

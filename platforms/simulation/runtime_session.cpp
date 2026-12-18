@@ -554,9 +554,11 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
   account_energy_until(last_time_ns_);
   switch (result.status) {
   case uim::sim::DesStatus::Ok:
-    for (const RuntimeHostStatus fault : host_faults_) {
-      if (fault != RuntimeHostStatus::Ok)
+    for (std::size_t i = 0U; i < host_faults_.size(); ++i) {
+      const RuntimeHostStatus fault = host_faults_[i];
+      if (fault != RuntimeHostStatus::Ok) {
         return map_host_status(fault);
+      }
     }
     return RuntimeSessionStatus::Ok;
   case uim::sim::DesStatus::ClockRegression:
@@ -1322,9 +1324,47 @@ bool SimulationRuntimeSession::set_link(std::size_t source_device,
       source_device >= hosts_.size() ||
       destination_device >= hosts_.size())
     return false;
-  return network_->set_link(kNetworkAddressBase + source_device,
-                            kNetworkAddressBase + destination_device,
-                            connected);
+  if (!network_->set_link(kNetworkAddressBase + source_device,
+                          kNetworkAddressBase + destination_device,
+                          connected))
+    return false;
+  if (!connected || !config_.identity_enabled) return true;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  /* A newly usable directed link is not proof that both endpoints have a
+     current authenticated lease. Have each live endpoint announce itself;
+     each Hello still travels only over configured links and is authenticated
+     by the Core identity layer. Sleeping/offline endpoints recover on wake. */
+  const auto wake_identity = [this, &now](std::size_t device) noexcept {
+    if (device >= hosts_.size() || sleep_states_[device].sleeping ||
+        !network_->endpoint_online(kNetworkAddressBase + device))
+      return UIM_OK;
+    const uim_status_t identity = hosts_[device]->identity_wake(&now);
+    if (identity != UIM_OK &&
+        identity != UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
+      host_faults_[device] = RuntimeHostStatus::CoreError;
+      last_host_status_ = RuntimeHostStatus::CoreError;
+    }
+    return identity;
+  };
+  const uim_status_t source_identity = wake_identity(source_device);
+  const uim_status_t destination_identity = wake_identity(destination_device);
+  if ((source_identity != UIM_OK &&
+       source_identity != UIM_CORE_RUNTIME_ERR_QUEUE_FULL) ||
+      (destination_identity != UIM_OK &&
+       destination_identity != UIM_CORE_RUNTIME_ERR_QUEUE_FULL))
+    return false;
+  const VirtualNetworkStatus pumped = pump_network();
+  if (pumped != VirtualNetworkStatus::Ok &&
+      pumped != VirtualNetworkStatus::Capacity) {
+    last_host_status_ = RuntimeHostStatus::HalError;
+    return false;
+  }
+  return true;
 }
 
 bool SimulationRuntimeSession::set_device_network_online(
@@ -1332,8 +1372,48 @@ bool SimulationRuntimeSession::set_device_network_online(
   if (!opened_ || stopping_ || !network_ || device_index >= hosts_.size())
     return false;
   if (sleep_states_[device_index].sleeping) return false;
-  return network_->set_endpoint_online(kNetworkAddressBase + device_index,
-                                       online);
+  if (!network_->set_endpoint_online(kNetworkAddressBase + device_index,
+                                     online))
+    return false;
+  if (!online || !config_.identity_enabled) return true;
+  uim_time_point_v1_t now{};
+  now.struct_size = sizeof(now);
+  now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  now.time_domain_id = config_.time_domain_id;
+  now.epoch_id = config_.epoch_id;
+  now.nanoseconds = des_->clock().now_ns();
+  const auto wake_identity = [this, &now](std::size_t device) noexcept {
+    if (device >= hosts_.size() || sleep_states_[device].sleeping ||
+        !network_->endpoint_online(kNetworkAddressBase + device))
+      return UIM_OK;
+    const uim_status_t status = hosts_[device]->identity_wake(&now);
+    if (status != UIM_OK &&
+        status != UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
+      host_faults_[device] = RuntimeHostStatus::CoreError;
+      last_host_status_ = RuntimeHostStatus::CoreError;
+    }
+    return status;
+  };
+  const uim_status_t local = wake_identity(device_index);
+  if (local != UIM_OK && local != UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
+    return false;
+  const std::size_t peer_count =
+      network_->direct_peer_count(kNetworkAddressBase + device_index);
+  for (std::size_t peer = 0U; peer < peer_count; ++peer) {
+    std::uint64_t address = 0U;
+    if (!network_->direct_peer_at(kNetworkAddressBase + device_index, peer,
+                                  &address) ||
+        address < kNetworkAddressBase ||
+        address - kNetworkAddressBase >= hosts_.size())
+      continue;
+    const uim_status_t status = wake_identity(static_cast<std::size_t>(
+        address - kNetworkAddressBase));
+    if (status != UIM_OK && status != UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
+      return false;
+  }
+  const VirtualNetworkStatus pumped = pump_network();
+  return pumped == VirtualNetworkStatus::Ok ||
+         pumped == VirtualNetworkStatus::Capacity;
 }
 
 bool SimulationRuntimeSession::device_network_online(
@@ -1599,11 +1679,37 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_sleep_wake(
   now.time_domain_id = config_.time_domain_id;
   now.epoch_id = config_.epoch_id;
   now.nanoseconds = now_ns;
-  charge_compute(device_index);
-  const uim_status_t identity = hosts_[device_index]->identity_poll(&now);
-  if (identity != UIM_OK && identity != UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
-    last_host_status_ = RuntimeHostStatus::CoreError;
-    return uim::sim::DispatchStatus::Failed;
+  /* Reauthenticate only this awake endpoint and its current direct peers.
+     The simulator uses topology to deliver the wake event, while Core still
+     learns neighbors solely from signed identity hellos. */
+  if (config_.identity_enabled) {
+    const auto wake_identity = [this, &now](std::size_t host_index) noexcept {
+      if (host_index >= hosts_.size() || sleep_states_[host_index].sleeping)
+        return UIM_OK;
+      charge_compute(host_index);
+      return hosts_[host_index]->identity_wake(&now);
+    };
+    uim_status_t identity = wake_identity(device_index);
+    if (identity != UIM_OK && identity != UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
+      last_host_status_ = RuntimeHostStatus::CoreError;
+      return uim::sim::DispatchStatus::Failed;
+    }
+    const std::size_t peer_count =
+        network_->direct_peer_count(kNetworkAddressBase + device_index);
+    for (std::size_t peer = 0U; peer < peer_count; ++peer) {
+        std::uint64_t address = 0U;
+        if (!network_->direct_peer_at(kNetworkAddressBase + device_index,
+                                      peer, &address) ||
+            address < kNetworkAddressBase ||
+            address - kNetworkAddressBase >= hosts_.size())
+          continue;
+        identity = wake_identity(static_cast<std::size_t>(
+            address - kNetworkAddressBase));
+        if (identity != UIM_OK && identity != UIM_CORE_RUNTIME_ERR_QUEUE_FULL) {
+          last_host_status_ = RuntimeHostStatus::CoreError;
+          return uim::sim::DispatchStatus::Failed;
+        }
+    }
   }
   const VirtualNetworkStatus pumped = pump_network();
   if (pumped != VirtualNetworkStatus::Ok &&

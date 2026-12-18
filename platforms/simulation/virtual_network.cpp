@@ -127,6 +127,30 @@ std::size_t VirtualNetwork::direct_peer_count(
   return count;
 }
 
+bool VirtualNetwork::direct_peer_at(std::uint64_t address, std::size_t index,
+                                    std::uint64_t *out_peer) const noexcept {
+  if (out_peer == nullptr) return false;
+  std::size_t source_index = endpoints_.size();
+  for (std::size_t i = 0U; i < endpoints_.size(); ++i)
+    if (endpoints_[i].address == address) {
+      source_index = i;
+      break;
+    }
+  if (source_index == endpoints_.size() || !endpoints_[source_index].online)
+    return false;
+  std::size_t current = 0U;
+  for (std::size_t i = 0U; i < endpoints_.size(); ++i) {
+    if (i == source_index || !endpoints_[i].online ||
+        !links_[source_index * endpoint_capacity_ + i].connected)
+      continue;
+    if (current++ == index) {
+      *out_peer = endpoints_[i].address;
+      return true;
+    }
+  }
+  return false;
+}
+
 bool VirtualNetwork::endpoint_metrics(
     std::uint64_t address,
     VirtualNetworkEndpointMetrics *out) const noexcept {
@@ -178,6 +202,13 @@ VirtualNetworkStatus VirtualNetwork::pump(
       if (peek != UIM_OK || required > frame.size() ||
           required < UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1)
         return VirtualNetworkStatus::Internal;
+      const auto notify_transport_ready = [host, now_ns]() noexcept {
+        const uim_status_t status = host->transport_ready(now_ns);
+        return status == UIM_OK ||
+                       status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL
+                   ? VirtualNetworkStatus::Ok
+                   : VirtualNetworkStatus::Internal;
+      };
       if (!host_online(host)) {
         uim_core_message_id_v1_t id{};
         id.source_address = view.source_address;
@@ -225,6 +256,8 @@ VirtualNetworkStatus VirtualNetwork::pump(
         next_host_ = (host_index + 1U) % hosts.size();
         if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
           ++frames_dropped_;
+        const VirtualNetworkStatus ready = notify_transport_ready();
+        if (ready != VirtualNetworkStatus::Ok) return ready;
         continue;
       }
       if (transmission_sequence_ == std::numeric_limits<std::uint64_t>::max())
@@ -242,6 +275,8 @@ VirtualNetworkStatus VirtualNetwork::pump(
           ++frames_accepted_;
         if (drop && frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
           ++frames_dropped_;
+        const VirtualNetworkStatus ready = notify_transport_ready();
+        if (ready != VirtualNetworkStatus::Ok) return ready;
         continue;
       }
       if (latency_ns_ > std::numeric_limits<std::uint64_t>::max() - now_ns ||
@@ -337,6 +372,11 @@ VirtualNetworkStatus VirtualNetwork::pump(
             ? std::numeric_limits<std::uint64_t>::max()
             : duplicate_copies_ + amount;
       }
+      /* Capacity has just been returned to this Core. Service it once so
+         bounded pending route work can observe readiness without an unrelated
+         inbound frame or waiting for its expiry deadline. */
+      const VirtualNetworkStatus ready = notify_transport_ready();
+      if (ready != VirtualNetworkStatus::Ok) return ready;
     }
     if (!progressed) break;
   }

@@ -4,7 +4,7 @@
 
 ## 当前阶段增量（2026-12-18）
 
-授权基线 `e811f2be35e9e463417f1419a1bbefaffa7db812` 的复杂场景/嵌入式准备阶段仍为0/5，功能一在PR #79等待CI。版本化JSON场景支持真实Core配置与JSONL基准；Linux Debug、ASan/LSan、UBSan全仓各63/63，包含3-Core远程任务样例和100-Core真实链式网络实例化/安全关闭基线。后者无业务任务，不代表百节点多跳业务验收。确定性摘要重复一致；容量估算与RSS分开记录。产品实现提交 `13b59e7080ef1c07b8666995d6b2668804cf796d`。macOS延期，正式GATE/DAG/REQ/TC/M5及验收状态不变。证据：`engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md`。
+复杂场景/嵌入式准备阶段已完成1/5。功能一 PR #79 最终Head `fa020b12088505f659ef7791f0dbccda68c497cf` 已普通合并至 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce`。版本化JSON场景支持真实Core配置与JSONL基准；Linux Debug、ASan/LSan、UBSan全仓各63/63，包含3-Core真实远程温度任务及100-Core真实链式网络空任务实例化/关闭基线。100-Core场景交付1188帧、丢帧0，但不含任务，不等同百节点多跳业务闭环。确定性摘要重复一致；容量估算与RSS分开记录。证据：`engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md`。下一项功能二在 `feature/sparse-multihop-collaboration`，处理复杂稀疏网络真实Core业务协作和现有多节点任务状态缺口。macOS延期，正式GATE/DAG/REQ/TC/M5及验收状态不变。
 
 2026-12-17 当前阶段检查点：分布式自主协作五项产品功能已交付5/5，阶段授权结束。PR #77 精确 Head `1138eef772767ecd2acaee5ddf47b45f321244bd` 普通合并至 `77c433bfe6062305335e9af87172ef0823d00ff8`。功能五独立协作Demo、真实Core 1/2/3/10/100实测及回归证据见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`。100 Core为星型，不是百节点多跳链；虚拟能耗不是硬件功耗，任务观察上界不是精确延迟。正式验收状态不变，后续产品工作须新授权。
 

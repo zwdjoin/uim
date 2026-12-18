@@ -350,7 +350,8 @@ ScenarioConfig decode(const json &root) {
       network.value("reorder_delay_ns", json(0U)),
       "network.reorder_delay_ns", 0U,
       std::numeric_limits<std::uint64_t>::max());
-  session.route_max_hops = 16U;
+  session.route_max_hops = std::min<std::uint64_t>(
+      UINT8_MAX, static_cast<std::uint64_t>(session.device_count - 1U));
   if (network.contains("grid_columns"))
     session.grid_columns = static_cast<std::size_t>(unsigned_value(
         network.at("grid_columns"), "network.grid_columns", 1U,
@@ -384,16 +385,19 @@ ScenarioConfig decode(const json &root) {
     require(!network.contains("grid_columns"),
             "network.grid_columns is only valid with grid topology");
 
+  std::uint64_t route_round_trip_window_ns = 0U;
   std::uint64_t discovery_window_ns = 20U;
   if (session.identity_enabled) {
     const std::uint64_t maximum =
         std::numeric_limits<std::uint64_t>::max();
-    require(session.network_latency_ns <=
-                (maximum - session.identity_hello_interval_ns) / 4U,
+    const std::uint64_t hop_count = session.route_max_hops;
+    require(hop_count == 0U || session.network_latency_ns <=
+                maximum / (2U * hop_count),
             "network discovery window exceeds the uint64 time range");
+    route_round_trip_window_ns =
+        2U * hop_count * session.network_latency_ns;
     discovery_window_ns = std::max(discovery_window_ns,
-        session.identity_hello_interval_ns +
-            4U * session.network_latency_ns);
+        route_round_trip_window_ns);
   }
   require(result.duration_ns >= discovery_window_ns,
           "simulation.duration_ns is too short for identity discovery");
@@ -417,12 +421,34 @@ ScenarioConfig decode(const json &root) {
   const std::uint64_t required_task_windows = result.task_count == 0U ? 0U :
       (result.task_count + result.task_concurrency - 1U) /
           result.task_concurrency;
-  const std::uint64_t required_provider_query_windows = result.task_count;
-  const std::uint64_t required_total_workload_windows =
-      required_provider_query_windows + required_task_windows;
+  require(result.task_count <= std::numeric_limits<std::uint64_t>::max() / 2U,
+          "provider query window count exceeds the uint64 time range");
+  const std::uint64_t required_provider_query_windows =
+      2U * static_cast<std::uint64_t>(result.task_count);
+  const std::uint64_t route_window_ns = std::max<std::uint64_t>(
+      UINT64_C(1000), route_round_trip_window_ns);
+  const std::uint64_t host_poll_window_ns = std::max(
+      session.period_ns, session.identity_hello_interval_ns);
+  require(host_poll_window_ns <=
+              std::numeric_limits<std::uint64_t>::max() - route_window_ns,
+          "task wake window exceeds the uint64 time range");
+  const std::uint64_t task_window_ns = std::max<std::uint64_t>(
+      UINT64_C(1000), route_window_ns + host_poll_window_ns);
+  require(required_provider_query_windows == 0U || route_window_ns <=
+              std::numeric_limits<std::uint64_t>::max() /
+                  required_provider_query_windows,
+          "provider query windows exceed the uint64 time range");
+  require(required_task_windows == 0U || task_window_ns <=
+              (std::numeric_limits<std::uint64_t>::max() -
+               required_provider_query_windows * route_window_ns) /
+                  required_task_windows,
+          "task execution windows exceed the uint64 time range");
+  const std::uint64_t required_total_workload_ns =
+      required_provider_query_windows * route_window_ns +
+      required_task_windows * task_window_ns;
   session.remote_capability_timeout_ns = UINT64_C(1000000000);
-  require(required_total_workload_windows <=
-              (result.duration_ns - discovery_window_ns) / UINT64_C(1000),
+  require(required_total_workload_ns <=
+              result.duration_ns - discovery_window_ns,
           "simulation.duration_ns is too short for the configured task workload");
   if (result.task_count != 0U) {
     require(result.device_initially_online[0] != 0U,
