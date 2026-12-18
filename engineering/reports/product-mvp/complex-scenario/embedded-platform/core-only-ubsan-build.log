@@ -1,0 +1,32 @@
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found suitable version "3.5.7", minimum required is "1.1.1") found components: Crypto
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/uim-core-only-ubsan
+[  5%] Building C object core/CMakeFiles/uim_core.dir/runtime/device.c.o
+[ 10%] Building C object core/CMakeFiles/uim_core.dir/runtime/memory.c.o
+[ 15%] Building C object core/CMakeFiles/uim_core.dir/runtime/event_queue.c.o
+[ 20%] Building C object core/CMakeFiles/uim_core.dir/runtime/handle.c.o
+[ 25%] Building C object core/CMakeFiles/uim_core.dir/runtime/timer.c.o
+[ 30%] Building C object core/CMakeFiles/uim_core.dir/runtime/operation.c.o
+[ 35%] Building C object core/CMakeFiles/uim_core.dir/runtime/provider_source.c.o
+[ 40%] Building C object core/CMakeFiles/uim_core.dir/runtime/provider_registry.c.o
+[ 45%] Building C object core/CMakeFiles/uim_core.dir/runtime/messaging.c.o
+[ 50%] Building C object core/CMakeFiles/uim_core.dir/runtime/identity.c.o
+[ 55%] Building C object core/CMakeFiles/uim_core.dir/runtime/remote_capability.c.o
+[ 60%] Building C object core/CMakeFiles/uim_core.dir/runtime/resource.c.o
+[ 65%] Building C object core/CMakeFiles/uim_core.dir/runtime/routing.c.o
+[ 70%] Building C object core/CMakeFiles/uim_core.dir/runtime/task_manager.c.o
+[ 75%] Building C object core/CMakeFiles/uim_core.dir/capability/capability_registry.c.o
+[ 80%] Building C object core/CMakeFiles/uim_core.dir/runtime/poll.c.o
+[ 85%] Building C object core/CMakeFiles/uim_core.dir/runtime/core_runtime.c.o
+[ 90%] Linking C static library libuim_core.a
+[ 90%] Built target uim_core
+[ 95%] Building C object CMakeFiles/uim_core_platform_demo.dir/main.c.o
+[100%] Linking C executable uim_core_platform_demo
+[100%] Built target uim_core_platform_demo

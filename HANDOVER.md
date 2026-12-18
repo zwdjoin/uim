@@ -1,5 +1,18 @@
 # 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
+- GitHub `main` 已通过 PR #85 普通合并更新至 `06928130e7cfe23f3195785c9195e3ea46c88ab6`。PR #85 Head `aa951caf0759adc8483ba4651c0f8f8ba1a1b106` 的 Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 检查全部成功；macOS skipped/deferred。分支保护详情 API 曾返回403，未声称读取全部规则。
+- 当前阶段功能计数4/5，保守截止 `2027-01-01T00:00:00Z` 不变。功能四资源剖析与帧缓冲优化由 PR #85 交付；功能五嵌入式平台适配准备正在 `feature/embedded-platform-prep` 上实施。
+- 功能五代码提交 `4a13963c7f706b8ad805310d37599a9dd1fa7fa3` 新增可独立配置的 C-only Core build 和 C11 平台适配 smoke demo；Core target 不配置 C++/Simulator/DES/Virtual HAL。Demo 注入有界 allocator 与 logical monotonic clock/domain/epoch，运行真实 Core create/init/open/start/poll/quiesce/stop/close/destroy，并验证分配器回到零 live bytes。
+- 独立复核发现并促成修复启动失败路径跳过 Runtime quiesce，以及 demo allocator 未校验 alignment 的问题；复核修复后无阻断。Demo allocator 明确仅接受能由 `malloc` 满足的 `max_align_t` 整除对齐，并拒绝其他请求。
+- Linux GCC 14.2/CMake 3.31.10/OpenSSL 3.5.7：Core-only Debug、ASan/LSan、UBSan CTest 各1/1；全仓 strict C11/C++17 Debug、ASan/LSan、UBSan CTest 各69/69。ABI布局回归包含在全仓测试中。macOS仍为延期验证，不记通过。
+- 当前依赖事实：Core 直接使用 C11 标准库/原子及 OpenSSL EVP Ed25519、SHA-256、`OPENSSL_cleanse`；不直接调用 POSIX clock、socket 或 pthread。Core allocator budget 不包含 OpenSSL 内部分配。当前没有 ARM/RISC-V交叉编译器、嵌入式 sysroot、目标 MCU/RTOS、硬件时钟/网络驱动或真实功耗数据；这些均未声称通过。功能五详细依赖矩阵、限制、原始日志和SHA256见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/`。
+- 本地 `main` 与 `origin/main` 已依据 GitHub API 返回并验证 SHA 的签名 merge commit 对象快进到 `0692813`；功能分支以 merge commit 的第二父提交 `aa951ca` 为祖先，其树与合并主线一致。功能五 PR #86 https://github.com/zwdjoin/uim/pull/86 已创建，初始 Head `414be20a6b5314e17acf96b1039841c3cc280ae6`；本次恢复记录更新会使其精确 Head 变化，最终 Head/CI 以 GitHub 实时状态为准。阶段仍4/5；等待最终 Head CI、独立评审及普通合并条件，合并后阶段5/5结束。
+- MAEF CLI不可用；progress revision 35、历史 `NEEDS_REVALIDATION` 与 MAEF #117保持原样。不伪造lease/revision/fencing/Runner。正式 GATE、DAG、REQ/TC、M5任务及里程碑验收状态不变。
+
+---
+
+## 历史交接（2026-12-18，功能四 PR 合并前检查点；以下状态已被本节新检查点取代）
+
 - 主线 `main` / `origin/main` 当前为 PR #84 merge commit `13f8209322a974b5628062ae863da627a82a2f99`。PR #84 最终 Head `e85cedca4dc584b46f7dcfd813750d6e3fdcd89e` 于 `2026-12-18T07:14:04Z` 普通 GitHub 合并；没有启用自动合并或绕过门禁。分支保护详情 API 返回403，未声称读取全部规则。
 - 五项授权功能当前交付计数3/5，原授权生效时间、14天/5 PR孰先和截止 `2027-01-01T00:00:00Z` 不变；MAEF 0.3.25限定本地执行例外有效，不伪造正式lease/revision/fencing/Runner。
 - 功能二多跳实现已交付：100个真实Core的chain、ring、grid、explicit chain远程任务成功，100/100安全关闭，正常拓扑零丢帧；100-Core断链恢复任务成功，注入故障丢帧如实计数、待处理帧为0；Grid Debug/ASan/UBSan结果一致。Debug、ASan/LSan、UBSan全仓各47/47；精确Head Actions run `50235975979` 的Ubuntu bootstrap、product-batch、ASan、UBSan成功。macOS skipped/deferred，仍不记通过。评审结论绑定PR Head并记录在PR评论 `issuecomment-7831837017`；本地证据见 `engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md`。

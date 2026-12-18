@@ -1,0 +1,7 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/uim-core-only-build
+[ 90%] Built target uim_core
+[ 95%] Building C object CMakeFiles/uim_core_platform_demo.dir/main.c.o
+[100%] Linking C executable uim_core_platform_demo
+[100%] Built target uim_core_platform_demo
