@@ -1,8 +1,8 @@
 ## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
-授权基线为 `e811f2be35e9e463417f1419a1bbefaffa7db812`，远端 `main` 实时核对一致。新阶段五项产品功能获明确授权，当前0/5；限定本地执行例外，14天或五个独立产品功能PR孰先结束。授权首次可观察时间为 `2026-12-18T00:02:24Z`；因聊天消息独立时间戳不可读取，保守截止记录为 `2027-01-01T00:00:00Z`。当前分支 `feature/scenario-config-baseline`。功能一版本化JSON场景执行及基准输出已实现并完成独立评审，PR #79 Head `be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb` CI进行中，普通合并前计数仍0/5。Debug、ASan/LSan、UBSan全仓CTest各62/62通过。原始证据见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。详细范围和限制见 `engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization`。
+授权基线为 `e811f2be35e9e463417f1419a1bbefaffa7db812`，远端 `main` 实时核对一致。新阶段五项产品功能获明确授权，当前0/5；限定本地执行例外，14天或五个独立产品功能PR孰先结束。授权首次可观察时间为 `2026-12-18T00:02:24Z`；因聊天消息独立时间戳不可读取，保守截止记录为 `2027-01-01T00:00:00Z`。当前分支 `feature/scenario-config-baseline`。功能一版本化JSON场景执行及基准输出已实现；PR #79产品实现提交 `13b59e7080ef1c07b8666995d6b2668804cf796d`；场景时长复核问题已修复并经独立针对性复核关闭。Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63通过；另有100个真实Core链式空任务基线、非零帧交付和安全关闭断言。PR #79最新Head Actions及普通合并条件待实时核对；普通合并前计数仍0/5。原始证据见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。详细范围和限制见 `engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization`。
 
-MAEF 0.3.25 progress revision 33已用原生 `progress record` 记录PR #79精确Head `be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb` 和进行中的CI。`progress recover --remote --summary` 仍为 `NEEDS_REVALIDATION`，历史诊断不清除；MAEF Issue #117已存在。实时核实PR #77合并至 `77c433bfe6062305335e9af87172ef0823d00ff8`、PR #78合并至当前main `e811f2be35e9e463417f1419a1bbefaffa7db812`。没有正式lease/revision/fencing/Runner证据；不改变正式GATE、DAG、REQ/TC、M5任务定义或里程碑验收状态。macOS继续延期，不记通过。
+MAEF 0.3.25 progress revision 34已用原生 `progress record` 记录PR #79精确实现Head `13b59e7080ef1c07b8666995d6b2668804cf796d`、63/63三套回归及独立复核修复。当前Head Actions尚未开始或返回记录。`progress recover --remote --summary` 仍为 `NEEDS_REVALIDATION`，历史诊断不清除；MAEF Issue #117已存在。实时核实PR #77合并至 `77c433bfe6062305335e9af87172ef0823d00ff8`、PR #78合并至当前main `e811f2be35e9e463417f1419a1bbefaffa7db812`。没有正式lease/revision/fencing/Runner证据；不改变正式GATE、DAG、REQ/TC、M5任务定义或里程碑验收状态。macOS继续延期，不记通过。
 
 ---
 

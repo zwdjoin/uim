@@ -1,6 +1,11 @@
 2026-12-18 当前阶段：基于 `e811f2be35e9e463417f1419a1bbefaffa7db812` 获批复杂场景仿真与嵌入式部署准备五项产品功能，当前0/5。限定本地执行例外，保留正式GATE/DAG/REQ/TC/M5及里程碑验收状态；MAEF历史 `NEEDS_REVALIDATION` 保留。功能一可配置JSON场景与基准输出已实现，Debug/ASan+LSan/UBSan全仓CTest各62/62、独立复核无阻断项，PR #79 Head `be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb` 的CI正在运行；普通合并前计数仍0/5。证据见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。授权及恢复细节见 `engineering/recovery/product-mvp/AUTHORIZATION.json` 与最新 `HANDOVER.md`。
 
 # 产品能力地图
+
+## 当前阶段增量（2026-12-18）
+
+授权基线 `e811f2be35e9e463417f1419a1bbefaffa7db812` 的复杂场景/嵌入式准备阶段仍为0/5，功能一在PR #79等待CI。版本化JSON场景支持真实Core配置与JSONL基准；Linux Debug、ASan/LSan、UBSan全仓各63/63，包含3-Core远程任务样例和100-Core真实链式网络实例化/安全关闭基线。后者无业务任务，不代表百节点多跳业务验收。确定性摘要重复一致；容量估算与RSS分开记录。产品实现提交 `13b59e7080ef1c07b8666995d6b2668804cf796d`。macOS延期，正式GATE/DAG/REQ/TC/M5及验收状态不变。证据：`engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md`。
+
 2026-12-17 当前阶段检查点：分布式自主协作五项产品功能已交付5/5，阶段授权结束。PR #77 精确 Head `1138eef772767ecd2acaee5ddf47b45f321244bd` 普通合并至 `77c433bfe6062305335e9af87172ef0823d00ff8`。功能五独立协作Demo、真实Core 1/2/3/10/100实测及回归证据见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`。100 Core为星型，不是百节点多跳链；虚拟能耗不是硬件功耗，任务观察上界不是精确延迟。正式验收状态不变，后续产品工作须新授权。
 
 历史快照（状态已由上方5/5检查点取代）：2026-12-17 分布式自主协作研发获批，基线 `9bcc25c7abb5e1b37046e31cbeed6b765e32fee1`。功能一设备能力自主发现与功能二分布式资源管理已由 PR #73、#74 普通合并至 `d4207441f52681b407fe143ddda61d7e42843591`，阶段计数 2/5。功能二提供真实 Core 有界资源快照、认证远端资源查询和带 TTL 的本地观测缓存；它不把虚拟能耗或链路指标表示为真实 Core 资源。精确 Head `71d17fc285b265405640feda7f4acfd76ff185e4` 的 Ubuntu Bootstrap、product-batch、ASan、UBSan CI 通过，macOS skipped/deferred；本地 Debug、ASan/LSan、UBSan 全仓 CTest 各 54/54，日志见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/distributed-resources/`。下一项为版本化、有界的分布式任务描述与生命周期。正式验收状态不变。

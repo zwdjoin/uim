@@ -1217,12 +1217,12 @@
       "branch": "feature/scenario-config-baseline",
       "worktree": "/workspace/uim-sim-hal-review",
       "base_main": "e811f2be35e9e463417f1419a1bbefaffa7db812",
-      "head_commit": "be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb",
-      "product_pr_status": "功能一已实现并完成独立评审；Linux Debug、ASan/LSan、UBSan全仓CTest各62/62通过。PR #79已创建，Head be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb，CI进行中；普通合并前仍为0/5。",
+      "head_commit": "13b59e7080ef1c07b8666995d6b2668804cf796d",
+      "product_pr_status": "PR #79包含产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d；Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63通过，含100个真实Core链式空任务基线。最终PR Head CI待实时核对；普通合并前仍0/5。",
       "current_slice": "功能一：可配置场景与基准输出；版本化JSON、真实Core场景CLI、运行/资源基线与确定性摘要。",
       "delivery_count": "0/5",
       "evidence": "engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md",
-      "recovery_status": "MAEF 0.3.25 progress revision 33记录PR #79及精确Head be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb、CI进行中；progress recover仍为NEEDS_REVALIDATION。实时核实PR #77于77c433b合并、PR #78于e811f2b合并；旧检查点及诊断保留，不作为本地授权产品研发的阻塞。",
+      "recovery_status": "MAEF 0.3.25 progress revision 34记录产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d、63/63三套回归和针对性独立复核修复。PR #79仍开放，其最终Head和CI以实时GitHub记录核对。progress recover仍为NEEDS_REVALIDATION，历史诊断保留；PR #77/#78合并基线已核实。",
       "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务和验收状态未更改。"
     }
   }
