@@ -1179,7 +1179,7 @@
     "duration": "实际授权生效后14天或5个独立产品功能PR，孰先结束。",
     "conservative_expiry_utc": "2027-01-01T00:00:00Z",
     "expiry_status": "按首次可观测授权时间的14天之前设置保守截止；更早完成5个独立产品功能PR即结束，不延期。",
-    "delivery_count": "0/5",
+    "delivery_count": "1/5; feature 1 PR #79 ordinarily merged at a70dc409e6f3eee29b858d5e15ebf116b3b460ce.",
     "authorized_features_in_order": [
       "可配置JSON仿真场景与基准输出，支持确定性随机算法/种子/外部输入记录及非确定性测量分离。",
       "100个真实C11 Core在链、环、网格和显式稀疏拓扑中的多跳协作、断链/分区/恢复与安全关闭。",
@@ -1214,16 +1214,17 @@
     ],
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/scenario-config-baseline",
+      "branch": "main",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "e811f2be35e9e463417f1419a1bbefaffa7db812",
-      "head_commit": "13b59e7080ef1c07b8666995d6b2668804cf796d",
-      "product_pr_status": "PR #79包含产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d；Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63通过，含100个真实Core链式空任务基线。最终PR Head CI待实时核对；普通合并前仍0/5。",
-      "current_slice": "功能一：可配置场景与基准输出；版本化JSON、真实Core场景CLI、运行/资源基线与确定性摘要。",
-      "delivery_count": "0/5",
+      "base_main": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce",
+      "head_commit": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce",
+      "product_pr_status": "Feature 1 PR #79 merged at a70dc409e6f3eee29b858d5e15ebf116b3b460ce; exact Head fa020b12088505f659ef7791f0dbccda68c497cf workflow run 50198850599 completed success; macOS remains deferred.",
+      "current_slice": "Feature 2: real 100 Core sparse multihop collaboration, partition/recovery and safe shutdown; not yet delivered.",
+      "delivery_count": "1/5",
       "evidence": "engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md",
-      "recovery_status": "MAEF 0.3.25 progress revision 34记录产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d、63/63三套回归和针对性独立复核修复。PR #79仍开放，其最终Head和CI以实时GitHub记录核对。progress recover仍为NEEDS_REVALIDATION，历史诊断保留；PR #77/#78合并基线已核实。",
-      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务和验收状态未更改。"
+      "recovery_status": "MAEF historical NEEDS_REVALIDATION retained; no formal lease/revision/fencing/Runner or acceptance claimed.",
+      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务和验收状态未更改。",
+      "next_action": "Recover and preserve existing Codex local worktree and uncommitted changes. Reuse A-D evidence. Diagnose only remaining current-code gap: route pending lacks independent Host/DES work wake; authenticated neighbor recovery may be asymmetric after rejoin. Fix under feature 2 scope and ensure real 10/100 Core task completion and safe shutdown. Do not count empty-task baseline as task success. Run Debug/ASan/LSan/UBSan, independent review, exact-head CI, ordinary merge."
     }
   }
 }
