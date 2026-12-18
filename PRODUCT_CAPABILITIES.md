@@ -1,4 +1,4 @@
-2026-12-18 当前阶段：基于 `e811f2be35e9e463417f1419a1bbefaffa7db812` 获批的复杂场景仿真与嵌入式准备五项产品功能，当前 `main` 为 PR #85 merge `06928130e7cfe23f3195785c9195e3ea46c88ab6`，计数4/5，截止 `2027-01-01T00:00:00Z` 不变。功能一至三已交付；PR #85交付功能四资源基线与 VirtualNetwork 按实测优化。功能五正在实施独立 C-only Core 构建和最小平台适配Demo。Linux全仓 Debug/ASan-LSan/UBSan各69/69，Core-only独立构建三种各1/1。OpenSSL Crypto直接依赖仍未抽象，当前无交叉工具链/目标硬件；不宣称MCU/嵌入式Linux构建或硬件验收。macOS继续延期。
+2026-12-18 当前阶段：基于 `e811f2be35e9e463417f1419a1bbefaffa7db812` 获批的复杂场景仿真与嵌入式准备五项产品功能，当前 `main` 为 PR #85 merge `06928130e7cfe23f3195785c9195e3ea46c88ab6`，计数4/5，截止 `2027-01-01T00:00:00Z` 不变。功能一至三已交付；PR #85交付功能四资源基线与 VirtualNetwork 按实测优化。功能五已创建独立产品 PR #86；独立 C-only Core 构建和最小平台适配Demo本地验证完成，精确 Head CI仍待完成。Linux全仓 Debug/ASan-LSan/UBSan各69/69，Core-only独立构建三种各1/1。OpenSSL Crypto直接依赖仍未抽象，当前无交叉工具链/目标硬件；不宣称MCU/嵌入式Linux构建或硬件验收。macOS继续延期。
 
 # 产品能力地图
 

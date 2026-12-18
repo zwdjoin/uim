@@ -6,7 +6,7 @@
 - 独立复核发现并促成修复启动失败路径跳过 Runtime quiesce，以及 demo allocator 未校验 alignment 的问题；复核修复后无阻断。Demo allocator 明确仅接受能由 `malloc` 满足的 `max_align_t` 整除对齐，并拒绝其他请求。
 - Linux GCC 14.2/CMake 3.31.10/OpenSSL 3.5.7：Core-only Debug、ASan/LSan、UBSan CTest 各1/1；全仓 strict C11/C++17 Debug、ASan/LSan、UBSan CTest 各69/69。ABI布局回归包含在全仓测试中。macOS仍为延期验证，不记通过。
 - 当前依赖事实：Core 直接使用 C11 标准库/原子及 OpenSSL EVP Ed25519、SHA-256、`OPENSSL_cleanse`；不直接调用 POSIX clock、socket 或 pthread。Core allocator budget 不包含 OpenSSL 内部分配。当前没有 ARM/RISC-V交叉编译器、嵌入式 sysroot、目标 MCU/RTOS、硬件时钟/网络驱动或真实功耗数据；这些均未声称通过。功能五详细依赖矩阵、限制、原始日志和SHA256见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/`。
-- 本地 `main` 与 `origin/main` 已依据 GitHub API 返回并验证 SHA 的签名 merge commit 对象快进到 `0692813`；功能分支以 merge commit 的第二父提交 `aa951ca` 为祖先，其树与合并主线一致。当前待提交功能证据/恢复记录后，创建独立功能五 PR，等待精确 Head CI 与普通合并条件。
+- 本地 `main` 与 `origin/main` 已依据 GitHub API 返回并验证 SHA 的签名 merge commit 对象快进到 `0692813`；功能分支以 merge commit 的第二父提交 `aa951ca` 为祖先，其树与合并主线一致。功能五 PR #86 https://github.com/zwdjoin/uim/pull/86 已创建，初始 Head `414be20a6b5314e17acf96b1039841c3cc280ae6`；本次恢复记录更新会使其精确 Head 变化，最终 Head/CI 以 GitHub 实时状态为准。阶段仍4/5；等待最终 Head CI、独立评审及普通合并条件，合并后阶段5/5结束。
 - MAEF CLI不可用；progress revision 35、历史 `NEEDS_REVALIDATION` 与 MAEF #117保持原样。不伪造lease/revision/fencing/Runner。正式 GATE、DAG、REQ/TC、M5任务及里程碑验收状态不变。
 
 ---

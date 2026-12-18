@@ -4,7 +4,7 @@
 
 功能四已由 PR #85 完成交付：在 1/2/10/100 个真实 Core 和全互联、网格、链、环、显式稀疏拓扑上建立资源/性能基线，增加 VirtualNetwork pending 帧槽与字节高水位，并根据实测把固定每包1080字节数组改为容量有界、按实际帧长分配。100 Core全互联容量估值下降77.26%，峰值RSS下降31.23%，阶段时间中位差-0.05%；时间差不称为提速。其他拓扑估值降52–58%，业务输出、零丢帧和摘要保持一致。详细结果及原始配对数据见 `engineering/reports/product-mvp/complex-scenario/resource-profiling/RESULT.md`。
 
-功能五正在 `feature/embedded-platform-prep` 实施，代码提交 `4a13963c7f706b8ad805310d37599a9dd1fa7fa3` 增加独立 C-only CMake Core build 和真实 Core 生命周期 smoke demo，展示平台注入 allocator、time domain/epoch/monotonic ns 与安全 quiesce/stop/close。Core-only CTest Debug/ASan+LSan/UBSan各1/1，全仓 strict C11/C++17 CTest三种构建各69/69。独立评审指出并修复启动失败时漏掉 quiesce，以及 allocator 对齐未校验；最终复核无阻断。详细依赖矩阵、测试日志和SHA见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md`。
+功能五已创建独立产品 PR #86（https://github.com/zwdjoin/uim/pull/86）；实现提交 `4a13963c7f706b8ad805310d37599a9dd1fa7fa3` 增加独立 C-only CMake Core build 和真实 Core 生命周期 smoke demo，展示平台注入 allocator、time domain/epoch/monotonic ns 与安全 quiesce/stop/close。Core-only CTest Debug/ASan+LSan/UBSan各1/1，全仓 strict C11/C++17 CTest三种构建各69/69。独立评审指出并修复启动失败时漏掉 quiesce，以及 allocator 对齐未校验；最终复核无阻断。GitHub精确 Head CI仍需完成，阶段计数保持4/5直到PR普通合并。详细依赖矩阵、测试日志和SHA见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md`。
 
 Core直接依赖 OpenSSL Crypto 的 EVP Ed25519、SHA-256 和 `OPENSSL_cleanse`；Core实例 allocator budget 不覆盖 OpenSSL内部临时分配。Core源码未发现直接 POSIX clock/socket/pthread 调用。Linux用户态独立C构建已实测；当前环境无目标交叉工具链、sysroot、MCU/RTOS 或硬件，故不宣称嵌入式Linux/MCU交叉编译、真实硬件运行或功耗验证。macOS延期验证未计通过。
 

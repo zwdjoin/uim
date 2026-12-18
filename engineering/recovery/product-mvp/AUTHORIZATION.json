@@ -1218,12 +1218,12 @@
       "worktree": "/workspace/uim-sim-hal-review",
       "base_main": "06928130e7cfe23f3195785c9195e3ea46c88ab6",
       "head_commit": "4a13963c7f706b8ad805310d37599a9dd1fa7fa3",
-      "product_pr_status": "PR #85（功能四）在 Head aa951caf0759adc8483ba4651c0f8f8ba1a1b106 上通过 Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 后，于 2026-12-18T07:50:14Z 普通合并为 06928130e7cfe23f3195785c9195e3ea46c88ab6；macOS skipped/deferred。阶段计数 4/5，期限 2027-01-01T00:00:00Z 不变。功能五 Core-only 平台适配准备代码提交 4a13963，功能 PR 尚待创建及精确 Head CI。",
+      "product_pr_status": "PR #85 功能四已于 2026-12-18T07:50:14Z 普通合并，merge 06928130e7cfe23f3195785c9195e3ea46c88ab6。功能五独立产品 PR #86 https://github.com/zwdjoin/uim/pull/86 已创建，初始 Head 414be20a6b5314e17acf96b1039841c3cc280ae6；该 PR 包含本检查点的恢复记录，最终精确 Head 与 CI 以 GitHub 当前状态为准。当前阶段计数4/5，原截止不变；合并前不可计为功能交付。",
       "current_slice": "功能五：新增独立 C-only Core CMake build 和最小 C11 平台适配 Demo，演示有界 allocator、domain/epoch/monotonic ns 注入、真实 Core Runtime Poll 与安全关闭。OpenSSL Crypto 仍是 Core 的直接构建依赖；未选定目标 MCU，当前没有交叉编译工具链，不声称 MCU/嵌入式 Linux 构建或硬件验收。",
       "delivery_count": "4/5",
       "evidence": "engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md 与 SHA256SUMS；全仓 Debug/ASan-LSan/UBSan CTest 各 69/69，Core-only CTest 在 Debug/ASan-LSan/UBSan 各 1/1。",
       "recovery_status": "Core-only C11 构建、strict C11 smoke Demo 和正常 Runtime stop/close 均通过。独立技术复核发现并修复启动失败清理跳过 quiesce、allocator 忽略 alignment 的问题；最终复核无阻断。Linux full CTest Debug/ASan-LSan/UBSan 均 69/69。C ABI 布局及现有真实 Core 多拓扑回归包含于全仓套件。macOS 仍 deferred。",
-      "working_tree_status": "本地 main 与 origin/main 已根据 GitHub API 的已验证提交对象快进至 PR #85 merge 06928130e7cfe23f3195785c9195e3ea46c88ab6。功能五分支基于其第二父提交 aa951caf0759adc8483ba4651c0f8f8ba1a1b106，树与 merge main 相同；产品代码提交 4a13963。保留既有未跟踪 sparse-multihop 原始轨迹与 work/，未纳入本次提交。",
+      "working_tree_status": "本地 main/origin/main 均为 PR #85 merge 06928130e7cfe23f3195785c9195e3ea46c88ab6。功能五本地实现提交 4a13963，恢复/证据提交 faa69bb。PR #86 remote branch 已建立，提交树以主线 0692813 为 base，包含相同的 23 个变更路径；本地 GitHub push 凭据失效时通过 GitHub Git Data API 创建了等效树。既有未跟踪 sparse-multihop 原始轨迹与 work/ 未纳入本次提交。",
       "formal_task_status": "不伪造 MAEF lease/revision/fencing/Runner；progress revision 35 和历史 NEEDS_REVALIDATION/MAEF #117 不变。正式 GATE、DAG、REQ/TC、M5及里程碑验收状态不变。macOS延期未标通过。"
     }
   }
