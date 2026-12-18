@@ -1179,7 +1179,7 @@
     "duration": "实际授权生效后14天或5个独立产品功能PR，孰先结束。",
     "conservative_expiry_utc": "2027-01-01T00:00:00Z",
     "expiry_status": "按首次可观测授权时间的14天之前设置保守截止；更早完成5个独立产品功能PR即结束，不延期。",
-    "delivery_count": "3/5",
+    "delivery_count": "4/5",
     "authorized_features_in_order": [
       "可配置JSON仿真场景与基准输出，支持确定性随机算法/种子/外部输入记录及非确定性测量分离。",
       "100个真实C11 Core在链、环、网格和显式稀疏拓扑中的多跳协作、断链/分区/恢复与安全关闭。",
@@ -1214,17 +1214,17 @@
     ],
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/resource-profiling",
+      "branch": "feature/embedded-platform-prep",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "13f8209322a974b5628062ae863da627a82a2f99",
-      "head_commit": "b9212eb6e659d6ec90eac2ed9223a9a41f83590e",
-      "product_pr_status": "功能三 PR #82 https://github.com/zwdjoin/uim/pull/82 的最终 Head c362529c5f03c9350f49d1354ec5e51c03089790 于2026-12-18T06:48:51Z 普通合并，merge commit 7b115fd8ddaa17a7c068857171196d9dfc5e535d。多跳路由唤醒修复PR #84 https://github.com/zwdjoin/uim/pull/84 的最终Head e85cedca4dc584b46f7dcfd813750d6e3fdcd89e 于2026-12-18T07:14:04Z 普通合并，merge commit 13f8209322a974b5628062ae863da627a82a2f99。功能四产品代码Head b9212eb 已完成本地实现、Debug/ASan/LSan/UBSan各69/69和独立评审，PR待创建；阶段计数仍3/5。PR #84 Bootstrap/product-batch/ASan/UBSan全部通过；macOS skipped/deferred。分支保护详情API返回403，未声称读取全部规则。",
-      "current_slice": "功能四：Core/仿真资源与性能剖析。已新增VirtualNetwork帧槽/帧字节峰值指标，并基于实测将固定帧缓冲改为按实际长度的有界惰性分配。100 Core全互联VirtualNetwork容量估值下降77.26%，RSS峰值下降31.23%，配对阶段耗时变化-0.05%；网格/链/环/显式稀疏容量估值下降52-58%，业务计数、零丢帧和确定性摘要不变。完整结果和原始日志位于现有resource-profiling证据目录。",
-      "delivery_count": "3/5",
-      "evidence": "engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md 与 FINAL-SHA256SUMS；engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md 与 SHA256SUMS；engineering/reports/product-mvp/complex-scenario/resource-profiling/RESULT.md 与 SHA256SUMS",
-      "recovery_status": "功能三四节点异构场景3/3成功，100-Core并发Remote Capability 210/210响应；多跳路由唤醒修复PR #84后，t=220设备89→99的100-Core Grid认证消息成功交付且零丢帧。功能四100 Core全互联、网格、链、环、显式稀疏五轮配对测量保持摘要/投递/零丢帧/关闭结果一致；全互联VirtualNetwork容量估值-77.26%、RSS峰值-31.23%，阶段耗时变化-0.05%。Debug/ASan/LSan/UBSan全仓CTest各69/69。逐Core管理器内存拆分和Ed25519单次CPU时间无现成计量接口，未声称测得。PR #84 macOS skipped/deferred。MAEF CLI不可用，progress revision 35未更改；历史progress recover NEEDS_REVALIDATION与MAEF #117保留。",
-      "working_tree_status": "当前分支 feature/resource-profiling 基于PR #84 merge main；产品代码提交 b9212eb 已完成，资源剖析原始证据已在本地，必要的恢复文档更新待提交并创建功能四PR。",
-      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务、DAG、REQ/TC、GATE及里程碑验收状态不变。"
+      "base_main": "06928130e7cfe23f3195785c9195e3ea46c88ab6",
+      "head_commit": "4a13963c7f706b8ad805310d37599a9dd1fa7fa3",
+      "product_pr_status": "PR #85（功能四）在 Head aa951caf0759adc8483ba4651c0f8f8ba1a1b106 上通过 Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 后，于 2026-12-18T07:50:14Z 普通合并为 06928130e7cfe23f3195785c9195e3ea46c88ab6；macOS skipped/deferred。阶段计数 4/5，期限 2027-01-01T00:00:00Z 不变。功能五 Core-only 平台适配准备代码提交 4a13963，功能 PR 尚待创建及精确 Head CI。",
+      "current_slice": "功能五：新增独立 C-only Core CMake build 和最小 C11 平台适配 Demo，演示有界 allocator、domain/epoch/monotonic ns 注入、真实 Core Runtime Poll 与安全关闭。OpenSSL Crypto 仍是 Core 的直接构建依赖；未选定目标 MCU，当前没有交叉编译工具链，不声称 MCU/嵌入式 Linux 构建或硬件验收。",
+      "delivery_count": "4/5",
+      "evidence": "engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md 与 SHA256SUMS；全仓 Debug/ASan-LSan/UBSan CTest 各 69/69，Core-only CTest 在 Debug/ASan-LSan/UBSan 各 1/1。",
+      "recovery_status": "Core-only C11 构建、strict C11 smoke Demo 和正常 Runtime stop/close 均通过。独立技术复核发现并修复启动失败清理跳过 quiesce、allocator 忽略 alignment 的问题；最终复核无阻断。Linux full CTest Debug/ASan-LSan/UBSan 均 69/69。C ABI 布局及现有真实 Core 多拓扑回归包含于全仓套件。macOS 仍 deferred。",
+      "working_tree_status": "本地 main 与 origin/main 已根据 GitHub API 的已验证提交对象快进至 PR #85 merge 06928130e7cfe23f3195785c9195e3ea46c88ab6。功能五分支基于其第二父提交 aa951caf0759adc8483ba4651c0f8f8ba1a1b106，树与 merge main 相同；产品代码提交 4a13963。保留既有未跟踪 sparse-multihop 原始轨迹与 work/，未纳入本次提交。",
+      "formal_task_status": "不伪造 MAEF lease/revision/fencing/Runner；progress revision 35 和历史 NEEDS_REVALIDATION/MAEF #117 不变。正式 GATE、DAG、REQ/TC、M5及里程碑验收状态不变。macOS延期未标通过。"
     }
   }
 }

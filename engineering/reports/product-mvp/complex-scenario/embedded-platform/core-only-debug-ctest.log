@@ -1,0 +1,9 @@
+Internal ctest changing into directory: /tmp/uim-core-only-build
+Test project /tmp/uim-core-only-build
+    Start 1: core_platform_adapter_smoke
+1/1 Test #1: core_platform_adapter_smoke ......   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+core_abi=0x00010000 runtime_abi=0x00010000 time_domain=1 epoch=1 allocator_peak_bytes=6944 clean_close=true

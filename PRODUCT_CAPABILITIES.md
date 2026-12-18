@@ -1,9 +1,9 @@
-2026-12-18 当前阶段：基于 `e811f2be35e9e463417f1419a1bbefaffa7db812` 获批复杂场景仿真与嵌入式准备五项产品功能。PR #79、#81、#82已合并，产品功能计数3/5；修复PR #84不另计产品功能。当前主线为 `13f8209322a974b5628062ae863da627a82a2f99`，截止 `2027-01-01T00:00:00Z` 不变。功能三已完成温度、湿度、气压真实 Provider/Capability 注册、认证远程只读调用、异构任务选择与聚合。PR #84修复t=220 routed send缺少即时Host Poll的问题；100 Core网格89→99认证消息成功且零丢帧。功能四已完成可重复的1/2/10/100 Core资源/性能基线、帧槽与字节高水位测量，以及按实测依据对固定帧缓冲的局部优化；产品 Head `b9212eb` 的 Debug、ASan/LSan、UBSan全仓 CTest各69/69通过，独立评审无阻断。100 Core全互联VirtualNetwork容量估值下降77.26%，配对阶段时间基本不变；其他稀疏拓扑降52–58%，详细数据见 `engineering/reports/product-mvp/complex-scenario/resource-profiling/RESULT.md`。功能四PR尚未合并，计数仍3/5。逐Core管理器字节拆分和Ed25519单次CPU耗时未测得。正式验收状态不变，macOS仍是延期验证。授权及恢复细节见 `engineering/recovery/product-mvp/AUTHORIZATION.json` 与最新 `HANDOVER.md`。
+2026-12-18 当前阶段：基于 `e811f2be35e9e463417f1419a1bbefaffa7db812` 获批的复杂场景仿真与嵌入式准备五项产品功能，当前 `main` 为 PR #85 merge `06928130e7cfe23f3195785c9195e3ea46c88ab6`，计数4/5，截止 `2027-01-01T00:00:00Z` 不变。功能一至三已交付；PR #85交付功能四资源基线与 VirtualNetwork 按实测优化。功能五正在实施独立 C-only Core 构建和最小平台适配Demo。Linux全仓 Debug/ASan-LSan/UBSan各69/69，Core-only独立构建三种各1/1。OpenSSL Crypto直接依赖仍未抽象，当前无交叉工具链/目标硬件；不宣称MCU/嵌入式Linux构建或硬件验收。macOS继续延期。
 
 # 产品能力地图
 
 ## 当前阶段增量（2026-12-18）
-
+功能三使用真实 Core Provider/Capability 注册温度、湿度、气压，并通过认证只读远程调用支撑异构选择与聚合。功能四已由 PR #85 普通合并，基于实测优化 VirtualNetwork 在途帧存储；全互联容量估值下降77.26%，各授权拓扑业务摘要与投递计数不变，报告列明口径与限制。当前功能五增加独立 C-only Core build 与小型平台适配 Demo；OpenSSL Crypto仍为Core直接依赖，无目标工具链时不作MCU交叉编译结论。局部产品测试和PR合并不改变正式验收状态；macOS延期及MAEF恢复诊断保持原状态。
 功能一与功能二已交付2/5，PR #82交付功能三后当前为3/5。功能三使用实际 Core Provider/Capability 注册温度、湿度、气压，通过认证远程只读调用支撑异构任务选择与结果聚合。证据见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。当前功能四开展资源及性能基线测量；优化须由可重复实测瓶颈驱动。任何局部产品测试或PR合并均不改变正式验收状态。macOS延期及MAEF恢复诊断仍按当前检查点记录。
 
 2026-12-17 当前阶段检查点：分布式自主协作五项产品功能已交付5/5，阶段授权结束。PR #77 精确 Head `1138eef772767ecd2acaee5ddf47b45f321244bd` 普通合并至 `77c433bfe6062305335e9af87172ef0823d00ff8`。功能五独立协作Demo、真实Core 1/2/3/10/100实测及回归证据见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`。100 Core为星型，不是百节点多跳链；虚拟能耗不是硬件功耗，任务观察上界不是精确延迟。正式验收状态不变，后续产品工作须新授权。

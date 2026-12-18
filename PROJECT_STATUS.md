@@ -1,13 +1,14 @@
 ## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
-`main` / `origin/main` 当前为 PR #84 merge commit `13f8209322a974b5628062ae863da627a82a2f99`。多跳路由唤醒修复PR #84 精确 Head `e85cedca4dc584b46f7dcfd813750d6e3fdcd89e` 普通合并；五项授权产品功能计数保持3/5，截止 `2027-01-01T00:00:00Z` 不变。
+`main` / `origin/main` 已通过 PR #85 普通合并更新至 `06928130e7cfe23f3195785c9195e3ea46c88ab6`。PR #85 精确 Head `aa951caf0759adc8483ba4651c0f8f8ba1a1b106` 的 Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 均通过；macOS skipped/deferred。当前产品功能计数4/5，截止 `2027-01-01T00:00:00Z` 不变。
 
-功能三四节点真实 Core 链式异构环境场景三类任务均成功，两次确定性摘要一致；100-Core 并发 Remote Capability 回归成功。功能分支 Debug/ASan/LSan/UBSan各47个测试程序通过；最终PR Actions run `50242375421` 和 `50242381827` 的 Ubuntu Bootstrap CTest、product-batch、ASan与UBSan均成功，macOS skipped/deferred；独立复核无阻断。首轮 CI 暴露的等待窗口事件预算回归已修复，100-Core链、环、网格、显式稀疏任务Demo在Debug/ASan/UBSan均通过。报告及SHA见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。
+功能四已由 PR #85 完成交付：在 1/2/10/100 个真实 Core 和全互联、网格、链、环、显式稀疏拓扑上建立资源/性能基线，增加 VirtualNetwork pending 帧槽与字节高水位，并根据实测把固定每包1080字节数组改为容量有界、按实际帧长分配。100 Core全互联容量估值下降77.26%，峰值RSS下降31.23%，阶段时间中位差-0.05%；时间差不称为提速。其他拓扑估值降52–58%，业务输出、零丢帧和摘要保持一致。详细结果及原始配对数据见 `engineering/reports/product-mvp/complex-scenario/resource-profiling/RESULT.md`。
 
-多跳路由唤醒专项在t=220验证设备89和99双向认证租约仍有效；旧路径没有发出路由数据帧，pending work等到t=300身份公告时才推进，未观察到认证拒绝帧。PR #84在routed send后立即调用现有Host service并复用DES/网络泵。100 Core 89→99认证消息送达且零丢帧；Debug、ASan/LSan、UBSan全仓CTest各69/69。100 Core chain/ring/grid/explicit sparse及100 Core断链分区恢复场景通过；故障注入场景的1帧丢失按实记录。macOS skipped/deferred。独立评审未发现阻断。分支保护详情API返回403，未声称读取全部保护规则。
+功能五正在 `feature/embedded-platform-prep` 实施，代码提交 `4a13963c7f706b8ad805310d37599a9dd1fa7fa3` 增加独立 C-only CMake Core build 和真实 Core 生命周期 smoke demo，展示平台注入 allocator、time domain/epoch/monotonic ns 与安全 quiesce/stop/close。Core-only CTest Debug/ASan+LSan/UBSan各1/1，全仓 strict C11/C++17 CTest三种构建各69/69。独立评审指出并修复启动失败时漏掉 quiesce，以及 allocator 对齐未校验；最终复核无阻断。详细依赖矩阵、测试日志和SHA见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md`。
 
-当前分支 `feature/resource-profiling` 基于 PR #84 merge main `13f8209322a974b5628062ae863da627a82a2f99`。功能四在产品 Head `b9212eb6e659d6ec90eac2ed9223a9a41f83590e` 完成帧高水位剖析和按实际帧长分配优化；100 Core全互联VirtualNetwork容量估值下降77.26%、RSS下降31.23%，配对阶段时间变化-0.05%；100 Core网格、链、环及显式稀疏拓扑均保持相同业务计数、零丢帧和确定性摘要。Debug、ASan/LSan、UBSan全仓CTest各69/69通过，独立评审无阻断，证据见 `engineering/reports/product-mvp/complex-scenario/resource-profiling/`。逐Core管理器占用及单次签名时间当前没有计量数据。产品PR尚未创建/合并，授权计数3/5、截止时间不变。MAEF CLI当前环境不可用，progress revision 35保留；历史 `NEEDS_REVALIDATION` / MAEF #117保留。正式GATE、DAG、REQ/TC、任务状态与M0/M1及里程碑验收不变。
+Core直接依赖 OpenSSL Crypto 的 EVP Ed25519、SHA-256 和 `OPENSSL_cleanse`；Core实例 allocator budget 不覆盖 OpenSSL内部临时分配。Core源码未发现直接 POSIX clock/socket/pthread 调用。Linux用户态独立C构建已实测；当前环境无目标交叉工具链、sysroot、MCU/RTOS 或硬件，故不宣称嵌入式Linux/MCU交叉编译、真实硬件运行或功耗验证。macOS延期验证未计通过。
 
+PR #84 路由工作即时唤醒修复已普通合并至 `13f8209322a974b5628062ae863da627a82a2f99`；PR #85 功能四合并后当前主线为上述 `0692813`。MAEF CLI不可用，progress revision 35、历史 `NEEDS_REVALIDATION` 和 MAEF #117保留。未伪造正式lease/revision/fencing/Runner。正式 GATE、DAG、REQ/TC、M5任务及里程碑验收不变。
 ## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
 
 当时主线为 `d4207441f52681b407fe143ddda61d7e42843591`，功能一/二已合并，功能三在分支 `feature/distributed-task-management` 实现。该时点 2/5、57/57 本地验证及 PR 待创建状态现已被上方 PR #75 合并事实取代；历史证据保留在功能三原报告目录。
