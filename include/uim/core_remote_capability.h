@@ -29,7 +29,11 @@ extern "C" {
           UIM_CORE_IDENTITY_AUTHENTICATED_OVERHEAD_V1))
 
 #define UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1 UINT32_C(1)
+#define UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1 UINT32_C(2)
+#define UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1 UINT32_C(3)
 #define UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1 UINT32_C(1)
+#define UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_PERCENT_V1 UINT32_C(2)
+#define UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_PASCAL_V1 UINT32_C(3)
 
 #define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_V1 UINT32_C(0x7ffe0101)
 #define UIM_CORE_MESSAGE_TYPE_REMOTE_CAPABILITY_QUERY_RESULT_V1 UINT32_C(0x7ffe0102)
@@ -153,9 +157,10 @@ uim_status_t uim_core_runtime_remote_capability_query(
     uim_core_runtime_t *, const uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
     uint32_t cursor, const uim_time_point_v1_t *, uint64_t *out_request_id);
 
-/* Only the first product operation is allowed in v1: a parameter-free,
- * read-only temperature observation. The supplied reference must have come
- * from a successful query result and match the authenticated peer session. */
+/* Built-in v1 operations are parameter-free, read-only environmental
+ * observations (temperature, relative humidity, or pressure). The supplied
+ * reference must come from a successful query result and match the peer
+ * session. Results are signed int32 values in the operation's named unit. */
 uim_status_t uim_core_runtime_remote_capability_invoke(
     uim_core_runtime_t *, const uim_remote_capability_reference_v1_t *,
     uint32_t operation_kind, const uim_time_point_v1_t *,

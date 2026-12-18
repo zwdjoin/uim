@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "scenario_id": "four-device-heterogeneous-environment-v1",
+  "random": {"algorithm": "pcg32-xsh-rr-v1", "seed": "20261218"},
+  "simulation": {
+    "initial_time_ns": 0,
+    "duration_ns": 1100000,
+    "period_ns": 10000,
+    "time_domain_id": 1,
+    "epoch_id": 1,
+    "max_events_per_run": 100000
+  },
+  "devices": [
+    {
+      "id": "coordinator-0", "type": "core", "capabilities": [],
+      "resources": {"allocator_budget_bytes": 1048576, "task_capacity": 16},
+      "initial_state": "online"
+    },
+    {
+      "id": "temperature-1", "type": "temperature_sensor",
+      "capabilities": ["temperature.v1"],
+      "resources": {"allocator_budget_bytes": 1048576, "task_capacity": 16},
+      "initial_state": "online", "initial_temperature_millic": 21000,
+      "temperature_step_millic": 0
+    },
+    {
+      "id": "humidity-2", "type": "humidity_sensor",
+      "capabilities": ["humidity.v1"],
+      "resources": {"allocator_budget_bytes": 1048576, "task_capacity": 16},
+      "initial_state": "online", "initial_humidity_milli_percent": 48500,
+      "humidity_step_milli_percent": 0
+    },
+    {
+      "id": "pressure-3", "type": "pressure_sensor",
+      "capabilities": ["pressure.v1"],
+      "resources": {"allocator_budget_bytes": 1048576, "task_capacity": 16},
+      "initial_state": "online", "initial_pressure_pa": 100850,
+      "pressure_step_pa": 0
+    }
+  ],
+  "network": {
+    "topology": "chain", "latency_ns": 1, "packet_capacity": 256,
+    "drop_every_n": 0, "duplicate_every_n": 0, "reorder_delay_ns": 0
+  },
+  "workload": {
+    "type": "remote_environment_read_v1", "task_count": 3,
+    "concurrency": 3,
+    "capabilities": ["temperature.v1", "humidity.v1", "pressure.v1"]
+  },
+  "events": [],
+  "energy": {
+    "tx_uj_per_frame": 1, "rx_uj_per_delivered_frame": 1,
+    "compute_uj_per_host_service": 0, "idle_power_uw": 0,
+    "sleep_power_uw": 0
+  }
+}

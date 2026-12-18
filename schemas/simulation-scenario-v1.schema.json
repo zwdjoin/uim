@@ -35,8 +35,8 @@
         "required": ["id", "type", "capabilities", "resources", "initial_state"],
         "properties": {
           "id": {"type": "string", "minLength": 1, "maxLength": 128},
-          "type": {"enum": ["core", "temperature_sensor"]},
-          "capabilities": {"type": "array", "items": {"const": "temperature.v1"}, "uniqueItems": true},
+          "type": {"enum": ["core", "temperature_sensor", "humidity_sensor", "pressure_sensor", "environment_sensor"]},
+          "capabilities": {"type": "array", "items": {"enum": ["temperature.v1", "humidity.v1", "pressure.v1"]}, "uniqueItems": true},
           "resources": {
             "type": "object", "additionalProperties": false,
             "properties": {
@@ -47,11 +47,20 @@
           "initial_state": {"enum": ["online", "offline"]},
           "initial_temperature_millic": {"type": "integer", "minimum": -100000, "maximum": 200000},
           "temperature_step_millic": {"type": "integer", "minimum": -100000, "maximum": 100000},
-          "temperature_noise_millic": {"type": "integer", "minimum": 0, "maximum": 100000}
+          "temperature_noise_millic": {"type": "integer", "minimum": 0, "maximum": 100000},
+          "initial_humidity_milli_percent": {"type": "integer", "minimum": 0, "maximum": 100000},
+          "humidity_step_milli_percent": {"type": "integer", "minimum": -100000, "maximum": 100000},
+          "initial_pressure_pa": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "pressure_step_pa": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+          "initial_reading": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+          "reading_step": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}
         },
         "allOf": [
           {"if": {"properties": {"type": {"const": "core"}}}, "then": {"properties": {"capabilities": {"maxItems": 0}}}},
-          {"if": {"properties": {"type": {"const": "temperature_sensor"}}}, "then": {"properties": {"capabilities": {"contains": {"const": "temperature.v1"}, "minItems": 1, "maxItems": 1}}}}
+          {"if": {"properties": {"type": {"const": "temperature_sensor"}}}, "then": {"properties": {"capabilities": {"contains": {"const": "temperature.v1"}, "minItems": 1, "maxItems": 1}}}},
+          {"if": {"properties": {"type": {"const": "humidity_sensor"}}}, "then": {"properties": {"capabilities": {"contains": {"const": "humidity.v1"}, "minItems": 1, "maxItems": 1}}}},
+          {"if": {"properties": {"type": {"const": "pressure_sensor"}}}, "then": {"properties": {"capabilities": {"contains": {"const": "pressure.v1"}, "minItems": 1, "maxItems": 1}}}},
+          {"if": {"properties": {"type": {"const": "environment_sensor"}}}, "then": {"properties": {"capabilities": {"minItems": 1, "maxItems": 1}}}}
         ]
       }
     },
@@ -77,9 +86,10 @@
       "type": "object", "additionalProperties": false,
       "required": ["type", "task_count", "concurrency"],
       "properties": {
-        "type": {"const": "remote_temperature_read_v1"},
+        "type": {"enum": ["remote_temperature_read_v1", "remote_environment_read_v1"]},
         "task_count": {"type": "integer", "minimum": 0, "maximum": 16},
-        "concurrency": {"type": "integer", "minimum": 1, "maximum": 4}
+        "concurrency": {"type": "integer", "minimum": 1, "maximum": 4},
+        "capabilities": {"type": "array", "maxItems": 16, "items": {"enum": ["temperature.v1", "humidity.v1", "pressure.v1"]}}
       }
     },
     "events": {

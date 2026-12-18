@@ -220,6 +220,30 @@ const char *event_name(ScenarioEventKind kind) {
   return "invalid";
 }
 
+const char *capability_name(std::uint32_t kind) {
+  switch (kind) {
+  case UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1:
+    return "temperature.v1";
+  case UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1:
+    return "humidity.v1";
+  case UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1:
+    return "pressure.v1";
+  default: return "unknown";
+  }
+}
+
+const char *measurement_unit(std::uint32_t kind) {
+  switch (kind) {
+  case UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1:
+    return "milli_celsius";
+  case UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1:
+    return "milli_percent";
+  case UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1:
+    return "pascal";
+  default: return "unknown";
+  }
+}
+
 RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
                                        const ScenarioConfig &scenario,
                                        std::size_t *next_event,
@@ -407,22 +431,39 @@ int main(int argc, char **argv) {
   std::size_t discovered_peers = 0U;
   std::size_t providers_queried = 0U;
   std::vector<std::size_t> task_provider_devices;
+  std::vector<std::uint32_t> task_capability_kinds(
+      options.tasks, UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1);
   if (options.scenario.has_value()) {
-    for (const std::size_t provider :
-         options.scenario->temperature_provider_devices)
-      if (provider != 0U &&
-          options.scenario->device_initially_online[provider] != 0U)
-        task_provider_devices.push_back(provider);
+    task_capability_kinds = options.scenario->task_capability_kinds;
+    for (const std::uint32_t required : task_capability_kinds) {
+      std::size_t selected = options.devices;
+      for (std::size_t peer = 1U; peer < options.devices; ++peer) {
+        const auto &device = config.device_configs[peer];
+        if (device.temperature_provider_enabled &&
+            device.environment_capability_kind == required &&
+            options.scenario->device_initially_online[peer] != 0U) {
+          selected = peer;
+          break;
+        }
+      }
+      if (selected == options.devices)
+        return fail(session, "no online Provider matches a task capability");
+      task_provider_devices.push_back(selected);
+    }
   } else {
     if (options.executor.has_value()) {
-      task_provider_devices.push_back(*options.executor);
+      task_provider_devices.assign(options.tasks, *options.executor);
     } else {
       for (std::size_t peer = 1U; peer < options.devices; ++peer)
-        task_provider_devices.push_back(peer);
+        if (task_provider_devices.size() < options.tasks)
+          task_provider_devices.push_back(peer);
     }
   }
-  for (std::size_t peer_index = 0U; peer_index < options.tasks; ++peer_index) {
-    const std::size_t peer = task_provider_devices[peer_index];
+  std::vector<std::size_t> peers_to_query = task_provider_devices;
+  std::sort(peers_to_query.begin(), peers_to_query.end());
+  peers_to_query.erase(std::unique(peers_to_query.begin(), peers_to_query.end()),
+                       peers_to_query.end());
+  for (const std::size_t peer : peers_to_query) {
     std::uint64_t capability_request = 0U;
     std::uint64_t resource_request = 0U;
     if (session.remote_capability_query(0U, peer, 0U, &capability_request) != UIM_OK)
@@ -502,7 +543,8 @@ int main(int argc, char **argv) {
   if (options.tasks != 0U) {
     (void)session.remote_capability_cache_count(0U, &cached_capabilities);
     (void)session.resource_cache_count(0U, &cached_resources);
-    if (cached_capabilities < options.tasks || cached_resources < options.tasks)
+    if (cached_capabilities < peers_to_query.size() ||
+        cached_resources < peers_to_query.size())
       return fail(session, "bounded discovery cache lacks eligible peers");
   }
   for (std::size_t index = 0U; index < options.tasks; ++index) {
@@ -510,10 +552,15 @@ int main(int argc, char **argv) {
     descriptor.struct_size = sizeof(descriptor);
     descriptor.abi_version = UIM_CORE_TASK_ABI_VERSION_1;
     descriptor.task_kind = 1U; /* read-only environmental observation */
-    descriptor.required_capability_kind =
-        UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+    descriptor.required_capability_kind = task_capability_kinds[index];
     descriptor.operation_kind =
-        UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1;
+        task_capability_kinds[index] ==
+                UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1
+            ? UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_PERCENT_V1
+            : task_capability_kinds[index] ==
+                    UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1
+                ? UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_PASCAL_V1
+                : UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1;
     if (session.task_submit(0U, &descriptor, &task_ids[index]) != UIM_OK)
       return fail(session, "task submission failed");
   }
@@ -523,7 +570,8 @@ int main(int argc, char **argv) {
   std::size_t succeeded = 0U;
   std::size_t failed = 0U;
   std::size_t unknown = 0U;
-  std::int64_t temperature_sum_millic = 0;
+  std::array<std::int64_t, 3U> measurement_sums{};
+  std::array<std::size_t, 3U> measurement_counts{};
   std::uint64_t digest = UINT64_C(14695981039346656037);
   digest = hash_word(options.devices, digest);
   digest = hash_word(options.tasks, digest);
@@ -556,7 +604,8 @@ int main(int argc, char **argv) {
         2U * std::min<std::uint64_t>(UINT8_MAX,
             static_cast<std::uint64_t>(options.devices - 1U)) *
             config.network_latency_ns;
-    const std::uint64_t host_poll_window_ns = config.period_ns;
+    const std::uint64_t host_poll_window_ns = std::max(
+        config.period_ns, config.identity_hello_interval_ns);
     if (host_poll_window_ns >
         std::numeric_limits<std::uint64_t>::max() - task_route_window_ns)
       return fail(session, "task observation window overflows virtual time");
@@ -645,7 +694,12 @@ int main(int argc, char **argv) {
           (static_cast<std::uint32_t>(result[1]) << 8U) |
           (static_cast<std::uint32_t>(result[2]) << 16U) |
           (static_cast<std::uint32_t>(result[3]) << 24U);
-      temperature_sum_millic += static_cast<std::int32_t>(milli_c);
+      const std::size_t measurement_index =
+          static_cast<std::size_t>(task_capability_kinds[index] - 1U);
+      if (measurement_index >= measurement_sums.size())
+        return fail(session, "task returned an unsupported measurement kind");
+      measurement_sums[measurement_index] += static_cast<std::int32_t>(milli_c);
+      ++measurement_counts[measurement_index];
         const std::uint64_t virtual_observation_delay =
           session.now_ns() - task_started_at_ns[index];
         task_virtual_observation_delays_ns.push_back(virtual_observation_delay);
@@ -654,13 +708,21 @@ int main(int argc, char **argv) {
       for (std::size_t byte = 0U; byte < executor_ids[index].size(); ++byte)
         std::snprintf(executor_hex + byte * 2U, 3U, "%02x",
                       executor_ids[index][byte]);
+      const bool is_temperature = task_capability_kinds[index] ==
+          UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
       std::printf("{\"type\":\"task_result\",\"task\":%zu,"
                   "\"executor_device_id\":\"%s\","
-                  "\"temperature_millic\":%d,"
-                    "\"virtual_observation_delay_ns\":%llu,"
+                  "\"capability\":\"%s\",\"value\":%d,\"unit\":\"%s\",",
+                  index, executor_hex,
+                  capability_name(task_capability_kinds[index]),
+                  static_cast<std::int32_t>(milli_c),
+                  measurement_unit(task_capability_kinds[index]));
+      if (is_temperature)
+        std::printf("\"temperature_millic\":%d,",
+                    static_cast<std::int32_t>(milli_c));
+      std::printf("\"virtual_observation_delay_ns\":%llu,"
                   "\"state\":\"succeeded\"}\n",
-                  index, executor_hex, static_cast<std::int32_t>(milli_c),
-                    static_cast<unsigned long long>(virtual_observation_delay));
+                  static_cast<unsigned long long>(virtual_observation_delay));
       digest = hash_word(milli_c, digest);
       ++succeeded;
     } else {
@@ -774,7 +836,10 @@ int main(int argc, char **argv) {
       "\"tasks_submitted\":%zu,\"tasks_assigned\":%zu,"
       "\"tasks_succeeded\":%zu,\"tasks_failed\":%zu,"
       "\"tasks_unknown\":%zu,\"temperature_samples_aggregated\":%zu,"
-      "\"temperature_mean_millic\":%lld,\"provider_requests\":%llu,"
+      "\"temperature_mean_millic\":%lld,"
+      "\"humidity_samples_aggregated\":%zu,\"humidity_mean_milli_percent\":%lld,"
+      "\"pressure_samples_aggregated\":%zu,\"pressure_mean_pa\":%lld,"
+      "\"provider_requests\":%llu,"
       "\"provider_responses\":%llu,\"internal_completions\":%llu,"
       "\"external_completions\":%llu,\"events\":%llu,"
       "\"frames_accepted\":%llu,\"frames_delivered\":%llu,"
@@ -809,9 +874,18 @@ int main(int argc, char **argv) {
       options.devices, stats.cores_created, stats.cores_closed,
       topology_name(config.topology), discovered_peers, providers_queried,
       options.tasks, assigned, succeeded, failed, unknown,
-      succeeded,
-      static_cast<long long>(succeeded == 0U ? 0 :
-          temperature_sum_millic / static_cast<std::int64_t>(succeeded)),
+      measurement_counts[0U],
+      static_cast<long long>(measurement_counts[0U] == 0U ? 0 :
+          measurement_sums[0U] /
+              static_cast<std::int64_t>(measurement_counts[0U])),
+      measurement_counts[1U],
+      static_cast<long long>(measurement_counts[1U] == 0U ? 0 :
+          measurement_sums[1U] /
+              static_cast<std::int64_t>(measurement_counts[1U])),
+      measurement_counts[2U],
+      static_cast<long long>(measurement_counts[2U] == 0U ? 0 :
+          measurement_sums[2U] /
+              static_cast<std::int64_t>(measurement_counts[2U])),
       static_cast<unsigned long long>(stats.provider_requests),
       static_cast<unsigned long long>(stats.provider_responses),
       static_cast<unsigned long long>(stats.internal_completions_consumed),

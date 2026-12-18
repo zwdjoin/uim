@@ -54,6 +54,10 @@ struct RuntimeHostConfig {
   std::size_t sample_capacity = 16;
   std::size_t service_iteration_limit = 8;
   std::uint32_t operation_kind = 1;
+  std::uint32_t capability_kind =
+      UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+  unsigned char provider_request_code = static_cast<unsigned char>('T');
+  bool periodic_sampling_enabled = true;
   /* A Core may participate in networking without exposing the temperature
      Provider used by this virtual Host. */
   bool temperature_provider_enabled = true;
@@ -171,6 +175,8 @@ public:
   [[nodiscard]] uim_status_t deliver_message_at(
       const void *frame, std::uint64_t frame_size,
       const uim_time_point_v1_t *received_at) noexcept;
+  [[nodiscard]] bool has_pending_delivery_service() const noexcept;
+  [[nodiscard]] RuntimeHostStatus service_pending_delivery() noexcept;
   [[nodiscard]] uim_status_t identity_poll(
       const uim_time_point_v1_t *now) noexcept;
   /* Called when the bounded transport queue releases an outbound slot. */
@@ -288,6 +294,7 @@ private:
   PendingResponse pending_response_{};
   std::uint64_t core_wake_ns_ = 0;
   bool core_wake_valid_ = false;
+  bool pending_delivery_service_ = false;
   bool source_active_ = false;
   bool opened_ = false;
   bool started_ = false;

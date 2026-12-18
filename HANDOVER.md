@@ -1,10 +1,12 @@
 # 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
-- 主线 `main` / `origin/main` 已更新到 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce`，包含 PR #79 merge commit；PR #79 最终 Head `fa020b12088505f659ef7791f0dbccda68c497cf` 普通合并。
-- 五项授权功能当前交付计数1/5，原授权生效时间、14天/5 PR孰先和截止 `2027-01-01T00:00:00Z` 不变；MAEF 0.3.25限定本地例外有效，不伪造正式lease/revision/fencing/Runner。
-- 功能一已交付：版本化JSON场景、兼容旧CLI、确定性摘要与资源/阶段耗时输出；3-Core真实温度任务样例通过；100个真实Core链式空任务基线创建/关闭100/100、交付1188帧、丢帧0。不是100-Core业务任务验收。精确Head本地Debug/ASan+LSan/UBSan各63/63；Actions run `50198850599` 的Ubuntu bootstrap、product-batch、ASan、UBSan成功，macOS skipped/deferred。原始证据：`engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。
-- 当前分支 `feature/sparse-multihop-collaboration` 从 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce` 建立，开始功能二：100个真实C11 Core在链/环/网格/显式稀疏拓扑中的多跳业务协作。优先修复多节点任务保持SUBMITTED及completion不可消费的问题，真实验收断链/分区/恢复、资源不足、UNKNOWN、防止重复执行和关闭。
-- MAEF progress revision 35 记入PR #79合并和功能二检查点，`progress check` 为VALID。`progress recover` 的历史 `NEEDS_REVALIDATION` 保留，MAEF #117已跟踪；不得声称恢复通过。正式GATE、DAG、REQ/TC、M5及里程碑验收不变。macOS未运行仍是延期，不记通过。
+- 主线 `main` / `origin/main` 为 PR #81 merge commit `54ddf4eb71b44a0ef086140c6dae6f9e571f8189`。PR #81 最终 Head `44d7bbd66071066c03d3c253f10367528f90a119` 已普通合并；没有启用自动合并或绕过门禁。
+- 五项授权功能当前交付计数2/5，原授权生效时间、14天/5 PR孰先和截止 `2027-01-01T00:00:00Z` 不变；MAEF 0.3.25限定本地执行例外有效，不伪造正式lease/revision/fencing/Runner。
+- 功能二多跳实现已交付：100个真实Core的chain、ring、grid、explicit chain远程任务成功，100/100安全关闭，正常拓扑零丢帧；100-Core断链恢复任务成功，注入故障丢帧如实计数、待处理帧为0；Grid Debug/ASan/UBSan结果一致。Debug、ASan/LSan、UBSan全仓各47/47；精确Head Actions run `50235975979` 的Ubuntu bootstrap、product-batch、ASan、UBSan成功。macOS skipped/deferred，仍不记通过。评审结论绑定PR Head并记录在PR评论 `issuecomment-7831837017`；本地证据见 `engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md`。
+- 当前分支 `feature/heterogeneous-environment-capabilities` 基于新主线实施功能三：温度、湿度、气压Provider/Capability真实注册、远程发现、只读调用、异构任务选择与结果汇总。四个真实Core的链式场景三种任务全部成功；Debug、ASan/LSan、UBSan各47个测试直接运行全部通过，并由独立复核未发现阻断问题。当前实现与实测证据见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。产品PR、精确Head CI及合并尚未完成，交付计数仍为2/5。
+- 当前环境没有可用MAEF CLI（`maef`命令不存在，Python模块也不可导入），故 `.maef/progress.json` revision 35 保留不变，不伪称新progress record或recover通过。MAEF历史 `NEEDS_REVALIDATION` 和Issue #117保留；PR #81合并事实已由GitHub实时核对。正式GATE、DAG、REQ/TC、M5任务定义、任务状态和里程碑验收不变。授权计数、期限及macOS延期见 `engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization`。
+
+功能三实施细节：公共C ABI仅新增环境 Capability/Operation 常量，既有结构布局和签名不变；真实Core注册环境 Provider，Host经现有认证路径执行读取。无周期采样的Host通过DES/HAL同刻唤醒服务入站工作，容量不足时有限次回退；样本队列满仍返回Capacity。并发100-Core专项为210/210 Provider响应、200个外部completion及10个内部completion消费，无丢帧。macOS仍延期验证。
 
 ---
 

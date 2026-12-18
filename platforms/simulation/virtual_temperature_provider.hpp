@@ -24,6 +24,11 @@ struct TemperatureCancelPlan {
 
 struct VirtualTemperatureProviderConfig {
   std::uint64_t provider_id = 1;
+  /* The legacy class name is retained; a provider instance serves one
+     registered environmental capability and one int32 observation kind. */
+  std::uint32_t operation_kind = 1;
+  std::uint32_t capability_kind = 1;
+  unsigned char request_code = static_cast<unsigned char>('T');
   std::int32_t initial_milli_celsius = 20000;
   std::int32_t step_milli_celsius = 250;
   std::uint64_t delayed_sequence = 0;
@@ -49,6 +54,10 @@ public:
                                    std::uint64_t sequence, const void *request,
                                    std::size_t request_size,
                                    TemperatureResponsePlan *out) const noexcept;
+  [[nodiscard]] bool plan_operation_response(
+      std::uint32_t operation_kind, std::uint64_t provider_id,
+      std::uint64_t sequence, const void *request, std::size_t request_size,
+      TemperatureResponsePlan *out) const noexcept;
   [[nodiscard]] bool plan_cancel(std::uint64_t sequence,
                                  TemperatureCancelPlan *out) const noexcept;
 

@@ -1179,7 +1179,7 @@
     "duration": "实际授权生效后14天或5个独立产品功能PR，孰先结束。",
     "conservative_expiry_utc": "2027-01-01T00:00:00Z",
     "expiry_status": "按首次可观测授权时间的14天之前设置保守截止；更早完成5个独立产品功能PR即结束，不延期。",
-    "delivery_count": "0/5",
+    "delivery_count": "2/5",
     "authorized_features_in_order": [
       "可配置JSON仿真场景与基准输出，支持确定性随机算法/种子/外部输入记录及非确定性测量分离。",
       "100个真实C11 Core在链、环、网格和显式稀疏拓扑中的多跳协作、断链/分区/恢复与安全关闭。",
@@ -1214,16 +1214,17 @@
     ],
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/sparse-multihop-collaboration",
+      "branch": "feature/heterogeneous-environment-capabilities",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce",
-      "head_commit": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce",
-      "product_pr_status": "功能一 PR #79最终Head fa020b12088505f659ef7791f0dbccda68c497cf 已普通合并，merge commit a70dc409e6f3eee29b858d5e15ebf116b3b460ce；Actions run 50198850599 的Ubuntu bootstrap/product-batch/ASan/UBSan成功，macOS skipped/deferred。Linux strict Debug、ASan/LSan、UBSan全仓CTest各63/63。当前阶段1/5，开始功能二。",
-      "current_slice": "功能二：100个真实C11 Core的链/环/网格/显式稀疏网络业务协作；诊断与修复多节点任务SUBMITTED不可完成问题，覆盖多跳任务、断链/分区恢复、资源不足/UNKNOWN与安全关闭。",
-      "delivery_count": "1/5",
-      "evidence": "engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md",
-      "recovery_status": "MAEF 0.3.25 progress revision 35记录PR #79合并和功能二恢复点；本地progress check VALID。历史 progress recover NEEDS_REVALIDATION 保留，Issue #117已存在；PR #79 Head fa020b12088505f659ef7791f0dbccda68c497cf及merge a70dc409e6f3eee29b858d5e15ebf116b3b460ce由GitHub实时核实。",
-      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务、DAG、需求、门禁及验收状态不变。"
+      "base_main": "54ddf4eb71b44a0ef086140c6dae6f9e571f8189",
+      "head_commit": "54ddf4eb71b44a0ef086140c6dae6f9e571f8189",
+      "product_pr_status": "功能二 PR #81 https://github.com/zwdjoin/uim/pull/81 在精确 Head 44d7bbd66071066c03d3c253f10367528f90a119 普通合并，merge commit 54ddf4eb71b44a0ef086140c6dae6f9e571f8189。PR Actions run 50235975979 的 Ubuntu bootstrap、product-batch、ASan、UBSan 均成功；macOS skipped/deferred。独立复核以 PR 评论 issuecomment-7831837017 记录。",
+      "current_slice": "功能三：温度、湿度、气压真实 Provider/Capability 注册、发现、只读调用、异构任务选择与结果汇总；分支实现和针对性/全仓本地验证已完成，PR、精确Head CI及合并待完成。",
+      "delivery_count": "2/5",
+      "evidence": "engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md 与 FINAL-SHA256SUMS；engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md 与 SHA256SUMS",
+      "recovery_status": "PR #81 的 Debug、ASan/LSan、UBSan 各47/47通过；100 Core chain/ring/grid/explicit chain 与100-Core分区恢复场景证据绑定于 PR Head。功能三当前分支 Debug、ASan/LSan、UBSan各47个测试程序直接运行全部通过；四节点异构链三类远程任务均成功，重复运行摘要一致；独立复核未发现阻断。新证据见 engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md。当前环境无 MAEF CLI，progress revision 35 未更改；历史 progress recover NEEDS_REVALIDATION 与 MAEF #117 保持原状。",
+      "working_tree_status": "功能三变更仍在工作分支，基于 main 54ddf4eb71b44a0ef086140c6dae6f9e571f8189；未声称提交、PR、CI或合并已完成。",
+      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务、DAG、REQ/TC、GATE及里程碑验收状态不变。"
     }
   }
 }

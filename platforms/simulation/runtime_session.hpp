@@ -65,10 +65,14 @@ struct RuntimeVirtualEnergyMetrics {
    empty override list preserves the historical homogeneous Session config. */
 struct RuntimeDeviceConfig {
   bool temperature_provider_enabled = true;
+  /* Legacy field names are retained; these int32 values also carry the
+     configured reading and step for the selected environmental capability. */
   std::int32_t initial_milli_celsius = 20000;
   std::int32_t step_milli_celsius = 250;
   std::uint64_t allocator_budget_bytes = UINT64_C(1) << 20;
   std::uint64_t task_capacity = 16;
+  std::uint32_t environment_capability_kind =
+      UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
 };
 
 struct RuntimeSleepMetrics {
