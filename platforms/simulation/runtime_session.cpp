@@ -979,8 +979,31 @@ RuntimeSessionStatus SimulationRuntimeSession::send_message(
       : hosts_[source_device]->send_message(
             kNetworkAddressBase + destination_device, message_type,
             payload, payload_size, &id);
-  if (status == UIM_OK)
+  if (status == UIM_OK) {
+    if (config_.routing_enabled) {
+      /* A routed send creates bounded route work in the Core. Run one normal
+         Host service turn now so that Poll can arm its DES wake for that work;
+         otherwise it can sit behind the unrelated periodic identity tick. */
+      charge_compute(source_device);
+      const RuntimeHostStatus serviced = hosts_[source_device]->service();
+      if (serviced == RuntimeHostStatus::Capacity) {
+        pending_service_[source_device] = 1U;
+        host_faults_[source_device] = RuntimeHostStatus::Capacity;
+        last_host_status_ = RuntimeHostStatus::Capacity;
+      } else if (serviced != RuntimeHostStatus::Ok) {
+        host_faults_[source_device] = serviced;
+        last_host_status_ = serviced;
+        return RuntimeSessionStatus::HostError;
+      }
+      const VirtualNetworkStatus pumped = pump_network();
+      if (pumped != VirtualNetworkStatus::Ok &&
+          pumped != VirtualNetworkStatus::Capacity) {
+        last_host_status_ = RuntimeHostStatus::HalError;
+        return RuntimeSessionStatus::DispatchError;
+      }
+    }
     return RuntimeSessionStatus::Ok;
+  }
   if (status == UIM_CORE_RUNTIME_ERR_QUEUE_FULL)
     return RuntimeSessionStatus::Capacity;
   if (status == UIM_ERR_BUSY)

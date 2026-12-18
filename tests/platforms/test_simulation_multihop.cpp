@@ -229,7 +229,7 @@ void test_routing_requires_identity_and_transport() {
   assert(session.open(config) == RuntimeSessionStatus::InvalidArgument);
 }
 
-void test_pending_message_capacity_backpressures_sends() {
+void test_route_discovery_capacity_backpressures_sends() {
   SimulationRuntimeSession session;
   RuntimeSessionConfig config{};
   config.device_count = 3U;
@@ -238,13 +238,16 @@ void test_pending_message_capacity_backpressures_sends() {
   config.network_enabled = true;
   config.identity_enabled = true;
   config.routing_enabled = true;
-  config.route_pending_capacity_per_core = 1U;
+  config.route_discovery_capacity_per_core = 1U;
   config.identity_hello_interval_ns = 10U;
   config.identity_neighbor_lease_ns = 40U;
   assert(session.open(config) == RuntimeSessionStatus::Ok);
   assert(session.run_until(20U) == RuntimeSessionStatus::Ok);
   assert(session.send_message(0U, 2U, 91U, "a", 1U) ==
          RuntimeSessionStatus::Ok);
+  RuntimeHostMetrics in_flight_metrics{};
+  assert(session.device_metrics(0U, &in_flight_metrics));
+  assert(in_flight_metrics.routing.discovery_count == 1U);
   assert(session.send_message(0U, 2U, 92U, "b", 1U) ==
          RuntimeSessionStatus::Capacity);
   assert(session.run_until(52U) == RuntimeSessionStatus::Ok);
@@ -296,14 +299,84 @@ void test_pending_route_keeps_stop_recoverable() {
   while (session.take_sample(1U, &sample)) {}
   assert(session.close() == RuntimeSessionStatus::Ok);
 }
+
+void test_grid_100_89_to_99_authenticated_send_at_t220() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 100U;
+  config.topology = RuntimeTopologyKind::Grid;
+  config.grid_columns = 10U;
+  config.period_ns = 100000U;
+  config.sample_capacity_per_device = 2U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.routing_enabled = true;
+  config.network_latency_ns = 1U;
+  config.network_packet_capacity = 752U;
+  config.identity_hello_interval_ns = 100U;
+  config.identity_neighbor_lease_ns = 1000U;
+  config.route_lease_ns = 5000U;
+  config.route_pending_timeout_ns = 5000U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.run_until(220U) == RuntimeSessionStatus::Ok);
+  std::uint64_t neighbors_89 = 0U;
+  std::uint64_t neighbors_99 = 0U;
+  assert(session.identity_neighbor_count(89U, &neighbors_89) == UIM_OK);
+  assert(session.identity_neighbor_count(99U, &neighbors_99) == UIM_OK);
+  assert(neighbors_89 == 3U && neighbors_99 == 2U);
+  const auto has_current_peer = [&session](std::size_t device,
+                                           std::uint64_t address) {
+    std::uint64_t count = 0U;
+    if (session.identity_neighbor_count(device, &count) != UIM_OK) return false;
+    for (std::uint64_t index = 0U; index < count; ++index) {
+      uim_core_identity_neighbor_v1_t neighbor{};
+      neighbor.struct_size = sizeof(neighbor);
+      neighbor.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+      if (session.identity_neighbor_at(device, index, &neighbor) == UIM_OK &&
+          neighbor.transport_address == address &&
+          neighbor.expires_at_ns > 220U &&
+          neighbor.session_generation == 1U &&
+          neighbor.last_message_sequence != 0U)
+        return true;
+    }
+    return false;
+  };
+  constexpr std::uint64_t address_base = UINT64_C(0x100000000);
+  assert(has_current_peer(89U, address_base + 99U));
+  assert(has_current_peer(99U, address_base + 89U));
+  const std::uint64_t accepted_before = session.stats().network.frames_accepted;
+  constexpr char payload[] = "89-to-99-grid-authenticated-send";
+  assert(session.send_message(89U, 99U, 901U, payload,
+      sizeof(payload) - 1U) == RuntimeSessionStatus::Ok);
+  assert(session.stats().network.frames_accepted > accepted_before);
+  assert(session.run_until(240U) == RuntimeSessionStatus::Ok);
+  std::array<unsigned char, 64U> output{};
+  uim_core_authenticated_message_view_v1_t view{};
+  view.struct_size = sizeof(view);
+  view.abi_version = UIM_CORE_IDENTITY_ABI_VERSION_1;
+  std::uint64_t required = 0U;
+  const auto receive_status = session.receive_authenticated_message(
+      99U, &view, output.data(), output.size(), &required);
+  assert(receive_status == UIM_OK);
+  assert(view.message_type == 901U && required == sizeof(payload) - 1U);
+  assert(std::memcmp(output.data(), payload, required) == 0);
+  assert(session.stats().network.frames_dropped == 0U);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  TemperatureSample sample{};
+  for (std::size_t device = 0U; device < config.device_count; ++device)
+    while (session.take_sample(device, &sample)) {}
+  assert(session.close() == RuntimeSessionStatus::Ok);
+  assert(session.stats().cores_closed == config.device_count);
+}
 } // namespace
 
 int main() {
+  test_grid_100_89_to_99_authenticated_send_at_t220();
   test_grid_discovery_drops_returned_origin_frame();
   test_three_real_cores_route_on_chain();
   test_ring_discovery_suppresses_duplicate_delivery();
   test_ttl_stops_flood_before_destination();
-  test_pending_message_capacity_backpressures_sends();
+  test_route_discovery_capacity_backpressures_sends();
   test_pending_route_keeps_stop_recoverable();
   test_routing_requires_identity_and_transport();
   return 0;
