@@ -211,6 +211,9 @@ void test_virtual_network_drop_duplicate_reorder_and_disconnect() {
     assert(session.run_until(1U) == RuntimeSessionStatus::Ok);
     const VirtualNetworkMetrics metrics = session.stats().network;
     assert(metrics.frames_accepted == 1U && metrics.frames_dropped == 1U);
+    assert(metrics.frames_pending_peak == 0U);
+    assert(metrics.frame_bytes_pending_peak == 0U &&
+           metrics.maximum_frame_size_bytes > 0U);
     assert(session.receive_message(1U, &view, received.data(), received.size(),
                                    &required) == UIM_CORE_RUNTIME_ERR_EMPTY);
     assert(session.request_stop() == RuntimeSessionStatus::Ok);
@@ -232,6 +235,10 @@ void test_virtual_network_drop_duplicate_reorder_and_disconnect() {
     assert(session.run_until(1U) == RuntimeSessionStatus::Ok);
     const VirtualNetworkMetrics metrics = session.stats().network;
     assert(metrics.duplicate_copies == 1U && metrics.frames_delivered == 2U);
+    assert(metrics.frames_pending_peak == 2U);
+    assert(metrics.frame_bytes_pending == 0U &&
+           metrics.frame_bytes_pending_peak ==
+               2U * metrics.maximum_frame_size_bytes);
     assert(session.receive_message(1U, &view, received.data(), received.size(),
                                    &required) == UIM_OK);
     const std::uint64_t first_sequence = view.sequence;
@@ -351,6 +358,14 @@ void test_configurable_virtual_topologies_and_resource_metrics() {
     }
     const auto memory = session.resource_metrics();
     const auto stats = session.stats();
+    assert(stats.network.frames_pending_peak > 0U);
+    assert(stats.network.frames_pending_peak <= config.network_packet_capacity);
+    assert(stats.network.frame_bytes_pending == 0U);
+    assert(stats.network.frame_bytes_pending_peak <=
+           stats.network.frames_pending_peak *
+               UIM_CORE_MESSAGE_MAX_FRAME_V1);
+    assert(stats.network.maximum_frame_size_bytes <=
+           UIM_CORE_MESSAGE_MAX_FRAME_V1);
     assert(memory.core_allocator_current_bytes ==
            stats.core_allocator_current_bytes);
     assert(memory.core_allocator_peak_sum_bytes ==
