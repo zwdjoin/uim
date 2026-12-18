@@ -1,14 +1,13 @@
-## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段）
+## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段已结束）
 
-`main` / `origin/main` 已通过 PR #85 普通合并更新至 `06928130e7cfe23f3195785c9195e3ea46c88ab6`。PR #85 精确 Head `aa951caf0759adc8483ba4651c0f8f8ba1a1b106` 的 Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 均通过；macOS skipped/deferred。当前产品功能计数4/5，截止 `2027-01-01T00:00:00Z` 不变。
+`main` / `origin/main` 已通过 PR #86 普通合并更新至 `456bf394570e546293854e800af1472a1d16d291`。PR #86 最终 Head `9620ad03cca1e1f16b69bc1709d159a8f801deec` 于 `2026-12-18T08:45:42Z` 合并；Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 均通过，macOS skipped/deferred、不计通过。五项产品功能与产品功能 PR 交付均为5/5，阶段授权已结束；原截止 `2027-01-01T00:00:00Z` 未改变。
 
-功能四已由 PR #85 完成交付：在 1/2/10/100 个真实 Core 和全互联、网格、链、环、显式稀疏拓扑上建立资源/性能基线，增加 VirtualNetwork pending 帧槽与字节高水位，并根据实测把固定每包1080字节数组改为容量有界、按实际帧长分配。100 Core全互联容量估值下降77.26%，峰值RSS下降31.23%，阶段时间中位差-0.05%；时间差不称为提速。其他拓扑估值降52–58%，业务输出、零丢帧和摘要保持一致。详细结果及原始配对数据见 `engineering/reports/product-mvp/complex-scenario/resource-profiling/RESULT.md`。
+功能一至四由 PR #79、#81、#82、#85 交付；PR #84 是多跳调度缺陷修复，不计产品功能 PR。温度/湿度/气压真实 Provider/Capability 跨设备闭环由 PR #82 完成，结果、测试日志与SHA256见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。功能五由 PR #86 完成：独立 C-only Core build、真实 Core 生命周期 smoke demo、依赖矩阵及限制见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md`。
 
-功能五已创建独立产品 PR #86（https://github.com/zwdjoin/uim/pull/86）；实现提交 `4a13963c7f706b8ad805310d37599a9dd1fa7fa3` 增加独立 C-only CMake Core build 和真实 Core 生命周期 smoke demo，展示平台注入 allocator、time domain/epoch/monotonic ns 与安全 quiesce/stop/close。Core-only CTest Debug/ASan+LSan/UBSan各1/1，全仓 strict C11/C++17 CTest三种构建各69/69。独立评审指出并修复启动失败时漏掉 quiesce，以及 allocator 对齐未校验；最终复核无阻断。GitHub精确 Head CI仍需完成，阶段计数保持4/5直到PR普通合并。详细依赖矩阵、测试日志和SHA见 `engineering/reports/product-mvp/complex-scenario/embedded-platform/RESULT.md`。
+Linux strict C11/C++17 全仓 Debug、ASan/LSan、UBSan 均69/69；Core-only 三类构建 smoke 各1/1。PR #86 独立评审发现的失败清理顺序及allocator alignment问题已修复，最终复核无阻断。OpenSSL Crypto直接依赖仍未抽象；无交叉工具链或目标硬件，不声称MCU/嵌入式Linux构建或硬件验收。macOS继续延期验证。
 
-Core直接依赖 OpenSSL Crypto 的 EVP Ed25519、SHA-256 和 `OPENSSL_cleanse`；Core实例 allocator budget 不覆盖 OpenSSL内部临时分配。Core源码未发现直接 POSIX clock/socket/pthread 调用。Linux用户态独立C构建已实测；当前环境无目标交叉工具链、sysroot、MCU/RTOS 或硬件，故不宣称嵌入式Linux/MCU交叉编译、真实硬件运行或功耗验证。macOS延期验证未计通过。
+五项交付 PR 为 #79、#81、#82、#85、#86；PR #80 是恢复文档，PR #84 是缺陷修复，二者不计产品功能 PR。下一阶段产品实现需新的明确授权。正式 GATE、DAG、REQ/TC、M5任务和里程碑验收状态不变；MAEF progress revision 35、历史 `NEEDS_REVALIDATION` 与 MAEF #117保留。
 
-PR #84 路由工作即时唤醒修复已普通合并至 `13f8209322a974b5628062ae863da627a82a2f99`；PR #85 功能四合并后当前主线为上述 `0692813`。MAEF CLI不可用，progress revision 35、历史 `NEEDS_REVALIDATION` 和 MAEF #117保留。未伪造正式lease/revision/fencing/Runner。正式 GATE、DAG、REQ/TC、M5任务及里程碑验收不变。
 ## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
 
 当时主线为 `d4207441f52681b407fe143ddda61d7e42843591`，功能一/二已合并，功能三在分支 `feature/distributed-task-management` 实现。该时点 2/5、57/57 本地验证及 PR 待创建状态现已被上方 PR #75 合并事实取代；历史证据保留在功能三原报告目录。
