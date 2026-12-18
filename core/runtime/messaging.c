@@ -548,6 +548,15 @@ static uim_status_t message_deliver_at_ns(
                      UIM_CORE_MESSAGE_TYPE_IDENTITY_HELLO_V1;
     if (identity_hello) {
       uim_identity_commit(runtime->identity, &identity_acceptance);
+      /* A newly authenticated direct neighbor can make bounded route work
+         runnable even when no application frame will arrive afterward. */
+      if (runtime->routing != NULL) {
+        size_t work_used = 0U;
+        int immediate = 0, deadline_valid = 0;
+        uint64_t deadline = 0U;
+        return uim_routing_poll(runtime, runtime->routing, now_ns, 1U,
+            &work_used, &immediate, &deadline_valid, &deadline);
+      }
       return UIM_OK;
     }
     if (identity_message.message_type ==
@@ -555,8 +564,14 @@ static uim_status_t message_deliver_at_ns(
       if (runtime->routing == NULL) return UIM_ERR_INVALID_STATE;
       status = uim_routing_handle(runtime, runtime->routing, &identity_message,
                                   message.source, now_ns);
-      if (status == UIM_OK)
+      if (status == UIM_OK) {
         uim_identity_commit(runtime->identity, &identity_acceptance);
+        size_t work_used = 0U;
+        int immediate = 0, deadline_valid = 0;
+        uint64_t deadline = 0U;
+        status = uim_routing_poll(runtime, runtime->routing, now_ns, 1U,
+            &work_used, &immediate, &deadline_valid, &deadline);
+      }
       return status;
     }
     if (identity_message.message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_PROOF_INTERNAL)

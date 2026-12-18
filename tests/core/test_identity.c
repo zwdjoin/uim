@@ -263,6 +263,14 @@ static int close_node(node_t *node) {
   return node->allocation.live == 0U;
 }
 
+static uim_status_t poll_routes(node_t *node, uint64_t now_ns) {
+  size_t work_used = 0U;
+  int immediate = 0, deadline_valid = 0;
+  uint64_t deadline = 0U;
+  return uim_routing_poll(node->runtime, node->runtime->routing, now_ns, 1U,
+      &work_used, &immediate, &deadline_valid, &deadline);
+}
+
 int main(void) {
   node_t a = {0}, b = {0}, c = {0}, a_new = {0};
   uim_identity_trusted_device_v1_t trust_a = {0};
@@ -648,7 +656,7 @@ int main(void) {
 
     CHECK(uim_core_runtime_routed_message_send(a.runtime, b.id, 75U,
         "id-target", 9U, &id) == UIM_OK);
-    CHECK(uim_routing_poll(a.runtime, a.runtime->routing, 44U) == UIM_OK);
+    CHECK(poll_routes(&a, 44U) == UIM_OK);
     CHECK(take_frame(&a, a_frame, &a_size));
     now = at(44U);
     CHECK(uim_core_runtime_message_deliver_at(b.runtime, a_frame, a_size,
@@ -672,18 +680,18 @@ int main(void) {
     CHECK(uim_core_runtime_authenticated_message_receive(b.runtime, &auth_view,
         received, sizeof(received), &required) == UIM_OK);
     CHECK(required == 4U && memcmp(received, "safe", 4U) == 0);
-    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 56U) == UIM_OK);
-    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 155U) == UIM_OK);
-    c_now = at(150U);
+    CHECK(poll_routes(&b, 56U) == UIM_OK);
+    CHECK(poll_routes(&b, 155U) == UIM_OK);
+    c_now = at(160U);
     CHECK(uim_core_runtime_identity_poll(c.runtime, &c_now) == UIM_OK);
     CHECK(take_frame(&c, c_frame, &c_size));
     CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size,
         &c_now) == UIM_OK);
-    CHECK(relay_inner(&c, &b, inner, inner_size, 1U, 156U) == UIM_OK);
+    CHECK(relay_inner(&c, &b, inner, inner_size, 1U, 161U) == UIM_OK);
     CHECK(uim_core_runtime_authenticated_message_receive(b.runtime, &auth_view,
         received, sizeof(received), &required) == UIM_CORE_RUNTIME_ERR_EMPTY);
     CHECK(take_frame(&b, b_frame, &b_size));
-    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 157U) == UIM_OK);
+    CHECK(poll_routes(&b, 162U) == UIM_OK);
     CHECK(take_frame(&b, b_frame, &b_size));
     {
       uim_identity_message_info_t sent_reply;
@@ -694,7 +702,7 @@ int main(void) {
       CHECK(sent_reply.message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1 &&
             sent_reply.payload_size >= 12U && sent_reply.payload[4] == 3U);
     }
-    CHECK(relay_inner(&c, &b, inner, inner_size, 1U, 158U) == UIM_OK);
+    CHECK(relay_inner(&c, &b, inner, inner_size, 1U, 163U) == UIM_OK);
     CHECK(!take_frame(&b, b_frame, &b_size));
     {
       uim_core_routing_metrics_v1_t retry_metrics = {0};
@@ -704,12 +712,12 @@ int main(void) {
             UIM_OK);
       CHECK(retry_metrics.pending_count == 0U);
     }
-    CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 256U) == UIM_OK);
     c_now = at(250U);
     CHECK(uim_core_runtime_identity_poll(c.runtime, &c_now) == UIM_OK);
     CHECK(take_frame(&c, c_frame, &c_size));
     CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size,
         &c_now) == UIM_OK);
+    CHECK(poll_routes(&b, 256U) == UIM_OK);
     b.runtime->last_now = 260U;
     b.runtime->has_now = 1U;
 
@@ -825,7 +833,7 @@ int main(void) {
       CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
       CHECK(after.route_count == before.route_count);
       for (size_t i = 0U; i < 16U; ++i)
-        CHECK(uim_routing_poll(b.runtime, b.runtime->routing, 5000U) == UIM_OK);
+        CHECK(poll_routes(&b, 5000U) == UIM_OK);
       after.struct_size = sizeof(after);
       after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
       CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
@@ -833,6 +841,49 @@ int main(void) {
     }
   }
 
+  /* A relay cannot use a tuple-only local duplicate match to bypass inner
+     origin authentication. It reuses a real locally signed frame's tuple but
+     alters bytes before wrapping them in its own trusted envelope. */
+  {
+    uim_identity_message_info_t transit_info;
+    unsigned char inner[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+    unsigned char modified[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+    size_t inner_size = 0U;
+    uim_time_point_v1_t forged_now = at(5001U);
+    CHECK(uim_core_runtime_identity_wake(c.runtime, &forged_now) == UIM_OK);
+    while (take_frame(&a, a_frame, &a_size)) {}
+    while (take_frame(&b, b_frame, &b_size)) {}
+    CHECK(take_frame(&c, c_frame, &c_size));
+    CHECK(uim_core_runtime_message_deliver_at(b.runtime, c_frame, c_size,
+        &forged_now) == UIM_OK);
+    b.runtime->last_now = forged_now.nanoseconds;
+    b.runtime->has_now = 1U;
+    CHECK(uim_core_runtime_routed_message_send(b.runtime, c.id, 76U,
+        "local-frame", 11U, &id) == UIM_OK);
+    CHECK(poll_routes(&b, 5002U) == UIM_OK);
+    CHECK(take_frame(&b, b_frame, &b_size));
+    CHECK(uim_identity_unpack(b_frame + UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1,
+        (size_t)b_size - UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1,
+        &transit_info) == UIM_OK);
+    CHECK(transit_info.message_type == UIM_CORE_MESSAGE_TYPE_ROUTE_TRANSIT_V1 &&
+          transit_info.payload_size >= 12U &&
+          memcmp(transit_info.payload, "URT1", 4U) == 0);
+    inner_size = read_u32(transit_info.payload + 8U);
+    CHECK(inner_size > 0U && inner_size <= sizeof(inner) &&
+          inner_size == transit_info.payload_size - 12U);
+    memcpy(inner, transit_info.payload + 12U, inner_size);
+    memcpy(modified, inner, inner_size);
+    modified[UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 + 32U] ^= 1U;
+    CHECK(relay_inner(&c, &b, modified, inner_size, 2U, 5002U) ==
+          UIM_CORE_IDENTITY_ERR_AUTHENTICATION);
+  }
+
+  /* Routing poll may advance pending discovery into the bounded message
+     outbox; drain the simulated link before asserting orderly teardown. */
+  while (take_frame(&a, a_frame, &a_size)) {}
+  while (take_frame(&b, b_frame, &b_size)) {}
+  while (take_frame(&c, c_frame, &c_size)) {}
+  while (take_frame(&a_new, a_frame, &a_size)) {}
   CHECK(close_node(&a));
   CHECK(close_node(&b));
   CHECK(close_node(&c));

@@ -10,6 +10,7 @@ struct uim_task_manager;
 
 typedef struct uim_poll_result {
   size_t timers_enqueued;
+  size_t work_used;
   int immediate_work;
   int next_wake_valid;
   uint64_t next_wake_ns;

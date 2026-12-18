@@ -79,6 +79,12 @@ uim_status_t uim_core_runtime_identity_configure(
 uim_status_t uim_core_runtime_identity_poll(
     uim_core_runtime_t *, const uim_time_point_v1_t *now);
 
+/* Notify Identity of an authenticated host wake boundary. This emits at most
+ * one normal signed Hello and restarts the periodic schedule; it does not
+ * change trust, session generation, or replay state by itself. */
+uim_status_t uim_core_runtime_identity_wake(
+    uim_core_runtime_t *, const uim_time_point_v1_t *now);
+
 uim_status_t uim_core_runtime_identity_neighbor_count(
     const uim_core_runtime_t *, const uim_time_point_v1_t *now,
     uint64_t *out_count);

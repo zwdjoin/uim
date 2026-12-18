@@ -1,0 +1,1062 @@
+{
+  "schema_version": 1,
+  "scenario_id": "hundred-core-chain-partition-recovery-v1",
+  "random": {
+    "algorithm": "pcg32-xsh-rr-v1",
+    "seed": "20261218"
+  },
+  "simulation": {
+    "initial_time_ns": 0,
+    "duration_ns": 100000000,
+    "period_ns": 1000000,
+    "time_domain_id": 1,
+    "epoch_id": 1,
+    "max_events_per_run": 100000
+  },
+  "devices": [
+    {
+      "id": "device-000",
+      "type": "temperature_sensor",
+      "capabilities": [
+        "temperature.v1"
+      ],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online",
+      "initial_temperature_millic": 20000,
+      "temperature_step_millic": 0,
+      "temperature_noise_millic": 0
+    },
+    {
+      "id": "device-001",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-002",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-003",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-004",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-005",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-006",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-007",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-008",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-009",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-010",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-011",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-012",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-013",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-014",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-015",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-016",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-017",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-018",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-019",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-020",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-021",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-022",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-023",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-024",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-025",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-026",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-027",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-028",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-029",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-030",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-031",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-032",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-033",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-034",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-035",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-036",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-037",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-038",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-039",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-040",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-041",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-042",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-043",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-044",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-045",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-046",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-047",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-048",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-049",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-050",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-051",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-052",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-053",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-054",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-055",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-056",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-057",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-058",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-059",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-060",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-061",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-062",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-063",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-064",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-065",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-066",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-067",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-068",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-069",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-070",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-071",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-072",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-073",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-074",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-075",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-076",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-077",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-078",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-079",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-080",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-081",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-082",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-083",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-084",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-085",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-086",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-087",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-088",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-089",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-090",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-091",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-092",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-093",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-094",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-095",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-096",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-097",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-098",
+      "type": "core",
+      "capabilities": [],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online"
+    },
+    {
+      "id": "device-099",
+      "type": "temperature_sensor",
+      "capabilities": [
+        "temperature.v1"
+      ],
+      "resources": {
+        "allocator_budget_bytes": 1048576,
+        "task_capacity": 16
+      },
+      "initial_state": "online",
+      "initial_temperature_millic": 20990,
+      "temperature_step_millic": 0,
+      "temperature_noise_millic": 0
+    }
+  ],
+  "network": {
+    "topology": "chain",
+    "latency_ns": 1,
+    "packet_capacity": 4096,
+    "drop_every_n": 0,
+    "duplicate_every_n": 0,
+    "reorder_delay_ns": 0
+  },
+  "workload": {
+    "type": "remote_temperature_read_v1",
+    "task_count": 1,
+    "concurrency": 1
+  },
+  "events": [
+    {
+      "kind": "link_down",
+      "time_ns": 2200,
+      "first_device": 49,
+      "second_device": 50
+    },
+    {
+      "kind": "link_up",
+      "time_ns": 5000,
+      "first_device": 49,
+      "second_device": 50
+    }
+  ],
+  "energy": {
+    "tx_uj_per_frame": 1,
+    "rx_uj_per_delivered_frame": 1,
+    "compute_uj_per_host_service": 0,
+    "idle_power_uw": 0,
+    "sleep_power_uw": 0
+  }
+}

@@ -173,6 +173,10 @@ public:
       const uim_time_point_v1_t *received_at) noexcept;
   [[nodiscard]] uim_status_t identity_poll(
       const uim_time_point_v1_t *now) noexcept;
+  /* Called when the bounded transport queue releases an outbound slot. */
+  [[nodiscard]] uim_status_t transport_ready(std::uint64_t now_ns) noexcept;
+  [[nodiscard]] uim_status_t identity_wake(
+      const uim_time_point_v1_t *now) noexcept;
   [[nodiscard]] uim_status_t remote_capability_query(
       const std::uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
       std::uint32_t cursor, const uim_time_point_v1_t *now,
