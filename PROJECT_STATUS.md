@@ -6,7 +6,7 @@
 
 多跳路由唤醒专项在t=220验证设备89和99双向认证租约仍有效；旧路径没有发出路由数据帧，pending work等到t=300身份公告时才推进，未观察到认证拒绝帧。PR #84在routed send后立即调用现有Host service并复用DES/网络泵。100 Core 89→99认证消息送达且零丢帧；Debug、ASan/LSan、UBSan全仓CTest各69/69。100 Core chain/ring/grid/explicit sparse及100 Core断链分区恢复场景通过；故障注入场景的1帧丢失按实记录。macOS skipped/deferred。独立评审未发现阻断。分支保护详情API返回403，未声称读取全部保护规则。
 
-当前分支 `feature/resource-profiling` 基于 PR #84 merge main `13f8209322a974b5628062ae863da627a82a2f99`，开始功能四：复用场景一至三建立资源/性能基线，按实测数据定位并优化瓶颈。授权计数3/5。MAEF CLI当前环境不可用，progress revision 35保留；历史 `NEEDS_REVALIDATION` / MAEF #117保留。正式GATE、DAG、REQ/TC、任务状态与M0/M1及里程碑验收不变。
+当前分支 `feature/resource-profiling` 基于 PR #84 merge main `13f8209322a974b5628062ae863da627a82a2f99`。功能四在产品 Head `b9212eb6e659d6ec90eac2ed9223a9a41f83590e` 完成帧高水位剖析和按实际帧长分配优化；100 Core全互联VirtualNetwork容量估值下降77.26%、RSS下降31.23%，配对阶段时间变化-0.05%；100 Core网格、链、环及显式稀疏拓扑均保持相同业务计数、零丢帧和确定性摘要。Debug、ASan/LSan、UBSan全仓CTest各69/69通过，独立评审无阻断，证据见 `engineering/reports/product-mvp/complex-scenario/resource-profiling/`。逐Core管理器占用及单次签名时间当前没有计量数据。产品PR尚未创建/合并，授权计数3/5、截止时间不变。MAEF CLI当前环境不可用，progress revision 35保留；历史 `NEEDS_REVALIDATION` / MAEF #117保留。正式GATE、DAG、REQ/TC、任务状态与M0/M1及里程碑验收不变。
 
 ## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
 

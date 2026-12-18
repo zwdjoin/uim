@@ -25,6 +25,8 @@ struct VirtualNetworkMetrics {
   std::size_t frames_pending_peak = 0;
   std::uint64_t frame_bytes_pending = 0;
   std::uint64_t frame_bytes_pending_peak = 0;
+  /* Largest valid Core outbox frame observed, including an attempt that is
+   * later backpressured or dropped before packet scheduling. */
   std::size_t maximum_frame_size_bytes = 0;
 };
 

@@ -1217,13 +1217,13 @@
       "branch": "feature/resource-profiling",
       "worktree": "/workspace/uim-sim-hal-review",
       "base_main": "13f8209322a974b5628062ae863da627a82a2f99",
-      "head_commit": "13f8209322a974b5628062ae863da627a82a2f99",
-      "product_pr_status": "功能三 PR #82 https://github.com/zwdjoin/uim/pull/82 的最终 Head c362529c5f03c9350f49d1354ec5e51c03089790 于2026-12-18T06:48:51Z 普通合并，merge commit 7b115fd8ddaa17a7c068857171196d9dfc5e535d。多跳路由唤醒修复PR #84 https://github.com/zwdjoin/uim/pull/84 的最终Head e85cedca4dc584b46f7dcfd813750d6e3fdcd89e 于2026-12-18T07:14:04Z 普通合并，merge commit 13f8209322a974b5628062ae863da627a82a2f99。PR #84 Bootstrap/product-batch/ASan/UBSan全部通过；macOS skipped/deferred。分支保护详情API返回403，未声称读取全部规则。",
-      "current_slice": "功能四：Core/仿真资源与性能剖析。复用固定场景和既有metrics，测量真实瓶颈后仅做局部优化；当前分支已从功能三合并主线创建，正在建立基线，尚无功能四实现提交。",
+      "head_commit": "b9212eb6e659d6ec90eac2ed9223a9a41f83590e",
+      "product_pr_status": "功能三 PR #82 https://github.com/zwdjoin/uim/pull/82 的最终 Head c362529c5f03c9350f49d1354ec5e51c03089790 于2026-12-18T06:48:51Z 普通合并，merge commit 7b115fd8ddaa17a7c068857171196d9dfc5e535d。多跳路由唤醒修复PR #84 https://github.com/zwdjoin/uim/pull/84 的最终Head e85cedca4dc584b46f7dcfd813750d6e3fdcd89e 于2026-12-18T07:14:04Z 普通合并，merge commit 13f8209322a974b5628062ae863da627a82a2f99。功能四产品代码Head b9212eb 已完成本地实现、Debug/ASan/LSan/UBSan各69/69和独立评审，PR待创建；阶段计数仍3/5。PR #84 Bootstrap/product-batch/ASan/UBSan全部通过；macOS skipped/deferred。分支保护详情API返回403，未声称读取全部规则。",
+      "current_slice": "功能四：Core/仿真资源与性能剖析。已新增VirtualNetwork帧槽/帧字节峰值指标，并基于实测将固定帧缓冲改为按实际长度的有界惰性分配。100 Core全互联VirtualNetwork容量估值下降77.26%，RSS峰值下降31.23%，配对阶段耗时变化-0.05%；网格/链/环/显式稀疏容量估值下降52-58%，业务计数、零丢帧和确定性摘要不变。完整结果和原始日志位于现有resource-profiling证据目录。",
       "delivery_count": "3/5",
-      "evidence": "engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md 与 FINAL-SHA256SUMS；engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md 与 SHA256SUMS",
-      "recovery_status": "功能三四节点异构场景3/3成功，100-Core并发Remote Capability 210/210响应；多跳路由唤醒修复PR #84后，t=220设备89→99的100-Core Grid认证消息成功交付且零丢帧。Debug/ASan/LSan/UBSan全仓CTest各69/69，100-Core chain/ring/grid/explicit sparse回归通过；partition/recovery成功且断链注入导致的1帧丢失如实计数。PR #84 macOS skipped/deferred。MAEF CLI不可用，progress revision 35未更改；历史progress recover NEEDS_REVALIDATION与MAEF #117保留。",
-      "working_tree_status": "当前分支 feature/resource-profiling 已基于PR #84 merge main；恢复记录已更新，功能四资源/性能测量继续进行。",
+      "evidence": "engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md 与 FINAL-SHA256SUMS；engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md 与 SHA256SUMS；engineering/reports/product-mvp/complex-scenario/resource-profiling/RESULT.md 与 SHA256SUMS",
+      "recovery_status": "功能三四节点异构场景3/3成功，100-Core并发Remote Capability 210/210响应；多跳路由唤醒修复PR #84后，t=220设备89→99的100-Core Grid认证消息成功交付且零丢帧。功能四100 Core全互联、网格、链、环、显式稀疏五轮配对测量保持摘要/投递/零丢帧/关闭结果一致；全互联VirtualNetwork容量估值-77.26%、RSS峰值-31.23%，阶段耗时变化-0.05%。Debug/ASan/LSan/UBSan全仓CTest各69/69。逐Core管理器内存拆分和Ed25519单次CPU时间无现成计量接口，未声称测得。PR #84 macOS skipped/deferred。MAEF CLI不可用，progress revision 35未更改；历史progress recover NEEDS_REVALIDATION与MAEF #117保留。",
+      "working_tree_status": "当前分支 feature/resource-profiling 基于PR #84 merge main；产品代码提交 b9212eb 已完成，资源剖析原始证据已在本地，必要的恢复文档更新待提交并创建功能四PR。",
       "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务、DAG、REQ/TC、GATE及里程碑验收状态不变。"
     }
   }
