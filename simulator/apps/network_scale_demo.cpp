@@ -380,6 +380,9 @@ int main(int argc, char **argv) {
       "\"events_dispatched\":%llu,\"frames_accepted\":%llu,"
       "\"frames_delivered\":%llu,\"frames_dropped\":%llu,"
       "\"frames_pending\":%zu,\"frames_pending_peak\":%zu,"
+      "\"frame_bytes_pending\":%llu,"
+      "\"frame_bytes_pending_peak\":%llu,"
+      "\"maximum_frame_size_bytes\":%zu,"
       "\"network_packet_capacity\":%zu,"
       "\"core_allocator_peak_sum_bytes\":%llu,"
       "\"process_peak_rss_bytes\":%llu,\"wall_ns\":%llu,"
@@ -412,6 +415,9 @@ int main(int argc, char **argv) {
       static_cast<unsigned long long>(stats.network.frames_dropped),
       stats.network.frames_pending,
       stats.network.frames_pending_peak,
+      static_cast<unsigned long long>(stats.network.frame_bytes_pending),
+      static_cast<unsigned long long>(stats.network.frame_bytes_pending_peak),
+      stats.network.maximum_frame_size_bytes,
       config.network_packet_capacity,
       static_cast<unsigned long long>(resources.core_allocator_peak_sum_bytes),
       static_cast<unsigned long long>(peak_rss_bytes()),

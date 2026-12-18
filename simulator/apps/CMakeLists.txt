@@ -68,7 +68,7 @@ endif()
 add_test(NAME network_scale_demo_smoke COMMAND network_scale_demo 2)
 set_tests_properties(network_scale_demo_smoke PROPERTIES
   PASS_REGULAR_EXPRESSION
-    "\\\"remote_query_id\\\".*\\\"remote_invoke_id\\\".*\\\"completions_consumed\\\".*\\\"core_allocator_peak_sum_bytes\\\".*\\\"process_peak_rss_bytes\\\".*\\\"wall_ns\\\"")
+    "\\\"remote_query_id\\\".*\\\"remote_invoke_id\\\".*\\\"completions_consumed\\\".*\\\"frames_pending_peak\\\".*\\\"frame_bytes_pending_peak\\\".*\\\"network_packet_capacity\\\".*\\\"core_allocator_peak_sum_bytes\\\".*\\\"process_peak_rss_bytes\\\".*\\\"wall_ns\\\"")
 add_test(NAME network_scale_demo_configurable_topology
   COMMAND network_scale_demo --devices 5 --topology grid --grid-columns 3)
 add_test(NAME network_scale_demo_rejects_unsupported_size

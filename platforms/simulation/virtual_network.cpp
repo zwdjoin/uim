@@ -1,6 +1,8 @@
 #include "virtual_network.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cstring>
 #include <limits>
 #include <stdexcept>
 #include <vector>
@@ -175,6 +177,8 @@ std::uint64_t VirtualNetwork::owned_storage_bytes() const noexcept {
                   static_cast<std::uint64_t>(sizeof(Link)));
   add(&total, static_cast<std::uint64_t>(packets_.capacity()) *
                   static_cast<std::uint64_t>(sizeof(Packet)));
+  for (const Packet &packet : packets_)
+    add(&total, static_cast<std::uint64_t>(packet.frame_capacity));
   add(&total, static_cast<std::uint64_t>(free_slots_.capacity()) *
                   static_cast<std::uint64_t>(sizeof(std::size_t)));
   return total;
@@ -202,6 +206,8 @@ VirtualNetworkStatus VirtualNetwork::pump(
       if (peek != UIM_OK || required > frame.size() ||
           required < UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1)
         return VirtualNetworkStatus::Internal;
+      maximum_frame_size_bytes_ = std::max(
+          maximum_frame_size_bytes_, static_cast<std::size_t>(required));
       const auto notify_transport_ready = [host, now_ns]() noexcept {
         const uim_status_t status = host->transport_ready(now_ns);
         return status == UIM_OK ||
@@ -317,7 +323,21 @@ VirtualNetworkStatus VirtualNetwork::pump(
           release_slots();
           return VirtualNetworkStatus::Internal;
         }
-        packet.frame = frame;
+        if (packet.frame_capacity < required) {
+          try {
+            auto storage = std::make_unique<unsigned char[]>(
+                static_cast<std::size_t>(required));
+            packet.frame = std::move(storage);
+            packet.frame_capacity = static_cast<std::size_t>(required);
+          } catch (...) {
+            for (std::size_t prior = 0U; prior < scheduled; ++prior)
+              (void)scheduler_.cancel(tokens[prior]);
+            release_slots();
+            return VirtualNetworkStatus::Capacity;
+          }
+        }
+        std::memcpy(packet.frame.get(), frame.data(),
+                    static_cast<std::size_t>(required));
         packet.size = static_cast<std::size_t>(required);
         packet.source = source_address;
         packet.destination = recipients[recipient_index];
@@ -361,9 +381,16 @@ VirtualNetworkStatus VirtualNetwork::pump(
         ++packet.generation;
         packet.token = tokens[n];
         packet.active = true;
+        if (packet.size >
+            std::numeric_limits<std::uint64_t>::max() - frame_bytes_pending_)
+          frame_bytes_pending_ = std::numeric_limits<std::uint64_t>::max();
+        else
+          frame_bytes_pending_ += static_cast<std::uint64_t>(packet.size);
       }
       peak_frames_pending_ = std::max(
           peak_frames_pending_, packets_.size() - free_slot_count_);
+      peak_frame_bytes_pending_ = std::max(
+          peak_frame_bytes_pending_, frame_bytes_pending_);
       if (frames_accepted_ != std::numeric_limits<std::uint64_t>::max())
         ++frames_accepted_;
       if (duplicate && duplicate_copies_ !=
@@ -396,6 +423,8 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
   Packet &packet = packets_[index];
   if (!packet.active || packet.generation != generation)
     return VirtualNetworkStatus::InvalidArgument;
+  if (packet.size > frame_bytes_pending_)
+    return VirtualNetworkStatus::Internal;
   if (packet.generation != std::numeric_limits<std::uint32_t>::max() &&
       free_slot_count_ >= free_slots_.size())
     return VirtualNetworkStatus::Internal;
@@ -417,7 +446,7 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
           packet.destination_membership_generation ||
       current_link_generation != packet.link_generation ||
       destination->deliver_message_at(
-          packet.frame.data(), packet.size, &now) != UIM_OK) {
+          packet.frame.get(), packet.size, &now) != UIM_OK) {
     if (frames_dropped_ != std::numeric_limits<std::uint64_t>::max())
       ++frames_dropped_;
   } else if (frames_delivered_ != std::numeric_limits<std::uint64_t>::max()) {
@@ -427,6 +456,7 @@ VirtualNetworkStatus VirtualNetwork::dispatch(std::uint64_t key,
       ++destination_endpoint->received_frames;
   }
   packet.active = false;
+  frame_bytes_pending_ -= static_cast<std::uint64_t>(packet.size);
   packet.size = 0U;
   packet.token = {};
   if (packet.generation != std::numeric_limits<std::uint32_t>::max())
@@ -441,7 +471,9 @@ VirtualNetworkMetrics VirtualNetwork::metrics() const noexcept {
   return VirtualNetworkMetrics{frames_accepted_, frames_delivered_,
                                frames_dropped_, duplicate_copies_,
                                transmission_sequence_, pending,
-                               peak_frames_pending_};
+                               peak_frames_pending_, frame_bytes_pending_,
+                               peak_frame_bytes_pending_,
+                               maximum_frame_size_bytes_};
 }
 
 bool VirtualNetwork::empty() const noexcept {

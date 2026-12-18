@@ -4,9 +4,9 @@
 #include "runtime_host.hpp"
 #include "event_scheduler.hpp"
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 namespace uim::platforms::simulation {
@@ -23,6 +23,9 @@ struct VirtualNetworkMetrics {
   std::uint64_t transmissions = 0;
   std::size_t frames_pending = 0;
   std::size_t frames_pending_peak = 0;
+  std::uint64_t frame_bytes_pending = 0;
+  std::uint64_t frame_bytes_pending_peak = 0;
+  std::size_t maximum_frame_size_bytes = 0;
 };
 
 struct VirtualNetworkEndpointMetrics {
@@ -59,7 +62,7 @@ public:
                                     std::uint64_t *out_peer) const noexcept;
   [[nodiscard]] bool endpoint_metrics(
       std::uint64_t address, VirtualNetworkEndpointMetrics *out) const noexcept;
-  /* Object size plus vector backing capacities; excludes allocator overhead. */
+  /* Object/vector storage plus packet frame bytes; excludes allocator overhead. */
   [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
   [[nodiscard]] VirtualNetworkStatus pump(
       const std::vector<SimulationRuntimeHost *> &, std::uint64_t now_ns) noexcept;
@@ -78,8 +81,9 @@ private:
     std::uint64_t received_frames = 0U;
   };
   struct Packet {
-    std::array<unsigned char, UIM_CORE_MESSAGE_MAX_FRAME_V1> frame{};
+    std::unique_ptr<unsigned char[]> frame;
     std::size_t size = 0;
+    std::size_t frame_capacity = 0;
     std::uint32_t generation = 0;
     std::uint64_t source = 0;
     std::uint64_t destination = 0;
@@ -121,6 +125,9 @@ private:
   std::vector<std::size_t> free_slots_;
   std::size_t free_slot_count_ = 0;
   std::size_t peak_frames_pending_ = 0;
+  std::uint64_t frame_bytes_pending_ = 0;
+  std::uint64_t peak_frame_bytes_pending_ = 0;
+  std::size_t maximum_frame_size_bytes_ = 0;
   std::uint64_t frames_accepted_ = 0;
   std::uint64_t frames_delivered_ = 0;
   std::uint64_t frames_dropped_ = 0;
