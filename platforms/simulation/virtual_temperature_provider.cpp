@@ -17,10 +17,18 @@ std::uint64_t VirtualTemperatureProvider::provider_id() const noexcept {
 bool VirtualTemperatureProvider::plan_response(
     std::uint64_t provider_id, std::uint64_t sequence, const void *request,
     std::size_t request_size, TemperatureResponsePlan *out) const noexcept {
+  return plan_operation_response(config_.operation_kind, provider_id,
+                                 sequence, request, request_size, out);
+}
+
+bool VirtualTemperatureProvider::plan_operation_response(
+    std::uint32_t operation_kind, std::uint64_t provider_id,
+    std::uint64_t sequence, const void *request, std::size_t request_size,
+    TemperatureResponsePlan *out) const noexcept {
+  (void)operation_kind;
   if (out == nullptr || provider_id != config_.provider_id || sequence == 0U ||
       request == nullptr || request_size != 1U ||
-      *static_cast<const unsigned char *>(request) !=
-          static_cast<unsigned char>('T')) {
+      *static_cast<const unsigned char *>(request) != config_.request_code) {
     return false;
   }
 

@@ -1,24 +1,11 @@
 ## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
-授权基线为 `e811f2be35e9e463417f1419a1bbefaffa7db812`；PR #79 已把功能一合入主线，当前 `main`/`origin/main` 为 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce`。阶段计数1/5，限定本地执行例外与截止 `2027-01-01T00:00:00Z` 不变。
+`main` / `origin/main` 当前为 PR #81 merge commit `54ddf4eb71b44a0ef086140c6dae6f9e571f8189`。功能二 PR #81 精确 Head `44d7bbd66071066c03d3c253f10367528f90a119` 普通合并，五项授权产品功能计数2/5，截止 `2027-01-01T00:00:00Z` 不变。
 
-功能一 PR #79 最终 Head `fa020b12088505f659ef7791f0dbccda68c497cf` 普通合并，merge commit `a70dc409e6f3eee29b858d5e15ebf116b3b460ce`。Actions run `50198850599` 的 Ubuntu bootstrap、product-batch、ASan 与 UBSan 成功；macOS skipped，继续延期不记通过。Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63；100个真实Core链式空任务网络基线创建/关闭100/100、帧交付1188、丢帧0。业务任务样例限3 Core，100 Core真实多跳业务仍待功能二验收。原始结果见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md`。
+多跳验证覆盖真实100 Core链、环、网格、显式稀疏链及中部链路分区/恢复；四个正常拓扑均任务成功、100 Core安全关闭、零丢帧，故障场景中1帧按注入断链计入丢失，待处理帧为0。Debug、ASan/LSan、UBSan各47/47；PR Actions run `50235975979` 的Ubuntu Bootstrap、product-batch、ASan、UBSan成功，macOS skipped/deferred；独立复核记录在PR评论 `issuecomment-7831837017`。报告和SHA256见 `engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md`、`FINAL-SHA256SUMS`。
 
-当前分支 `feature/sparse-multihop-collaboration` 以 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce` 为基线。功能二开始排查多节点任务保持SUBMITTED、completion不可消费的问题，目标是100个真实Core在稀疏多跳网络中的任务协作、断链/分区恢复及安全关闭。PR #79合并前最后一个产品实现提交 `fa020b12088505f659ef7791f0dbccda68c497cf` 已通过独立针对性复核；100-Core空任务基线不作为多跳业务验收。
+当前分支 `feature/heterogeneous-environment-capabilities` 基于上述 main 实施功能三（温度、湿度、气压真实Provider/Capability异构协作）。四节点真实Core链式场景三种远程只读任务均成功，两次运行摘要一致；Debug、ASan/LSan、UBSan各47个测试程序直接运行全部通过，独立复核无阻断。详细证据见 `engineering/reports/product-mvp/complex-scenario/heterogeneous-environment/RESULT.md`。产品PR、精确Head CI及合并未完成，阶段计数仍2/5。MAEF CLI当前环境不可用，progress revision 35保留；历史 `NEEDS_REVALIDATION` / MAEF #117保留。正式GATE、DAG、REQ/TC、任务状态与M0/M1及里程碑验收不变。
 
-MAEF progress revision 35 记录 PR #79 集成和功能二恢复点。`progress check` 验证记录结构；历史 `progress recover NEEDS_REVALIDATION` 保留，Issue #117已存在，不在UIM做workaround。没有正式lease/revision/fencing/Runner证据。正式GATE、DAG、REQ/TC、M5任务定义、任务状态及里程碑验收均不变。授权、阶段计数和macOS延期见 `engineering/recovery/product-mvp/AUTHORIZATION.json#complex_scenario_embedded_stage_authorization`。
-
----
-
-# 项目状态
-
-## 当前检查点（2026-12-17，分布式自主协作阶段结束）
-
-`main` / `origin/main` 已到 `77c433bfe6062305335e9af87172ef0823d00ff8`。PR #77 精确 Head `1138eef772767ecd2acaee5ddf47b45f321244bd` 普通合并；merge commit 即当前 main。五项授权产品功能均已交付，本阶段计数5/5，授权结束，不延期、不结转。
-
-功能五独立 Demo/真实 Core 验证结果见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`：Debug、ASan+LSan、UBSan全仓CTest各59/59；1/2/3链式、10/100星型真实Core运行成功；100 Core两次digest一致，8个远程只读温度任务成功、100 Core安全关闭、无帧丢弃/积压。PR #77精确Head Actions run `50108002682` 的product-batch、Ubuntu Bootstrap、ASan、UBSan成功；macOS skipped，仍是延期Backlog，不算通过。独立评审无阻断，已记录于PR。
-
-本阶段在 MAEF 0.3.25 限定本地执行例外下开展；没有正式lease/revision/fencing/Runner执行凭据。progress recover历史 `NEEDS_REVALIDATION` 和上游Issue #117保留，不在UIM做workaround或声称已恢复通过。正式GATE-M0/M3、任务DAG、REQ/TC、任务状态及M0/M1验收不变。下一阶段产品研发需新的明确授权。
 ## 历史阶段检查点（2026-12-17，分布式任务管理 PR 准备）
 
 当时主线为 `d4207441f52681b407fe143ddda61d7e42843591`，功能一/二已合并，功能三在分支 `feature/distributed-task-management` 实现。该时点 2/5、57/57 本地验证及 PR 待创建状态现已被上方 PR #75 合并事实取代；历史证据保留在功能三原报告目录。

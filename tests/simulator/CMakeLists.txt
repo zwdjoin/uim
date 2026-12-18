@@ -35,7 +35,8 @@ target_link_libraries(test_scenario_config PRIVATE
   uim_simulation_scenario_config)
 target_compile_features(test_scenario_config PRIVATE cxx_std_17)
 target_compile_definitions(test_scenario_config PRIVATE
-  UIM_TEST_SCENARIO_PATH="${PROJECT_SOURCE_DIR}/scenarios/runtime/three-device-chain.json")
+  UIM_TEST_SCENARIO_PATH="${PROJECT_SOURCE_DIR}/scenarios/runtime/three-device-chain.json"
+  UIM_TEST_HETEROGENEOUS_SCENARIO_PATH="${PROJECT_SOURCE_DIR}/scenarios/runtime/four-device-heterogeneous-environment.json")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(test_scenario_config PRIVATE
     -Wall -Wextra -Wpedantic -Werror)

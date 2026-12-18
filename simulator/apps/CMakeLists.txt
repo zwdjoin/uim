@@ -94,6 +94,12 @@ add_test(NAME distributed_collaboration_demo_smoke
 set_tests_properties(distributed_collaboration_demo_smoke PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"cores_closed\":3.*\"tasks_succeeded\":2.*\"virtual_energy_rx_uj\":[1-9][0-9]*.*\"close\":\"ok\"")
+add_test(NAME distributed_collaboration_demo_heterogeneous_environment
+  COMMAND distributed_collaboration_demo --scenario
+    ${PROJECT_SOURCE_DIR}/scenarios/runtime/four-device-heterogeneous-environment.json)
+set_tests_properties(distributed_collaboration_demo_heterogeneous_environment
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"tasks_succeeded\":3.*\"temperature_samples_aggregated\":1.*\"humidity_samples_aggregated\":1.*\"pressure_samples_aggregated\":1.*\"close\":\"ok\"")
 add_test(NAME distributed_collaboration_demo_4_core_chain_discovery
   COMMAND distributed_collaboration_demo --devices 4 --tasks 0 --topology chain)
 set_tests_properties(distributed_collaboration_demo_4_core_chain_discovery

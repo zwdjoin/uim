@@ -1,10 +1,10 @@
-2026-12-18 当前阶段：基于 `e811f2be35e9e463417f1419a1bbefaffa7db812` 获批复杂场景仿真与嵌入式部署准备五项产品功能，当前0/5。限定本地执行例外，保留正式GATE/DAG/REQ/TC/M5及里程碑验收状态；MAEF历史 `NEEDS_REVALIDATION` 保留。功能一可配置JSON场景与基准输出已实现，Debug/ASan+LSan/UBSan全仓CTest各62/62、独立复核无阻断项，PR #79 Head `be6ab0409582ef2c8cd2846bcee5e74d3f3cf4fb` 的CI正在运行；普通合并前计数仍0/5。证据见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。授权及恢复细节见 `engineering/recovery/product-mvp/AUTHORIZATION.json` 与最新 `HANDOVER.md`。
+2026-12-18 当前阶段：基于 `e811f2be35e9e463417f1419a1bbefaffa7db812` 获批复杂场景仿真与嵌入式准备五项产品功能，PR #79 与 #81 已合并，当前已交付2/5；阶段期限 `2027-01-01T00:00:00Z` 不变。功能三异构环境协作正在当前分支实现：真实 Core 注册温度、湿度或气压 Provider/Capability，支持远程发现、只读调用及任务聚合。四 Core 链式演示中三种能力均成功，Debug/ASan+LSan/UBSan 目标回归通过；全仓回归和独立评审仍在进行，尚未交付。MAEF历史 `NEEDS_REVALIDATION`、正式GATE/DAG/REQ/TC/M5及里程碑验收状态保持原样；macOS仍是延期验证。授权及恢复细节见 `engineering/recovery/product-mvp/AUTHORIZATION.json` 与最新 `HANDOVER.md`。
 
 # 产品能力地图
 
 ## 当前阶段增量（2026-12-18）
 
-复杂场景/嵌入式准备阶段已完成1/5。功能一 PR #79 最终Head `fa020b12088505f659ef7791f0dbccda68c497cf` 已普通合并至 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce`。版本化JSON场景支持真实Core配置与JSONL基准；Linux Debug、ASan/LSan、UBSan全仓各63/63，包含3-Core真实远程温度任务及100-Core真实链式网络空任务实例化/关闭基线。100-Core场景交付1188帧、丢帧0，但不含任务，不等同百节点多跳业务闭环。确定性摘要重复一致；容量估算与RSS分开记录。证据：`engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md`。下一项功能二在 `feature/sparse-multihop-collaboration`，处理复杂稀疏网络真实Core业务协作和现有多节点任务状态缺口。macOS延期，正式GATE/DAG/REQ/TC/M5及验收状态不变。
+功能一与功能二已交付2/5。功能一PR #79提供版本化JSON场景、确定性摘要与资源/阶段耗时输出；功能二PR #81在100个真实Core上验证链、环、网格、显式稀疏拓扑及断链恢复，证据见 `engineering/reports/product-mvp/complex-scenario/sparse-multihop/FINAL-RESULT.md`。功能三正在增加温度、湿度、气压三类真实注册能力、异构任务分派及结果汇总，复用现有Core Capability Registry、Provider Registry、远程发现、任务管理和场景CLI。任何局部产品测试或PR合并均不改变正式验收状态。macOS延期及MAEF恢复诊断仍按当前检查点记录。
 
 2026-12-17 当前阶段检查点：分布式自主协作五项产品功能已交付5/5，阶段授权结束。PR #77 精确 Head `1138eef772767ecd2acaee5ddf47b45f321244bd` 普通合并至 `77c433bfe6062305335e9af87172ef0823d00ff8`。功能五独立协作Demo、真实Core 1/2/3/10/100实测及回归证据见 `engineering/reports/product-mvp/distributed-autonomous-collaboration/collaboration-demo/RESULT.md`。100 Core为星型，不是百节点多跳链；虚拟能耗不是硬件功耗，任务观察上界不是精确延迟。正式验收状态不变，后续产品工作须新授权。
 

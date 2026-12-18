@@ -32,7 +32,21 @@ constexpr std::uint64_t kRequestBytes = 1U;
 constexpr std::uint64_t kResultBytes = 4U;
 constexpr std::uint64_t kTimerEventsPerPoll = 8U;
 constexpr std::size_t kServiceIterations = 8U;
-constexpr std::uint32_t kTemperatureOperation = 1U;
+std::uint32_t operation_for_capability(std::uint32_t capability) noexcept {
+  if (capability == UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1)
+    return UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_PERCENT_V1;
+  if (capability == UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1)
+    return UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_PASCAL_V1;
+  return UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1;
+}
+
+unsigned char request_code_for_capability(std::uint32_t capability) noexcept {
+  if (capability == UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1)
+    return static_cast<unsigned char>('H');
+  if (capability == UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1)
+    return static_cast<unsigned char>('P');
+  return static_cast<unsigned char>('T');
+}
 
 struct SimulationIdentityCredential {
   std::array<std::uint8_t, UIM_CORE_IDENTITY_DEVICE_ID_BYTES> id{};
@@ -330,6 +344,12 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
     const std::uint64_t instance_ordinal = static_cast<std::uint64_t>(i) + 1U;
     VirtualTemperatureProviderConfig provider_config{};
     provider_config.provider_id = instance_ordinal;
+    provider_config.capability_kind =
+        device_config.environment_capability_kind;
+    provider_config.operation_kind = operation_for_capability(
+        device_config.environment_capability_kind);
+    provider_config.request_code = request_code_for_capability(
+        device_config.environment_capability_kind);
     provider_config.initial_milli_celsius =
         device_config.initial_milli_celsius;
     provider_config.step_milli_celsius = device_config.step_milli_celsius;
@@ -355,7 +375,13 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
       host_config.max_timer_events_per_poll = kTimerEventsPerPoll;
       host_config.sample_capacity = config.sample_capacity_per_device;
       host_config.service_iteration_limit = kServiceIterations;
-      host_config.operation_kind = kTemperatureOperation;
+      host_config.operation_kind = provider_config.operation_kind;
+      host_config.capability_kind = provider_config.capability_kind;
+      host_config.provider_request_code = provider_config.request_code;
+      host_config.periodic_sampling_enabled =
+          device_config.temperature_provider_enabled &&
+          provider_config.capability_kind ==
+              UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
       host_config.temperature_provider_enabled =
           device_config.temperature_provider_enabled;
       host_config.messaging_enabled = config.network_enabled;
@@ -1794,9 +1820,44 @@ RuntimeSessionStatus SimulationRuntimeSession::map_host_status(
 VirtualNetworkStatus SimulationRuntimeSession::pump_network() noexcept {
   if (!network_)
     return VirtualNetworkStatus::Ok;
-  const VirtualNetworkStatus status =
-      network_->pump(network_hosts_, des_->clock().now_ns());
+  VirtualNetworkStatus status = VirtualNetworkStatus::Ok;
+  for (std::size_t pass = 0U; pass < kServiceIterations; ++pass) {
+    status = network_->pump(network_hosts_, des_->clock().now_ns());
+    if (status != VirtualNetworkStatus::Ok &&
+        status != VirtualNetworkStatus::Capacity) {
+      sync_network_energy();
+      return status;
+    }
+    bool serviced_delivery = false;
+    for (std::size_t i = 0U; i < hosts_.size(); ++i) {
+      if (!hosts_[i]->has_pending_delivery_service()) continue;
+      if (host_faults_[i] != RuntimeHostStatus::Ok) continue;
+      charge_compute(i);
+      const RuntimeHostStatus host_status =
+          hosts_[i]->service_pending_delivery();
+      if (host_status == RuntimeHostStatus::Ok) {
+        serviced_delivery = true;
+        pending_service_[i] = 0U;
+        last_host_status_ = RuntimeHostStatus::Ok;
+        continue;
+      }
+      host_faults_[i] = host_status;
+      pending_service_[i] = host_status == RuntimeHostStatus::Capacity ? 1U : 0U;
+      last_host_status_ = host_status;
+      if (host_status == RuntimeHostStatus::HalError) {
+        sync_network_energy();
+        return VirtualNetworkStatus::Internal;
+      }
+    }
+    if (!serviced_delivery) {
+      sync_network_energy();
+      return status;
+    }
+  }
   sync_network_energy();
+  for (const auto &host : hosts_)
+    if (host->has_pending_delivery_service())
+      return VirtualNetworkStatus::Capacity;
   return status;
 }
 

@@ -1,0 +1,359 @@
+RUN build/bootstrap/tests/core/test_core_abi_c
+PASS C11 ABI smoke; status=4 state=4 allocator=56/8 config=32/8 pointer=8
+EXIT 0 build/bootstrap/tests/core/test_core_abi_c
+RUN build/bootstrap/tests/core/test_core_abi_cpp
+PASS C++17 calls C ABI and matches C11 layout: pointer=8 allocator=56/8 config=32/8
+EXIT 0 build/bootstrap/tests/core/test_core_abi_cpp
+RUN build/bootstrap/tests/core/test_core_capability_abi
+EXIT 0 build/bootstrap/tests/core/test_core_capability_abi
+RUN build/bootstrap/tests/core/test_core_capability_abi_cpp
+EXIT 0 build/bootstrap/tests/core/test_core_capability_abi_cpp
+RUN build/bootstrap/tests/core/test_core_capability_registry
+PASS Core-local Capability IDs, fixed budgets, binding and STOPPED teardown
+EXIT 0 build/bootstrap/tests/core/test_core_capability_registry
+RUN build/bootstrap/tests/core/test_core_event_queue
+PASS core_event_queue
+EXIT 0 build/bootstrap/tests/core/test_core_event_queue
+RUN build/bootstrap/tests/core/test_core_handle
+CORE-003 handle contract checks passed
+EXIT 0 build/bootstrap/tests/core/test_core_handle
+RUN build/bootstrap/tests/core/test_core_identity
+CORE identity: Ed25519 trust, signed discovery, replay window and bounded message ownership passed
+EXIT 0 build/bootstrap/tests/core/test_core_identity
+RUN build/bootstrap/tests/core/test_core_identity_abi_c
+EXIT 0 build/bootstrap/tests/core/test_core_identity_abi_c
+RUN build/bootstrap/tests/core/test_core_identity_abi_cpp
+EXIT 0 build/bootstrap/tests/core/test_core_identity_abi_cpp
+RUN build/bootstrap/tests/core/test_core_lifecycle
+PASS C1/C3/C4/C6 lifecycle isolation, failure outputs, state transitions, budget and allocator pairing
+N/A C2 init allocation failure: no CORE-001 init allocation exists
+N/A C5 FAILED cleanup/recreate: no reachable init failure source exists
+N/A C6 init-failure isolation: no CORE-001 init allocation exists
+EXIT 0 build/bootstrap/tests/core/test_core_lifecycle
+RUN build/bootstrap/tests/core/test_core_memory
+PASS core_memory: capacity/reuse, checked layout, budget, failures, isolation and atomic destroy preflight
+EXIT 0 build/bootstrap/tests/core/test_core_memory
+RUN build/bootstrap/tests/core/test_core_messaging
+PASS bounded Core message ABI, frame validation, ownership and drain
+EXIT 0 build/bootstrap/tests/core/test_core_messaging
+RUN build/bootstrap/tests/core/test_core_messaging_abi_c
+EXIT 0 build/bootstrap/tests/core/test_core_messaging_abi_c
+RUN build/bootstrap/tests/core/test_core_messaging_abi_cpp
+EXIT 0 build/bootstrap/tests/core/test_core_messaging_abi_cpp
+RUN build/bootstrap/tests/core/test_core_operation
+EXIT 0 build/bootstrap/tests/core/test_core_operation
+RUN build/bootstrap/tests/core/test_core_poll
+EXIT 0 build/bootstrap/tests/core/test_core_poll
+RUN build/bootstrap/tests/core/test_core_provider_registry
+PASS bounded Provider Registry ABI and lifecycle
+EXIT 0 build/bootstrap/tests/core/test_core_provider_registry
+RUN build/bootstrap/tests/core/test_core_provider_registry_abi
+EXIT 0 build/bootstrap/tests/core/test_core_provider_registry_abi
+RUN build/bootstrap/tests/core/test_core_provider_source
+PASS periodic Provider source cadence, failure, stop and UNKNOWN drain
+EXIT 0 build/bootstrap/tests/core/test_core_provider_source
+RUN build/bootstrap/tests/core/test_core_remote_capability_abi_c
+EXIT 0 build/bootstrap/tests/core/test_core_remote_capability_abi_c
+RUN build/bootstrap/tests/core/test_core_remote_capability_abi_cpp
+EXIT 0 build/bootstrap/tests/core/test_core_remote_capability_abi_cpp
+RUN build/bootstrap/tests/core/test_core_resource_abi_c
+EXIT 0 build/bootstrap/tests/core/test_core_resource_abi_c
+RUN build/bootstrap/tests/core/test_core_resource_abi_cpp
+EXIT 0 build/bootstrap/tests/core/test_core_resource_abi_cpp
+RUN build/bootstrap/tests/core/test_core_routing_abi_c
+EXIT 0 build/bootstrap/tests/core/test_core_routing_abi_c
+RUN build/bootstrap/tests/core/test_core_routing_abi_cpp
+EXIT 0 build/bootstrap/tests/core/test_core_routing_abi_cpp
+RUN build/bootstrap/tests/core/test_core_runtime
+PASS Core Runtime C ABI lifecycle, isolation, Poll, request and completion
+EXIT 0 build/bootstrap/tests/core/test_core_runtime
+RUN build/bootstrap/tests/core/test_core_runtime_abi_cpp
+PASS public Core Runtime C/C++ ABI layout
+EXIT 0 build/bootstrap/tests/core/test_core_runtime_abi_cpp
+RUN build/bootstrap/tests/core/test_core_task
+PASS bounded Core task lifecycle, distinct IDs, Capability dispatch, UNKNOWN and result ownership
+EXIT 0 build/bootstrap/tests/core/test_core_task
+RUN build/bootstrap/tests/core/test_core_task_abi_c
+EXIT 0 build/bootstrap/tests/core/test_core_task_abi_c
+RUN build/bootstrap/tests/core/test_core_task_abi_cpp
+EXIT 0 build/bootstrap/tests/core/test_core_task_abi_cpp
+RUN build/bootstrap/tests/core/test_core_timer
+EXIT 0 build/bootstrap/tests/core/test_core_timer
+RUN build/bootstrap/tests/platforms/test_simulation_clock_timer_hal
+simulation clock timer HAL tests passed
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_clock_timer_hal
+RUN build/bootstrap/tests/platforms/test_simulation_distributed_resources
+Distributed resource management: authenticated bounded query, multi-hop cache, default-deny, and separate virtual metrics passed
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_distributed_resources
+RUN build/bootstrap/tests/platforms/test_simulation_identity_discovery
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_identity_discovery
+RUN build/bootstrap/tests/platforms/test_simulation_multihop
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_multihop
+RUN build/bootstrap/tests/platforms/test_simulation_provider_routes
+PASS fixed Provider route table exact matching and replacement
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_provider_routes
+RUN build/bootstrap/tests/platforms/test_simulation_remote_capability
+{"type":"concurrent_remote_capability","cores_created":100,"cores_closed":100,"callers":2,"distinct_providers":10,"accepted_initial_in_flight":8,"queue_full_rejections":2,"accepted_after_response_consumption":2,"provider_requests":210,"provider_responses":210,"internal_completions_consumed":10,"external_completions_consumed":200,"frames_dropped":0,"frames_pending_after_close":0,"close":"ok"}
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_remote_capability
+RUN build/bootstrap/tests/platforms/test_simulation_runtime_host
+simulation Runtime Host tests passed
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_runtime_host
+RUN build/bootstrap/tests/platforms/test_simulation_runtime_lifecycle
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_runtime_lifecycle
+RUN build/bootstrap/tests/platforms/test_simulation_runtime_scale
+{"type":"core","devices":1,"repetition":1,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":1,"repetition":1,"cores_created":1,"cores_started":1,"cores_closed":1,"events_dispatched":10,"provider_requests":10,"provider_responses":10,"provider_failures":0,"completions_consumed":10,"samples":10,"unique_keys":10,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":3440,"core_allocator_peak_sum_bytes":3440,"host_buffer_payload_bytes":389,"des_heap_capacity":1,"des_heap_estimated_backing_bytes":80,"hal_slot_capacity":1,"hal_slots_estimated_bytes":32,"tracked_peak_estimate_bytes":3941,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":3850240,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":159314,"events_per_second":62769.123,"samples_per_second":62769.123,"virtual_ns_per_wall_second":627691226.132,"summary_fnv1a64":"8ac8a2b7b7c58e40","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"core","devices":1,"repetition":2,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":1,"repetition":2,"cores_created":1,"cores_started":1,"cores_closed":1,"events_dispatched":10,"provider_requests":10,"provider_responses":10,"provider_failures":0,"completions_consumed":10,"samples":10,"unique_keys":10,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":3440,"core_allocator_peak_sum_bytes":3440,"host_buffer_payload_bytes":389,"des_heap_capacity":1,"des_heap_estimated_backing_bytes":80,"hal_slot_capacity":1,"hal_slots_estimated_bytes":32,"tracked_peak_estimate_bytes":3941,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":3985408,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":55642,"events_per_second":179720.355,"samples_per_second":179720.355,"virtual_ns_per_wall_second":1797203551.274,"summary_fnv1a64":"8ac8a2b7b7c58e40","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"core","devices":2,"repetition":1,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":2,"repetition":1,"device":1,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":2,"repetition":1,"cores_created":2,"cores_started":2,"cores_closed":2,"events_dispatched":20,"provider_requests":20,"provider_responses":20,"provider_failures":0,"completions_consumed":20,"samples":20,"unique_keys":20,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":6880,"core_allocator_peak_sum_bytes":6880,"host_buffer_payload_bytes":778,"des_heap_capacity":2,"des_heap_estimated_backing_bytes":160,"hal_slot_capacity":2,"hal_slots_estimated_bytes":64,"tracked_peak_estimate_bytes":7882,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":3993600,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":96452,"events_per_second":207357.027,"samples_per_second":207357.027,"virtual_ns_per_wall_second":1036785136.648,"summary_fnv1a64":"88faa84875f63525","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"core","devices":2,"repetition":2,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":2,"repetition":2,"device":1,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":2,"repetition":2,"cores_created":2,"cores_started":2,"cores_closed":2,"events_dispatched":20,"provider_requests":20,"provider_responses":20,"provider_failures":0,"completions_consumed":20,"samples":20,"unique_keys":20,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":6880,"core_allocator_peak_sum_bytes":6880,"host_buffer_payload_bytes":778,"des_heap_capacity":2,"des_heap_estimated_backing_bytes":160,"hal_slot_capacity":2,"hal_slots_estimated_bytes":64,"tracked_peak_estimate_bytes":7882,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":3993600,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":323627,"events_per_second":61799.541,"samples_per_second":61799.541,"virtual_ns_per_wall_second":308997704.147,"summary_fnv1a64":"88faa84875f63525","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"core","devices":10,"repetition":1,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":1,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":2,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":3,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":4,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":5,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":6,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":7,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":8,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":1,"device":9,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":10,"repetition":1,"cores_created":10,"cores_started":10,"cores_closed":10,"events_dispatched":100,"provider_requests":100,"provider_responses":100,"provider_failures":0,"completions_consumed":100,"samples":100,"unique_keys":100,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":34400,"core_allocator_peak_sum_bytes":34400,"host_buffer_payload_bytes":3890,"des_heap_capacity":10,"des_heap_estimated_backing_bytes":800,"hal_slot_capacity":10,"hal_slots_estimated_bytes":320,"tracked_peak_estimate_bytes":39410,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":4038656,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":600143,"events_per_second":166626.954,"samples_per_second":166626.954,"virtual_ns_per_wall_second":166626953.909,"summary_fnv1a64":"798cea5737c960c5","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"core","devices":10,"repetition":2,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":1,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":2,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":3,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":4,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":5,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":6,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":7,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":8,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":10,"repetition":2,"device":9,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":10,"repetition":2,"cores_created":10,"cores_started":10,"cores_closed":10,"events_dispatched":100,"provider_requests":100,"provider_responses":100,"provider_failures":0,"completions_consumed":100,"samples":100,"unique_keys":100,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":34400,"core_allocator_peak_sum_bytes":34400,"host_buffer_payload_bytes":3890,"des_heap_capacity":10,"des_heap_estimated_backing_bytes":800,"hal_slot_capacity":10,"hal_slots_estimated_bytes":320,"tracked_peak_estimate_bytes":39410,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":4038656,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":460718,"events_per_second":217052.514,"samples_per_second":217052.514,"virtual_ns_per_wall_second":217052513.685,"summary_fnv1a64":"798cea5737c960c5","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"core","devices":100,"repetition":1,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":1,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":2,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":3,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":4,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":5,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":6,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":7,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":8,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":9,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":10,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":11,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":12,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":13,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":14,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":15,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":16,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":17,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":18,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":19,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":20,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":21,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":22,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":23,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":24,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":25,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":26,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":27,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":28,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":29,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":30,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":31,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":32,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":33,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":34,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":35,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":36,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":37,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":38,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":39,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":40,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":41,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":42,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":43,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":44,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":45,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":46,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":47,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":48,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":49,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":50,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":51,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":52,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":53,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":54,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":55,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":56,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":57,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":58,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":59,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":60,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":61,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":62,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":63,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":64,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":65,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":66,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":67,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":68,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":69,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":70,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":71,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":72,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":73,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":74,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":75,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":76,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":77,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":78,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":79,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":80,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":81,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":82,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":83,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":84,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":85,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":86,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":87,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":88,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":89,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":90,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":91,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":92,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":93,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":94,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":95,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":96,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":97,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":98,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":1,"device":99,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":100,"repetition":1,"cores_created":100,"cores_started":100,"cores_closed":100,"events_dispatched":1000,"provider_requests":1000,"provider_responses":1000,"provider_failures":0,"completions_consumed":1000,"samples":1000,"unique_keys":1000,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":344000,"core_allocator_peak_sum_bytes":344000,"host_buffer_payload_bytes":38900,"des_heap_capacity":100,"des_heap_estimated_backing_bytes":8000,"hal_slot_capacity":100,"hal_slots_estimated_bytes":3200,"tracked_peak_estimate_bytes":394100,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":4595712,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":6281867,"events_per_second":159188.343,"samples_per_second":159188.343,"virtual_ns_per_wall_second":15918834.321,"summary_fnv1a64":"be003356581d85d5","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"core","devices":100,"repetition":2,"device":0,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":1,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":2,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":3,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":4,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":5,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":6,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":7,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":8,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":9,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":10,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":11,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":12,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":13,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":14,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":15,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":16,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":17,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":18,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":19,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":20,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":21,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":22,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":23,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":24,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":25,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":26,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":27,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":28,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":29,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":30,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":31,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":32,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":33,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":34,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":35,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":36,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":37,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":38,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":39,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":40,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":41,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":42,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":43,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":44,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":45,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":46,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":47,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":48,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":49,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":50,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":51,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":52,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":53,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":54,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":55,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":56,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":57,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":58,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":59,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":60,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":61,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":62,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":63,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":64,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":65,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":66,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":67,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":68,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":69,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":70,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":71,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":72,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":73,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":74,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":75,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":76,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":77,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":78,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":79,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":80,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":81,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":82,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":83,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":84,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":85,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":86,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":87,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":88,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":89,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":90,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":91,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":92,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":93,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":94,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":95,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":96,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":97,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":98,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"core","devices":100,"repetition":2,"device":99,"allocator_current_bytes":3440,"allocator_peak_bytes":3440}
+{"type":"scale_run","devices":100,"repetition":2,"cores_created":100,"cores_started":100,"cores_closed":100,"events_dispatched":1000,"provider_requests":1000,"provider_responses":1000,"provider_failures":0,"completions_consumed":1000,"samples":1000,"unique_keys":1000,"duplicate_or_lost_keys":0,"core_allocator_current_bytes_before_close":344000,"core_allocator_peak_sum_bytes":344000,"host_buffer_payload_bytes":38900,"des_heap_capacity":100,"des_heap_estimated_backing_bytes":8000,"hal_slot_capacity":100,"hal_slots_estimated_bytes":3200,"tracked_peak_estimate_bytes":394100,"tracked_memory_scope":"Core allocator peak sum plus requested Host buffer payload and derived DES/HAL backing estimates; excludes allocator metadata and other process allocations","rss_current_bytes":4595712,"rss_source":"/proc/self/statm resident pages; null if unavailable","wall_ns":6122813,"events_per_second":163323.623,"samples_per_second":163323.623,"virtual_ns_per_wall_second":16332362.266,"summary_fnv1a64":"be003356581d85d5","time_domain_id":41,"epoch_id":7,"stop":"ok","close":"ok"}
+{"type":"remote_network_scale","devices":1,"cores_created":1,"cores_closed":1,"neighbor_count_device0":0,"provider_requests":2,"provider_responses":2,"completions_consumed":2,"events_dispatched":2,"network_frames_accepted":1,"network_frames_delivered":0,"network_frames_dropped":0,"pending_packets_after_close":0,"wall_ns":1743236,"remote_query":"skipped","remote_invoke":"skipped","remote_value":0,"close":"ok"}
+{"type":"remote_network_scale","devices":2,"cores_created":2,"cores_closed":2,"neighbor_count_device0":1,"provider_requests":5,"provider_responses":5,"completions_consumed":4,"events_dispatched":10,"network_frames_accepted":6,"network_frames_delivered":6,"network_frames_dropped":0,"pending_packets_after_close":0,"wall_ns":1606835,"remote_query":"ok","remote_invoke":"ok","remote_value":20000,"close":"ok"}
+{"type":"remote_network_scale","devices":10,"cores_created":10,"cores_closed":10,"neighbor_count_device0":2,"provider_requests":21,"provider_responses":21,"completions_consumed":20,"events_dispatched":44,"network_frames_accepted":14,"network_frames_delivered":24,"network_frames_dropped":0,"pending_packets_after_close":0,"wall_ns":5789793,"remote_query":"ok","remote_invoke":"ok","remote_value":20000,"close":"ok"}
+{"type":"remote_network_scale","devices":100,"cores_created":100,"cores_closed":100,"neighbor_count_device0":2,"provider_requests":201,"provider_responses":201,"completions_consumed":200,"events_dispatched":404,"network_frames_accepted":104,"network_frames_delivered":204,"network_frames_dropped":0,"pending_packets_after_close":0,"wall_ns":104821602,"remote_query":"ok","remote_invoke":"ok","remote_value":20000,"close":"ok"}
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_runtime_scale
+RUN build/bootstrap/tests/platforms/test_simulation_runtime_session
+EXIT 0 build/bootstrap/tests/platforms/test_simulation_runtime_session
+RUN build/bootstrap/tests/simulator/test_des_loop
+DesLoop tests passed
+EXIT 0 build/bootstrap/tests/simulator/test_des_loop
+RUN build/bootstrap/tests/simulator/test_event_scheduler
+EventScheduler tests passed
+EXIT 0 build/bootstrap/tests/simulator/test_event_scheduler
+RUN build/bootstrap/tests/simulator/test_indexed_event_heap
+IndexedEventHeap tests passed
+EXIT 0 build/bootstrap/tests/simulator/test_indexed_event_heap
+RUN build/bootstrap/tests/simulator/test_scenario_config
+scenario configuration checks passed
+EXIT 0 build/bootstrap/tests/simulator/test_scenario_config
+RUN build/bootstrap/tests/simulator/test_virtual_clock
+VirtualClock tests passed
+EXIT 0 build/bootstrap/tests/simulator/test_virtual_clock

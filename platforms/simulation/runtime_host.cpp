@@ -16,7 +16,15 @@ struct SimulationRuntimeHost::AllocatorContext {
 };
 
 namespace {
-constexpr unsigned char kTemperatureRequest = static_cast<unsigned char>('T');
+bool valid_environment_pair(std::uint32_t capability,
+                            std::uint32_t operation) noexcept {
+  return (capability == UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1 &&
+          operation == UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1) ||
+         (capability == UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1 &&
+          operation == UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_PERCENT_V1) ||
+         (capability == UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1 &&
+          operation == UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_PASCAL_V1);
+}
 
 bool same_operation(const uim_operation_id_v1_t &a,
                     const uim_operation_id_v1_t &b) noexcept {
@@ -102,6 +110,11 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
       config_.max_event_payload_bytes < 64U ||
       config_.max_timer_events_per_poll == 0U ||
       config_.sample_capacity == 0U || config_.service_iteration_limit == 0U ||
+      (config_.remote_capability_enabled &&
+       config_.temperature_provider_enabled &&
+       (!valid_environment_pair(config_.capability_kind,
+                                config_.operation_kind) ||
+        config_.provider_request_code == 0U)) ||
       (config_.messaging_enabled &&
        (config_.network_address == 0U ||
         config_.network_session_generation == 0U ||
@@ -326,8 +339,7 @@ RuntimeHostStatus SimulationRuntimeHost::open() noexcept {
       uim_capability_descriptor_v1_t capability{};
       capability.struct_size = sizeof(capability);
       capability.abi_version = UIM_CAPABILITY_ABI_VERSION_1;
-      capability.capability_kind =
-          UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+      capability.capability_kind = config_.capability_kind;
       capability.logical_provider_id = provider_.provider_id();
       capability.operation_kind_count = 1U;
       capability.operation_kinds[0] = config_.operation_kind;
@@ -420,7 +432,8 @@ RuntimeHostStatus SimulationRuntimeHost::start() noexcept {
   if (host_status != RuntimeHostStatus::Ok)
     return host_status;
 
-  if (config_.temperature_provider_enabled) {
+  if (config_.temperature_provider_enabled &&
+      config_.periodic_sampling_enabled) {
     uim_periodic_source_config_v1_t source_config{};
     source_config.struct_size = sizeof(source_config);
     source_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
@@ -431,7 +444,7 @@ RuntimeHostStatus SimulationRuntimeHost::start() noexcept {
         time_point(hal_.now_ns(), config_.time_domain_id, config_.epoch_id);
     source_config.first_deadline.nanoseconds = config_.first_deadline_ns;
     source_config.template_size = 1U;
-    source_config.template_bytes = &kTemperatureRequest;
+    source_config.template_bytes = &config_.provider_request_code;
     status = uim_core_runtime_periodic_source_start(runtime_, &source_config,
                                                     &source_id_);
     if (status != UIM_OK) {
@@ -1106,8 +1119,36 @@ uim_status_t SimulationRuntimeHost::deliver_message_at(
     const uim_time_point_v1_t *received_at) noexcept {
   if (runtime_ == nullptr || !config_.messaging_enabled)
     return UIM_ERR_INVALID_STATE;
-  return uim_core_runtime_message_deliver_at(runtime_, frame, frame_size,
-                                             received_at);
+  const uim_status_t delivered = uim_core_runtime_message_deliver_at(
+      runtime_, frame, frame_size, received_at);
+  if (delivered != UIM_OK || !started_ ||
+      config_.periodic_sampling_enabled)
+    return delivered;
+  /* Message delivery is a Core work source even when this Host has no
+     periodic Timer. Coalesce it into the current DES instant. If the bounded
+     scheduler is full, retain the work for the Session's post-delivery
+     service fallback rather than miscounting an enqueued frame as dropped. */
+  if (!core_wake_valid_ || received_at->nanoseconds < core_wake_ns_) {
+    core_wake_valid_ = true;
+    core_wake_ns_ = received_at->nanoseconds;
+  }
+  if (arm_next_wake() != RuntimeHostStatus::Ok)
+    pending_delivery_service_ = true;
+  return UIM_OK;
+}
+
+bool SimulationRuntimeHost::has_pending_delivery_service() const noexcept {
+  return pending_delivery_service_;
+}
+
+RuntimeHostStatus SimulationRuntimeHost::service_pending_delivery() noexcept {
+  if (!pending_delivery_service_)
+    return RuntimeHostStatus::InvalidState;
+  pending_delivery_service_ = false;
+  const RuntimeHostStatus status = service_at(hal_.now_ns());
+  if (status == RuntimeHostStatus::Capacity)
+    pending_delivery_service_ = true;
+  return status;
 }
 
 uim_status_t SimulationRuntimeHost::identity_poll(

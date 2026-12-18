@@ -116,6 +116,22 @@ static int all_zero(const uint8_t *bytes, size_t count) {
   return value == 0U;
 }
 
+static int supported_observation(uint32_t capability_kind,
+                                uint32_t operation_kind) {
+  return (capability_kind ==
+              UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1 &&
+          operation_kind ==
+              UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1) ||
+         (capability_kind ==
+              UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1 &&
+          operation_kind ==
+              UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_PERCENT_V1) ||
+         (capability_kind ==
+              UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1 &&
+          operation_kind ==
+              UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_PASCAL_V1);
+}
+
 static int add_size(size_t a, size_t b, size_t *out) {
   if (out == NULL || b > SIZE_MAX - a) return 0;
   *out = a + b;
@@ -795,21 +811,27 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
   dedupe_entry_t *reservation;
   size_t i;
   uint64_t submit_sequence;
-  const unsigned char provider_request = REMOTE_PROVIDER_REQUEST;
+  unsigned char provider_request = REMOTE_PROVIDER_REQUEST;
   uim_status_t status;
   if (message->payload_size != REMOTE_INVOKE_REQUEST_SIZE ||
       read_u32(payload) != wire_version || request_id == 0U ||
       target_generation == 0U)
     return UIM_ERR_INVALID_ARGUMENT;
+  memset(&capability, 0, sizeof(capability));
   if (!allowed_peer(manager, message->source_device_id))
     response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_ACCESS_DENIED;
   else if (target_generation != runtime->message_session_generation)
     response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_STALE_REFERENCE;
   else if (token == 0U || token > uim_capability_registry_count(runtime->capabilities))
     response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_STALE_REFERENCE;
-  else if (operation_kind != UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1 ||
-           request_size != 0U)
+  else if (request_size != 0U)
     response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_UNSUPPORTED;
+  if (operation_kind ==
+      UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_PERCENT_V1)
+    provider_request = (unsigned char)'H';
+  else if (operation_kind ==
+      UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_PASCAL_V1)
+    provider_request = (unsigned char)'P';
 
   pending = find_server_request(manager, message->source_device_id,
                                  source_generation, request_id);
@@ -852,8 +874,8 @@ static uim_status_t receive_invoke(uim_core_runtime_t *runtime,
     if (uim_capability_registry_at(runtime->capabilities,
           (size_t)(token - 1U), &local_id, &capability) != UIM_OK)
       response_status = UIM_CORE_REMOTE_CAPABILITY_STATUS_STALE_REFERENCE;
-    else if (capability.capability_kind !=
-                 UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1 ||
+    else if (!supported_observation(capability.capability_kind,
+                                    operation_kind) ||
              !uim_provider_registry_supports(runtime->providers,
                  capability.logical_provider_id, operation_kind) ||
              capability.operation_kind_count == 0U ||
@@ -1368,14 +1390,13 @@ uim_status_t uim_remote_capability_invoke(
   if (runtime == NULL || manager == NULL || reference == NULL ||
       reference->struct_size != sizeof(*reference) ||
       reference->abi_version != UIM_CORE_REMOTE_CAPABILITY_ABI_VERSION_1 ||
-      reference->capability_kind != UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1 ||
       reference->remote_token == 0U || reference->session_generation == 0U ||
       reference->operation_kind_count == 0U ||
       reference->operation_kind_count > UIM_CORE_REMOTE_CAPABILITY_MAX_OPERATION_KINDS_V1 ||
       !zeros64(reference->reserved, 2U) || !valid_time(runtime, now))
     return UIM_ERR_INVALID_ARGUMENT;
   if (!runtime_running(runtime)) return UIM_ERR_INVALID_STATE;
-  if (operation_kind != UIM_CORE_REMOTE_CAPABILITY_OPERATION_READ_MILLI_C_V1)
+  if (!supported_observation(reference->capability_kind, operation_kind))
     return UIM_CORE_REMOTE_CAPABILITY_ERR_UNSUPPORTED;
   for (i = 0U; i < reference->operation_kind_count; ++i)
     if (reference->operation_kinds[i] == operation_kind) supported = 1;

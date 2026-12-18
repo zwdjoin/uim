@@ -38,6 +38,8 @@ struct ScenarioConfig {
   std::vector<std::string> device_ids;
   std::vector<unsigned char> device_initially_online;
   std::vector<std::size_t> temperature_provider_devices;
+  std::vector<std::size_t> environment_provider_devices;
+  std::vector<std::uint32_t> task_capability_kinds;
   std::vector<ScenarioEvent> events;
   std::string canonical_json;
   uim::platforms::simulation::RuntimeSessionConfig session;

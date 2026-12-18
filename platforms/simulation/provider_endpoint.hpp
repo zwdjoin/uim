@@ -44,10 +44,10 @@ public:
       std::uint64_t provider_id, std::uint32_t operation_kind,
       std::uint64_t sequence, const void *request, std::size_t request_size,
       ProviderResponsePlan *out) const noexcept override {
-    (void)operation_kind;
     if (out == nullptr) return false;
     TemperatureResponsePlan p{};
-    if (!provider_.plan_response(provider_id, sequence, request, request_size, &p))
+    if (!provider_.plan_operation_response(operation_kind, provider_id,
+            sequence, request, request_size, &p))
       return false;
     out->outcome = p.outcome; out->result_code = p.result_code;
     out->delay_ns = p.delay_ns; out->result_size = p.result_size;

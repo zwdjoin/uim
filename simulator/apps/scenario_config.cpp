@@ -251,23 +251,46 @@ ScenarioConfig decode(const json &root) {
     require_keys(device, "devices[" + std::to_string(i) + "]",
         {"id", "type", "capabilities", "resources", "initial_state"},
         {"initial_temperature_millic", "temperature_step_millic",
-         "temperature_noise_millic"});
+         "temperature_noise_millic", "initial_humidity_milli_percent",
+         "humidity_step_milli_percent", "initial_pressure_pa",
+         "pressure_step_pa", "initial_reading", "reading_step"});
     const std::string id = string_value(device.at("id"), "devices.id");
     require(ids.insert(id).second, "device IDs must be unique");
     result.device_ids.push_back(id);
     const std::string type = string_value(device.at("type"), "devices.type");
-    require(type == "core" || type == "temperature_sensor",
-            "devices.type must be core or temperature_sensor in schema v1");
+    require(type == "core" || type == "temperature_sensor" ||
+                type == "humidity_sensor" || type == "pressure_sensor" ||
+                type == "environment_sensor",
+            "devices.type must be core or a supported environment sensor");
     const json &capabilities = device.at("capabilities");
     require(capabilities.is_array(), "devices.capabilities must be an array");
-    if (type == "temperature_sensor") {
-      require(capabilities.size() == 1U && capabilities[0].is_string() &&
-                  capabilities[0].get<std::string>() == "temperature.v1",
-              "temperature_sensor must declare only temperature.v1");
-      result.temperature_provider_devices.push_back(i);
+    std::uint32_t environment_kind = 0U;
+    if (type != "core") {
+      require(capabilities.size() == 1U && capabilities[0].is_string(),
+              "environment sensor must declare exactly one implemented capability");
+      const std::string cap = capabilities[0].get<std::string>();
+      if (cap == "temperature.v1")
+        environment_kind = UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+      else if (cap == "humidity.v1")
+        environment_kind = UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1;
+      else if (cap == "pressure.v1")
+        environment_kind = UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1;
+      else
+        require(false, "environment sensor declares an unsupported capability");
+      require(type == "environment_sensor" ||
+                  (type == "temperature_sensor" && environment_kind ==
+                       UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1) ||
+                  (type == "humidity_sensor" && environment_kind ==
+                       UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1) ||
+                  (type == "pressure_sensor" && environment_kind ==
+                       UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1),
+              "sensor type and declared capability do not match");
+      result.environment_provider_devices.push_back(i);
+      if (environment_kind == UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1)
+        result.temperature_provider_devices.push_back(i);
     } else {
       require(capabilities.empty(),
-              "core-only devices cannot declare unimplemented capabilities");
+              "core-only devices cannot declare capabilities");
     }
     const std::string state = string_value(device.at("initial_state"),
                                            "devices.initial_state");
@@ -279,7 +302,9 @@ ScenarioConfig decode(const json &root) {
                  {}, {"allocator_budget_bytes", "task_capacity"});
     const json &resources = device.at("resources");
     RuntimeDeviceConfig per_device{};
-    per_device.temperature_provider_enabled = type == "temperature_sensor";
+    per_device.temperature_provider_enabled = type != "core";
+    if (environment_kind != 0U)
+      per_device.environment_capability_kind = environment_kind;
     per_device.allocator_budget_bytes = unsigned_value(
         resources.value("allocator_budget_bytes", json(UINT64_C(1048576))),
         "devices.resources.allocator_budget_bytes", 1U,
@@ -287,12 +312,27 @@ ScenarioConfig decode(const json &root) {
     per_device.task_capacity = unsigned_value(
         resources.value("task_capacity", json(16U)),
         "devices.resources.task_capacity", 1U, 4096U);
+    const char *initial_name = "initial_temperature_millic";
+    const char *step_name = "temperature_step_millic";
+    std::int32_t initial_default = 20000;
+    std::int32_t step_default = 250;
+    if (environment_kind == UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1) {
+      initial_name = "initial_humidity_milli_percent";
+      step_name = "humidity_step_milli_percent";
+      initial_default = 50000;
+      step_default = 0;
+    } else if (environment_kind == UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1) {
+      initial_name = "initial_pressure_pa";
+      step_name = "pressure_step_pa";
+      initial_default = 101325;
+      step_default = 0;
+    }
     const std::int32_t initial = int32_value(
-        device.value("initial_temperature_millic", json(20000)),
-        "devices.initial_temperature_millic", -100000, 200000);
+        device.value(initial_name, device.value("initial_reading", json(initial_default))),
+        std::string("devices.") + initial_name, INT32_MIN, INT32_MAX);
     per_device.step_milli_celsius = int32_value(
-        device.value("temperature_step_millic", json(250)),
-        "devices.temperature_step_millic", -100000, 100000);
+        device.value(step_name, device.value("reading_step", json(step_default))),
+        std::string("devices.") + step_name, INT32_MIN, INT32_MAX);
     const std::uint64_t noise = unsigned_value(
         device.value("temperature_noise_millic", json(0U)),
         "devices.temperature_noise_millic", 0U, 100000U);
@@ -303,8 +343,8 @@ ScenarioConfig decode(const json &root) {
           static_cast<std::int64_t>(values_rng.bounded(
               span, &result.random_draws)) -
           static_cast<std::int64_t>(noise);
-      require(adjusted >= -100000 && adjusted <= 200000,
-              "randomized initial temperature is outside the supported range");
+      require(adjusted >= INT32_MIN && adjusted <= INT32_MAX,
+              "randomized initial reading is outside the int32 range");
       per_device.initial_milli_celsius = static_cast<std::int32_t>(adjusted);
     }
     session.device_configs.push_back(per_device);
@@ -403,16 +443,51 @@ ScenarioConfig decode(const json &root) {
           "simulation.duration_ns is too short for identity discovery");
 
   const json &workload = root.at("workload");
-  require_keys(workload, "workload", {"type", "task_count", "concurrency"});
-  require(string_value(workload.at("type"), "workload.type") ==
-              "remote_temperature_read_v1",
+  require_keys(workload, "workload", {"type", "task_count", "concurrency"},
+               {"capabilities"});
+  const std::string workload_type =
+      string_value(workload.at("type"), "workload.type");
+  require(workload_type == "remote_temperature_read_v1" ||
+              workload_type == "remote_environment_read_v1",
           "workload.type is not supported in scenario schema v1");
   result.task_count = static_cast<std::size_t>(unsigned_value(
       workload.at("task_count"), "workload.task_count", 0U, kMaximumTasks));
   result.task_concurrency = static_cast<std::size_t>(unsigned_value(
       workload.at("concurrency"), "workload.concurrency", 1U, 4U));
-  require(result.task_count <= result.temperature_provider_devices.size(),
-          "task_count exceeds the number of temperature Providers");
+  result.task_capability_kinds.assign(result.task_count,
+      UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1);
+  if (workload.contains("capabilities")) {
+    const json &requirements = workload.at("capabilities");
+    require(workload_type == "remote_environment_read_v1" &&
+                requirements.is_array() &&
+                requirements.size() == result.task_count,
+            "workload.capabilities must provide one capability per task");
+    for (std::size_t i = 0U; i < requirements.size(); ++i) {
+      require(requirements[i].is_string(),
+              "workload.capabilities entries must be strings");
+      const std::string capability = requirements[i].get<std::string>();
+      if (capability == "temperature.v1")
+        result.task_capability_kinds[i] =
+            UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
+      else if (capability == "humidity.v1")
+        result.task_capability_kinds[i] =
+            UIM_CORE_REMOTE_CAPABILITY_KIND_HUMIDITY_SENSOR_V1;
+      else if (capability == "pressure.v1")
+        result.task_capability_kinds[i] =
+            UIM_CORE_REMOTE_CAPABILITY_KIND_PRESSURE_SENSOR_V1;
+      else
+        require(false, "workload requests an unsupported capability");
+    }
+  }
+  for (const std::uint32_t required : result.task_capability_kinds)
+    require(std::any_of(session.device_configs.begin() +
+                            (session.device_configs.empty() ? 0 : 1),
+                        session.device_configs.end(),
+                        [required](const RuntimeDeviceConfig &device) {
+                          return device.temperature_provider_enabled &&
+                              device.environment_capability_kind == required;
+                        }),
+            "workload capability has no registered remote Provider");
   require(result.task_count == 0U || result.task_count <=
               session.device_configs[0].task_capacity,
           "task_count exceeds the caller Core task capacity");
@@ -453,12 +528,19 @@ ScenarioConfig decode(const json &root) {
   if (result.task_count != 0U) {
     require(result.device_initially_online[0] != 0U,
             "the task caller Core must start online");
-    std::size_t available_providers = 0U;
-    for (const std::size_t provider : result.temperature_provider_devices)
-      if (provider != 0U && result.device_initially_online[provider] != 0U)
-        ++available_providers;
-    require(result.task_count <= available_providers,
-            "task_count exceeds initially online remote temperature Providers");
+    for (const std::uint32_t required : result.task_capability_kinds) {
+      const bool available = std::any_of(
+          session.device_configs.begin() + 1, session.device_configs.end(),
+          [&, required](const RuntimeDeviceConfig &device) {
+            const std::size_t index = static_cast<std::size_t>(
+                &device - session.device_configs.data());
+            return device.temperature_provider_enabled &&
+                device.environment_capability_kind == required &&
+                result.device_initially_online[index] != 0U;
+          });
+      require(available,
+              "task requirement has no initially online remote Provider");
+    }
   }
   if (session.device_count == 1U)
     require(result.device_initially_online[0] != 0U,
@@ -474,9 +556,9 @@ ScenarioConfig decode(const json &root) {
   session.resource_max_in_flight_per_device = 4U;
   session.task_max_description_bytes = 1U;
   session.remote_capability_grants.reserve(
-      result.temperature_provider_devices.size());
+      result.environment_provider_devices.size());
   session.resource_query_grants.reserve(session.device_count - 1U);
-  for (const std::size_t provider : result.temperature_provider_devices) {
+  for (const std::size_t provider : result.environment_provider_devices) {
     if (provider == 0U) continue;
     session.remote_capability_grants.emplace_back(0U, provider);
     session.resource_query_grants.emplace_back(0U, provider);
