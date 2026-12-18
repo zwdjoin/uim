@@ -22,6 +22,7 @@ struct VirtualNetworkMetrics {
   std::uint64_t duplicate_copies = 0;
   std::uint64_t transmissions = 0;
   std::size_t frames_pending = 0;
+  std::size_t frames_pending_peak = 0;
 };
 
 struct VirtualNetworkEndpointMetrics {
@@ -119,6 +120,7 @@ private:
   std::vector<Packet> packets_;
   std::vector<std::size_t> free_slots_;
   std::size_t free_slot_count_ = 0;
+  std::size_t peak_frames_pending_ = 0;
   std::uint64_t frames_accepted_ = 0;
   std::uint64_t frames_delivered_ = 0;
   std::uint64_t frames_dropped_ = 0;

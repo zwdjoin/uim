@@ -362,6 +362,8 @@ VirtualNetworkStatus VirtualNetwork::pump(
         packet.token = tokens[n];
         packet.active = true;
       }
+      peak_frames_pending_ = std::max(
+          peak_frames_pending_, packets_.size() - free_slot_count_);
       if (frames_accepted_ != std::numeric_limits<std::uint64_t>::max())
         ++frames_accepted_;
       if (duplicate && duplicate_copies_ !=
@@ -438,7 +440,8 @@ VirtualNetworkMetrics VirtualNetwork::metrics() const noexcept {
     if (packet.active) ++pending;
   return VirtualNetworkMetrics{frames_accepted_, frames_delivered_,
                                frames_dropped_, duplicate_copies_,
-                               transmission_sequence_, pending};
+                               transmission_sequence_, pending,
+                               peak_frames_pending_};
 }
 
 bool VirtualNetwork::empty() const noexcept {
