@@ -1214,16 +1214,16 @@
     ],
     "automatic_renewal": false,
     "current_checkpoint": {
-      "branch": "feature/scenario-config-baseline",
+      "branch": "feature/sparse-multihop-collaboration",
       "worktree": "/workspace/uim-sim-hal-review",
-      "base_main": "e811f2be35e9e463417f1419a1bbefaffa7db812",
-      "head_commit": "13b59e7080ef1c07b8666995d6b2668804cf796d",
-      "product_pr_status": "PR #79包含产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d；Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63通过，含100个真实Core链式空任务基线。最终PR Head CI待实时核对；普通合并前仍0/5。",
-      "current_slice": "功能一：可配置场景与基准输出；版本化JSON、真实Core场景CLI、运行/资源基线与确定性摘要。",
-      "delivery_count": "0/5",
+      "base_main": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce",
+      "head_commit": "a70dc409e6f3eee29b858d5e15ebf116b3b460ce",
+      "product_pr_status": "功能一 PR #79最终Head fa020b12088505f659ef7791f0dbccda68c497cf 已普通合并，merge commit a70dc409e6f3eee29b858d5e15ebf116b3b460ce；Actions run 50198850599 的Ubuntu bootstrap/product-batch/ASan/UBSan成功，macOS skipped/deferred。Linux strict Debug、ASan/LSan、UBSan全仓CTest各63/63。当前阶段1/5，开始功能二。",
+      "current_slice": "功能二：100个真实C11 Core的链/环/网格/显式稀疏网络业务协作；诊断与修复多节点任务SUBMITTED不可完成问题，覆盖多跳任务、断链/分区恢复、资源不足/UNKNOWN与安全关闭。",
+      "delivery_count": "1/5",
       "evidence": "engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/RESULT.md",
-      "recovery_status": "MAEF 0.3.25 progress revision 34记录产品实现提交 13b59e7080ef1c07b8666995d6b2668804cf796d、63/63三套回归和针对性独立复核修复。PR #79仍开放，其最终Head和CI以实时GitHub记录核对。progress recover仍为NEEDS_REVALIDATION，历史诊断保留；PR #77/#78合并基线已核实。",
-      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务和验收状态未更改。"
+      "recovery_status": "MAEF 0.3.25 progress revision 35记录PR #79合并和功能二恢复点；本地progress check VALID。历史 progress recover NEEDS_REVALIDATION 保留，Issue #117已存在；PR #79 Head fa020b12088505f659ef7791f0dbccda68c497cf及merge a70dc409e6f3eee29b858d5e15ebf116b3b460ce由GitHub实时核实。",
+      "formal_task_status": "未取得或声称正式lease/revision/fencing/Runner；正式任务、DAG、需求、门禁及验收状态不变。"
     }
   }
 }

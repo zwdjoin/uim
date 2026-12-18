@@ -1,10 +1,10 @@
 # 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段）
 
-- 当前主线 `main` / `origin/main` 为 `e811f2be35e9e463417f1419a1bbefaffa7db812`；实时 `git ls-remote` 与 PR #78 合并记录一致。PR #77 merge `77c433bfe6062305335e9af87172ef0823d00ff8`、PR #78 merge `e811f2be35e9e463417f1419a1bbefaffa7db812` 均已实时核实。
-- 维护者明确授权五项增量功能，阶段计数0/5；授权生效时间按收到授权后首次可观察UTC时钟 `2026-12-18T00:02:24Z` 记录，消息本身时间戳未单独提供。保守截止为 `2027-01-01T00:00:00Z` 或五个独立产品功能PR孰先，不延期。限定本地执行例外，不使用或伪造正式lease/revision/fencing/Runner。
-- 当前工作树 `/workspace/uim-sim-hal-review`，分支 `feature/scenario-config-baseline`，基线 `e811f2be35e9e463417f1419a1bbefaffa7db812`。功能一可配置场景与基准输出已实现：版本化JSON、真实Core场景入口、可配置链路故障、确定性摘要和分阶段运行/资源基线，旧CLI兼容。独立复核发现的短时长越界问题已修复并关闭；Linux strict C11/C++17 Debug、ASan/LSan、UBSan全仓CTest各63/63。100 Core真实链式空任务基线正常关闭，非零帧交付、0丢帧。原始日志和结果见 `engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。PR #79待实时核对最新Head Actions；普通合并前计数仍0/5。
-- MAEF 0.3.25 `progress recover --remote --summary` 返回 `NEEDS_REVALIDATION`，历史诊断保留；PR #77/#78已核实，账本记录为VALID。上游Issue #117已存在，不增加UIM workaround。新阶段授权记录已写入 `engineering/recovery/product-mvp/AUTHORIZATION.json`，MAEF progress revision 34记录产品实现Head `13b59e7080ef1c07b8666995d6b2668804cf796d`、63/63三套回归及独立复核修复。
-- 正式GATE、DAG、REQ/TC、M5任务定义、任务状态及里程碑验收不变；无正式任务lease或验收结论。macOS验证仍是延期Backlog，不记为通过。
+- 主线 `main` / `origin/main` 已更新到 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce`，包含 PR #79 merge commit；PR #79 最终 Head `fa020b12088505f659ef7791f0dbccda68c497cf` 普通合并。
+- 五项授权功能当前交付计数1/5，原授权生效时间、14天/5 PR孰先和截止 `2027-01-01T00:00:00Z` 不变；MAEF 0.3.25限定本地例外有效，不伪造正式lease/revision/fencing/Runner。
+- 功能一已交付：版本化JSON场景、兼容旧CLI、确定性摘要与资源/阶段耗时输出；3-Core真实温度任务样例通过；100个真实Core链式空任务基线创建/关闭100/100、交付1188帧、丢帧0。不是100-Core业务任务验收。精确Head本地Debug/ASan+LSan/UBSan各63/63；Actions run `50198850599` 的Ubuntu bootstrap、product-batch、ASan、UBSan成功，macOS skipped/deferred。原始证据：`engineering/reports/product-mvp/complex-scenario/configurable-scenario-baseline/`。
+- 当前分支 `feature/sparse-multihop-collaboration` 从 `a70dc409e6f3eee29b858d5e15ebf116b3b460ce` 建立，开始功能二：100个真实C11 Core在链/环/网格/显式稀疏拓扑中的多跳业务协作。优先修复多节点任务保持SUBMITTED及completion不可消费的问题，真实验收断链/分区/恢复、资源不足、UNKNOWN、防止重复执行和关闭。
+- MAEF progress revision 35 记入PR #79合并和功能二检查点，`progress check` 为VALID。`progress recover` 的历史 `NEEDS_REVALIDATION` 保留，MAEF #117已跟踪；不得声称恢复通过。正式GATE、DAG、REQ/TC、M5及里程碑验收不变。macOS未运行仍是延期，不记通过。
 
 ---
 
