@@ -1,3 +1,4 @@
+import { Topology } from "./Topology";
 import type { StudioState } from "./api";
 
 export function Workspace({ state }: { state: StudioState }) {
@@ -26,6 +27,7 @@ export function Workspace({ state }: { state: StudioState }) {
           ))}
         </dl>
       </article>
+      <Topology key={state.instance + ":" + state.generation} state={state} />
       <article>
         <h2>设备配置</h2>
         <div className="scroll">
