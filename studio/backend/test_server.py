@@ -86,3 +86,15 @@ def test_unknown(api, monkeypatch, failure):
 
         os.kill(server.session.process.pid, signal.SIGKILL)
     assert finish(api)["status"] == "unknown"
+
+
+def test_restart():
+    with TestClient(server.app) as client:
+        old = load(client)
+    with TestClient(server.app) as client:
+        cmd = load(client)
+        assert client.post("/api/start", json=old).status_code == 409
+        with client.websocket_connect("/api/ws") as ws:
+            assert ws.receive_json()["status"] == "loaded"
+            client.post("/api/start", json=cmd)
+            assert ws.receive_json()["status"] in ("running", "completed")

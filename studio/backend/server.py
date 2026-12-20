@@ -1,5 +1,7 @@
 """One local Studio session. Run with a single uvicorn worker."""
 
+import secrets
+
 import asyncio
 import json
 import tempfile
@@ -43,7 +45,7 @@ class Session:
         self.directory = tempfile.TemporaryDirectory()
         self.state = {
             "status": "idle",
-            "generation": 0,
+            "generation": secrets.randbits(48),
             "scenario": None,
             "time_ns": 0,
             "snapshot": None,
@@ -112,6 +114,10 @@ class Session:
                 async for line in proc.stdout:
                     msg = json.loads(line)
                     kind = msg["type"]
+                    if not self.ready:
+                        self.ready = True
+                        if state["status"] == "stopping" and proc.returncode is None:
+                            proc.terminate()
                     state["time_ns"] = msg["time_ns"]
                     if kind == "snapshot":
                         state["snapshot"] = msg
@@ -123,7 +129,9 @@ class Session:
                     else:
                         raise ValueError("unexpected message")
                 code = await proc.wait()
-                if code or not state["result"]:
+                if code == 4 and state["result"]:
+                    state.update(status="failed", error="任务未全部成功，详见运行结果")
+                elif code or not state["result"]:
                     state.update(
                         status="unknown", error=f"Worker exit {code}, 未确认运行结果"
                     )
@@ -146,6 +154,7 @@ class Session:
                 raise HTTPException(409, "请求 ID 冲突")
             return self.view()
         if op == "start" and state["status"] == "loaded":
+            self.ready = False
             self.process = await self.launch("--scenario", self.path)
             state["status"] = "running"
             self.task = asyncio.create_task(self.monitor(self.process))
@@ -154,7 +163,8 @@ class Session:
             and state["status"] == "running"
             and self.process.returncode is None
         ):
-            self.process.terminate()
+            if self.ready:
+                self.process.terminate()
             state["status"] = "stopping"
         else:
             raise HTTPException(409, "运行状态不允许该操作")
