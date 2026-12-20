@@ -1,3 +1,4 @@
+#include "collaboration.hpp"
 #include "runtime_session.hpp"
 #include "scenario_config.hpp"
 
@@ -220,7 +221,25 @@ const char *event_name(ScenarioEventKind kind) {
   return "invalid";
 }
 
-const char *capability_name(std::uint32_t kind) {
+struct Stopped {};
+
+void observe(Observer observer, SimulationRuntimeSession &session,
+             const ScenarioConfig &scenario) {
+  if (observer && !observer(session, scenario)) {
+    const auto now = session.now_ns();
+    fail(session, "stop requested");
+    const auto stats = session.stats();
+    std::printf("{\"type\":\"result\",\"time_ns\":%llu,\"stopped\":true,"
+                "\"cores_created\":%zu,\"cores_closed\":%zu}\n",
+                static_cast<unsigned long long>(now),
+                stats.cores_created, stats.cores_closed);
+    throw Stopped{};
+  }
+}
+
+} // namespace
+
+const char *uim::simulator::apps::capability_name(std::uint32_t kind) {
   switch (kind) {
   case UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1:
     return "temperature.v1";
@@ -232,6 +251,7 @@ const char *capability_name(std::uint32_t kind) {
   }
 }
 
+namespace {
 const char *measurement_unit(std::uint32_t kind) {
   switch (kind) {
   case UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1:
@@ -248,7 +268,7 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
                                        const ScenarioConfig &scenario,
                                        std::size_t *next_event,
                                        std::uint64_t end_ns,
-                                       std::uint64_t *digest) {
+                                       std::uint64_t *digest, Observer observer) {
   if (next_event == nullptr || digest == nullptr)
     return RuntimeSessionStatus::InvalidArgument;
   while (*next_event < scenario.events.size() &&
@@ -289,19 +309,26 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
     *digest = hash_word(event.second, *digest);
     *digest = hash_word(event.duration_ns, *digest);
     *digest = hash_word(accepted ? 1U : 0U, *digest);
-    std::printf("{\"type\":\"scenario_event\",\"sequence\":%zu,"
+    if (observer)
+      std::printf("{\"type\":\"event\",\"first\":%zu,\"second\":%zu,",
+                  event.first, event.second);
+    else
+      std::printf("{\"type\":\"scenario_event\",");
+    std::printf("\"sequence\":%zu,"
                 "\"time_ns\":%llu,\"kind\":\"%s\",\"result\":\"%s\"}\n",
                 event.input_sequence,
                 static_cast<unsigned long long>(event.time_ns),
                 event_name(event.kind), result);
     ++*next_event;
+    observe(observer, session, scenario);
   }
   return session.run_until(end_ns);
 }
 
 } // namespace
 
-int main(int argc, char **argv) {
+int uim::simulator::apps::run_collaboration(int argc, char **argv,
+                                          Observer observer) try {
   Options options{};
   if (!parse_options(argc, argv, &options)) {
     std::fprintf(stderr,
@@ -375,8 +402,11 @@ int main(int argc, char **argv) {
   std::size_t next_scenario_event = 0U;
   auto advance_to = [&](std::uint64_t end_ns) {
     if (!options.scenario.has_value()) return session.run_until(end_ns);
-    return run_scenario_until(session, *options.scenario,
-        &next_scenario_event, end_ns, &scenario_event_digest);
+    const auto status = run_scenario_until(session, *options.scenario,
+        &next_scenario_event, end_ns, &scenario_event_digest, observer);
+    if (status == RuntimeSessionStatus::Ok)
+      observe(observer, session, *options.scenario);
+    return status;
   };
   if (options.scenario.has_value()) {
     const ScenarioConfig &scenario = *options.scenario;
@@ -390,7 +420,12 @@ int main(int argc, char **argv) {
     char input_digest_text[17]{};
     std::snprintf(input_digest_text, sizeof(input_digest_text), "%016llx",
         static_cast<unsigned long long>(scenario_input_digest));
-    std::printf("{\"type\":\"scenario_loaded\",\"scenario_id\":\"%s\","
+    if (observer)
+      std::printf("{\"type\":\"event\",\"time_ns\":%llu,\"kind\":\"scenario_loaded\",",
+                  static_cast<unsigned long long>(session.now_ns()));
+    else
+      std::printf("{\"type\":\"scenario_loaded\",");
+    std::printf("\"scenario_id\":\"%s\","
                 "\"schema_version\":1,\"seed\":\"%llu\","
                 "\"random_algorithm\":\"pcg32-xsh-rr-v1\","
                 "\"random_draws\":%llu,\"input_digest\":\"%s\"}\n",
@@ -398,6 +433,7 @@ int main(int argc, char **argv) {
         static_cast<unsigned long long>(scenario.seed),
         static_cast<unsigned long long>(scenario.random_draws),
         input_digest_text);
+    observe(observer, session, scenario);
   }
   const std::uint64_t initialize_ns =
       elapsed_ns(phase_start, std::chrono::steady_clock::now());
@@ -714,7 +750,12 @@ int main(int argc, char **argv) {
                       executor_ids[index][byte]);
       const bool is_temperature = task_capability_kinds[index] ==
           UIM_CORE_REMOTE_CAPABILITY_KIND_TEMPERATURE_SENSOR_V1;
-      std::printf("{\"type\":\"task_result\",\"task\":%zu,"
+      if (observer)
+        std::printf("{\"type\":\"event\",\"time_ns\":%llu,\"kind\":\"task_result\",",
+                    static_cast<unsigned long long>(session.now_ns()));
+      else
+        std::printf("{\"type\":\"task_result\",");
+      std::printf("\"task\":%zu,"
                   "\"executor_device_id\":\"%s\","
                   "\"capability\":\"%s\",\"value\":%d,\"unit\":\"%s\",",
                   index, executor_hex,
@@ -823,7 +864,12 @@ int main(int argc, char **argv) {
         static_cast<unsigned long long>(scenario_input_digest));
     std::snprintf(result_digest_text, sizeof(result_digest_text), "%016llx",
         static_cast<unsigned long long>(digest));
-    std::printf("{\"type\":\"scenario_determinism\","
+    if (observer)
+      std::printf("{\"type\":\"event\",\"time_ns\":%llu,\"kind\":\"scenario_determinism\",",
+                  static_cast<unsigned long long>(session.now_ns()));
+    else
+      std::printf("{\"type\":\"scenario_determinism\",");
+    std::printf(""
                 "\"input_digest\":\"%s\",\"result_digest\":\"%s\","
                 "\"seed\":\"%llu\",\"random_draws\":%llu,"
                 "\"events_applied\":%zu,"
@@ -833,8 +879,13 @@ int main(int argc, char **argv) {
         static_cast<unsigned long long>(options.scenario->random_draws),
         next_scenario_event);
   }
+  if (observer)
+    std::printf("{\"type\":\"result\",\"time_ns\":%llu,\"kind\":\"session_summary\",",
+                static_cast<unsigned long long>(session.now_ns()));
+  else
+    std::printf("{\"type\":\"session_summary\",");
   std::printf(
-      "{\"type\":\"session_summary\",\"configured_cores\":%zu,"
+      "\"configured_cores\":%zu,"
       "\"cores_created\":%zu,\"cores_closed\":%zu,\"topology\":\"%s\","
       "\"discovered_peers\":%zu,\"providers_queried\":%zu,"
       "\"tasks_submitted\":%zu,\"tasks_assigned\":%zu,"
@@ -930,4 +981,6 @@ int main(int argc, char **argv) {
       static_cast<unsigned long long>(session.now_ns()),
       static_cast<unsigned long long>(digest));
   return failed == 0U && unknown == 0U && succeeded == options.tasks ? 0 : 4;
+} catch (const Stopped &) {
+  return 0;
 }

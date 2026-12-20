@@ -80,10 +80,16 @@ add_test(NAME network_scale_demo_rejects_invalid_explicit_link
 set_tests_properties(network_scale_demo_rejects_invalid_explicit_link
   PROPERTIES WILL_FAIL TRUE)
 
-add_executable(distributed_collaboration_demo
-  distributed_collaboration_demo.cpp)
-target_link_libraries(distributed_collaboration_demo PRIVATE
-  uim_simulation_scenario_config)
+add_library(uim_collaboration STATIC distributed_collaboration_demo.cpp)
+target_link_libraries(uim_collaboration PUBLIC uim_simulation_scenario_config)
+add_executable(distributed_collaboration_demo demo_main.cpp)
+add_executable(uim_worker worker.cpp)
+target_link_libraries(uim_worker PRIVATE uim_collaboration)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(uim_collaboration PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  target_compile_options(uim_worker PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_link_libraries(distributed_collaboration_demo PRIVATE uim_collaboration)
 target_compile_features(distributed_collaboration_demo PRIVATE cxx_std_17)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(distributed_collaboration_demo PRIVATE

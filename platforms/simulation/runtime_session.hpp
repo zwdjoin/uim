@@ -281,6 +281,9 @@ public:
                                                bool online) noexcept;
   [[nodiscard]] bool device_network_online(std::size_t device_index,
                                            bool *out_online) const noexcept;
+  [[nodiscard]] bool network_direct_peer_at(
+      std::size_t device_index, std::size_t index,
+      std::size_t *out_peer_device) const noexcept;
   [[nodiscard]] bool network_direct_peer_count(
       std::size_t device_index, std::size_t *out_count) const noexcept;
   /* Sleeps the virtual network interface while the Core and its local timers
