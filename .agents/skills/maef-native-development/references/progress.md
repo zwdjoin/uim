@@ -46,14 +46,20 @@ ChatGPT负责把产品意图、需求变更、建议/确认和架构决策按项
 - 恢复输出另行核对测试执行 SHA 与任务关联 PR 的集成关系：`ANCESTOR_VERIFIED` 必须由 Git 祖先关系证明；Squash 等非祖先情形只有在完整 PR commit history 包含该测试 SHA、PR merge SHA 已进入目标主线且测试提交与 merge commit 的 tree 完全一致时，才标记 `CONTENT_INTEGRATION_VERIFIED`。任务实现 SHA 冲突标记 `MISMATCH`；缺少快照、对象、完整 PR 历史或主线证明，以及内容不完全一致时保持 `UNKNOWN_NEEDS_REVIEW`。该诊断不改写测试 SHA、PASS/FAIL、任务状态或验收状态。
 - 当前适用性只说明该记录与可观察任务/代码输入基准相符，不证明测试陈述真实、声明完整、身份可信或产品验收完成。手工编辑账本及跨 worktree/设备并发不在本地 revision 保证范围内。
 
+- 历史测试记录继续保留原始PASS/FAIL、执行SHA、工件摘要及快照。`progress check`对当前必需测试仍执行完整性阻断；对已不在任何任务`required_tests`中的历史测试，如果提交对象或原工件不可用/已变化，使用`historical_evidence_warnings`明示，不阻止新周期检查，并返回`VALID_WITH_HISTORICAL_WARNINGS`（exit 0）。该状态只表示当前引用/必需证据可用，不能表述为历史证据完整。
+- v3受控重验：在同一`task-record`中更新实现提交和验证输入并清空旧`required_tests`；每次测试用新ID和实际输出工件调用`test-record`；再用新的`task-record`关联新测试ID。保留旧记录和旧阶段，按项目权威规则单独决定阶段及验收。若新旧证据状态不清，保持未知；不得改写旧记录或把重验自动升级为正式验收。
+
 - `maef progress init --project ROOT --project-id ID [--schema-version 2|3]`：显式初始化新账本，不覆盖现有记录、不建SQLite。新项目默认使用任务级文件格式v3；需要旧格式时显式传 `--schema-version 2`。已有v1/v2账本不会自动迁移，迁移须由项目所有者明确执行并保留备份/受保护回退。
 - v1/v2继续使用`maef progress record --project ROOT --input SNAPSHOT.json --expected-revision N --note TEXT`；v3改用`progress task-record`（按单任务revision更新）、`progress test-record`（按新ID创建不可变测试事实）及`progress project-record`（更新项目变更/checkpoint）。不要将项目级revision用作任务revision。
 - Git worktree 不保留空目录；首次 `test-record` 会在测试数据与索引目录均不存在且 Git 确认没有已跟踪测试记录时重建空目录。若目录布局不完整或 Git 中已有记录而目录缺失，则停止并检查，不手动删除或重建记录文件。
 - `maef progress migrate --project ROOT --to 2|3 --expected-revision N`：仅项目所有者明确选择迁移时使用。迁移到v3会精确保留源账本、任务/测试对象摘要和迁移清单，最后才切换项目清单；过程不是多文件原子事务。项目写入后回退会被拒绝，不会自动转换消费项目。
 - `maef progress rollback --project ROOT`：只在迁移后当前状态未变化时恢复精确v1原件；有新状态时拒绝可能丢失数据的回退。
 - `maef progress check --project ROOT`：只读核对引用、依赖、提交与证据；v3还校验任务/测试ID索引和文件完整性。
+- `maef progress tasks --project ROOT [--task-id ID ...]`：需要机器可读任务细节时调用；返回版本化只读JSON、权威来源位置、任务阶段、需求/依赖/PR引用和关联测试适用性。按需加`--limit`、`--offset`、`--evidence-limit`及`--max-bytes`控制输出。缺失字段与远端未查询状态保持显式未知；不读取/初始化SQLite任务库、不修改项目状态，也不推导授权或正式验收。
 - `maef progress recover --project ROOT`：统一只读恢复入口。列出当前工作区、同一 Git common-dir 的登记 worktree、本地分支、缓存跟踪引用、账本和验证证据。经授权加 `--remote` 查看各配置远端实际公开给当前访问身份的全部分支，同时查询 GitHub origin 的 PR、目标分支、合并提交和按 head 报告的检查结果。缺失 Git 对象只在临时仓库读取，不更新项目引用、对象库、FETCH_HEAD 或工作区。远端不可访问、对象缺失、PR 截断及其他设备未同步时显式保留未知。已请求实时引用但仍缺引用或对象时，要求重新核验。使用固定提交比对祖先、整树、patch 或目标主线中的已核实 PR merge SHA，分开记录 Git 历史、PR 与 CI 证据。
 - 初始恢复优先使用`maef progress recover --project ROOT --summary`，读取状态、当前任务与检查点、测试证据引用、失效项、阻塞、分支/worktree、已知主线及交接摘要。遇到冲突、需判定的远程记录或需核对的工件时，再运行完整输出并按路径读取证据。摘要不跳过校验、不改变完整输出的退出码，也不代表正式验收；其省略字段清单由CLI一并返回。
+
+`recover.ready_to_resume` 与退出码是项目级恢复诊断；它们为 false/非零时，不能单独作为停止全部产品工作的理由。先看 `task_recovery` / `execution_candidates` 或 `progress tasks` 的任务级 `execution_candidate` 和 blockers：只有该任务自身授权无效、依赖未完成、验证输入未知/过期或显式必需测试未通过/未运行/未知时，才阻塞该任务及其依赖后续项。无依赖、无关历史证据不影响的已授权任务可继续。验收入口按消费项目权威需求和现有任务记录核实；MAEF 不从“未列 required_tests”推断入口不存在。不得把候选字段当作授权凭证；仍须核对项目权威需求和写入范围。
 
 带`--remote --pr N`时，恢复输出将项目文件中选出的当前交接/状态摘要、实时 GitHub PR 与目标主线集成、进度/测试证据、正式验收分别呈现。较早章节/账本 revision 是历史快照；实时查询成功且 PR merge SHA 位于当前 main 时，若当前摘要仍把该 PR 指向进行中工作，或当前摘要提交早于未被提及的 mainline PR merge，标记`STALE_CURRENT_SUMMARY_RECONCILED`并给出准确合并证据，不推导产品验收，也不为单纯记录合并另开 PR。下一次正常的已授权记录更新时再校准现有状态/交接。若摘要明确声称 PR 仍 open 等与实时状态冲突，或 merge SHA 未能在目标主线证实，仍阻断/要求复核。远端不可访问时 PR 及其集成情况为`UNKNOWN`，不能从缓存或本地文本推断为已完成。
 
