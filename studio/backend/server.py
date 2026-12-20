@@ -3,6 +3,7 @@
 import asyncio
 import json
 import secrets
+import sqlite3
 import tempfile
 import uuid
 from collections import deque
@@ -13,6 +14,8 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+import experiments
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKER = ROOT / "build/bootstrap/simulator/apps/uim_worker"
@@ -94,6 +97,8 @@ class Session:
             await reap(proc)
         self.path = candidate.replace(candidate.with_name("scenario.json"))
         self.state.update(
+            experiment_id=None,
+            storage_error=None,
             status="loaded",
             generation=self.state["generation"] + 1,
             scenario=data,
@@ -124,6 +129,7 @@ class Session:
                     elif kind == "event":
                         self.seq += 1
                         self.events.append({**msg, "seq": self.seq})
+                        self.record.append(self.events[-1], len(line))
                     elif kind == "result":
                         state["result"] = msg
                     else:
@@ -142,8 +148,18 @@ class Session:
         except (ValueError, KeyError, TypeError, TimeoutError, OSError) as exc:
             state.update(status="unknown", error=type(exc).__name__)
         finally:
+            if state["status"] in ("running", "stopping"):
+                state.update(status="unknown", error="服务关闭，运行结果未确认")
+            terminal_status = state["status"]
+            state["status"] = "saving"
             await reap(proc)
             self.process = None
+            record_state = {**state, "status": terminal_status}
+            try:
+                state["experiment_id"] = self.record.save(record_state, self.seq)
+            except (OSError, sqlite3.Error, ValueError):
+                state["storage_error"] = "实验记录保存失败，请检查磁盘和数据库权限"
+            state["status"] = terminal_status
 
     async def command(self, op, cmd):
         state = self.state
@@ -154,6 +170,7 @@ class Session:
                 raise HTTPException(409, "请求 ID 冲突")
             return self.view()
         if op == "start" and state["status"] == "loaded":
+            self.record = experiments.Record(WORKER)
             self.ready = False
             self.process = await self.launch("--scenario", self.path)
             state["status"] = "running"
@@ -189,6 +206,7 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(experiments.router)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )

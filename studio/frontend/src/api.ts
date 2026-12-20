@@ -22,6 +22,8 @@ export interface Scenario {
 }
 
 export interface StudioState {
+  experiment_id?: number;
+  storage_error?: string;
   instance: string;
   generation: number;
   status: string;
