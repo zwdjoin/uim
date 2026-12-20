@@ -1,0 +1,271 @@
+:root {
+  font:
+    14px/1.5 system-ui,
+    "Noto Sans CJK SC",
+    sans-serif;
+  color: #19344a;
+  background: #f1f5f8;
+  --muted: #607487;
+  --rule: #dde5ec;
+  --accent: #05756c;
+}
+* {
+  box-sizing: border-box;
+}
+header,
+header strong,
+header span,
+.toolbar,
+.toolbar span,
+button,
+p[role="alert"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header {
+  height: 60px;
+  padding: 0 24px;
+  background: #102638;
+  color: #dbe5eb;
+  gap: 24px;
+}
+header strong {
+  font-size: 19px;
+  color: white;
+}
+header strong svg,
+.live {
+  color: #77ead4;
+}
+header span:last-child,
+.start {
+  margin-left: auto;
+}
+.offline {
+  color: #ffcf93;
+}
+main {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  min-height: calc(100vh - 60px);
+}
+aside {
+  padding: 26px 16px;
+  background: white;
+  border-right: 1px solid var(--rule);
+}
+h2 {
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+aside h2,
+aside h3 {
+  padding-left: 8px;
+}
+h3,
+dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+aside h3 {
+  margin: 30px 0 8px;
+}
+button {
+  border: 1px solid #cedae3;
+  border-radius: 7px;
+  padding: 8px 14px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  justify-content: center;
+  transition: background 0.15s;
+}
+button:enabled:hover {
+  background: #ecf7f6;
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+button svg,
+p svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.import {
+  width: 100%;
+  border: dashed 1px #7fb2ae;
+  color: var(--accent);
+  padding: 14px;
+  background: #f8fcfb;
+}
+.example {
+  width: 100%;
+  border: none;
+  justify-content: flex-start;
+  padding: 12px 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.example svg {
+  color: var(--muted);
+}
+.example svg:last-child {
+  margin-left: auto;
+  width: 14px;
+}
+section {
+  min-width: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+article,
+.toolbar,
+.empty {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 22px;
+}
+.toolbar {
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  gap: 10px;
+}
+.status {
+  border-radius: 5px;
+  padding: 5px 10px;
+  background: #eff3f6;
+  font-weight: 600;
+  font-size: 13px;
+}
+[data-state="running"],
+[data-state="completed"] {
+  background: #d9f6ec;
+  color: #056055;
+}
+[data-state="loaded"] {
+  background: #e6f1ff;
+  color: #184f98;
+}
+[data-state="unknown"],
+[data-state="failed"],
+p[role="alert"] {
+  background: #fff2e2;
+  color: #983d08;
+}
+p[role="alert"] {
+  margin: 0;
+  padding: 12px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.start {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.clock {
+  color: var(--muted);
+  font-size: 13px;
+}
+.clock b,
+dd {
+  font:
+    600 18px ui-monospace,
+    monospace;
+  color: #153950;
+}
+.empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+  min-height: 300px;
+  background:
+    radial-gradient(#dfe8ec 0.8px, transparent 1px) 0 0/16px 16px,
+    white;
+}
+.empty svg {
+  color: var(--accent);
+}
+h1 {
+  margin: 8px 0;
+  font-size: 22px;
+  color: #153950;
+  overflow-wrap: anywhere;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  margin: 20px 0 0;
+  gap: 20px;
+}
+dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+.scroll {
+  max-height: 48vh;
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+th {
+  background: #f4f7fa;
+  position: sticky;
+  top: 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  main {
+    display: block;
+  }
+  aside,
+  section,
+  article {
+    padding: 12px;
+  }
+  aside h2,
+  aside h3,
+  header > span:nth-child(2) {
+    display: none;
+  }
+  .example {
+    display: inline-flex;
+    width: auto;
+    font-size: 12px;
+    padding: 7px;
+  }
+  .example svg:last-child {
+    display: none;
+  }
+  .clock {
+    width: 100%;
+    order: 3;
+  }
+  header {
+    padding: 0 14px;
+  }
+}

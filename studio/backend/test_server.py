@@ -1,0 +1,104 @@
+import time
+
+import pytest
+import server
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture
+def api():
+    with TestClient(server.app) as client:
+        yield client
+
+
+def load(api, name="three-device-chain"):
+    data = api.get(f"/api/examples/{name}.json").json()
+    response = api.post("/api/load", json=data)
+    assert response.status_code == 200, response.text
+    return {
+        "instance": response.json()["instance"],
+        "generation": response.json()["generation"],
+        "request_id": "run",
+    }
+
+
+def finish(api):
+    for _ in range(3000):
+        state = api.get("/api/state").json()
+        if state["status"] not in ("running", "stopping"):
+            return state
+        time.sleep(0.03)
+    pytest.fail("worker timeout")
+
+
+def test_validation(api):
+    assert api.post("/api/load", json={}).status_code == 422
+    assert (
+        api.post(
+            "/api/load", json={}, headers={"Origin": "https://example.com"}
+        ).status_code
+        == 403
+    )
+    old = load(api)
+    cmd = load(api)
+    assert api.post("/api/start", json=old).status_code == 409
+    assert api.post("/api/stop", json=cmd).status_code == 409
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "three-device-chain",
+        "one-hundred-chain-partition-recovery",
+        "four-device-heterogeneous-environment",
+    ],
+)
+def test_run(api, name):
+    cmd = load(api, name)
+    with api.websocket_connect("/api/ws") as ws:
+        assert ws.receive_json()["status"] == "loaded"
+        assert api.post("/api/start", json=cmd).json()["status"] == "running"
+        assert api.post("/api/start", json=cmd).status_code == 200
+        assert api.post("/api/stop", json=cmd).status_code == 409
+    state = finish(api)
+    assert state["status"] == "completed", state["error"]
+    assert state["result"]["cores_closed"] == len(state["scenario"]["devices"])
+    assert len(state["snapshot"]["devices"]) == len(state["scenario"]["devices"])
+    assert state["time_ns"] > 0
+    if "chain" in name:
+        assert {"link_down", "link_up"} <= {e["kind"] for e in state["events"]}
+
+
+def test_stop(api):
+    cmd = load(api, "one-hundred-chain-baseline")
+    api.post("/api/start", json=cmd)
+    time.sleep(0.1)
+    assert api.post("/api/stop", json={**cmd, "request_id": "stop"}).status_code == 200
+    assert finish(api)["status"] == "stopped"
+    assert server.session.process is None
+
+
+@pytest.mark.parametrize("failure", ["timeout", "crash"])
+def test_unknown(api, monkeypatch, failure):
+    cmd = load(api, "one-hundred-chain-baseline")
+    if failure == "timeout":
+        monkeypatch.setattr(server, "TIMEOUT", 0.001)
+    api.post("/api/start", json=cmd)
+    if failure == "crash":
+        import os
+        import signal
+
+        os.kill(server.session.process.pid, signal.SIGKILL)
+    assert finish(api)["status"] == "unknown"
+
+
+def test_restart():
+    with TestClient(server.app) as client:
+        old = load(client)
+    with TestClient(server.app) as client:
+        cmd = load(client)
+        assert client.post("/api/start", json=old).status_code == 409
+        with client.websocket_connect("/api/ws") as ws:
+            assert ws.receive_json()["status"] == "loaded"
+            client.post("/api/start", json=cmd)
+            assert ws.receive_json()["status"] in ("running", "completed")

@@ -1,0 +1,27 @@
+name: Studio UI
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  studio-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: studio/frontend/package-lock.json
+      - run: python -m pip install uv
+      - run: npm ci --prefix studio/frontend
+      - run: npm test --prefix studio/frontend
+      - run: npm run build --prefix studio/frontend
+      - run: cmake --preset bootstrap
+      - run: cmake --build --preset bootstrap --target uim_worker --parallel 2
+      - run: npx playwright install --with-deps chromium
+        working-directory: studio/frontend
+      - run: npm run e2e --prefix studio/frontend

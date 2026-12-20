@@ -1474,6 +1474,19 @@ bool SimulationRuntimeSession::device_network_online(
   return true;
 }
 
+bool SimulationRuntimeSession::network_direct_peer_at(
+    std::size_t device_index, std::size_t index,
+    std::size_t *out_peer_device) const noexcept {
+  std::uint64_t address = 0U;
+  if (!opened_ || !network_ || !out_peer_device || device_index >= hosts_.size() ||
+      !network_->direct_peer_at(kNetworkAddressBase + device_index, index,
+                                &address) ||
+      address < kNetworkAddressBase || address - kNetworkAddressBase >= hosts_.size())
+    return false;
+  *out_peer_device = static_cast<std::size_t>(address - kNetworkAddressBase);
+  return true;
+}
+
 bool SimulationRuntimeSession::network_direct_peer_count(
     std::size_t device_index, std::size_t *out_count) const noexcept {
   if (!opened_ || !network_ || out_count == nullptr ||
