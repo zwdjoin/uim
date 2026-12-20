@@ -31,6 +31,7 @@ it("等待 Worker 状态，未收到运行消息时不显示成功，断开后�
         new MessageEvent("message", {
           data: JSON.stringify({
             status: "loaded",
+            instance: "test-instance",
             generation: 1,
             scenario: null,
           }),

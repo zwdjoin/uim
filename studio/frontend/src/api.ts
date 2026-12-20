@@ -22,6 +22,7 @@ export interface Scenario {
 }
 
 export interface StudioState {
+  instance: string;
   generation: number;
   status: string;
   time_ns: number;
@@ -132,6 +133,7 @@ export function useStudio() {
         } else return;
       } else {
         body = JSON.stringify({
+          instance: state.instance,
           generation: state.generation,
           request_id: crypto.randomUUID(),
         });

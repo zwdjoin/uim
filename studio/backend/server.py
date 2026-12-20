@@ -1,9 +1,8 @@
 """One local Studio session. Run with a single uvicorn worker."""
 
-import secrets
-
 import asyncio
 import json
+import secrets
 import tempfile
 import uuid
 from collections import deque
@@ -46,6 +45,7 @@ class Session:
         self.state = {
             "status": "idle",
             "generation": secrets.randbits(48),
+            "instance": uuid.uuid4().hex,
             "scenario": None,
             "time_ns": 0,
             "snapshot": None,
@@ -147,7 +147,7 @@ class Session:
 
     async def command(self, op, cmd):
         state = self.state
-        if cmd.generation != state["generation"]:
+        if cmd.generation != state["generation"] or cmd.instance != state["instance"]:
             raise HTTPException(409, "会话已过期")
         if cmd.request_id in self.requests:
             if self.requests[cmd.request_id] != op:
@@ -237,6 +237,7 @@ async def load(request: Request):
 
 
 class Command(BaseModel):
+    instance: str
     generation: int
     request_id: str = Field(min_length=1, max_length=128)
 

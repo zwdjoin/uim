@@ -15,7 +15,11 @@ def load(api, name="three-device-chain"):
     data = api.get(f"/api/examples/{name}.json").json()
     response = api.post("/api/load", json=data)
     assert response.status_code == 200, response.text
-    return {"generation": response.json()["generation"], "request_id": "run"}
+    return {
+        "instance": response.json()["instance"],
+        "generation": response.json()["generation"],
+        "request_id": "run",
+    }
 
 
 def finish(api):
