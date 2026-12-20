@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+
+test("场景导入、会话恢复和真实仿真", async ({ page }) => {
+  await page.goto("/");
+  const start = page.getByRole("button", { name: "启动", exact: true });
+  await page.getByText("服务已连接").waitFor();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("../../scenarios/runtime/invalid-version.json");
+  await expect(page.getByRole("alert")).toContainText("schema_version");
+  await expect(start).toBeDisabled();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("../../scenarios/runtime/three-device-chain.json");
+  await expect(start).toBeEnabled();
+  await page.reload();
+  await expect(
+    page.getByText("three-device-chain-temperature-v1"),
+  ).toBeVisible();
+  await start.click();
+  await expect(page.locator(".status")).toHaveText("已完成", {
+    timeout: 15000,
+  });
+  await page.getByText("百节点链式基线").click();
+  await start.click();
+  await page
+    .getByRole("button", { name: "停止", exact: true })
+    .click({ timeout: 10000 });
+  await expect(page.locator(".status")).toHaveText("已停止", {
+    timeout: 10000,
+  });
+});
