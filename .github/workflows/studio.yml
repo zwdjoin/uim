@@ -15,3 +15,17 @@ jobs:
       - run: cmake --preset bootstrap
       - run: cmake --build --preset bootstrap --target uim_worker --parallel 2
       - run: uv run --project studio/backend --locked pytest -q studio/backend
+  worker-sanitizers:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sanitizer: [address, undefined]
+    env:
+      CFLAGS: -fsanitize=${{ matrix.sanitizer }} -fno-omit-frame-pointer -fno-sanitize-recover=all
+      CXXFLAGS: -fsanitize=${{ matrix.sanitizer }} -fno-omit-frame-pointer -fno-sanitize-recover=all
+      ASAN_OPTIONS: detect_leaks=1
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset bootstrap
+      - run: cmake --build --preset bootstrap --target uim_worker --parallel 2
+      - run: build/bootstrap/simulator/apps/uim_worker --scenario scenarios/runtime/four-device-heterogeneous-environment.json

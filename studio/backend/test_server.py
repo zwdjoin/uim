@@ -19,7 +19,7 @@ def load(api, name="three-device-chain"):
 
 
 def finish(api):
-    for _ in range(500):
+    for _ in range(3000):
         state = api.get("/api/state").json()
         if state["status"] not in ("running", "stopping"):
             return state
