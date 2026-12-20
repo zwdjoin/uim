@@ -15,12 +15,21 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await expect(start).toBeEnabled();
   await page.reload();
   await expect(
-    page.getByText("three-device-chain-temperature-v1"),
+    page.getByRole("heading", {
+      name: "three-device-chain-temperature-v1",
+      exact: true,
+    }),
   ).toBeVisible();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
     timeout: 15000,
   });
+  await page
+    .getByRole("button", { name: /#.*three-device-chain-temperature-v1/ })
+    .first()
+    .click();
+  await expect(page.getByText("导出场景、结果与日志 JSON")).toBeVisible();
+  await page.getByText("返回记录列表").click();
   await page.getByText("百节点分区与恢复").click();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", { timeout: 20000 });

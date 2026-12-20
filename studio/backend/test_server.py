@@ -75,6 +75,10 @@ def test_stop(api):
     time.sleep(0.1)
     assert api.post("/api/stop", json={**cmd, "request_id": "stop"}).status_code == 200
     assert finish(api)["status"] == "stopped"
+    assert (
+        api.get("/api/experiments").json()[0]["status"]
+        == api.get("/api/state").json()["status"]
+    )
     assert server.session.process is None
 
 
@@ -90,6 +94,10 @@ def test_unknown(api, monkeypatch, failure):
 
         os.kill(server.session.process.pid, signal.SIGKILL)
     assert finish(api)["status"] == "unknown"
+    assert (
+        api.get("/api/experiments").json()[0]["status"]
+        == api.get("/api/state").json()["status"]
+    )
 
 
 def test_restart():
@@ -102,3 +110,28 @@ def test_restart():
             assert ws.receive_json()["status"] == "loaded"
             client.post("/api/start", json=cmd)
             assert ws.receive_json()["status"] in ("running", "completed")
+
+
+@pytest.fixture(autouse=True)
+def isolated_database(tmp_path, monkeypatch):
+    monkeypatch.setenv("STUDIO_DB", str(tmp_path / "test.sqlite3"))
+
+
+def test_restart_history():
+    with TestClient(server.app) as client:
+        client.post(
+            "/api/start", json=load(client, "four-device-heterogeneous-environment")
+        )
+        state = finish(client)
+    with TestClient(server.app) as client:
+        (row,) = client.get("/api/experiments").json()
+        assert row["id"] == state["experiment_id"]
+        response = client.get(f"/api/experiments/{row['id']}?download=true")
+        assert "attachment" in response.headers["content-disposition"]
+        record = response.json()
+        assert record["result"] == state["result"]
+        assert record["scenario"] == state["scenario"]
+        assert record["events"] == state["events"]
+        assert not record["events_truncated"]
+        assert len(record["build"]["worker_sha256"]) == 64
+        assert client.get("/api/experiments/0").status_code == 404

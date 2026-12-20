@@ -41,7 +41,7 @@ it("等待 Worker 状态，未收到运行消息时不显示成功，断开后�
     const start = screen.getByText("启动") as HTMLButtonElement;
     expect(start.disabled).toBe(false);
     fireEvent.click(start);
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
     expect(screen.queryByText("已完成")).toBeNull();
     act(() => socket.onclose!(new CloseEvent("close")));
     expect(start.disabled).toBe(true);

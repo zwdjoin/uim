@@ -1,3 +1,4 @@
+import { Monitor } from "./Monitor";
 import { useRef } from "react";
 import {
   Boxes,
@@ -138,6 +139,7 @@ export function App() {
               </div>
             </div>
           )}
+          <Monitor state={state} online={online} />
         </section>
       </main>
     </>
