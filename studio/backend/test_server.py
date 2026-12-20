@@ -25,7 +25,7 @@ def load(api, name="three-device-chain"):
 def finish(api):
     for _ in range(3000):
         state = api.get("/api/state").json()
-        if state["status"] not in ("running", "stopping"):
+        if state["status"] not in ("running", "stopping", "saving"):
             return state
         time.sleep(0.03)
     pytest.fail("worker timeout")
