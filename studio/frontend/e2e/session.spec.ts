@@ -21,6 +21,15 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await expect(page.locator(".status")).toHaveText("已完成", {
     timeout: 15000,
   });
+  await page.getByText("百节点分区与恢复").click();
+  await start.click();
+  await expect(page.locator(".status")).toHaveText("已完成", { timeout: 20000 });
+  await expect(page.getByText(/100 节点/)).toBeVisible();
+  await expect(page.getByText(/99 条链路/)).toBeVisible();
+  const live = await page.evaluate(async () => (await fetch("/api/state")).json());
+  expect(live.events.map((event: { kind: string }) => event.kind)).toEqual(
+    expect.arrayContaining(["link_down", "link_up"]),
+  );
   await page.getByText("百节点链式基线").click();
   await start.click();
   await page

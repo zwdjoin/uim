@@ -1,0 +1,81 @@
+.map-title,
+.map-tools,
+.node-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.map-title h2 {
+  margin: 0 auto 0 0;
+}
+.map-title span,
+.map-tools {
+  font-size: 13px;
+  color: var(--muted);
+}
+.map-tools {
+  margin: 16px 0;
+}
+.map-tools input,
+.map-tools select {
+  border: 1px solid #c7d7df;
+  border-radius: 6px;
+  background: white;
+  color: #19344a;
+  padding: 7px;
+  max-width: 190px;
+  font: inherit;
+}
+.legend {
+  margin-left: auto;
+  color: #05756c;
+}
+.legend b {
+  color: #99580a;
+}
+.legend em {
+  color: #697c8b;
+  font-style: normal;
+}
+.network {
+  overflow: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 12px;
+  background:
+    radial-gradient(#dde7ed 1px, transparent 1px) 0 0/16px 16px,
+    #f7fafc;
+}
+.network svg {
+  display: block;
+  margin: auto;
+}
+.network g {
+  cursor: pointer;
+  fill: #05756c;
+}
+.network g[data-status="休眠"] {
+  fill: #99580a;
+}
+.network g[data-status="离线"] {
+  fill: #697c8b;
+}
+.network g[data-status="未知"] {
+  fill: #535977;
+}
+.network g[aria-pressed="true"] circle,
+.network g:focus circle {
+  stroke: #162f45;
+  stroke-width: 3px;
+  r: 18px;
+}
+.network text {
+  font: 600 12px system-ui;
+  fill: white;
+}
+.node-summary {
+  padding-top: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
