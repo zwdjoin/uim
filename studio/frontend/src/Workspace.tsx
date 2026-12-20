@@ -5,7 +5,10 @@ export function Workspace({ state }: { state: StudioState }) {
   return (
     <>
       <article>
-        <h3>当前场景 · 会话 {state.generation}</h3>
+        <h3 title={String(state.generation)}>
+          当前场景 · 会话 #
+          {state.generation.toString(16).slice(-6).toUpperCase()}
+        </h3>
         <h1>{scene.scenario_id}</h1>
         <dl>
           {Object.entries({
