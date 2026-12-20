@@ -1,5 +1,6 @@
 import { Topology } from "./Topology";
 import type { StudioState } from "./api";
+import { Inspector } from "./Inspector";
 
 export function Workspace({ state }: { state: StudioState }) {
   const scene = state.scenario!;
@@ -27,7 +28,9 @@ export function Workspace({ state }: { state: StudioState }) {
           ))}
         </dl>
       </article>
-      <Topology key={state.instance + ":" + state.generation} state={state} />
+      <Topology key={state.instance + ":" + state.generation} state={state}>
+        {(index) => <Inspector state={state} index={index} />}
+      </Topology>
       <article>
         <h2>设备配置</h2>
         <div className="scroll">

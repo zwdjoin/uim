@@ -26,6 +26,10 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await expect(page.locator(".status")).toHaveText("已完成", { timeout: 20000 });
   await expect(page.getByText(/100 节点/)).toBeVisible();
   await expect(page.getByText(/99 条链路/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "设备检查器" }).getByText("device-000", { exact: true })).toBeVisible();
+  await page.getByLabel("选择设备").selectOption("50");
+  await expect(page.getByRole("region", { name: "设备检查器" }).getByText("device-050", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "设备检查器" }).getByText("是", { exact: true })).toBeVisible();
   const live = await page.evaluate(async () => (await fetch("/api/state")).json());
   expect(live.events.map((event: { kind: string }) => event.kind)).toEqual(
     expect.arrayContaining(["link_down", "link_up"]),
