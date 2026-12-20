@@ -1,0 +1,17 @@
+name: Studio
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv
+      - run: cmake --preset bootstrap
+      - run: cmake --build --preset bootstrap --target uim_worker --parallel 2
+      - run: uv run --project studio/backend --locked pytest -q studio/backend

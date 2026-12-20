@@ -1,0 +1,12 @@
+{
+  "source": "Maintainer explicitly approved section 8 of the Studio V0.1 takeover assessment in Codex, including local exception and conditional ordinary merge.",
+  "mode": "local product implementation only, no formal MAEF dispatch or acceptance",
+  "first_observed_utc": "2026-12-20T09:37:06Z",
+  "conservative_stop_utc": "2027-01-03T00:00:00Z",
+  "limit": "Earlier of deadline or five feature PRs. Necessary fixes and handover only in scope. No renewal.",
+  "features": ["worker and service","workspace and scenes","live topology","device inspector","monitor and experiments"],
+  "max_agents": 4,
+  "worktrees": "isolated codex/studio-v01-* branches",
+  "paths": ["studio/**","simulator/worker/**","simulator/apps/**","simulator/CMakeLists.txt","platforms/simulation/**","schemas/studio-*.schema.json","schemas/worker-*.schema.json","scenarios/runtime/**","tests/simulator/**","tests/platforms/**","tests/studio/**",".github/workflows/studio*.yml","CMakeLists.txt","CMakePresets.json","engineering/reports/product-mvp/studio/**","engineering/recovery/product-mvp/RESUME.md","engineering/recovery/product-mvp/STUDIO-V01-AUTHORIZATION.json","HANDOVER.md","PROJECT_STATUS.md"],
+  "integration": "Push feature branches and open PRs. Ordinary merge only after independent review and passing required CI on exact head. No bypass, release, public listener, paid service, hardware, production keys, Core or governance changes."
+}
