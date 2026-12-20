@@ -148,14 +148,18 @@ class Session:
         except (ValueError, KeyError, TypeError, TimeoutError, OSError) as exc:
             state.update(status="unknown", error=type(exc).__name__)
         finally:
-            await reap(proc)
-            self.process = None
             if state["status"] in ("running", "stopping"):
                 state.update(status="unknown", error="服务关闭，运行结果未确认")
+            terminal_status = state["status"]
+            state["status"] = "saving"
+            await reap(proc)
+            self.process = None
+            record_state = {**state, "status": terminal_status}
             try:
-                state["experiment_id"] = self.record.save(state, self.seq)
+                state["experiment_id"] = self.record.save(record_state, self.seq)
             except (OSError, sqlite3.Error, ValueError):
                 state["storage_error"] = "实验记录保存失败，请检查磁盘和数据库权限"
+            state["status"] = terminal_status
 
     async def command(self, op, cmd):
         state = self.state

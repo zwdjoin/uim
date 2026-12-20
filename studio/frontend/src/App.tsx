@@ -19,6 +19,7 @@ const labels: Record<string, string> = {
   loaded: "已加载",
   running: "运行中",
   stopping: "停止中",
+  saving: "保存实验记录",
   stopped: "已停止",
   completed: "已完成",
   unknown: "结果未知",
@@ -37,7 +38,7 @@ export function App() {
   const file = useRef<HTMLInputElement>(null);
   const disabled = !online || busy;
   const locked =
-    disabled || state?.status === "running" || state?.status === "stopping";
+    disabled || state?.status === "running" || state?.status === "stopping" || state?.status === "saving";
   return (
     <>
       <header>
