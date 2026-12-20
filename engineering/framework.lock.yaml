@@ -1,6 +1,6 @@
 name: maef
-version: "0.3.25"
-git_commit: 5d1192fa91f4fbe69661601bd3f2165f85122c7c
+version: "0.5.2"
+git_commit: 8baca18c066a05018a0ee173887ab88f73544c0f
 status: unverified
 required_capabilities:
 - task_dag
