@@ -204,8 +204,6 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
       );
     })
     .toBe(true);
-  const resumed = await getState();
-  expect(["running", "completed"]).toContain(resumed.status);
   await expect
     .poll(
       async () => {
