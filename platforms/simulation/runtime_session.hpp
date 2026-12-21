@@ -190,6 +190,7 @@ public:
       void* boundary_context = nullptr,
       std::uint64_t safe_end_ns = 0,
       bool safe_end_is_scenario_event = false) noexcept;
+  [[nodiscard]] std::uint64_t stop_drain_window_ns() const noexcept;
   [[nodiscard]] RuntimeSessionStatus request_stop() noexcept;
   [[nodiscard]] RuntimeSessionStats stats() const noexcept;
   [[nodiscard]] RuntimeSessionResourceMetrics resource_metrics() const noexcept;

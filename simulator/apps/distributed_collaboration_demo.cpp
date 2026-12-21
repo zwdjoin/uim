@@ -19,11 +19,6 @@
 
 namespace {
 
-/* Large networks use a 1 ms identity interval and 100 ns samples. Batch stop
-   drain in 10 us windows to reach maintenance ticks efficiently while leaving
-   ample headroom under the 100,000-event run budget. Small networks retain
-   1 ns advances because their 10 ns identity tick is itself frequent work. */
-constexpr std::uint64_t kLargeNetworkStopDrainWindowNs = UINT64_C(10000);
 constexpr std::uint32_t kStopDrainAttemptLimit = 1000U;
 using namespace uim::platforms::simulation;
 using namespace uim::simulator::apps;
@@ -178,8 +173,8 @@ std::uint64_t hash_word(std::uint64_t value, std::uint64_t hash) {
 
 RuntimeSessionStatus advance_stop_drain(SimulationRuntimeSession &session) {
   const std::uint64_t now_ns = session.now_ns();
-  const std::uint64_t window_ns = session.stats().configured_devices > 3U
-      ? kLargeNetworkStopDrainWindowNs : 1U;
+  const std::uint64_t window_ns = session.stop_drain_window_ns();
+  if (window_ns == 0U) return RuntimeSessionStatus::InvalidState;
   if (window_ns > UINT64_MAX - now_ns)
     return RuntimeSessionStatus::InvalidArgument;
   return session.run_until(now_ns + window_ns);

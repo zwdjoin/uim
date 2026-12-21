@@ -657,6 +657,21 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
   return result;
 }
 
+std::uint64_t SimulationRuntimeSession::stop_drain_window_ns() const noexcept {
+  if (!opened_ || config_.device_count <= 3U) return opened_ ? 1U : 0U;
+  constexpr std::uint64_t kMaxWindowNs = UINT64_C(10000);
+  const std::uint64_t devices =
+      static_cast<std::uint64_t>(config_.device_count);
+  const std::uint64_t event_budget_per_tick =
+      config_.max_events_per_run / (devices * 4U);
+  const std::uint64_t ticks = event_budget_per_tick == 0U
+      ? 1U : event_budget_per_tick;
+  if (config_.period_ns == 0U || ticks == 0U) return 1U;
+  if (ticks > kMaxWindowNs / config_.period_ns) return kMaxWindowNs;
+  const std::uint64_t window = config_.period_ns * ticks;
+  return window == 0U ? 1U : std::min(window, kMaxWindowNs);
+}
+
 RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
   RuntimeSessionStats result = counters_;
   if (network_)

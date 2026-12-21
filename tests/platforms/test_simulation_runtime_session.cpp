@@ -22,6 +22,7 @@ void test_single_device_session_and_drain() {
   config.sample_capacity_per_device = 4U;
   config.max_events_per_run = 16U;
   assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 1U);
   assert(session.run_until(30U) == RuntimeSessionStatus::Ok);
 
   RuntimeSessionStats stats = session.stats();
@@ -50,6 +51,25 @@ void test_single_device_session_and_drain() {
   assert(stats.core_allocator_current_bytes == 0U);
   assert(stats.sum_core_allocator_peak_bytes > 0U);
   assert(session.now_ns() == 30U);
+}
+
+void test_stop_drain_window_respects_run_event_budget() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 4U;
+  config.period_ns = 100U;
+  config.max_events_per_run = 100000U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 10000U);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+
+  RuntimeSessionConfig constrained{};
+  constrained.device_count = 4U;
+  constrained.period_ns = 1U;
+  constrained.max_events_per_run = 1U;
+  assert(session.open(constrained) == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 1U);
+  assert(session.close() == RuntimeSessionStatus::Ok);
 }
 
 void test_two_device_isolation_and_shared_time() {
@@ -534,6 +554,7 @@ void test_sleep_veto_preserves_last_authenticated_neighbor() {
 
 int main() {
   test_single_device_session_and_drain();
+  test_stop_drain_window_respects_run_event_budget();
   test_two_device_isolation_and_shared_time();
   test_rejects_invalid_and_regressing_time();
   test_full_sample_ring_recovers_on_next_run();
