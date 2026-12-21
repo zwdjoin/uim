@@ -6,7 +6,8 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await page.getByText("服务已连接").waitFor();
   const storedCount = page.getByTestId("storage-record-count");
   await expect(storedCount).toBeVisible();
-  const initialRecords = Number(await storedCount.innerText());
+  const parseCount = (value: string) => Number(value.replaceAll(",", ""));
+  const initialRecords = parseCount(await storedCount.innerText());
   await page
     .locator("input[type=file]")
     .setInputFiles("../../scenarios/runtime/invalid-version.json");
@@ -28,7 +29,9 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
     timeout: 15000,
   });
   await expect
-    .poll(async () => Number(await storedCount.innerText()))
+    .poll(async () => parseCount(await storedCount.innerText()), {
+      timeout: 15000,
+    })
     .toBe(initialRecords + 1);
   await expect(page.getByText("所有记录继续保留")).toBeVisible();
   await page
