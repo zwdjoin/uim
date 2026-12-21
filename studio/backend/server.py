@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import secrets
 import sqlite3
 import tempfile
@@ -210,10 +211,15 @@ app.include_router(experiments.router)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
+LOCAL_PORTS = set()
+try:
+    LOCAL_PORTS.add(int(os.environ.get("STUDIO_FRONTEND_PORT", "5173")))
+except ValueError:
+    pass
 ORIGINS = {
     f"http://{host}:{port}"
     for host in ("localhost", "127.0.0.1")
-    for port in (5173, 8000)
+    for port in LOCAL_PORTS
 }
 
 

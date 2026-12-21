@@ -9,12 +9,14 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   const parseCount = (value: string) => Number(value.replaceAll(",", ""));
   const initialRecords = parseCount(await storedCount.innerText());
   await page
-    .locator("input[type=file]")
+    .locator('input[type="file"]')
+    .first()
     .setInputFiles("../../scenarios/runtime/invalid-version.json");
   await expect(page.getByRole("alert")).toContainText("schema_version");
   await expect(start).toBeDisabled();
   await page
-    .locator("input[type=file]")
+    .locator('input[type="file"]')
+    .first()
     .setInputFiles("../../scenarios/runtime/three-device-chain.json");
   await expect(start).toBeEnabled();
   await page.reload();
@@ -39,7 +41,16 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
     .first()
     .click();
   await expect(page.getByText("导出场景、结果与日志 JSON")).toBeVisible();
+  const archiveDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "导出可校验归档" }).click();
+  const archive = await archiveDownload;
+  const archivePath = await archive.path();
+  if (!archivePath) throw Error("archive download was not saved");
   await page.getByText("返回记录列表").click();
+  await page.getByLabel("导入单条实验归档").setInputFiles(archivePath);
+  await expect(page.getByTestId("archive-feedback")).toHaveText(
+    "该记录已存在，未重复导入",
+  );
   await page.getByText("百节点分区与恢复").click();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
