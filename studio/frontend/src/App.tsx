@@ -5,6 +5,9 @@ import {
   Upload,
   Play,
   Square,
+  Pause,
+  RotateCcw,
+  StepForward,
   FileJson,
   Timer,
   AlertCircle,
@@ -19,6 +22,10 @@ const labels: Record<string, string> = {
   idle: "待加载",
   loaded: "已加载",
   running: "运行中",
+  pausing: "正在暂停",
+  paused: "已暂停",
+  resuming: "正在继续",
+  stepping: "步进中",
   stopping: "停止中",
   saving: "保存实验记录",
   stopped: "已停止",
@@ -41,6 +48,10 @@ export function App() {
   const locked =
     disabled ||
     state?.status === "running" ||
+    state?.status === "paused" ||
+    state?.status === "pausing" ||
+    state?.status === "resuming" ||
+    state?.status === "stepping" ||
     state?.status === "stopping" ||
     state?.status === "saving";
   return (
@@ -128,6 +139,41 @@ export function App() {
             </button>
             <button
               disabled={disabled || state?.status !== "running"}
+              onClick={() => send("pause")}
+              aria-label="暂停仿真"
+            >
+              <Pause />
+              暂停
+            </button>
+            <button
+              disabled={disabled || state?.status !== "paused"}
+              onClick={() => send("resume")}
+              aria-label="继续仿真"
+            >
+              <RotateCcw />
+              继续
+            </button>
+            <button
+              disabled={disabled || state?.status !== "paused"}
+              onClick={() => send("step-event")}
+              aria-label="单步事件"
+            >
+              <StepForward />
+              事件步进
+            </button>
+            <button
+              disabled={disabled || state?.status !== "paused"}
+              onClick={() => send("step-time")}
+              aria-label="时间步进"
+            >
+              <Timer />
+              时间 +1000 ns
+            </button>
+            <button
+              disabled={
+                disabled ||
+                !["running", "paused", "stepping"].includes(state?.status ?? "")
+              }
               onClick={() => send("stop")}
             >
               <Square />

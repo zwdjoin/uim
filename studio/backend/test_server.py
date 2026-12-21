@@ -1,8 +1,9 @@
 import time
 
 import pytest
-import server
 from fastapi.testclient import TestClient
+
+import server
 
 
 @pytest.fixture
@@ -25,7 +26,15 @@ def load(api, name="three-device-chain"):
 def finish(api):
     for _ in range(3000):
         state = api.get("/api/state").json()
-        if state["status"] not in ("running", "stopping", "saving"):
+        if state["status"] not in (
+            "running",
+            "stopping",
+            "saving",
+            "pausing",
+            "paused",
+            "resuming",
+            "stepping",
+        ):
             return state
         time.sleep(0.03)
     pytest.fail("worker timeout")
@@ -43,6 +52,7 @@ def test_validation(api):
     cmd = load(api)
     assert api.post("/api/start", json=old).status_code == 409
     assert api.post("/api/stop", json=cmd).status_code == 409
+    assert api.post("/api/pause", json=old).status_code == 409
 
 
 @pytest.mark.parametrize(
@@ -79,6 +89,66 @@ def test_stop(api):
         api.get("/api/experiments").json()[0]["status"]
         == api.get("/api/state").json()["status"]
     )
+    assert server.session.process is None
+
+
+def test_pause_time_step_event_step_resume_and_stop(api):
+    cmd = load(api, "one-hundred-chain-baseline")
+    assert api.post("/api/start", json=cmd).status_code == 200
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] not in ("running", "completed"):
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    assert (
+        api.post("/api/pause", json={**cmd, "request_id": "pause"}).status_code == 200
+    )
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] != "paused":
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    paused = api.get("/api/state").json()
+    assert (
+        api.post("/api/pause", json={**cmd, "request_id": "pause"}).status_code == 200
+    )
+    assert (
+        api.post("/api/resume", json={**cmd, "request_id": "pause"}).status_code == 409
+    )
+    time.sleep(0.15)
+    assert api.get("/api/state").json()["time_ns"] == paused["time_ns"]
+
+    assert (
+        api.post(
+            "/api/step-time", json={**cmd, "request_id": "time-step", "step_ns": 1000}
+        ).status_code
+        == 200
+    )
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] != "paused":
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    after_time_step = api.get("/api/state").json()
+    assert after_time_step["time_ns"] > paused["time_ns"]
+    step_events = [event for event in after_time_step["events"] if event.get("control")]
+    assert any(event["kind"] == "control_step_completed" for event in step_events)
+
+    assert (
+        api.post(
+            "/api/step-event", json={**cmd, "request_id": "event-step"}
+        ).status_code
+        == 200
+    )
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] != "paused":
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    event_stepped = api.get("/api/state").json()
+    assert (
+        sum(e.get("kind") == "control_step_completed" for e in event_stepped["events"])
+        == 2
+    )
+    assert api.post("/api/stop", json={**cmd, "request_id": "stop"}).status_code == 200
+    final = finish(api)
+    assert final["status"] == "stopped", final.get("error")
     assert server.session.process is None
 
 

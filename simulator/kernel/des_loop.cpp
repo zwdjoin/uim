@@ -12,7 +12,9 @@ std::uint64_t DesLoop::owned_storage_bytes() const noexcept {
 
 RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
                              EventDispatcher dispatcher,
-                             void* context) noexcept {
+                             void* context, RunBoundary boundary,
+                             void* boundary_context,
+                             std::uint64_t safe_end_ns) noexcept {
   RunResult result{DesStatus::Ok, 0};
   if (dispatcher == nullptr) {
     result.status = DesStatus::InvalidArgument;
@@ -26,16 +28,70 @@ RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
     result.status = DesStatus::ClockRegression;
     return result;
   }
+  if (boundary != nullptr && safe_end_ns != 0U && safe_end_ns < end_ns) {
+    result.status = DesStatus::InvalidArgument;
+    return result;
+  }
 
   running_ = true;
+  const std::uint64_t original_end_ns = end_ns;
+  if (safe_end_ns == 0U) safe_end_ns = end_ns;
+  std::uint64_t active_end_ns = end_ns;
   while (true) {
     std::uint64_t deadline_ns = 0;
     const SchedulerStatus deadline_status =
         scheduler_.next_deadline(&deadline_ns);
     if (deadline_status == SchedulerStatus::Empty ||
-        (deadline_status == SchedulerStatus::Ok && deadline_ns > end_ns)) {
-      if (clock_.advance_to(end_ns) != ClockStatus::Ok) {
+        (deadline_status == SchedulerStatus::Ok && deadline_ns > active_end_ns)) {
+      if (boundary != nullptr) {
+        if (!boundary(clock_.now_ns(), deadline_status == SchedulerStatus::Ok
+                          ? deadline_ns : UINT64_MAX,
+                      original_end_ns, safe_end_ns, &active_end_ns,
+                      boundary_context)) {
+          result.status = DesStatus::Interrupted;
+          running_ = false;
+          return result;
+        }
+        if (active_end_ns < clock_.now_ns()) {
+          result.status = DesStatus::ClockRegression;
+          running_ = false;
+          return result;
+        }
+        if (active_end_ns > safe_end_ns) {
+          result.status = DesStatus::InvalidArgument;
+          running_ = false;
+          return result;
+        }
+        if (active_end_ns == clock_.now_ns()) {
+          running_ = false;
+          return result;
+        }
+      }
+      if (clock_.advance_to(active_end_ns) != ClockStatus::Ok) {
         result.status = DesStatus::Internal;
+        running_ = false;
+        return result;
+      }
+      if (boundary != nullptr) {
+        if (!boundary(clock_.now_ns(), deadline_status == SchedulerStatus::Ok
+                          ? deadline_ns : UINT64_MAX,
+                      original_end_ns, safe_end_ns, &active_end_ns,
+                      boundary_context)) {
+          result.status = DesStatus::Interrupted;
+          running_ = false;
+          return result;
+        }
+        if (active_end_ns < clock_.now_ns()) {
+          result.status = DesStatus::ClockRegression;
+          running_ = false;
+          return result;
+        }
+        if (active_end_ns > safe_end_ns) {
+          result.status = DesStatus::InvalidArgument;
+          running_ = false;
+          return result;
+        }
+        if (active_end_ns != clock_.now_ns()) continue;
       }
       running_ = false;
       return result;
@@ -47,11 +103,32 @@ RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
     }
 
     const std::uint64_t now_ns = clock_.now_ns();
+    if (boundary != nullptr && deadline_ns > now_ns) {
+      if (!boundary(now_ns, deadline_ns, original_end_ns, safe_end_ns,
+                    &active_end_ns,
+                    boundary_context)) {
+        result.status = DesStatus::Interrupted;
+        running_ = false;
+        return result;
+      }
+      if (active_end_ns < now_ns) {
+        result.status = DesStatus::ClockRegression;
+        running_ = false;
+        return result;
+      }
+      if (active_end_ns > safe_end_ns) {
+        result.status = DesStatus::InvalidArgument;
+        running_ = false;
+        return result;
+      }
+      if (deadline_ns > active_end_ns) continue;
+    }
     if (deadline_ns < now_ns) {
       result.status = DesStatus::StaleEvent;
       running_ = false;
       return result;
     }
+    if (deadline_ns > active_end_ns) continue;
     if (result.events_dispatched >= max_events) {
       result.status = DesStatus::BudgetExhausted;
       running_ = false;

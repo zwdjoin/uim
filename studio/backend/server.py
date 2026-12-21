@@ -7,7 +7,7 @@ import secrets
 import sqlite3
 import tempfile
 import uuid
-from collections import deque
+from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -58,7 +58,7 @@ class Session:
         }
         self.events = deque(maxlen=256)
         self.seq = 0
-        self.requests = {}
+        self.requests = OrderedDict()
 
     def view(self):
         return {**self.state, "events": list(self.events), "event_seq": self.seq}
@@ -68,7 +68,12 @@ class Session:
             str(WORKER),
             flag,
             str(path),
-            stdin=asyncio.subprocess.DEVNULL,
+            env={**os.environ, "UIM_INTERACTIVE_CONTROL": "1"}
+            if flag == "--scenario"
+            else None,
+            stdin=asyncio.subprocess.PIPE
+            if flag == "--scenario"
+            else asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             limit=LIMIT,
@@ -131,16 +136,29 @@ class Session:
                         self.seq += 1
                         self.events.append({**msg, "seq": self.seq})
                         self.record.append(self.events[-1], len(line))
+                        control_status = {
+                            "control_paused": "paused",
+                            "control_resumed": "running",
+                            "control_step_started": "stepping",
+                            "control_step_completed": "paused",
+                        }.get(msg.get("kind"))
+                        if control_status:
+                            state["status"] = control_status
                     elif kind == "result":
                         state["result"] = msg
                     else:
                         raise ValueError("unexpected message")
                 code = await proc.wait()
+                stderr = await proc.stderr.read() if proc.stderr else b""
                 if code == 4 and state["result"]:
                     state.update(status="failed", error="任务未全部成功，详见运行结果")
                 elif code or not state["result"]:
                     state.update(
-                        status="unknown", error=f"Worker exit {code}, 未确认运行结果"
+                        status="unknown",
+                        error=(
+                            stderr.decode(errors="replace")[-500:]
+                            or f"Worker exit {code}, 未确认运行结果"
+                        ),
                     )
                 else:
                     state["status"] = (
@@ -149,7 +167,14 @@ class Session:
         except (ValueError, KeyError, TypeError, TimeoutError, OSError) as exc:
             state.update(status="unknown", error=type(exc).__name__)
         finally:
-            if state["status"] in ("running", "stopping"):
+            if state["status"] in (
+                "running",
+                "stopping",
+                "paused",
+                "pausing",
+                "resuming",
+                "stepping",
+            ):
                 state.update(status="unknown", error="服务关闭，运行结果未确认")
             terminal_status = state["status"]
             state["status"] = "saving"
@@ -169,6 +194,7 @@ class Session:
         if cmd.request_id in self.requests:
             if self.requests[cmd.request_id] != op:
                 raise HTTPException(409, "请求 ID 冲突")
+            self.requests.move_to_end(cmd.request_id)
             return self.view()
         if op == "start" and state["status"] == "loaded":
             self.record = experiments.Record(WORKER)
@@ -176,17 +202,38 @@ class Session:
             self.process = await self.launch("--scenario", self.path)
             state["status"] = "running"
             self.task = asyncio.create_task(self.monitor(self.process))
-        elif (
-            op == "stop"
-            and state["status"] == "running"
-            and self.process.returncode is None
-        ):
-            if self.ready:
-                self.process.terminate()
-            state["status"] = "stopping"
+        elif op in ("pause", "resume", "step_event", "step_time", "stop"):
+            allowed = {
+                "pause": ("running",),
+                "resume": ("paused",),
+                "step_event": ("paused",),
+                "step_time": ("paused",),
+                "stop": ("running", "paused", "stepping", "pausing", "resuming"),
+            }
+            if (
+                state["status"] not in allowed[op]
+                or self.process is None
+                or self.process.returncode is not None
+                or self.process.stdin is None
+            ):
+                raise HTTPException(409, "运行状态不允许该操作")
+            payload = {"op": op}
+            if op == "step_time":
+                payload["step_ns"] = cmd.step_ns
+            self.process.stdin.write((json.dumps(payload) + "\n").encode())
+            await self.process.stdin.drain()
+            state["status"] = {
+                "pause": "pausing",
+                "resume": "resuming",
+                "step_event": "stepping",
+                "step_time": "stepping",
+                "stop": "stopping",
+            }[op]
         else:
             raise HTTPException(409, "运行状态不允许该操作")
         self.requests[cmd.request_id] = op
+        while len(self.requests) > 256:
+            self.requests.popitem(last=False)
         return self.view()
 
 
@@ -264,6 +311,7 @@ class Command(BaseModel):
     instance: str
     generation: int
     request_id: str = Field(min_length=1, max_length=128)
+    step_ns: int | None = Field(default=None, ge=1, le=86_400_000_000_000)
 
 
 @app.post("/api/start")
@@ -276,6 +324,32 @@ async def start(cmd: Command):
 async def stop(cmd: Command):
     async with session.lock:
         return await session.command("stop", cmd)
+
+
+@app.post("/api/pause")
+async def pause(cmd: Command):
+    async with session.lock:
+        return await session.command("pause", cmd)
+
+
+@app.post("/api/resume")
+async def resume(cmd: Command):
+    async with session.lock:
+        return await session.command("resume", cmd)
+
+
+@app.post("/api/step-event")
+async def step_event(cmd: Command):
+    async with session.lock:
+        return await session.command("step_event", cmd)
+
+
+@app.post("/api/step-time")
+async def step_time(cmd: Command):
+    if cmd.step_ns is None:
+        raise HTTPException(422, "step_ns 必须大于零")
+    async with session.lock:
+        return await session.command("step_time", cmd)
 
 
 @app.get("/api/state")

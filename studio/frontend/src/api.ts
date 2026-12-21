@@ -143,7 +143,14 @@ export function useStudio() {
   }, [online]);
 
   async function send(
-    action: "load" | "start" | "stop",
+    action:
+      | "load"
+      | "start"
+      | "stop"
+      | "pause"
+      | "resume"
+      | "step-event"
+      | "step-time",
     source?: string | File,
   ) {
     if (!online || !state || busy) return;
@@ -165,6 +172,7 @@ export function useStudio() {
           instance: state.instance,
           generation: state.generation,
           request_id: crypto.randomUUID(),
+          ...(action === "step-time" ? { step_ns: 1000 } : {}),
         });
       }
       await request(action, body);

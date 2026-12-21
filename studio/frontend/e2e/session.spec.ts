@@ -115,6 +115,59 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   );
   await page.getByText("百节点链式基线").click();
   await start.click();
+  const pause = page.getByRole("button", { name: "暂停仿真" });
+  await expect(pause).toBeEnabled({ timeout: 10000 });
+  await pause.click();
+  await expect(page.locator(".status")).toHaveText("已暂停", {
+    timeout: 10000,
+  });
+  const clock = page.locator(".clock b");
+  const getState = async () =>
+    page.evaluate(async () => (await fetch("/api/state")).json());
+  const pausedTime = (await getState()).time_ns;
+  await page.waitForTimeout(150);
+  expect((await getState()).time_ns).toBe(pausedTime);
+  await page.getByRole("button", { name: "时间步进" }).click();
+  await expect
+    .poll(async () => {
+      const state = await getState();
+      return state.events.filter(
+        (event: { kind: string }) => event.kind === "control_step_completed",
+      ).length;
+    })
+    .toBe(1);
+  await expect(page.locator(".status")).toHaveText("已暂停", {
+    timeout: 10000,
+  });
+  const steppedTime = (await getState()).time_ns;
+  expect(steppedTime).toBeGreaterThan(pausedTime);
+  await page.getByRole("button", { name: "单步事件" }).click();
+  await expect
+    .poll(async () => {
+      const state = await getState();
+      return state.events.filter(
+        (event: { kind: string }) => event.kind === "control_step_completed",
+      ).length;
+    })
+    .toBe(2);
+  await expect(page.locator(".status")).toHaveText("已暂停", {
+    timeout: 10000,
+  });
+  const controlState = await page.evaluate(async () =>
+    (await fetch("/api/state")).json(),
+  );
+  expect(
+    controlState.events.filter(
+      (event: { kind: string }) => event.kind === "control_step_completed",
+    ),
+  ).toHaveLength(2);
+  await page.getByRole("button", { name: "继续仿真" }).click();
+  await expect(page.locator(".status")).toHaveText("运行中", {
+    timeout: 10000,
+  });
+  await expect(
+    page.getByRole("button", { name: "停止", exact: true }),
+  ).toBeEnabled();
   await page
     .getByRole("button", { name: "停止", exact: true })
     .click({ timeout: 10000 });

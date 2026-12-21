@@ -47,6 +47,29 @@ struct DispatchContext {
   SchedulerStatus enqueue_status = SchedulerStatus::Ok;
 };
 
+struct BoundaryContext { std::uint64_t stop_at; std::size_t calls = 0; };
+bool interrupt_at_boundary(std::uint64_t now_ns, std::uint64_t,
+                           std::uint64_t, std::uint64_t,
+                           std::uint64_t*, void* raw) noexcept {
+  auto* context = static_cast<BoundaryContext*>(raw);
+  ++context->calls;
+  return context->stop_at != 5U || now_ns < context->stop_at;
+}
+bool extend_to_safe_end(std::uint64_t now_ns, std::uint64_t,
+                        std::uint64_t original_end_ns,
+                        std::uint64_t safe_end_ns,
+                        std::uint64_t* active_end_ns, void*) noexcept {
+  if (now_ns == original_end_ns) *active_end_ns = safe_end_ns;
+  return true;
+}
+bool extend_past_safe_end(std::uint64_t now_ns, std::uint64_t,
+                          std::uint64_t original_end_ns,
+                          std::uint64_t safe_end_ns,
+                          std::uint64_t* active_end_ns, void*) noexcept {
+  if (now_ns == original_end_ns) *active_end_ns = safe_end_ns + 1U;
+  return true;
+}
+
 DispatchStatus successful_dispatch(std::uint64_t, void*) noexcept {
   return DispatchStatus::Ok;
 }
@@ -255,6 +278,54 @@ void test_uint64_max_deadline() {
          "maximum timestamp has no arithmetic wrap");
 }
 
+void test_interrupt_preserves_next_event() {
+  DesLoop loop{0, 2};
+  EventToken first{}, second{};
+  expect(loop.scheduler().schedule(5, 0, 50, &first) == SchedulerStatus::Ok,
+         "schedule first interrupt test event");
+  expect(loop.scheduler().schedule(10, 0, 100, &second) == SchedulerStatus::Ok,
+         "schedule second interrupt test event");
+  DispatchContext dispatched{};
+  BoundaryContext boundary{5};
+  auto result = loop.run_until(20, 2, test_dispatch, &dispatched,
+                              interrupt_at_boundary, &boundary);
+  expect(result.status == DesStatus::Interrupted &&
+             result.events_dispatched == 1 && loop.clock().now_ns() == 5,
+         "interrupt occurs between timestamps");
+  expect(loop.scheduler().size() == 1,
+         "interrupt preserves undispatched event");
+  boundary.stop_at = 20;
+  result = loop.run_until(20, 2, test_dispatch, &dispatched,
+                          interrupt_at_boundary, &boundary);
+  expect(result.status == DesStatus::Ok && result.events_dispatched == 1 &&
+             dispatched.seen[1] == 100 && loop.clock().now_ns() == 20,
+         "resume dispatches preserved event and reaches original end");
+}
+
+void test_control_can_extend_only_to_safe_end() {
+  DesLoop loop{0, 2};
+  EventToken token{};
+  expect(loop.scheduler().schedule(15, 0, 15, &token) == SchedulerStatus::Ok,
+         "schedule event after run target");
+  DispatchContext context{};
+  context.loop = &loop;
+  const RunResult result = loop.run_until(10, 2, test_dispatch, &context,
+      extend_to_safe_end, nullptr, 20);
+  expect(result.status == DesStatus::Ok && context.count == 1 &&
+             loop.clock().now_ns() == 20,
+         "interactive horizon extends across original target");
+
+  DesLoop capped{0, 1};
+  EventToken pending{};
+  expect(capped.scheduler().schedule(15, 0, 15, &pending) == SchedulerStatus::Ok,
+         "schedule event beyond allowed control horizon");
+  const RunResult rejected = capped.run_until(10, 1, test_dispatch, &context,
+      extend_past_safe_end, nullptr, 20);
+  expect(rejected.status == DesStatus::InvalidArgument &&
+             capped.clock().now_ns() == 10 && capped.scheduler().size() == 1,
+         "interactive horizon cannot cross safe end");
+}
+
 }  // namespace
 
 int main() {
@@ -266,6 +337,8 @@ int main() {
   test_stale_deadline_detection_and_recovery();
   test_reentrancy_and_invalid_dispatcher();
   test_uint64_max_deadline();
+  test_interrupt_preserves_next_event();
+  test_control_can_extend_only_to_safe_end();
   if (failures != 0) {
     std::cerr << failures << " assertion(s) failed\n";
     return 1;

@@ -3,17 +3,13 @@
 
 #include "runtime_host.hpp"
 #include "virtual_network.hpp"
+#include "des_loop.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
-
-namespace uim::sim {
-class DesLoop;
-enum class DispatchStatus;
-}
 
 namespace uim::platforms::simulation {
 
@@ -189,7 +185,10 @@ public:
   ~SimulationRuntimeSession() noexcept;
 
   [[nodiscard]] RuntimeSessionStatus open(const RuntimeSessionConfig &) noexcept;
-  [[nodiscard]] RuntimeSessionStatus run_until(std::uint64_t end_ns) noexcept;
+  [[nodiscard]] RuntimeSessionStatus run_until(
+      std::uint64_t end_ns, uim::sim::RunBoundary boundary = nullptr,
+      void* boundary_context = nullptr,
+      std::uint64_t safe_end_ns = 0) noexcept;
   [[nodiscard]] RuntimeSessionStatus request_stop() noexcept;
   [[nodiscard]] RuntimeSessionStats stats() const noexcept;
   [[nodiscard]] RuntimeSessionResourceMetrics resource_metrics() const noexcept;

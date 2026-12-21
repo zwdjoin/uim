@@ -181,8 +181,20 @@ int fail(SimulationRuntimeSession &session, const char *message) {
       break;
     stop_status = session.request_stop();
   }
-  const RuntimeSessionStatus close_status = stop_status == RuntimeSessionStatus::Ok
+  TemperatureSample final_sample{};
+  for (std::size_t device = 0U; device < 100U; ++device)
+    while (session.take_sample(device, &final_sample)) {}
+  RuntimeSessionStatus close_status = stop_status == RuntimeSessionStatus::Ok
       ? session.close() : RuntimeSessionStatus::Busy;
+  for (std::uint32_t attempt = 0U;
+       close_status == RuntimeSessionStatus::Busy && attempt < 1000U;
+       ++attempt) {
+    for (std::size_t device = 0U; device < 100U; ++device)
+      while (session.take_sample(device, &final_sample)) {}
+    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
+      break;
+    close_status = session.close();
+  }
   if (close_status != RuntimeSessionStatus::Ok) {
     std::fprintf(stderr, "close unresolved (stop=%d close=%d); Core safety guard retained\n",
                  static_cast<int>(stop_status), static_cast<int>(close_status));
@@ -268,7 +280,9 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
                                        const ScenarioConfig &scenario,
                                        std::size_t *next_event,
                                        std::uint64_t end_ns,
-                                       std::uint64_t *digest, Observer observer) {
+                                       std::uint64_t *digest, Observer observer,
+                                       ControlBoundary control,
+                                       void* control_context) {
   if (next_event == nullptr || digest == nullptr)
     return RuntimeSessionStatus::InvalidArgument;
   while (*next_event < scenario.events.size() &&
@@ -276,7 +290,8 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
     const ScenarioEvent &event = scenario.events[*next_event];
     if (event.time_ns < session.now_ns())
       return RuntimeSessionStatus::ClockRegression;
-    RuntimeSessionStatus status = session.run_until(event.time_ns);
+    RuntimeSessionStatus status = session.run_until(
+        event.time_ns, control, control_context, event.time_ns);
     if (status != RuntimeSessionStatus::Ok) return status;
     bool accepted = false;
     const char *result = "ok";
@@ -322,13 +337,21 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
     ++*next_event;
     observe(observer, session, scenario);
   }
-  return session.run_until(end_ns);
+  const std::uint64_t scenario_end = scenario.session.initial_time_ns +
+      scenario.duration_ns;
+  const std::uint64_t safe_end = *next_event < scenario.events.size()
+      ? std::max(end_ns, scenario.events[*next_event].time_ns)
+      : std::max(end_ns, scenario_end);
+  if (session.now_ns() >= end_ns) return RuntimeSessionStatus::Ok;
+  return session.run_until(end_ns, control, control_context, safe_end);
 }
 
 } // namespace
 
 int uim::simulator::apps::run_collaboration(int argc, char **argv,
-                                          Observer observer) try {
+                                          Observer observer,
+                                          ControlBoundary control,
+                                          void* control_context) try {
   Options options{};
   if (!parse_options(argc, argv, &options)) {
     std::fprintf(stderr,
@@ -401,9 +424,13 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
   std::uint64_t scenario_event_digest = UINT64_C(14695981039346656037);
   std::size_t next_scenario_event = 0U;
   auto advance_to = [&](std::uint64_t end_ns) {
-    if (!options.scenario.has_value()) return session.run_until(end_ns);
+    if (!options.scenario.has_value())
+      return session.run_until(end_ns, control, control_context);
     const auto status = run_scenario_until(session, *options.scenario,
-        &next_scenario_event, end_ns, &scenario_event_digest, observer);
+        &next_scenario_event, end_ns, &scenario_event_digest, observer,
+        control, control_context);
+    if (status == RuntimeSessionStatus::Busy && observer)
+      observe(observer, session, *options.scenario);
     if (status == RuntimeSessionStatus::Ok)
       observe(observer, session, *options.scenario);
     return status;

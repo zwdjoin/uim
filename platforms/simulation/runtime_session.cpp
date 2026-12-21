@@ -546,7 +546,8 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
 }
 
 RuntimeSessionStatus SimulationRuntimeSession::run_until(
-    std::uint64_t end_ns) noexcept {
+    std::uint64_t end_ns, uim::sim::RunBoundary boundary,
+    void* boundary_context, std::uint64_t safe_end_ns) noexcept {
   if (!opened_ || !des_ || !hal_)
     return RuntimeSessionStatus::InvalidState;
   if (end_ns < des_->clock().now_ns())
@@ -573,7 +574,7 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
   last_host_status_ = RuntimeHostStatus::Ok;
   const uim::sim::RunResult result = des_->run_until(
       end_ns, config_.max_events_per_run, &SimulationRuntimeSession::dispatch,
-      this);
+      this, boundary, boundary_context, safe_end_ns);
   add_saturating(&counters_.events_dispatched,
                  static_cast<std::uint64_t>(result.events_dispatched));
   last_time_ns_ = des_->clock().now_ns();
@@ -593,6 +594,8 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
     return RuntimeSessionStatus::EventBudgetExhausted;
   case uim::sim::DesStatus::DispatchFailed:
     return map_host_status(last_host_status_);
+  case uim::sim::DesStatus::Interrupted:
+    return RuntimeSessionStatus::Busy;
   case uim::sim::DesStatus::InvalidArgument:
   case uim::sim::DesStatus::ReentrantCall:
   case uim::sim::DesStatus::StaleEvent:
