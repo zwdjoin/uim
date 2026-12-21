@@ -1,3 +1,15 @@
+# 当前交接（2026-12-21，Studio V0.2 收尾与下一阶段规划入口）
+
+- GitHub main 最近提交核对为 `b47e7958fdaadff25f07eb39287595e95e44f013`，对应 Studio V0.2 最后一项产品 PR #100 merge commit。接手时仍须重新核对最新 main。
+- Studio V0.2 五项产品功能已交付并普通合并：PR #96（实验库容量/保留预览）、#97（归档/导出/恢复）、#98（可视化场景编辑器）、#99（真实仿真 pause/resume/time-step）、#100（证据保护的实验清理）。阶段预算 5/5，授权结束、不自动续期。V02 编号顺序与 PR 编号顺序不同；Issue #95 已补充准确映射、CI/评审边界及正式状态说明，并关闭归档。
+- 最终 Head 的必要 CI 与独立评审均按各 PR 检查点记录通过；macOS checks skipped/deferred，不计通过。V02-3 旧库/归档记录默认 unknown 并保留；只有人工显式分类为 ordinary 的过期记录可逐条清理，受快照重验和事务保护。
+- Studio V0.1 见 Issue #89、PR #90–#93；Core 复杂场景阶段见 PR #79/#81/#82/#85/#86，PR #84 是缺陷修复、PR #87 是收尾记录。Core-only Linux C11 构建与生命周期 smoke 已有证据，但 MCU 交叉编译、Renode 固件仿真、真实硬件验证尚未完成。
+- 新阶段综合入口：Issue #101（UIM Core 嵌入式适配与 Studio 工程验证平台建设）。首轮先做 Core/正式需求差距对账、OpenSSL/密码学后端与 MCU 资源评估、Renode/工具链选型、Studio 工程验证路线及 MAEF v0.5.2 调度能力核查。Issue #101 仅作为评估/设计/规划入口，不构成产品代码、固件、硬件、合并或发布授权。
+- Issue #83 MCU/Renode 保持 Deferred，待 Core 成熟度评估及独立实施授权。正式 REQ/TC/DAG/Gate/M0/M1/M5 状态不因 V0.2 产品交付自动改变。MAEF Runner/Lease/Fencing 尚未验证；Progress revision 35 历史 NEEDS_REVALIDATION 保留，不伪造正式调度凭据。
+- 下一步：从 Issue #101 开始进行轻量接手与差距评估，优先复用已有证据，避免重复全量审计；Agent 数量最多 4 个，普通单功能优先单 Agent。
+
+---
+
 # 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段收尾）
 
 - 环境UTC时间核验为 `2026-12-18T08:46:43Z`；授权保守截止 `2027-01-01T00:00:00Z` 尚未到期。按授权记录及 GitHub 实际合并事实，五项功能 PR #79、#81、#82、#85、#86 已交付，计数5/5，阶段因数量上限结束。PR #80 为恢复文档、PR #84 为缺陷修复，不计产品功能 PR。
