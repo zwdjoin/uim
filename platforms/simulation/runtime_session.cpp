@@ -666,15 +666,19 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
 }
 
 std::uint64_t SimulationRuntimeSession::stop_drain_window_ns() const noexcept {
-  if (!opened_ || config_.device_count <= 3U) return opened_ ? 1U : 0U;
+  if (!opened_) return 0U;
+  if (draining_) {
+    return std::max(config_.identity_hello_interval_ns,
+                    config_.route_pending_timeout_ns);
+  }
+  if (config_.device_count <= 3U) return 1U;
   const std::uint64_t devices =
       static_cast<std::uint64_t>(config_.device_count);
   const std::uint64_t event_budget_per_tick =
       config_.max_events_per_run / (devices * 4U);
   const std::uint64_t ticks = event_budget_per_tick == 0U
       ? 1U : event_budget_per_tick;
-  const std::uint64_t service_period = draining_ && config_.identity_enabled
-      ? config_.identity_hello_interval_ns : config_.period_ns;
+  const std::uint64_t service_period = config_.period_ns;
   if (service_period == 0U || ticks == 0U) return 1U;
   if (ticks > UINT64_MAX / service_period) return UINT64_MAX;
   const std::uint64_t window = service_period * ticks;
