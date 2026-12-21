@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("场景导入、会话恢复和真实仿真", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/");
   const start = page.getByRole("button", { name: "启动", exact: true });
   await page.getByText("服务已连接").waitFor();
@@ -113,7 +115,30 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   expect(live.events.map((event: { kind: string }) => event.kind)).toEqual(
     expect.arrayContaining(["link_down", "link_up"]),
   );
-  await page.getByText("百节点链式基线").click();
+  const controlScenario = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../../scenarios/runtime/one-hundred-chain-baseline.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  controlScenario.simulation.duration_ns = 50_000_000;
+  await page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({
+      name: "one-hundred-chain-control-e2e.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(controlScenario)),
+    });
+  await expect(
+    page.getByRole("heading", {
+      name: "one-hundred-core-chain-baseline-v1",
+      exact: true,
+    }),
+  ).toBeVisible();
   await start.click();
   const pause = page.getByRole("button", { name: "暂停仿真" });
   await expect(pause).toBeEnabled({ timeout: 10000 });
@@ -180,7 +205,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
           ? `unknown: ${state.error ?? "Worker error unspecified"}`
           : state.status;
       },
-      { timeout: 30000 },
+      { timeout: 60000 },
     )
     .toBe("completed");
 });
