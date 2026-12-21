@@ -85,6 +85,34 @@ void test_stop_drain_window_has_nonzero_fallback_without_identity() {
   assert(session.close() == RuntimeSessionStatus::Ok);
 }
 
+void test_large_network_stop_drain_window_respects_event_budget() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 100U;
+  config.period_ns = UINT64_C(1000000000000);
+  config.max_events_per_run = 100000U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.routing_enabled = true;
+  config.identity_hello_interval_ns = UINT64_C(1000000);
+  config.identity_neighbor_lease_ns = UINT64_C(5000000);
+  config.route_pending_timeout_ns = UINT64_C(1000000000);
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  RuntimeSessionStatus stop_status = session.request_stop();
+  assert(stop_status == RuntimeSessionStatus::Ok ||
+         stop_status == RuntimeSessionStatus::Busy);
+  assert(session.stop_drain_window_ns() == UINT64_C(250000000));
+  for (std::uint32_t attempt = 0U;
+       stop_status == RuntimeSessionStatus::Busy && attempt < 8U; ++attempt) {
+    const std::uint64_t end_ns =
+        session.now_ns() + session.stop_drain_window_ns();
+    assert(session.run_until(end_ns) == RuntimeSessionStatus::Ok);
+    stop_status = session.request_stop();
+  }
+  assert(stop_status == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+}
+
 void test_two_device_isolation_and_shared_time() {
   SimulationRuntimeSession session;
   RuntimeSessionConfig config{};
@@ -569,6 +597,7 @@ int main() {
   test_single_device_session_and_drain();
   test_stop_drain_window_respects_run_event_budget();
   test_stop_drain_window_has_nonzero_fallback_without_identity();
+  test_large_network_stop_drain_window_respects_event_budget();
   test_two_device_isolation_and_shared_time();
   test_rejects_invalid_and_regressing_time();
   test_full_sample_ring_recovers_on_next_run();

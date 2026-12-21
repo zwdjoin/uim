@@ -668,10 +668,31 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
 std::uint64_t SimulationRuntimeSession::stop_drain_window_ns() const noexcept {
   if (!opened_) return 0U;
   if (draining_) {
-    return std::max(
-        std::uint64_t{1U}, std::max(config_.period_ns,
-                                   std::max(config_.identity_hello_interval_ns,
-                                            config_.route_pending_timeout_ns)));
+    std::uint64_t service_period = config_.period_ns;
+    if (config_.identity_enabled &&
+        config_.identity_hello_interval_ns != 0U) {
+      service_period = service_period == 0U
+          ? config_.identity_hello_interval_ns
+          : std::min(service_period, config_.identity_hello_interval_ns);
+    }
+    if (config_.route_pending_timeout_ns != 0U) {
+      service_period = service_period == 0U
+          ? config_.route_pending_timeout_ns
+          : std::min(service_period, config_.route_pending_timeout_ns);
+    }
+    if (service_period == 0U) service_period = 1U;
+    if (config_.device_count <= 3U) return service_period;
+    const std::uint64_t devices =
+        static_cast<std::uint64_t>(config_.device_count);
+    const std::uint64_t event_budget_per_tick =
+        config_.max_events_per_run / (devices * 4U);
+    const std::uint64_t ticks = event_budget_per_tick == 0U
+        ? 1U : event_budget_per_tick;
+    if (ticks > UINT64_MAX / service_period) return UINT64_MAX;
+    std::uint64_t window = service_period * ticks;
+    if (config_.route_pending_timeout_ns != 0U)
+      window = std::min(window, config_.route_pending_timeout_ns);
+    return window == 0U ? 1U : window;
   }
   if (config_.device_count <= 3U) return 1U;
   const std::uint64_t devices =
