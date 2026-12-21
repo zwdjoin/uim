@@ -668,8 +668,10 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
 std::uint64_t SimulationRuntimeSession::stop_drain_window_ns() const noexcept {
   if (!opened_) return 0U;
   if (draining_) {
-    return std::max(config_.identity_hello_interval_ns,
-                    config_.route_pending_timeout_ns);
+    return std::max(
+        std::uint64_t{1U}, std::max(config_.period_ns,
+                                   std::max(config_.identity_hello_interval_ns,
+                                            config_.route_pending_timeout_ns)));
   }
   if (config_.device_count <= 3U) return 1U;
   const std::uint64_t devices =

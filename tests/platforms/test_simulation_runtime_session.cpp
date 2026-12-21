@@ -72,6 +72,19 @@ void test_stop_drain_window_respects_run_event_budget() {
   assert(session.close() == RuntimeSessionStatus::Ok);
 }
 
+void test_stop_drain_window_has_nonzero_fallback_without_identity() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.period_ns = 25U;
+  config.identity_enabled = false;
+  config.identity_hello_interval_ns = 0U;
+  config.route_pending_timeout_ns = 0U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 25U);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+}
+
 void test_two_device_isolation_and_shared_time() {
   SimulationRuntimeSession session;
   RuntimeSessionConfig config{};
@@ -555,6 +568,7 @@ void test_sleep_veto_preserves_last_authenticated_neighbor() {
 int main() {
   test_single_device_session_and_drain();
   test_stop_drain_window_respects_run_event_budget();
+  test_stop_drain_window_has_nonzero_fallback_without_identity();
   test_two_device_isolation_and_shared_time();
   test_rejects_invalid_and_regressing_time();
   test_full_sample_ring_recovers_on_next_run();
