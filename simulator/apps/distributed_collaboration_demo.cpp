@@ -18,6 +18,9 @@
 #include <vector>
 
 namespace {
+
+constexpr std::uint32_t kStopDrainAttemptLimit = 1000U;
+constexpr std::uint32_t kStopDrainEventBatchLimit = 32U;
 using namespace uim::platforms::simulation;
 using namespace uim::simulator::apps;
 
@@ -169,20 +172,57 @@ std::uint64_t hash_word(std::uint64_t value, std::uint64_t hash) {
   return hash;
 }
 
-int fail(SimulationRuntimeSession &session, const char *message) {
+RuntimeSessionStatus advance_stop_drain(
+    SimulationRuntimeSession &session,
+    std::uint32_t *remaining_event_batches) {
+  if (remaining_event_batches == nullptr || *remaining_event_batches == 0U)
+    return RuntimeSessionStatus::EventBudgetExhausted;
+  const std::uint64_t now_ns = session.now_ns();
+  const std::uint64_t window_ns = session.stop_drain_window_ns();
+  if (window_ns == 0U) return RuntimeSessionStatus::InvalidState;
+  if (window_ns > UINT64_MAX - now_ns)
+    return RuntimeSessionStatus::InvalidArgument;
+  const std::uint64_t drain_end_ns = now_ns + window_ns;
+  while (*remaining_event_batches > 0U) {
+    --(*remaining_event_batches);
+    const RuntimeSessionStatus status = session.run_until(drain_end_ns);
+    if (status != RuntimeSessionStatus::EventBudgetExhausted) return status;
+  }
+  return RuntimeSessionStatus::EventBudgetExhausted;
+}
+
+int fail(SimulationRuntimeSession &session, const char *message,
+         std::uint32_t remaining_event_batches =
+             kStopDrainEventBatchLimit) {
   std::fprintf(stderr, "%s\n", message);
   RuntimeSessionStatus stop_status = session.request_stop();
   for (std::uint32_t attempt = 0U;
-       stop_status == RuntimeSessionStatus::Busy && attempt < 1000U; ++attempt) {
+       stop_status == RuntimeSessionStatus::Busy &&
+       attempt < kStopDrainAttemptLimit; ++attempt) {
     TemperatureSample sample{};
     for (std::size_t device = 0U; device < 100U; ++device)
       while (session.take_sample(device, &sample)) {}
-    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
+    if (advance_stop_drain(session, &remaining_event_batches) !=
+        RuntimeSessionStatus::Ok)
       break;
     stop_status = session.request_stop();
   }
-  const RuntimeSessionStatus close_status = stop_status == RuntimeSessionStatus::Ok
+  TemperatureSample final_sample{};
+  for (std::size_t device = 0U; device < 100U; ++device)
+    while (session.take_sample(device, &final_sample)) {}
+  RuntimeSessionStatus close_status = stop_status == RuntimeSessionStatus::Ok
       ? session.close() : RuntimeSessionStatus::Busy;
+  for (std::uint32_t attempt = 0U;
+       close_status == RuntimeSessionStatus::Busy && attempt < 1000U;
+       ++attempt) {
+    for (std::size_t device = 0U; device < 100U; ++device)
+      while (session.take_sample(device, &final_sample)) {}
+    close_status = session.close();
+    if (close_status != RuntimeSessionStatus::Busy) break;
+    if (advance_stop_drain(session, &remaining_event_batches) !=
+        RuntimeSessionStatus::Ok)
+      break;
+  }
   if (close_status != RuntimeSessionStatus::Ok) {
     std::fprintf(stderr, "close unresolved (stop=%d close=%d); Core safety guard retained\n",
                  static_cast<int>(stop_status), static_cast<int>(close_status));
@@ -268,15 +308,21 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
                                        const ScenarioConfig &scenario,
                                        std::size_t *next_event,
                                        std::uint64_t end_ns,
-                                       std::uint64_t *digest, Observer observer) {
+                                       std::uint64_t *digest, Observer observer,
+                                       ControlBoundary control,
+                                       void* control_context) {
   if (next_event == nullptr || digest == nullptr)
     return RuntimeSessionStatus::InvalidArgument;
+  auto* control_state = static_cast<ControlContext*>(control_context);
   while (*next_event < scenario.events.size() &&
          scenario.events[*next_event].time_ns <= end_ns) {
     const ScenarioEvent &event = scenario.events[*next_event];
     if (event.time_ns < session.now_ns())
       return RuntimeSessionStatus::ClockRegression;
-    RuntimeSessionStatus status = session.run_until(event.time_ns);
+    const bool scenario_boundary = true;
+    RuntimeSessionStatus status = session.run_until(
+        event.time_ns, control, control_context, event.time_ns,
+        scenario_boundary);
     if (status != RuntimeSessionStatus::Ok) return status;
     bool accepted = false;
     const char *result = "ok";
@@ -322,13 +368,39 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
     ++*next_event;
     observe(observer, session, scenario);
   }
-  return session.run_until(end_ns);
+  if (control_state != nullptr && control_state->scenario_event_pending) {
+    control_state->scenario_event_pending = false;
+    std::uint64_t active_end = session.now_ns();
+    if (control != nullptr && !control(session.now_ns(), UINT64_MAX, end_ns,
+                                       end_ns, false, &active_end,
+                                       control_state))
+      return RuntimeSessionStatus::Busy;
+  }
+  const std::uint64_t scenario_end = scenario.session.initial_time_ns +
+      scenario.duration_ns;
+  const std::uint64_t safe_end = *next_event < scenario.events.size()
+      ? std::max(end_ns, scenario.events[*next_event].time_ns)
+      : std::max(end_ns, scenario_end);
+  const bool has_scenario_boundary = *next_event < scenario.events.size();
+  if (session.now_ns() >= end_ns) return RuntimeSessionStatus::Ok;
+  const RuntimeSessionStatus status = session.run_until(
+      end_ns, control, control_context, safe_end, has_scenario_boundary);
+  if (status == RuntimeSessionStatus::Ok && control_state != nullptr &&
+      control_state->scenario_event_pending &&
+      *next_event < scenario.events.size() &&
+      scenario.events[*next_event].time_ns <= session.now_ns())
+    return run_scenario_until(session, scenario, next_event,
+        std::max(end_ns, session.now_ns()), digest, observer, control,
+        control_context);
+  return status;
 }
 
 } // namespace
 
 int uim::simulator::apps::run_collaboration(int argc, char **argv,
-                                          Observer observer) try {
+                                          Observer observer,
+                                          ControlBoundary control,
+                                          void* control_context) try {
   Options options{};
   if (!parse_options(argc, argv, &options)) {
     std::fprintf(stderr,
@@ -401,9 +473,13 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
   std::uint64_t scenario_event_digest = UINT64_C(14695981039346656037);
   std::size_t next_scenario_event = 0U;
   auto advance_to = [&](std::uint64_t end_ns) {
-    if (!options.scenario.has_value()) return session.run_until(end_ns);
+    if (!options.scenario.has_value())
+      return session.run_until(end_ns, control, control_context);
     const auto status = run_scenario_until(session, *options.scenario,
-        &next_scenario_event, end_ns, &scenario_event_digest, observer);
+        &next_scenario_event, end_ns, &scenario_event_digest, observer,
+        control, control_context);
+    if (status == RuntimeSessionStatus::Busy && observer)
+      observe(observer, session, *options.scenario);
     if (status == RuntimeSessionStatus::Ok)
       observe(observer, session, *options.scenario);
     return status;
@@ -796,19 +872,37 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
     while (session.take_sample(device, &sample)) {}
   }
   const auto close_start = std::chrono::steady_clock::now();
+  std::uint32_t remaining_event_batches = kStopDrainEventBatchLimit;
   RuntimeSessionStatus stop_status = session.request_stop();
   for (std::uint32_t attempt = 0U;
-       stop_status == RuntimeSessionStatus::Busy && attempt < 1000U; ++attempt) {
+       stop_status == RuntimeSessionStatus::Busy &&
+       attempt < kStopDrainAttemptLimit; ++attempt) {
     TemperatureSample sample{};
     for (std::size_t device = 0U; device < options.devices; ++device)
       while (session.take_sample(device, &sample)) {}
-    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
+    if (advance_stop_drain(session, &remaining_event_batches) !=
+        RuntimeSessionStatus::Ok)
       break;
     stop_status = session.request_stop();
   }
+  RuntimeSessionStatus close_status = stop_status == RuntimeSessionStatus::Ok
+      ? session.close() : RuntimeSessionStatus::Busy;
+  for (std::uint32_t attempt = 0U;
+       close_status == RuntimeSessionStatus::Busy && attempt < 1000U;
+       ++attempt) {
+    TemperatureSample sample{};
+    for (std::size_t device = 0U; device < options.devices; ++device)
+      while (session.take_sample(device, &sample)) {}
+    close_status = session.close();
+    if (close_status != RuntimeSessionStatus::Busy) break;
+    if (advance_stop_drain(session, &remaining_event_batches) !=
+        RuntimeSessionStatus::Ok)
+      break;
+  }
   if (stop_status != RuntimeSessionStatus::Ok ||
-      session.close() != RuntimeSessionStatus::Ok)
-    return fail(session, "safe stop/drain/close failed");
+      close_status != RuntimeSessionStatus::Ok)
+    return fail(session, "safe stop/drain/close failed",
+                remaining_event_batches);
   const std::uint64_t close_ns =
       elapsed_ns(close_start, std::chrono::steady_clock::now());
   const RuntimeSessionStats stats = session.stats();

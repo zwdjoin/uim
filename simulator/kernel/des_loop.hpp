@@ -16,6 +16,16 @@ enum class DispatchStatus {
 
 using EventDispatcher = DispatchStatus (*)(std::uint64_t event_key,
                                             void* context) noexcept;
+/* Called between complete timestamp batches. The callback may adjust the
+   current run horizon up to safe_end_ns; false interrupts without consuming
+   the next event. A null callback preserves the ordinary run_until path. */
+using RunBoundary = bool (*)(std::uint64_t now_ns,
+                             std::uint64_t next_event_ns,
+                             std::uint64_t original_end_ns,
+                             std::uint64_t safe_end_ns,
+                             bool safe_end_is_scenario_event,
+                             std::uint64_t* active_end_ns,
+                             void* context) noexcept;
 
 enum class DesStatus {
   Ok,
@@ -24,6 +34,7 @@ enum class DesStatus {
   BudgetExhausted,
   StaleEvent,
   DispatchFailed,
+  Interrupted,
   ReentrantCall,
   Internal,
 };
@@ -51,7 +62,11 @@ class DesLoop final {
   [[nodiscard]] RunResult run_until(std::uint64_t end_ns,
                                     std::size_t max_events,
                                     EventDispatcher dispatcher,
-                                    void* context) noexcept;
+                                    void* context,
+                                    RunBoundary boundary = nullptr,
+                                    void* boundary_context = nullptr,
+                                    std::uint64_t safe_end_ns = 0,
+                                    bool safe_end_is_scenario_event = false) noexcept;
   [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
 
  private:

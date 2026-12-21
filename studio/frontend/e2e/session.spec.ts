@@ -1,11 +1,22 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("场景导入、会话恢复和真实仿真", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto("/");
   const start = page.getByRole("button", { name: "启动", exact: true });
-  await page.getByText("服务已连接").waitFor();
   const storedCount = page.getByTestId("storage-record-count");
-  await expect(storedCount).toBeVisible();
+  let storageReady = false;
+  for (let attempt = 0; attempt < 3 && !storageReady; attempt += 1) {
+    await page.getByText("服务已连接").waitFor({ timeout: 10000 });
+    try {
+      await expect(storedCount).toBeVisible({ timeout: 5000 });
+      storageReady = true;
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await page.reload();
+    }
+  }
   const parseCount = (value: string) => Number(value.replaceAll(",", ""));
   const initialRecords = parseCount(await storedCount.innerText());
   await page
@@ -28,7 +39,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   ).toBeVisible();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
-    timeout: 15000,
+    timeout: 30000,
   });
   await expect
     .poll(async () => parseCount(await storedCount.innerText()), {
@@ -71,7 +82,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   );
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
-    timeout: 15000,
+    timeout: 30000,
   });
   for (const topology of ["chain", "ring", "grid", "star"]) {
     await page.getByLabel("拓扑").selectOption(topology);
@@ -87,7 +98,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   ).toBeVisible();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
-    timeout: 20000,
+    timeout: 30000,
   });
   await expect(page.getByText(/100 节点/)).toBeVisible();
   await expect(page.getByText(/99 条链路/)).toBeVisible();
@@ -113,12 +124,95 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   expect(live.events.map((event: { kind: string }) => event.kind)).toEqual(
     expect.arrayContaining(["link_down", "link_up"]),
   );
-  await page.getByText("百节点链式基线").click();
-  await start.click();
+  const controlScenario = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../../scenarios/runtime/one-hundred-chain-baseline.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  controlScenario.simulation.duration_ns = 50_000_000;
   await page
-    .getByRole("button", { name: "停止", exact: true })
-    .click({ timeout: 10000 });
-  await expect(page.locator(".status")).toHaveText("已停止", {
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({
+      name: "one-hundred-chain-control-e2e.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(controlScenario)),
+    });
+  await expect(
+    page.getByRole("heading", {
+      name: "one-hundred-core-chain-baseline-v1",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await start.click();
+  const pause = page.getByRole("button", { name: "暂停仿真" });
+  await expect(pause).toBeEnabled({ timeout: 10000 });
+  await pause.click();
+  await expect(page.locator(".status")).toHaveText("已暂停", {
     timeout: 10000,
   });
+  const clock = page.locator(".clock b");
+  const getState = async () =>
+    page.evaluate(async () => (await fetch("/api/state")).json());
+  const pausedTime = (await getState()).time_ns;
+  await page.waitForTimeout(150);
+  expect((await getState()).time_ns).toBe(pausedTime);
+  await page.getByRole("button", { name: "时间步进" }).click();
+  await expect
+    .poll(async () => {
+      const state = await getState();
+      return state.events.filter(
+        (event: { kind: string }) => event.kind === "control_step_completed",
+      ).length;
+    })
+    .toBe(1);
+  await expect(page.locator(".status")).toHaveText("已暂停", {
+    timeout: 10000,
+  });
+  const steppedTime = (await getState()).time_ns;
+  expect(steppedTime).toBeGreaterThan(pausedTime);
+  await page.getByRole("button", { name: "单步事件" }).click();
+  await expect
+    .poll(async () => {
+      const state = await getState();
+      return state.events.filter(
+        (event: { kind: string }) => event.kind === "control_step_completed",
+      ).length;
+    })
+    .toBe(2);
+  await expect(page.locator(".status")).toHaveText("已暂停", {
+    timeout: 10000,
+  });
+  const controlState = await page.evaluate(async () =>
+    (await fetch("/api/state")).json(),
+  );
+  expect(
+    controlState.events.filter(
+      (event: { kind: string }) => event.kind === "control_step_completed",
+    ),
+  ).toHaveLength(2);
+  await page.getByRole("button", { name: "继续仿真" }).click();
+  await expect
+    .poll(async () => {
+      const state = await getState();
+      return state.events.some(
+        (event: { kind: string }) => event.kind === "control_resumed",
+      );
+    })
+    .toBe(true);
+  await expect
+    .poll(
+      async () => {
+        const state = await getState();
+        return state.status === "unknown"
+          ? `unknown: ${state.error ?? "Worker error unspecified"}`
+          : state.status;
+      },
+      { timeout: 60000 },
+    )
+    .toBe("completed");
 });

@@ -890,6 +890,15 @@ RuntimeHostStatus SimulationRuntimeHost::stop() noexcept {
   return RuntimeHostStatus::Ok;
 }
 
+RuntimeHostStatus SimulationRuntimeHost::stop_periodic_source() noexcept {
+  if (!opened_ || runtime_ == nullptr || !source_active_)
+    return RuntimeHostStatus::Ok;
+  const uim_status_t status =
+      uim_core_runtime_periodic_source_stop(runtime_, &source_id_);
+  if (status != UIM_OK) return map_core_status(status);
+  return release_terminal_source();
+}
+
 RuntimeHostStatus SimulationRuntimeHost::close() noexcept {
   if (core_ == nullptr)
     return RuntimeHostStatus::Ok;

@@ -22,6 +22,7 @@ void test_single_device_session_and_drain() {
   config.sample_capacity_per_device = 4U;
   config.max_events_per_run = 16U;
   assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 1U);
   assert(session.run_until(30U) == RuntimeSessionStatus::Ok);
 
   RuntimeSessionStats stats = session.stats();
@@ -50,6 +51,90 @@ void test_single_device_session_and_drain() {
   assert(stats.core_allocator_current_bytes == 0U);
   assert(stats.sum_core_allocator_peak_bytes > 0U);
   assert(session.now_ns() == 30U);
+}
+
+void test_stop_drain_window_respects_run_event_budget() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 4U;
+  config.period_ns = 100U;
+  config.max_events_per_run = 100000U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 625000U);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+
+  RuntimeSessionConfig constrained{};
+  constrained.device_count = 4U;
+  constrained.period_ns = 1U;
+  constrained.max_events_per_run = 1U;
+  assert(session.open(constrained) == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 1U);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+}
+
+void test_stop_drain_window_has_nonzero_fallback_without_identity() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.period_ns = 25U;
+  config.identity_enabled = false;
+  config.identity_hello_interval_ns = 0U;
+  config.route_pending_timeout_ns = 0U;
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  assert(session.stop_drain_window_ns() == 25U);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+}
+
+void test_large_network_stop_drain_window_respects_event_budget() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 100U;
+  config.period_ns = UINT64_C(1000000000000);
+  config.max_events_per_run = 100000U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.routing_enabled = true;
+  config.identity_hello_interval_ns = UINT64_C(1000000);
+  config.identity_neighbor_lease_ns = UINT64_C(5000000);
+  config.route_pending_timeout_ns = UINT64_C(1000000000);
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  RuntimeSessionStatus stop_status = session.request_stop();
+  assert(stop_status == RuntimeSessionStatus::Ok ||
+         stop_status == RuntimeSessionStatus::Busy);
+  assert(session.stop_drain_window_ns() == UINT64_C(250000000));
+  for (std::uint32_t attempt = 0U;
+       stop_status == RuntimeSessionStatus::Busy && attempt < 8U; ++attempt) {
+    const std::uint64_t end_ns =
+        session.now_ns() + session.stop_drain_window_ns();
+    assert(session.run_until(end_ns) == RuntimeSessionStatus::Ok);
+    stop_status = session.request_stop();
+  }
+  assert(stop_status == RuntimeSessionStatus::Ok);
+  assert(session.close() == RuntimeSessionStatus::Ok);
+}
+
+void test_small_network_stop_drain_reaches_route_deadline() {
+  SimulationRuntimeSession session;
+  RuntimeSessionConfig config{};
+  config.device_count = 2U;
+  config.period_ns = 10U;
+  config.network_enabled = true;
+  config.identity_enabled = true;
+  config.routing_enabled = true;
+  config.identity_hello_interval_ns = 10U;
+  config.identity_neighbor_lease_ns = 30U;
+  config.route_pending_timeout_ns = UINT64_C(1000000000);
+  assert(session.open(config) == RuntimeSessionStatus::Ok);
+  const RuntimeSessionStatus stop_status = session.request_stop();
+  assert(stop_status == RuntimeSessionStatus::Ok ||
+         stop_status == RuntimeSessionStatus::Busy);
+  assert(session.stop_drain_window_ns() == UINT64_C(1000000000));
+  if (stop_status == RuntimeSessionStatus::Busy) {
+    assert(session.run_until(UINT64_C(1000000000)) ==
+           RuntimeSessionStatus::Ok);
+    assert(session.request_stop() == RuntimeSessionStatus::Ok);
+  }
+  assert(session.close() == RuntimeSessionStatus::Ok);
 }
 
 void test_two_device_isolation_and_shared_time() {
@@ -534,6 +619,10 @@ void test_sleep_veto_preserves_last_authenticated_neighbor() {
 
 int main() {
   test_single_device_session_and_drain();
+  test_stop_drain_window_respects_run_event_budget();
+  test_stop_drain_window_has_nonzero_fallback_without_identity();
+  test_large_network_stop_drain_window_respects_event_budget();
+  test_small_network_stop_drain_reaches_route_deadline();
   test_two_device_isolation_and_shared_time();
   test_rejects_invalid_and_regressing_time();
   test_full_sample_ring_recovers_on_next_run();
