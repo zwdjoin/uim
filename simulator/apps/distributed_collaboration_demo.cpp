@@ -174,7 +174,8 @@ std::uint64_t hash_word(std::uint64_t value, std::uint64_t hash) {
 
 RuntimeSessionStatus advance_stop_drain(
     SimulationRuntimeSession &session,
-    std::uint32_t *remaining_event_batches) {
+    std::uint32_t *remaining_event_batches,
+    std::uint32_t *drain_batch_count = nullptr) {
   if (remaining_event_batches == nullptr || *remaining_event_batches == 0U)
     return RuntimeSessionStatus::EventBudgetExhausted;
   const std::uint64_t now_ns = session.now_ns();
@@ -185,6 +186,9 @@ RuntimeSessionStatus advance_stop_drain(
   const std::uint64_t drain_end_ns = now_ns + window_ns;
   while (*remaining_event_batches > 0U) {
     --(*remaining_event_batches);
+    if (drain_batch_count != nullptr &&
+        *drain_batch_count != std::numeric_limits<std::uint32_t>::max())
+      ++(*drain_batch_count);
     const RuntimeSessionStatus status = session.run_until(drain_end_ns);
     if (status != RuntimeSessionStatus::EventBudgetExhausted) return status;
   }
@@ -873,6 +877,8 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
   }
   const auto close_start = std::chrono::steady_clock::now();
   std::uint32_t remaining_event_batches = kStopDrainEventBatchLimit;
+  std::uint32_t drain_batch_count = 0U;
+  RuntimeSessionStatus drain_status = RuntimeSessionStatus::Ok;
   RuntimeSessionStatus stop_status = session.request_stop();
   for (std::uint32_t attempt = 0U;
        stop_status == RuntimeSessionStatus::Busy &&
@@ -880,8 +886,9 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
     TemperatureSample sample{};
     for (std::size_t device = 0U; device < options.devices; ++device)
       while (session.take_sample(device, &sample)) {}
-    if (advance_stop_drain(session, &remaining_event_batches) !=
-        RuntimeSessionStatus::Ok)
+    drain_status = advance_stop_drain(session, &remaining_event_batches,
+                                      &drain_batch_count);
+    if (drain_status != RuntimeSessionStatus::Ok)
       break;
     stop_status = session.request_stop();
   }
@@ -895,14 +902,51 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
       while (session.take_sample(device, &sample)) {}
     close_status = session.close();
     if (close_status != RuntimeSessionStatus::Busy) break;
-    if (advance_stop_drain(session, &remaining_event_batches) !=
-        RuntimeSessionStatus::Ok)
+    drain_status = advance_stop_drain(session, &remaining_event_batches,
+                                      &drain_batch_count);
+    if (drain_status != RuntimeSessionStatus::Ok)
       break;
   }
   if (stop_status != RuntimeSessionStatus::Ok ||
-      close_status != RuntimeSessionStatus::Ok)
+      close_status != RuntimeSessionStatus::Ok) {
+    const RuntimeSessionStats diagnostic = session.stats();
+    std::fprintf(stderr,
+        "shutdown_diagnostic stop_status=%d close_status=%d "
+        "cores_created=%zu cores_started=%zu cores_stopped=%zu "
+        "cores_closed=%zu frames_pending=%zu frames_accepted=%llu "
+        "frames_delivered=%llu frames_dropped=%llu des_events_remaining=%zu "
+        "des_current_time=%llu des_next_event_time=%s%llu "
+        "drain_status=%d last_host_status=%d "
+        "drain_batch_count=%u drain_budget_remaining=%u\n",
+        static_cast<int>(stop_status), static_cast<int>(close_status),
+        diagnostic.cores_created, diagnostic.cores_started,
+        diagnostic.cores_stopped, diagnostic.cores_closed,
+        diagnostic.network.frames_pending,
+        static_cast<unsigned long long>(diagnostic.network.frames_accepted),
+        static_cast<unsigned long long>(diagnostic.network.frames_delivered),
+        static_cast<unsigned long long>(diagnostic.network.frames_dropped),
+        diagnostic.des_events_remaining,
+        static_cast<unsigned long long>(diagnostic.des_current_time_ns),
+        diagnostic.des_next_event_available ? "" : "none/",
+        static_cast<unsigned long long>(diagnostic.des_next_event_time_ns),
+        static_cast<int>(drain_status),
+        static_cast<int>(diagnostic.last_host_status), drain_batch_count,
+        remaining_event_batches);
+    std::size_t routing_pending = 0U;
+    for (std::size_t device = 0U; device < options.devices; ++device) {
+      RuntimeHostMetrics metrics{};
+      if (session.device_metrics(device, &metrics))
+        routing_pending += metrics.routing.pending_count;
+      if (metrics.routing.pending_count != 0U)
+        std::fprintf(stderr, "shutdown_routing_pending core=%zu count=%llu\n",
+            device,
+            static_cast<unsigned long long>(metrics.routing.pending_count));
+    }
+    std::fprintf(stderr, "shutdown_routing_pending_total=%zu\n",
+                 routing_pending);
     return fail(session, "safe stop/drain/close failed",
                 remaining_event_batches);
+  }
   const std::uint64_t close_ns =
       elapsed_ns(close_start, std::chrono::steady_clock::now());
   const RuntimeSessionStats stats = session.stats();

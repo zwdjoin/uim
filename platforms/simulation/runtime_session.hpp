@@ -145,6 +145,7 @@ struct RuntimeSessionStats {
   std::size_t configured_devices = 0;
   std::size_t cores_created = 0;
   std::size_t cores_started = 0;
+  std::size_t cores_stopped = 0;
   std::size_t cores_closed = 0;
   std::uint64_t events_dispatched = 0;
   std::uint64_t provider_requests = 0;
@@ -157,6 +158,11 @@ struct RuntimeSessionStats {
   std::uint64_t core_allocator_current_bytes = 0;
   std::uint64_t sum_core_allocator_peak_bytes = 0;
   VirtualNetworkMetrics network{};
+  std::size_t des_events_remaining = 0;
+  std::uint64_t des_current_time_ns = 0;
+  std::uint64_t des_next_event_time_ns = 0;
+  bool des_next_event_available = false;
+  RuntimeHostStatus last_host_status = RuntimeHostStatus::Ok;
   RuntimeSleepMetrics sleep{};
   RuntimeVirtualEnergyMetrics virtual_energy{};
 };
@@ -333,6 +339,7 @@ private:
   std::vector<SimulationRuntimeHost *> network_hosts_;
   std::vector<unsigned char> pending_service_;
   std::vector<RuntimeHostStatus> host_faults_;
+  std::vector<unsigned char> hosts_stopped_;
   struct DeviceSleepState {
     bool sleeping = false;
     bool wake_scheduled = false;
