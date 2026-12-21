@@ -18,3 +18,10 @@
 
 ## Context Transfer V0.1.0
 先阅读 CONTEXT.md、HANDOVER.md、START_CONTEXT_TRANSFER.md。原文状态见 engineering/context_sources.yaml；仍以 source_manifest.yaml 为冻结门禁。迁移整理稿不能替代规范。
+
+## MAEF Skill 启动（强制）
+
+- 每个新 Codex 会话在开始研发、调试、测试、Git 写操作或项目恢复前，必须显式激活项目已安装的 `$maef-native-development` Skill；仅读取本文件、看到 Skill 文件存在或知道 MAEF 版本，不代表 Skill 已激活。
+- 激活后，按 Skill 的任务路由读取本次操作必需的 References；Git 操作、授权判断、项目恢复、测试/验收和 PR 集成前，先读取对应规则，不要求一次性加载全部 References。
+- 区分 Skill 已安装、宿主已发现、当前会话已激活和具体规则已读取。没有当前会话的宿主证据，不得声称已加载。
+- 如果 Skill 不可用或激活失败，报告 MAEF 流程未激活；不得声称符合 MAEF 规则，不得伪造 lease/fencing token，也不得绕过本文件已有的授权、安全和质量门禁。只继续明确允许的只读检查，并说明阻塞。
