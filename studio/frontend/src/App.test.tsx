@@ -41,7 +41,12 @@ it("等待 Worker 状态，未收到运行消息时不显示成功，断开后�
             preview_records: [],
             preview_truncated: false,
             unclassified_record_count: 0,
+            protected_record_count: 0,
             cleanup_eligible_count: 0,
+            cleanup_candidate_bytes: 0,
+            cleanup_preview_records: [],
+            cleanup_preview_truncated: false,
+            cleanup_snapshot_token: null,
           }
         : [],
     ),

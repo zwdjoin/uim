@@ -26,11 +26,17 @@ const storage = (days: number) => ({
       status: "completed",
       event_count: 7,
       payload_bytes: 900,
+      evidence_classification: "unknown" as const,
     },
   ],
   preview_truncated: false,
   unclassified_record_count: 1,
+  protected_record_count: 0,
   cleanup_eligible_count: 0,
+  cleanup_candidate_bytes: 0,
+  cleanup_preview_records: [],
+  cleanup_preview_truncated: false,
+  cleanup_snapshot_token: "snapshot",
 });
 
 it("shows database capacity and a retention preview without enabling deletion", async () => {
@@ -50,8 +56,8 @@ it("shows database capacity and a retention preview without enabling deletion", 
   const ui = render(<Monitor state={null} online />);
   try {
     await screen.findAllByText("8,192 B");
-    expect(screen.getByText(/所有记录继续保留/)).toBeTruthy();
-    expect(screen.getByText("未分类，保留")).toBeTruthy();
+    expect(screen.getByText(/未知和受保护记录默认保留/)).toBeTruthy();
+    expect(screen.getByText(/未知，默认保留/)).toBeTruthy();
     const input = screen.getByLabelText("模拟保留期限（仅预览，天）");
     fireEvent.change(input, { target: { value: "30" } });
     await waitFor(() =>
@@ -101,6 +107,57 @@ it("restores a selected archive and refreshes history", async () => {
     );
   } finally {
     ui.unmount();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("requires a snapshot and a second confirmation before deleting one ordinary record", async () => {
+  const candidate = {
+    id: 8,
+    saved: "2025-01-01 00:00:00",
+    scenario_id: "reviewed-ordinary",
+    status: "completed",
+    event_count: 2,
+    payload_bytes: 400,
+    evidence_classification: "ordinary" as const,
+  };
+  const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (String(url).endsWith("/8") && init?.method === "DELETE")
+      return Response.json({ status: "deleted", record_id: 8 });
+    if (String(url).includes("storage"))
+      return Response.json({
+        ...storage(90),
+        cleanup_eligible_count: 1,
+        cleanup_candidate_bytes: 400,
+        cleanup_preview_records: [candidate],
+      });
+    return Response.json([]);
+  });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  vi.stubGlobal("fetch", fetcher);
+  const ui = render(<Monitor state={null} online />);
+  try {
+    fireEvent.click(await screen.findByRole("button", { name: "清理 #8" }));
+    await waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith(
+        "/api/experiments/8",
+        expect.objectContaining({
+          method: "DELETE",
+          body: JSON.stringify({
+            retention_days: 90,
+            snapshot_token: "snapshot",
+            confirmation: "DELETE #8",
+          }),
+        }),
+      ),
+    );
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByText("普通记录 #8 已从本地实验库删除"),
+    ).toBeTruthy();
+  } finally {
+    ui.unmount();
+    confirm.mockRestore();
     vi.unstubAllGlobals();
   }
 });
