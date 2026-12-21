@@ -136,6 +136,7 @@ public:
 
   [[nodiscard]] RuntimeHostStatus open() noexcept;
   [[nodiscard]] RuntimeHostStatus start() noexcept;
+  [[nodiscard]] RuntimeHostStatus stop_periodic_source() noexcept;
   [[nodiscard]] RuntimeHostStatus service() noexcept;
   /* Called by the DES dispatcher after HAL consumed this host's wake token. */
   [[nodiscard]] RuntimeHostStatus on_wake() noexcept;

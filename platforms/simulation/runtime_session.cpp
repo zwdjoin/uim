@@ -611,6 +611,14 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
   RuntimeSessionStatus result = RuntimeSessionStatus::Ok;
   if (!opened_)
     return RuntimeSessionStatus::InvalidState;
+  for (const auto &host : hosts_) {
+    const RuntimeHostStatus status = host->stop_periodic_source();
+    if (status != RuntimeHostStatus::Ok) {
+      last_host_status_ = status;
+      return map_host_status(status);
+    }
+  }
+  draining_ = true;
   if (network_ && !network_->empty()) return RuntimeSessionStatus::Busy;
   /* Keep the identity tick alive while bounded route work is pending. It
      drives delivery or expiry; quiescing first would strand that storage and
@@ -659,17 +667,18 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
 
 std::uint64_t SimulationRuntimeSession::stop_drain_window_ns() const noexcept {
   if (!opened_ || config_.device_count <= 3U) return opened_ ? 1U : 0U;
-  constexpr std::uint64_t kMaxWindowNs = UINT64_C(10000);
   const std::uint64_t devices =
       static_cast<std::uint64_t>(config_.device_count);
   const std::uint64_t event_budget_per_tick =
       config_.max_events_per_run / (devices * 4U);
   const std::uint64_t ticks = event_budget_per_tick == 0U
       ? 1U : event_budget_per_tick;
-  if (config_.period_ns == 0U || ticks == 0U) return 1U;
-  if (ticks > kMaxWindowNs / config_.period_ns) return kMaxWindowNs;
-  const std::uint64_t window = config_.period_ns * ticks;
-  return window == 0U ? 1U : std::min(window, kMaxWindowNs);
+  const std::uint64_t service_period = draining_ && config_.identity_enabled
+      ? config_.identity_hello_interval_ns : config_.period_ns;
+  if (service_period == 0U || ticks == 0U) return 1U;
+  if (ticks > UINT64_MAX / service_period) return UINT64_MAX;
+  const std::uint64_t window = service_period * ticks;
+  return window == 0U ? 1U : window;
 }
 
 RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
@@ -1656,6 +1665,7 @@ RuntimeSessionStatus SimulationRuntimeSession::close() noexcept {
   clear_closed_resources();
   opened_ = false;
   stopping_ = false;
+  draining_ = false;
   return RuntimeSessionStatus::Ok;
 }
 
@@ -1809,6 +1819,37 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_identity_tick()
   identity_tick_scheduled_ = false;
   if (stopping_) return uim::sim::DispatchStatus::Ok;
   const std::uint64_t now_ns = des_->clock().now_ns();
+  if (draining_) {
+    for (const auto &host : hosts_) {
+      const RuntimeHostStatus status = host->service();
+      if (status != RuntimeHostStatus::Ok &&
+          status != RuntimeHostStatus::Busy &&
+          status != RuntimeHostStatus::Capacity) {
+        last_host_status_ = status;
+        return uim::sim::DispatchStatus::Failed;
+      }
+    }
+    const VirtualNetworkStatus pumped = pump_network();
+    if (pumped != VirtualNetworkStatus::Ok &&
+        pumped != VirtualNetworkStatus::Capacity) {
+      last_host_status_ = RuntimeHostStatus::HalError;
+      return uim::sim::DispatchStatus::Failed;
+    }
+    if (config_.identity_hello_interval_ns >
+        std::numeric_limits<std::uint64_t>::max() - now_ns) {
+      last_host_status_ = RuntimeHostStatus::InvalidArgument;
+      return uim::sim::DispatchStatus::Failed;
+    }
+    const auto scheduled = des_->scheduler().schedule(
+        now_ns + config_.identity_hello_interval_ns, 0, kIdentityTickEvent,
+        &identity_tick_token_);
+    if (scheduled != uim::sim::SchedulerStatus::Ok) {
+      last_host_status_ = RuntimeHostStatus::HalError;
+      return uim::sim::DispatchStatus::Failed;
+    }
+    identity_tick_scheduled_ = true;
+    return uim::sim::DispatchStatus::Ok;
+  }
   uim_time_point_v1_t now{};
   now.struct_size = sizeof(now);
   now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;

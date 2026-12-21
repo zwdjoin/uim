@@ -357,6 +357,7 @@ private:
   std::uint64_t last_time_ns_ = 0;
   bool opened_ = false;
   bool stopping_ = false;
+  bool draining_ = false;
   bool metrics_absorbed_ = false;
 };
 
