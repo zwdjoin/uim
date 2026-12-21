@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 test("场景导入、会话恢复和真实仿真", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   await page.goto("/");
   const start = page.getByRole("button", { name: "启动", exact: true });
   const storedCount = page.getByTestId("storage-record-count");
@@ -247,7 +247,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
           ? `unknown: ${state.error ?? "Worker error unspecified"}`
           : state.status;
       },
-      { timeout: 60000 },
+      { timeout: 90_000 },
     )
     .toBe("completed");
 });

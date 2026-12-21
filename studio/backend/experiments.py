@@ -43,13 +43,19 @@ def connect():
        scenario_id TEXT, seed TEXT, status TEXT, event_count INTEGER, data TEXT)""")
     columns = {row[1] for row in db.execute("PRAGMA table_info(experiments)")}
     if "evidence_classification" not in columns:
-        # Existing rows cannot be classified from their contents or age. Unknown
-        # is therefore the safe migration default, and is never cleanup eligible.
-        db.execute(
-            """ALTER TABLE experiments ADD COLUMN evidence_classification TEXT
-               NOT NULL DEFAULT 'unknown'
-               CHECK (evidence_classification IN ('unknown','protected','ordinary'))"""
-        )
+        # Serialize first access and recheck under the write lock so concurrent
+        # connections cannot both try to add the same migration column.
+        db.execute("BEGIN IMMEDIATE")
+        columns = {row[1] for row in db.execute("PRAGMA table_info(experiments)")}
+        if "evidence_classification" not in columns:
+            # Existing rows cannot be classified from their contents or age.
+            # Unknown is the safe default, never eligible for cleanup.
+            db.execute(
+                """ALTER TABLE experiments ADD COLUMN evidence_classification TEXT
+                   NOT NULL DEFAULT 'unknown'
+                   CHECK (evidence_classification IN ('unknown','protected','ordinary'))"""
+            )
+        db.commit()
     return db
 
 

@@ -448,6 +448,46 @@ def test_legacy_records_are_unknown_and_never_cleanup_eligible(
         )
 
 
+def test_concurrent_first_access_serializes_classification_migration(
+    tmp_path, monkeypatch
+):
+    import sqlite3
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "concurrent-legacy.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute(
+            """CREATE TABLE experiments(
+               id INTEGER PRIMARY KEY, saved TEXT, scenario_id TEXT, seed TEXT,
+               status TEXT, event_count INTEGER, data TEXT)"""
+        )
+        db.execute(
+            """INSERT INTO experiments VALUES
+               (1, datetime('now','-120 days'), 'legacy', '1', 'completed', 1, '{}')"""
+        )
+    monkeypatch.setenv("STUDIO_DB", str(path))
+
+    def open_and_read():
+        db = server.experiments.connect()
+        try:
+            return db.execute(
+                "SELECT evidence_classification FROM experiments WHERE id=1"
+            ).fetchone()[0]
+        finally:
+            db.close()
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        assert list(pool.map(lambda _: open_and_read(), range(16))) == ["unknown"] * 16
+    with sqlite3.connect(path) as db:
+        assert (
+            sum(
+                row[1] == "evidence_classification"
+                for row in db.execute("PRAGMA table_info(experiments)")
+            )
+            == 1
+        )
+
+
 def test_cleanup_requires_explicit_classification_confirmation_and_deletes_one(api):
     from contextlib import closing
 
