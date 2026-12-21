@@ -22,6 +22,9 @@ void test_single_device_session_and_drain() {
   config.sample_capacity_per_device = 4U;
   config.max_events_per_run = 16U;
   assert(session.open(config) == RuntimeSessionStatus::Ok);
+  std::uint64_t next_deadline = 0U;
+  assert(session.next_event_deadline_ns(&next_deadline));
+  assert(next_deadline == 10U);
   assert(session.run_until(30U) == RuntimeSessionStatus::Ok);
 
   RuntimeSessionStats stats = session.stats();

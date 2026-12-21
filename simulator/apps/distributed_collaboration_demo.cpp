@@ -169,6 +169,20 @@ std::uint64_t hash_word(std::uint64_t value, std::uint64_t hash) {
   return hash;
 }
 
+RuntimeSessionStatus advance_stop_drain(SimulationRuntimeSession &session) {
+  const std::uint64_t now_ns = session.now_ns();
+  std::uint64_t target_ns = now_ns;
+  std::uint64_t deadline_ns = 0U;
+  if (session.next_event_deadline_ns(&deadline_ns)) {
+    if (deadline_ns < now_ns) return RuntimeSessionStatus::ClockRegression;
+    target_ns = deadline_ns;
+  } else {
+    if (now_ns == UINT64_MAX) return RuntimeSessionStatus::InvalidArgument;
+    target_ns = now_ns + 1U;
+  }
+  return session.run_until(target_ns);
+}
+
 int fail(SimulationRuntimeSession &session, const char *message) {
   std::fprintf(stderr, "%s\n", message);
   RuntimeSessionStatus stop_status = session.request_stop();
@@ -177,8 +191,7 @@ int fail(SimulationRuntimeSession &session, const char *message) {
     TemperatureSample sample{};
     for (std::size_t device = 0U; device < 100U; ++device)
       while (session.take_sample(device, &sample)) {}
-    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
-      break;
+    if (advance_stop_drain(session) != RuntimeSessionStatus::Ok) break;
     stop_status = session.request_stop();
   }
   TemperatureSample final_sample{};
@@ -191,8 +204,7 @@ int fail(SimulationRuntimeSession &session, const char *message) {
        ++attempt) {
     for (std::size_t device = 0U; device < 100U; ++device)
       while (session.take_sample(device, &final_sample)) {}
-    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
-      break;
+    if (advance_stop_drain(session) != RuntimeSessionStatus::Ok) break;
     close_status = session.close();
   }
   if (close_status != RuntimeSessionStatus::Ok) {
@@ -850,8 +862,7 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
     TemperatureSample sample{};
     for (std::size_t device = 0U; device < options.devices; ++device)
       while (session.take_sample(device, &sample)) {}
-    if (session.run_until(session.now_ns() + 1U) != RuntimeSessionStatus::Ok)
-      break;
+    if (advance_stop_drain(session) != RuntimeSessionStatus::Ok) break;
     stop_status = session.request_stop();
   }
   if (stop_status != RuntimeSessionStatus::Ok ||

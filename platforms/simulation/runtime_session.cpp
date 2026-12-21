@@ -657,6 +657,13 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
   return result;
 }
 
+bool SimulationRuntimeSession::next_event_deadline_ns(
+    std::uint64_t* deadline_ns) const noexcept {
+  if (!opened_ || !des_ || deadline_ns == nullptr) return false;
+  return des_->scheduler().next_deadline(deadline_ns) ==
+      uim::sim::SchedulerStatus::Ok;
+}
+
 RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
   RuntimeSessionStats result = counters_;
   if (network_)
