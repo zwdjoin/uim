@@ -113,6 +113,9 @@ export function Monitor({
   const [storage, setStorage] = useState<StorageOverview>();
   const [storageFailure, setStorageFailure] = useState("");
   const [retentionDays, setRetentionDays] = useState(90);
+  const [archiveFeedback, setArchiveFeedback] = useState("");
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     if (!online) return;
     const ctrl = new AbortController();
@@ -134,7 +137,14 @@ export function Monitor({
       if (!ctrl.signal.aborted) setFailure("无法读取实验记录");
     });
     return () => ctrl.abort();
-  }, [online, state?.instance, state?.experiment_id, before, selected]);
+  }, [
+    online,
+    state?.instance,
+    state?.experiment_id,
+    before,
+    selected,
+    refresh,
+  ]);
   useEffect(() => {
     if (!online) return;
     const ctrl = new AbortController();
@@ -153,7 +163,43 @@ export function Monitor({
         if (!ctrl.signal.aborted) setStorageFailure("无法读取实验库容量统计");
       });
     return () => ctrl.abort();
-  }, [online, state?.experiment_id, retentionDays]);
+  }, [online, state?.experiment_id, retentionDays, refresh]);
+
+  async function restoreArchive(file?: File) {
+    if (!file) return;
+    setArchiveFeedback("");
+    if (file.size > 64 * 1024 * 1024) {
+      setArchiveFeedback("归档超过 64 MiB，未导入");
+      return;
+    }
+    setArchiveBusy(true);
+    try {
+      const response = await fetch("/api/experiments/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: await file.text(),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        const detail = result?.detail;
+        throw Error(typeof detail === "string" ? detail : "归档校验或恢复失败");
+      }
+      setArchiveFeedback(
+        result.status === "already_present"
+          ? "该记录已存在，未重复导入"
+          : "归档已恢复到当前实验数据库",
+      );
+      setBefore(undefined);
+      setSelected(undefined);
+      setRefresh((value) => value + 1);
+    } catch (error) {
+      setArchiveFeedback(
+        error instanceof Error ? error.message : "归档恢复结果未知",
+      );
+    } finally {
+      setArchiveBusy(false);
+    }
+  }
   return (
     <>
       {state?.storage_error && <p role="alert">{state.storage_error}</p>}
@@ -280,12 +326,33 @@ export function Monitor({
                 <a href={"/api/experiments/" + selected + "?download=true"}>
                   导出场景、结果与日志 JSON
                 </a>
+                <a href={"/api/experiments/" + selected + "/archive"}>
+                  导出可校验归档
+                </a>
                 <Result record={record} />
               </>
             )}
           </>
         ) : (
           <>
+            <label>
+              导入单条实验归档（最多 64 MiB）
+              <input
+                type="file"
+                accept=".json,application/json"
+                aria-label="导入单条实验归档"
+                disabled={!online || archiveBusy}
+                onChange={(event) => {
+                  void restoreArchive(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+            </label>
+            {archiveFeedback && (
+              <p role="status" data-testid="archive-feedback">
+                {archiveFeedback}
+              </p>
+            )}
             {!rows.length ? (
               <p>暂无实验记录</p>
             ) : (

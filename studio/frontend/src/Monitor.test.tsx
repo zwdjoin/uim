@@ -66,3 +66,41 @@ it("shows database capacity and a retention preview without enabling deletion", 
     vi.unstubAllGlobals();
   }
 });
+
+it("restores a selected archive and refreshes history", async () => {
+  const fetcher = vi.fn(async (url: RequestInfo | URL) => {
+    if (String(url).endsWith("/restore"))
+      return Response.json({ status: "restored", record_id: 7 });
+    if (String(url).includes("storage")) return Response.json(storage(90));
+    return Response.json([]);
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const ui = render(<Monitor state={null} online />);
+  try {
+    const archive = new File(
+      ['{"format":"uim-studio-experiment"}'],
+      "archive.json",
+      {
+        type: "application/json",
+      },
+    );
+    Object.defineProperty(archive, "text", {
+      value: async () => '{"format":"uim-studio-experiment"}',
+    });
+    fireEvent.change(screen.getByLabelText("导入单条实验归档"), {
+      target: { files: [archive] },
+    });
+    expect((await screen.findByTestId("archive-feedback")).textContent).toBe(
+      "归档已恢复到当前实验数据库",
+    );
+    await waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith(
+        "/api/experiments/restore",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+  } finally {
+    ui.unmount();
+    vi.unstubAllGlobals();
+  }
+});

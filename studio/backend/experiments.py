@@ -1,6 +1,7 @@
 """Terminal Worker records; keep live presentation separate from stored evidence."""
 
 import hashlib
+import hmac
 import json
 import os
 import sqlite3
@@ -8,12 +9,24 @@ import subprocess
 from contextlib import closing
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
+from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 router = APIRouter(prefix="/api/experiments")
 PREVIEW_LIMIT = 25
+ARCHIVE_FORMAT = "uim-studio-experiment"
+ARCHIVE_VERSION = 1
+MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+ARCHIVE_SCHEMA = Draft202012Validator(
+    json.loads(
+        Path(__file__).with_name("experiment-archive-v1.schema.json").read_text()
+    )
+)
+SCENARIO_SCHEMA = Draft202012Validator(
+    json.loads((ROOT / "schemas/simulation-scenario-v1.schema.json").read_text())
+)
 
 
 def database_path():
@@ -127,6 +140,197 @@ def storage_overview(retention_days):
     }
 
 
+def _archive_payload(record):
+    return json.dumps(
+        record,
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def export_archive(record_id):
+    with closing(connect()) as db:
+        row = db.execute(
+            """SELECT id,saved,scenario_id,seed,status,event_count,data
+               FROM experiments WHERE id=?""",
+            (record_id,),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(404, "实验记录不存在")
+    record = dict(row)
+    payload = _archive_payload(record)
+    archive = {
+        "manifest": {
+            "format": ARCHIVE_FORMAT,
+            "version": ARCHIVE_VERSION,
+            "record_id": record["id"],
+            "payload_bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+        },
+        "record": record,
+    }
+    body = json.dumps(archive, ensure_ascii=False, allow_nan=False, indent=2).encode(
+        "utf-8"
+    )
+    if len(body) > MAX_ARCHIVE_BYTES:
+        raise HTTPException(413, "实验归档超过 64 MiB")
+    return Response(
+        body,
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="uim-experiment-{record_id}.json"'
+        },
+    )
+
+
+def restore_archive(archive):
+    schema_error = next(ARCHIVE_SCHEMA.iter_errors(archive), None)
+    if schema_error:
+        raise HTTPException(422, "归档不符合 v1 格式")
+    if not isinstance(archive, dict) or set(archive) != {"manifest", "record"}:
+        raise HTTPException(422, "归档结构无效")
+    manifest = archive["manifest"]
+    record = archive["record"]
+    manifest_keys = {"format", "version", "record_id", "payload_bytes", "sha256"}
+    record_keys = {
+        "id",
+        "saved",
+        "scenario_id",
+        "seed",
+        "status",
+        "event_count",
+        "data",
+    }
+    if (
+        not isinstance(manifest, dict)
+        or set(manifest) != manifest_keys
+        or manifest["format"] != ARCHIVE_FORMAT
+        or not isinstance(manifest["version"], int)
+        or isinstance(manifest["version"], bool)
+        or manifest["version"] != ARCHIVE_VERSION
+        or not isinstance(record, dict)
+        or set(record) != record_keys
+    ):
+        raise HTTPException(422, "不支持的实验归档格式")
+
+    record_id = record["id"]
+    if (
+        not isinstance(record_id, int)
+        or isinstance(record_id, bool)
+        or record_id < 1
+        or not isinstance(manifest["record_id"], int)
+        or isinstance(manifest["record_id"], bool)
+        or manifest["record_id"] != record_id
+        or (record["saved"] is not None and not isinstance(record["saved"], str))
+        or not all(
+            isinstance(record[key], str)
+            for key in ("scenario_id", "seed", "status", "data")
+        )
+        or not isinstance(record["event_count"], int)
+        or isinstance(record["event_count"], bool)
+        or record["event_count"] < 0
+    ):
+        raise HTTPException(422, "归档记录字段无效")
+
+    try:
+        data = json.loads(record["data"])
+        json.dumps(data, allow_nan=False)
+        canonical = _archive_payload(record)
+    except (ValueError, TypeError, RecursionError):
+        raise HTTPException(422, "归档实验数据不是有效 JSON")
+    if not isinstance(data, dict):
+        raise HTTPException(422, "归档实验数据结构无效")
+    scenario = data.get("scenario")
+    if (
+        not isinstance(data.get("version"), int)
+        or isinstance(data["version"], bool)
+        or data["version"] != 1
+        or not isinstance(data.get("events"), list)
+        or any(
+            not isinstance(event, dict)
+            or event.get("type") != "event"
+            or not isinstance(event.get("seq"), int)
+            or isinstance(event.get("seq"), bool)
+            or event["seq"] < 1
+            or not isinstance(event.get("time_ns"), int)
+            or isinstance(event.get("time_ns"), bool)
+            or event["time_ns"] < 0
+            or not isinstance(event.get("kind"), str)
+            for event in data["events"]
+        )
+        or not isinstance(data.get("events_truncated"), bool)
+        or not isinstance(data.get("event_count"), int)
+        or isinstance(data.get("event_count"), bool)
+        or data["event_count"] < 0
+        or data["event_count"] < len(data["events"])
+        or any(
+            event["seq"] != index for index, event in enumerate(data["events"], start=1)
+        )
+        or data["events_truncated"] != (len(data["events"]) != data["event_count"])
+        or not isinstance(data.get("build"), dict)
+        or not isinstance(data["build"].get("worker_sha256"), str)
+        or len(data["build"]["worker_sha256"]) != 64
+        or any(
+            char not in "0123456789abcdef" for char in data["build"]["worker_sha256"]
+        )
+        or (
+            data["build"].get("checkout") is not None
+            and not isinstance(data["build"].get("checkout"), str)
+        )
+        or not isinstance(scenario, dict)
+        or scenario.get("scenario_id") != record["scenario_id"]
+        or not isinstance(scenario.get("random"), dict)
+        or scenario["random"].get("seed") != record["seed"]
+        or data.get("status") != record["status"]
+        or data.get("event_count") != record["event_count"]
+    ):
+        raise HTTPException(422, "归档记录摘要与实验数据不一致")
+    try:
+        scenario_error = next(SCENARIO_SCHEMA.iter_errors(scenario), None)
+    except (RecursionError, ValueError):
+        raise HTTPException(422, "归档场景结构无效")
+    if scenario_error:
+        raise HTTPException(422, "归档场景不符合 simulation-scenario-v1")
+
+    digest = hashlib.sha256(canonical).hexdigest()
+    if (
+        not isinstance(manifest["payload_bytes"], int)
+        or isinstance(manifest["payload_bytes"], bool)
+        or manifest["payload_bytes"] != len(canonical)
+        or not isinstance(manifest["sha256"], str)
+        or not hmac.compare_digest(manifest["sha256"], digest)
+    ):
+        raise HTTPException(422, "归档校验失败")
+
+    values = tuple(
+        record[key]
+        for key in ("saved", "scenario_id", "seed", "status", "event_count", "data")
+    )
+    try:
+        with closing(connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            existing = db.execute(
+                """SELECT saved,scenario_id,seed,status,event_count,data
+                   FROM experiments WHERE id=?""",
+                (record_id,),
+            ).fetchone()
+            if existing is not None:
+                if tuple(existing) != values:
+                    raise HTTPException(409, "记录 ID 已存在且内容不同，未导入任何数据")
+                return {"status": "already_present", "record_id": record_id}
+            db.execute(
+                """INSERT INTO experiments
+                   (id,saved,scenario_id,seed,status,event_count,data)
+                   VALUES (?,?,?,?,?,?,?)""",
+                (record_id, *values),
+            )
+    except sqlite3.Error as exc:
+        raise HTTPException(503, "无法恢复实验归档") from exc
+    return {"status": "restored", "record_id": record_id}
+
+
 def build(worker):
     try:
         revision = (
@@ -200,6 +404,31 @@ def storage(retention_days: int = 90):
         return storage_overview(retention_days)
     except (OSError, sqlite3.Error) as exc:
         raise HTTPException(503, "无法读取实验数据库统计") from exc
+
+
+@router.get("/{record_id}/archive")
+def archive(record_id: int):
+    return export_archive(record_id)
+
+
+@router.post("/restore")
+async def restore(request: Request):
+    if (
+        request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        != "application/json"
+    ):
+        raise HTTPException(415, "实验归档必须使用 application/json")
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > MAX_ARCHIVE_BYTES:
+            raise HTTPException(413, "实验归档超过 64 MiB")
+        raw.extend(chunk)
+    try:
+        archive_data = json.loads(raw)
+        json.dumps(archive_data, allow_nan=False)
+    except (ValueError, RecursionError):
+        raise HTTPException(422, "实验归档不是有效 JSON")
+    return restore_archive(archive_data)
 
 
 @router.get("/{record_id}")

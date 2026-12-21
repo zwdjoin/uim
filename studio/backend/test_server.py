@@ -203,3 +203,180 @@ def test_storage_overview_does_not_create_missing_database(api, tmp_path, monkey
 def test_storage_retention_days_are_bounded(api):
     assert api.get("/api/experiments/storage?retention_days=0").status_code == 422
     assert api.get("/api/experiments/storage?retention_days=36501").status_code == 422
+
+
+def _insert_archive_source(db):
+    import json
+
+    scenario = json.loads(
+        (server.ROOT / "scenarios/runtime/three-device-chain.json").read_text()
+    )
+    data = {
+        "version": 1,
+        "build": {"checkout": "a" * 40, "worker_sha256": "b" * 64},
+        "status": "completed",
+        "event_count": 0,
+        "scenario": scenario,
+        "events": [],
+        "events_truncated": False,
+    }
+    payload = json.dumps(data, separators=(",", ":"))
+    db.execute(
+        """INSERT INTO experiments
+           (id, saved, scenario_id, seed, status, event_count, data)
+               VALUES (7, '2026-12-21 00:00:00', ?, ?, 'completed', 0, ?)""",
+        (scenario["scenario_id"], scenario["random"]["seed"], payload),
+    )
+
+
+def test_experiment_archive_restores_without_overwrite(api, tmp_path, monkeypatch):
+    import hashlib
+    import json
+    from contextlib import closing
+
+    source = server.experiments.database_path()
+    with closing(server.experiments.connect()) as db, db:
+        _insert_archive_source(db)
+
+    response = api.get("/api/experiments/7/archive")
+    assert response.status_code == 200, response.text
+    assert "uim-experiment-7.json" in response.headers["content-disposition"]
+    archive = response.json()
+    assert server.experiments.ARCHIVE_SCHEMA.is_valid(archive)
+    canonical = json.dumps(
+        archive["record"],
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    assert archive["manifest"]["payload_bytes"] == len(canonical)
+    assert archive["manifest"]["sha256"] == hashlib.sha256(canonical).hexdigest()
+
+    target = tmp_path / "restored.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(target))
+    restored = api.post("/api/experiments/restore", json=archive)
+    assert restored.status_code == 200, restored.text
+    assert restored.json() == {"status": "restored", "record_id": 7}
+    assert api.get("/api/experiments/7").text == archive["record"]["data"]
+    repeated = api.post("/api/experiments/restore", json=archive)
+    assert repeated.status_code == 200
+    assert repeated.json() == {"status": "already_present", "record_id": 7}
+    assert len(api.get("/api/experiments").json()) == 1
+    assert source.is_file()
+
+
+def test_experiment_archive_rejects_tampering_and_id_conflicts(
+    api, tmp_path, monkeypatch
+):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        _insert_archive_source(db)
+    archive = api.get("/api/experiments/7/archive").json()
+    archive["record"]["status"] = "stopped"
+
+    target = tmp_path / "untouched.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(target))
+    tampered = api.post("/api/experiments/restore", json=archive)
+    assert tampered.status_code == 422
+    assert not target.exists()
+
+    with closing(server.experiments.connect()) as db, db:
+        db.execute(
+            """INSERT INTO experiments
+               (id, saved, scenario_id, seed, status, event_count, data)
+               VALUES (7, '2026-12-21 00:00:00', 'different', '17',
+                       'completed', 0, '{}')"""
+        )
+    original = api.get("/api/experiments/7").text
+    source = tmp_path / "source.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(source))
+    with closing(server.experiments.connect()) as db, db:
+        _insert_archive_source(db)
+    valid_archive = api.get("/api/experiments/7/archive").json()
+    monkeypatch.setenv("STUDIO_DB", str(target))
+    conflict = api.post("/api/experiments/restore", json=valid_archive)
+    assert conflict.status_code == 409
+    assert api.get("/api/experiments/7").text == original
+
+
+def test_experiment_archive_rejects_unknown_format_and_missing_id(api):
+    assert api.get("/api/experiments/999/archive").status_code == 404
+    assert api.post("/api/experiments/restore", json={}).status_code == 422
+
+
+def test_experiment_restore_rejects_simple_cross_origin_submission(api):
+    assert (
+        api.post(
+            "/api/experiments/restore",
+            content='{"manifest":{},"record":{}}',
+            headers={
+                "Origin": "http://127.0.0.1:5174",
+                "Content-Type": "text/plain",
+            },
+        ).status_code
+        == 403
+    )
+
+
+def test_experiment_restore_rejects_malformed_events_even_with_valid_digest(
+    api, tmp_path, monkeypatch
+):
+    import hashlib
+    import json
+    from contextlib import closing
+
+    archive = api.get("/api/experiments/7/archive")
+    if archive.status_code == 404:
+        with closing(server.experiments.connect()) as db, db:
+            _insert_archive_source(db)
+        archive = api.get("/api/experiments/7/archive")
+    payload = archive.json()
+    data = json.loads(payload["record"]["data"])
+    data["events"] = [None]
+    data["event_count"] = 1
+    data["events_truncated"] = False
+    payload["record"]["event_count"] = 1
+    payload["record"]["data"] = json.dumps(data, separators=(",", ":"))
+    canonical = json.dumps(
+        payload["record"],
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    payload["manifest"]["payload_bytes"] = len(canonical)
+    payload["manifest"]["sha256"] = hashlib.sha256(canonical).hexdigest()
+    target = tmp_path / "malformed-events.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(target))
+    response = api.post("/api/experiments/restore", json=payload)
+    assert response.status_code == 422
+    assert not target.exists()
+    data["events"] = [{"type": "event", "seq": 1, "time_ns": 0, "kind": "x"}]
+    data["event_count"] = 0
+    data["events_truncated"] = True
+    payload["record"]["event_count"] = 0
+    payload["record"]["data"] = json.dumps(data, separators=(",", ":"))
+    canonical = json.dumps(
+        payload["record"],
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    payload["manifest"]["payload_bytes"] = len(canonical)
+    payload["manifest"]["sha256"] = hashlib.sha256(canonical).hexdigest()
+    contradictory_target = tmp_path / "contradictory-events.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(contradictory_target))
+    contradictory = api.post("/api/experiments/restore", json=payload)
+    assert contradictory.status_code == 422
+    assert not contradictory_target.exists()
+    assert (
+        api.post(
+            "/api/experiments/restore",
+            content='{"manifest":{},"record":{}}',
+            headers={"Content-Type": "text/plain"},
+        ).status_code
+        == 415
+    )
