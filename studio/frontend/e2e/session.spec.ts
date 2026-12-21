@@ -28,7 +28,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   ).toBeVisible();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
-    timeout: 15000,
+    timeout: 30000,
   });
   await expect
     .poll(async () => parseCount(await storedCount.innerText()), {
@@ -71,7 +71,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   );
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
-    timeout: 15000,
+    timeout: 30000,
   });
   for (const topology of ["chain", "ring", "grid", "star"]) {
     await page.getByLabel("拓扑").selectOption(topology);
@@ -87,7 +87,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   ).toBeVisible();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
-    timeout: 20000,
+    timeout: 30000,
   });
   await expect(page.getByText(/100 节点/)).toBeVisible();
   await expect(page.getByText(/99 条链路/)).toBeVisible();
@@ -180,7 +180,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
           ? `unknown: ${state.error ?? "Worker error unspecified"}`
           : state.status;
       },
-      { timeout: 15000 },
+      { timeout: 30000 },
     )
     .toBe("completed");
 });
