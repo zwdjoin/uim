@@ -18,6 +18,12 @@
 #include <vector>
 
 namespace {
+
+/* Large-network identity/routing maintenance can be much less frequent than
+   the per-device sample timer. Stop draining advances one DES timestamp per
+   iteration, so cover the full 1 ms identity interval at the 100 ns demo
+   sample period used by the 100-node Studio scenarios. */
+constexpr std::uint32_t kStopDrainAttemptLimit = 10000U;
 using namespace uim::platforms::simulation;
 using namespace uim::simulator::apps;
 
@@ -187,7 +193,8 @@ int fail(SimulationRuntimeSession &session, const char *message) {
   std::fprintf(stderr, "%s\n", message);
   RuntimeSessionStatus stop_status = session.request_stop();
   for (std::uint32_t attempt = 0U;
-       stop_status == RuntimeSessionStatus::Busy && attempt < 1000U; ++attempt) {
+       stop_status == RuntimeSessionStatus::Busy &&
+       attempt < kStopDrainAttemptLimit; ++attempt) {
     TemperatureSample sample{};
     for (std::size_t device = 0U; device < 100U; ++device)
       while (session.take_sample(device, &sample)) {}
@@ -859,7 +866,8 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
   const auto close_start = std::chrono::steady_clock::now();
   RuntimeSessionStatus stop_status = session.request_stop();
   for (std::uint32_t attempt = 0U;
-       stop_status == RuntimeSessionStatus::Busy && attempt < 1000U; ++attempt) {
+       stop_status == RuntimeSessionStatus::Busy &&
+       attempt < kStopDrainAttemptLimit; ++attempt) {
     TemperatureSample sample{};
     for (std::size_t device = 0U; device < options.devices; ++device)
       while (session.take_sample(device, &sample)) {}
