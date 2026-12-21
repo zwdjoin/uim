@@ -204,8 +204,9 @@ int fail(SimulationRuntimeSession &session, const char *message) {
        ++attempt) {
     for (std::size_t device = 0U; device < 100U; ++device)
       while (session.take_sample(device, &final_sample)) {}
-    if (advance_stop_drain(session) != RuntimeSessionStatus::Ok) break;
     close_status = session.close();
+    if (close_status != RuntimeSessionStatus::Busy) break;
+    if (advance_stop_drain(session) != RuntimeSessionStatus::Ok) break;
   }
   if (close_status != RuntimeSessionStatus::Ok) {
     std::fprintf(stderr, "close unresolved (stop=%d close=%d); Core safety guard retained\n",
@@ -865,8 +866,20 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
     if (advance_stop_drain(session) != RuntimeSessionStatus::Ok) break;
     stop_status = session.request_stop();
   }
+  RuntimeSessionStatus close_status = stop_status == RuntimeSessionStatus::Ok
+      ? session.close() : RuntimeSessionStatus::Busy;
+  for (std::uint32_t attempt = 0U;
+       close_status == RuntimeSessionStatus::Busy && attempt < 1000U;
+       ++attempt) {
+    TemperatureSample sample{};
+    for (std::size_t device = 0U; device < options.devices; ++device)
+      while (session.take_sample(device, &sample)) {}
+    close_status = session.close();
+    if (close_status != RuntimeSessionStatus::Busy) break;
+    if (advance_stop_drain(session) != RuntimeSessionStatus::Ok) break;
+  }
   if (stop_status != RuntimeSessionStatus::Ok ||
-      session.close() != RuntimeSessionStatus::Ok)
+      close_status != RuntimeSessionStatus::Ok)
     return fail(session, "safe stop/drain/close failed");
   const std::uint64_t close_ns =
       elapsed_ns(close_start, std::chrono::steady_clock::now());
