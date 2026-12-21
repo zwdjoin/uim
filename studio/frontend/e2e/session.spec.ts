@@ -162,16 +162,27 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
     ),
   ).toHaveLength(2);
   await page.getByRole("button", { name: "继续仿真" }).click();
-  await expect(page.locator(".status")).toHaveText("运行中", {
-    timeout: 10000,
-  });
-  await expect(
-    page.getByRole("button", { name: "停止", exact: true }),
-  ).toBeEnabled();
-  await page
-    .getByRole("button", { name: "停止", exact: true })
-    .click({ timeout: 10000 });
-  await expect(page.locator(".status")).toHaveText("已停止", {
-    timeout: 10000,
-  });
+  await expect
+    .poll(async () => {
+      const state = await getState();
+      return state.events.some(
+        (event: { kind: string }) => event.kind === "control_resumed",
+      );
+    })
+    .toBe(true);
+  const resumed = await getState();
+  expect(["running", "completed"]).toContain(resumed.status);
+  if (resumed.status === "running") {
+    await expect(
+      page.getByRole("button", { name: "停止", exact: true }),
+    ).toBeEnabled();
+    await page
+      .getByRole("button", { name: "停止", exact: true })
+      .click({ timeout: 10000 });
+    await expect(page.locator(".status")).toHaveText("已停止", {
+      timeout: 10000,
+    });
+  } else {
+    await expect(page.locator(".status")).toHaveText("已完成");
+  }
 });

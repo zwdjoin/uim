@@ -14,7 +14,8 @@ RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
                              EventDispatcher dispatcher,
                              void* context, RunBoundary boundary,
                              void* boundary_context,
-                             std::uint64_t safe_end_ns) noexcept {
+                             std::uint64_t safe_end_ns,
+                             bool safe_end_is_scenario_event) noexcept {
   RunResult result{DesStatus::Ok, 0};
   if (dispatcher == nullptr) {
     result.status = DesStatus::InvalidArgument;
@@ -46,7 +47,8 @@ RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
       if (boundary != nullptr) {
         if (!boundary(clock_.now_ns(), deadline_status == SchedulerStatus::Ok
                           ? deadline_ns : UINT64_MAX,
-                      original_end_ns, safe_end_ns, &active_end_ns,
+                      original_end_ns, safe_end_ns, safe_end_is_scenario_event,
+                      &active_end_ns,
                       boundary_context)) {
           result.status = DesStatus::Interrupted;
           running_ = false;
@@ -75,7 +77,8 @@ RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
       if (boundary != nullptr) {
         if (!boundary(clock_.now_ns(), deadline_status == SchedulerStatus::Ok
                           ? deadline_ns : UINT64_MAX,
-                      original_end_ns, safe_end_ns, &active_end_ns,
+                      original_end_ns, safe_end_ns, safe_end_is_scenario_event,
+                      &active_end_ns,
                       boundary_context)) {
           result.status = DesStatus::Interrupted;
           running_ = false;
@@ -105,6 +108,7 @@ RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
     const std::uint64_t now_ns = clock_.now_ns();
     if (boundary != nullptr && deadline_ns > now_ns) {
       if (!boundary(now_ns, deadline_ns, original_end_ns, safe_end_ns,
+                    safe_end_is_scenario_event,
                     &active_end_ns,
                     boundary_context)) {
         result.status = DesStatus::Interrupted;

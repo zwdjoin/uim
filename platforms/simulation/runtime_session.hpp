@@ -188,7 +188,8 @@ public:
   [[nodiscard]] RuntimeSessionStatus run_until(
       std::uint64_t end_ns, uim::sim::RunBoundary boundary = nullptr,
       void* boundary_context = nullptr,
-      std::uint64_t safe_end_ns = 0) noexcept;
+      std::uint64_t safe_end_ns = 0,
+      bool safe_end_is_scenario_event = false) noexcept;
   [[nodiscard]] RuntimeSessionStatus request_stop() noexcept;
   [[nodiscard]] RuntimeSessionStats stats() const noexcept;
   [[nodiscard]] RuntimeSessionResourceMetrics resource_metrics() const noexcept;

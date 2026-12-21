@@ -8,6 +8,10 @@ namespace uim::simulator::apps {
 using Observer = bool (*)(const platforms::simulation::SimulationRuntimeSession &,
                           const ScenarioConfig &);
 using ControlBoundary = uim::sim::RunBoundary;
+struct ControlContext {
+  void* worker_context = nullptr;
+  bool scenario_event_pending = false;
+};
 int run_collaboration(int argc, char **argv, Observer observer,
                       ControlBoundary control = nullptr,
                       void* control_context = nullptr);

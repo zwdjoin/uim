@@ -49,7 +49,7 @@ struct DispatchContext {
 
 struct BoundaryContext { std::uint64_t stop_at; std::size_t calls = 0; };
 bool interrupt_at_boundary(std::uint64_t now_ns, std::uint64_t,
-                           std::uint64_t, std::uint64_t,
+                           std::uint64_t, std::uint64_t, bool,
                            std::uint64_t*, void* raw) noexcept {
   auto* context = static_cast<BoundaryContext*>(raw);
   ++context->calls;
@@ -58,6 +58,7 @@ bool interrupt_at_boundary(std::uint64_t now_ns, std::uint64_t,
 bool extend_to_safe_end(std::uint64_t now_ns, std::uint64_t,
                         std::uint64_t original_end_ns,
                         std::uint64_t safe_end_ns,
+                        bool,
                         std::uint64_t* active_end_ns, void*) noexcept {
   if (now_ns == original_end_ns) *active_end_ns = safe_end_ns;
   return true;
@@ -65,6 +66,7 @@ bool extend_to_safe_end(std::uint64_t now_ns, std::uint64_t,
 bool extend_past_safe_end(std::uint64_t now_ns, std::uint64_t,
                           std::uint64_t original_end_ns,
                           std::uint64_t safe_end_ns,
+                          bool,
                           std::uint64_t* active_end_ns, void*) noexcept {
   if (now_ns == original_end_ns) *active_end_ns = safe_end_ns + 1U;
   return true;

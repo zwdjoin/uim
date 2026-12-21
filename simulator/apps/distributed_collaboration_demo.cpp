@@ -285,13 +285,16 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
                                        void* control_context) {
   if (next_event == nullptr || digest == nullptr)
     return RuntimeSessionStatus::InvalidArgument;
+  auto* control_state = static_cast<ControlContext*>(control_context);
   while (*next_event < scenario.events.size() &&
          scenario.events[*next_event].time_ns <= end_ns) {
     const ScenarioEvent &event = scenario.events[*next_event];
     if (event.time_ns < session.now_ns())
       return RuntimeSessionStatus::ClockRegression;
+    const bool scenario_boundary = true;
     RuntimeSessionStatus status = session.run_until(
-        event.time_ns, control, control_context, event.time_ns);
+        event.time_ns, control, control_context, event.time_ns,
+        scenario_boundary);
     if (status != RuntimeSessionStatus::Ok) return status;
     bool accepted = false;
     const char *result = "ok";
@@ -337,13 +340,31 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
     ++*next_event;
     observe(observer, session, scenario);
   }
+  if (control_state != nullptr && control_state->scenario_event_pending) {
+    control_state->scenario_event_pending = false;
+    std::uint64_t active_end = session.now_ns();
+    if (control != nullptr && !control(session.now_ns(), UINT64_MAX, end_ns,
+                                       end_ns, false, &active_end,
+                                       control_state))
+      return RuntimeSessionStatus::HostError;
+  }
   const std::uint64_t scenario_end = scenario.session.initial_time_ns +
       scenario.duration_ns;
   const std::uint64_t safe_end = *next_event < scenario.events.size()
       ? std::max(end_ns, scenario.events[*next_event].time_ns)
       : std::max(end_ns, scenario_end);
+  const bool has_scenario_boundary = *next_event < scenario.events.size();
   if (session.now_ns() >= end_ns) return RuntimeSessionStatus::Ok;
-  return session.run_until(end_ns, control, control_context, safe_end);
+  const RuntimeSessionStatus status = session.run_until(
+      end_ns, control, control_context, safe_end, has_scenario_boundary);
+  if (status == RuntimeSessionStatus::Ok && control_state != nullptr &&
+      control_state->scenario_event_pending &&
+      *next_event < scenario.events.size() &&
+      scenario.events[*next_event].time_ns <= session.now_ns())
+    return run_scenario_until(session, scenario, next_event,
+        std::max(end_ns, session.now_ns()), digest, observer, control,
+        control_context);
+  return status;
 }
 
 } // namespace

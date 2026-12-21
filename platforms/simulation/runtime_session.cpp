@@ -547,7 +547,8 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
 
 RuntimeSessionStatus SimulationRuntimeSession::run_until(
     std::uint64_t end_ns, uim::sim::RunBoundary boundary,
-    void* boundary_context, std::uint64_t safe_end_ns) noexcept {
+    void* boundary_context, std::uint64_t safe_end_ns,
+    bool safe_end_is_scenario_event) noexcept {
   if (!opened_ || !des_ || !hal_)
     return RuntimeSessionStatus::InvalidState;
   if (end_ns < des_->clock().now_ns())
@@ -574,7 +575,8 @@ RuntimeSessionStatus SimulationRuntimeSession::run_until(
   last_host_status_ = RuntimeHostStatus::Ok;
   const uim::sim::RunResult result = des_->run_until(
       end_ns, config_.max_events_per_run, &SimulationRuntimeSession::dispatch,
-      this, boundary, boundary_context, safe_end_ns);
+      this, boundary, boundary_context, safe_end_ns,
+      safe_end_is_scenario_event);
   add_saturating(&counters_.events_dispatched,
                  static_cast<std::uint64_t>(result.events_dispatched));
   last_time_ns_ = des_->clock().now_ns();

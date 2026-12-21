@@ -152,6 +152,65 @@ def test_pause_time_step_event_step_resume_and_stop(api):
     assert server.session.process is None
 
 
+def test_event_step_applies_external_scenario_boundary(api):
+    scenario = api.get("/api/examples/three-device-chain.json").json()
+    scenario["scenario_id"] = "control-external-event-step"
+    scenario["simulation"]["period_ns"] = 10000
+    scenario["simulation"]["duration_ns"] = 30000
+    scenario["workload"]["task_count"] = 0
+    scenario["events"] = [
+        {
+            "kind": "link_down",
+            "time_ns": 1,
+            "first_device": 0,
+            "second_device": 1,
+        }
+    ]
+    loaded = api.post("/api/load", json=scenario)
+    assert loaded.status_code == 200, loaded.text
+    cmd = {
+        "instance": loaded.json()["instance"],
+        "generation": loaded.json()["generation"],
+        "request_id": "external-event-run",
+    }
+    assert api.post("/api/start", json=cmd).status_code == 200
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] != "running":
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    assert (
+        api.post("/api/pause", json={**cmd, "request_id": "pause"}).status_code == 200
+    )
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] != "paused":
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    before = api.get("/api/state").json()
+    assert not any(event.get("kind") == "link_down" for event in before["events"])
+    assert (
+        api.post(
+            "/api/step-event", json={**cmd, "request_id": "external-event"}
+        ).status_code
+        == 200
+    )
+    deadline = time.monotonic() + 10
+    while True:
+        after = api.get("/api/state").json()
+        if after["status"] == "paused" and any(
+            event.get("kind") == "control_step_completed" for event in after["events"]
+        ):
+            break
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    assert after["time_ns"] == 1
+    assert sum(event.get("kind") == "link_down" for event in after["events"]) == 1
+    assert after["snapshot"]["links"] == [[1, 2]]
+    assert (
+        api.post("/api/resume", json={**cmd, "request_id": "resume"}).status_code == 200
+    )
+    assert finish(api)["status"] == "completed"
+
+
 @pytest.mark.parametrize("failure", ["timeout", "crash"])
 def test_unknown(api, monkeypatch, failure):
     cmd = load(api, "one-hundred-chain-baseline")

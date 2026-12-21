@@ -23,6 +23,7 @@ using RunBoundary = bool (*)(std::uint64_t now_ns,
                              std::uint64_t next_event_ns,
                              std::uint64_t original_end_ns,
                              std::uint64_t safe_end_ns,
+                             bool safe_end_is_scenario_event,
                              std::uint64_t* active_end_ns,
                              void* context) noexcept;
 
@@ -64,7 +65,8 @@ class DesLoop final {
                                     void* context,
                                     RunBoundary boundary = nullptr,
                                     void* boundary_context = nullptr,
-                                    std::uint64_t safe_end_ns = 0) noexcept;
+                                    std::uint64_t safe_end_ns = 0,
+                                    bool safe_end_is_scenario_event = false) noexcept;
   [[nodiscard]] std::uint64_t owned_storage_bytes() const noexcept;
 
  private:
