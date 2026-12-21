@@ -13,6 +13,34 @@ type Stored = StudioState & {
   build: { checkout: string; worker_sha256: string };
   events_truncated: boolean;
 };
+type StorageOverview = {
+  database_exists: boolean;
+  database_bytes: number;
+  page_size: number;
+  page_count: number;
+  allocated_bytes: number;
+  free_bytes: number;
+  record_count: number;
+  payload_bytes: number;
+  event_count: number;
+  retention_days: number;
+  older_record_count: number;
+  older_payload_bytes: number;
+  oldest_older_saved: string | null;
+  unknown_age_count: number;
+  preview_records: {
+    id: number;
+    saved: string | null;
+    scenario_id: string | null;
+    status: string | null;
+    event_count: number | null;
+    payload_bytes: number | null;
+  }[];
+  preview_truncated: boolean;
+  unclassified_record_count: number;
+  cleanup_eligible_count: number;
+};
+const number = (value: number) => new Intl.NumberFormat("zh-CN").format(value);
 const metrics: Record<string, string> = {
   tasks_succeeded: "成功任务",
   tasks_failed: "失败任务",
@@ -82,6 +110,9 @@ export function Monitor({
   const [selected, setSelected] = useState<number>();
   const [record, setRecord] = useState<Stored>();
   const [failure, setFailure] = useState("");
+  const [storage, setStorage] = useState<StorageOverview>();
+  const [storageFailure, setStorageFailure] = useState("");
+  const [retentionDays, setRetentionDays] = useState(90);
   useEffect(() => {
     if (!online) return;
     const ctrl = new AbortController();
@@ -104,6 +135,25 @@ export function Monitor({
     });
     return () => ctrl.abort();
   }, [online, state?.instance, state?.experiment_id, before, selected]);
+  useEffect(() => {
+    if (!online) return;
+    const ctrl = new AbortController();
+    setStorageFailure("");
+    fetch(`/api/experiments/storage?retention_days=${retentionDays}`, {
+      signal: ctrl.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        return response.json() as Promise<StorageOverview>;
+      })
+      .then((data) => {
+        if (!ctrl.signal.aborted) setStorage(data);
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setStorageFailure("无法读取实验库容量统计");
+      });
+    return () => ctrl.abort();
+  }, [online, state?.experiment_id, retentionDays]);
   return (
     <>
       {state?.storage_error && <p role="alert">{state.storage_error}</p>}
@@ -113,6 +163,101 @@ export function Monitor({
           <Result record={state} />
         </article>
       )}
+      <article aria-label="实验数据生命周期">
+        <h2>实验库容量与保留预览</h2>
+        {storageFailure && <p role="alert">{storageFailure}</p>}
+        {storage && (
+          <>
+            <dl>
+              <div>
+                <dt>数据库文件</dt>
+                <dd>{number(storage.database_bytes)} B</dd>
+              </div>
+              <div>
+                <dt>已分配页面</dt>
+                <dd>{number(storage.allocated_bytes)} B</dd>
+              </div>
+              <div>
+                <dt>空闲页面</dt>
+                <dd>{number(storage.free_bytes)} B</dd>
+              </div>
+              <div>
+                <dt>实验记录数</dt>
+                <dd data-testid="storage-record-count">
+                  {number(storage.record_count)}
+                </dd>
+              </div>
+              <div>
+                <dt>记录数据量</dt>
+                <dd>{number(storage.payload_bytes)} B</dd>
+              </div>
+              <div>
+                <dt>归档事件总数</dt>
+                <dd>{number(storage.event_count)}</dd>
+              </div>
+            </dl>
+            <label>
+              模拟保留期限（仅预览，天）
+              <input
+                type="number"
+                min={1}
+                max={36500}
+                value={retentionDays}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  if (Number.isInteger(value) && value >= 1 && value <= 36500)
+                    setRetentionDays(value);
+                }}
+              />
+            </label>
+            <p>
+              超过 {storage.retention_days} 天：
+              {number(storage.older_record_count)}
+              条，{number(storage.older_payload_bytes)} B；保护分类未知的记录：
+              {number(storage.unclassified_record_count)} 条。所有记录继续保留，
+              当前可清理 {storage.cleanup_eligible_count} 条。
+            </p>
+            {storage.unknown_age_count > 0 && (
+              <p role="status">
+                {number(storage.unknown_age_count)}{" "}
+                条记录缺少可识别时间，保留且不纳入期限预览。
+              </p>
+            )}
+            {storage.preview_records.length > 0 && (
+              <div className="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>预览记录</th>
+                      <th>保存时间 UTC</th>
+                      <th>场景</th>
+                      <th>数据量</th>
+                      <th>处理</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {storage.preview_records.map((row) => (
+                      <tr key={row.id}>
+                        <td>#{row.id}</td>
+                        <td>{row.saved ?? "未知"}</td>
+                        <td>{row.scenario_id ?? "未知"}</td>
+                        <td>{number(row.payload_bytes ?? 0)} B</td>
+                        <td>未分类，保留</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {storage.preview_truncated && <p>仅显示最早的 25 条预览记录</p>}
+              </div>
+            )}
+            <p>
+              {storage.database_exists
+                ? "统计直接读取本地 SQLite 文件；预览只读，不会清理记录。"
+                : "数据库尚未创建；预览只读，不会创建或清理记录。"}
+            </p>
+          </>
+        )}
+      </article>
       <article>
         <h2>实验记录</h2>
         {failure && <p role="alert">{failure}</p>}

@@ -135,3 +135,71 @@ def test_restart_history():
         assert not record["events_truncated"]
         assert len(record["build"]["worker_sha256"]) == 64
         assert client.get("/api/experiments/0").status_code == 404
+
+
+def test_storage_overview_previews_without_changing_records(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        old_id = db.execute(
+            """INSERT INTO experiments
+               (saved, scenario_id, seed, status, event_count, data)
+               VALUES (datetime('now', '-120 days'), 'old-test', '1',
+                       'completed', 7, '{"events": []}')"""
+        ).lastrowid
+        db.execute(
+            """INSERT INTO experiments
+               (saved, scenario_id, seed, status, event_count, data)
+               VALUES (datetime('now'), 'recent-run', '2',
+                       'completed', 3, '{"events": []}')"""
+        )
+        unknown_id = db.execute(
+            """INSERT INTO experiments
+               (saved, scenario_id, seed, status, event_count, data)
+               VALUES (NULL, 'unknown-time', '3', 'completed', 0, '{}')"""
+        ).lastrowid
+        malformed_id = db.execute(
+            """INSERT INTO experiments
+               (saved, scenario_id, seed, status, event_count, data)
+               VALUES ('not-a-date', 'malformed-time', '4', 'completed', 0, '{}')"""
+        ).lastrowid
+    path = server.experiments.database_path()
+    size_before = path.stat().st_size
+
+    response = api.get("/api/experiments/storage?retention_days=90")
+
+    assert response.status_code == 200, response.text
+    report = response.json()
+    assert report["database_exists"]
+    assert report["database_bytes"] == size_before
+    assert report["allocated_bytes"] == report["page_size"] * report["page_count"]
+    assert report["record_count"] == 4
+    assert report["event_count"] == 10
+    assert report["older_record_count"] == 1
+    assert report["unclassified_record_count"] == 1
+    assert report["unknown_age_count"] == 2
+    assert report["cleanup_eligible_count"] == 0
+    assert report["preview_records"][0]["id"] == old_id
+    assert {row["id"] for row in api.get("/api/experiments").json()} == {
+        old_id,
+        old_id + 1,
+        unknown_id,
+        malformed_id,
+    }
+    assert path.stat().st_size == size_before
+
+
+def test_storage_overview_does_not_create_missing_database(api, tmp_path, monkeypatch):
+    path = tmp_path / "not-created.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(path))
+
+    response = api.get("/api/experiments/storage")
+
+    assert response.status_code == 200
+    assert response.json()["database_exists"] is False
+    assert not path.exists()
+
+
+def test_storage_retention_days_are_bounded(api):
+    assert api.get("/api/experiments/storage?retention_days=0").status_code == 422
+    assert api.get("/api/experiments/storage?retention_days=36501").status_code == 422
