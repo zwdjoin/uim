@@ -8,6 +8,7 @@ type Row = {
   scenario_id: string;
   seed: string;
   event_count: number;
+  evidence_classification: "unknown" | "protected" | "ordinary";
 };
 type Stored = StudioState & {
   build: { checkout: string; worker_sha256: string };
@@ -35,10 +36,24 @@ type StorageOverview = {
     status: string | null;
     event_count: number | null;
     payload_bytes: number | null;
+    evidence_classification: "unknown" | "protected" | "ordinary";
   }[];
   preview_truncated: boolean;
   unclassified_record_count: number;
   cleanup_eligible_count: number;
+  protected_record_count: number;
+  cleanup_candidate_bytes: number;
+  cleanup_preview_records: {
+    id: number;
+    saved: string | null;
+    scenario_id: string | null;
+    status: string | null;
+    event_count: number | null;
+    payload_bytes: number | null;
+    evidence_classification: "ordinary";
+  }[];
+  cleanup_preview_truncated: boolean;
+  cleanup_snapshot_token: string | null;
 };
 const number = (value: number) => new Intl.NumberFormat("zh-CN").format(value);
 const metrics: Record<string, string> = {
@@ -116,6 +131,7 @@ export function Monitor({
   const [archiveFeedback, setArchiveFeedback] = useState("");
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  const [cleanupFeedback, setCleanupFeedback] = useState("");
   useEffect(() => {
     if (!online) return;
     const ctrl = new AbortController();
@@ -200,6 +216,68 @@ export function Monitor({
       setArchiveBusy(false);
     }
   }
+  async function setClassification(
+    id: number,
+    classification: "ordinary" | "protected",
+  ) {
+    if (
+      classification === "ordinary" &&
+      !window.confirm(
+        `请先检查实验 #${id}。仅当它不是测试或验收证据时，才将其标记为普通记录。继续？`,
+      )
+    )
+      return;
+    setCleanupFeedback("");
+    try {
+      const response = await fetch(`/api/experiments/${id}/classification`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          classification,
+          confirmation:
+            classification === "ordinary"
+              ? "I reviewed this record and it is not test or acceptance evidence"
+              : "",
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw Error(result?.detail ?? "无法更新保护分类");
+      setRefresh((value) => value + 1);
+    } catch (error) {
+      setCleanupFeedback(
+        error instanceof Error ? error.message : "保护分类更新失败",
+      );
+    }
+  }
+  async function cleanupRecord(id: number) {
+    const token = storage?.cleanup_snapshot_token;
+    if (
+      !token ||
+      !window.confirm(`将仅删除普通记录 #${id}。此操作不可撤销，继续？`)
+    )
+      return;
+    setCleanupFeedback("");
+    try {
+      const response = await fetch(`/api/experiments/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          retention_days: retentionDays,
+          snapshot_token: token,
+          confirmation: `DELETE #${id}`,
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw Error(result?.detail ?? "清理失败，请重新预览");
+      setCleanupFeedback(`普通记录 #${id} 已从本地实验库删除`);
+      setRefresh((value) => value + 1);
+    } catch (error) {
+      setCleanupFeedback(
+        error instanceof Error ? error.message : "清理结果未知",
+      );
+      setRefresh((value) => value + 1);
+    }
+  }
   return (
     <>
       {state?.storage_error && <p role="alert">{state.storage_error}</p>}
@@ -260,9 +338,13 @@ export function Monitor({
               超过 {storage.retention_days} 天：
               {number(storage.older_record_count)}
               条，{number(storage.older_payload_bytes)} B；保护分类未知的记录：
-              {number(storage.unclassified_record_count)} 条。所有记录继续保留，
-              当前可清理 {storage.cleanup_eligible_count} 条。
+              {number(storage.unclassified_record_count)} 条未知、
+              {number(storage.protected_record_count)}{" "}
+              条受保护。未知和受保护记录默认保留；仅显式标为普通记录的过期条目可逐条清理：
+              {number(storage.cleanup_eligible_count)} 条，
+              {number(storage.cleanup_candidate_bytes)} B。
             </p>
+            {cleanupFeedback && <p role="status">{cleanupFeedback}</p>}
             {storage.unknown_age_count > 0 && (
               <p role="status">
                 {number(storage.unknown_age_count)}{" "}
@@ -288,12 +370,85 @@ export function Monitor({
                         <td>{row.saved ?? "未知"}</td>
                         <td>{row.scenario_id ?? "未知"}</td>
                         <td>{number(row.payload_bytes ?? 0)} B</td>
-                        <td>未分类，保留</td>
+                        <td>
+                          {row.evidence_classification === "ordinary" ? (
+                            <>
+                              普通记录 · 可清理
+                              <button
+                                onClick={() => void cleanupRecord(row.id)}
+                              >
+                                清理 #{row.id}
+                              </button>
+                              <button
+                                onClick={() =>
+                                  void setClassification(row.id, "protected")
+                                }
+                              >
+                                保护
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              {row.evidence_classification === "protected"
+                                ? "受保护"
+                                : "未知，默认保留"}
+                              <button
+                                onClick={() =>
+                                  void setClassification(row.id, "ordinary")
+                                }
+                              >
+                                检查并标为普通
+                              </button>
+                            </>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {storage.preview_truncated && <p>仅显示最早的 25 条预览记录</p>}
+              </div>
+            )}
+            {(storage.cleanup_preview_records ?? []).length > 0 && (
+              <div className="scroll">
+                <h3>逐条清理候选</h3>
+                <p>预览令牌绑定当前全部实验记录；状态变化后必须重新预览。</p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>普通记录</th>
+                      <th>保存时间 UTC</th>
+                      <th>数据量</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(storage.cleanup_preview_records ?? []).map((row) => (
+                      <tr key={row.id}>
+                        <td>
+                          #{row.id} · {row.scenario_id ?? "未知场景"}
+                        </td>
+                        <td>{row.saved ?? "未知"}</td>
+                        <td>{number(row.payload_bytes ?? 0)} B</td>
+                        <td>
+                          <button onClick={() => void cleanupRecord(row.id)}>
+                            清理 #{row.id}
+                          </button>
+                          <button
+                            onClick={() =>
+                              void setClassification(row.id, "protected")
+                            }
+                          >
+                            保护
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {storage.cleanup_preview_truncated && (
+                  <p>仅显示前 25 条清理候选</p>
+                )}
               </div>
             )}
             <p>
@@ -365,6 +520,7 @@ export function Monitor({
                       <th>状态</th>
                       <th>事件</th>
                       <th>随机种子</th>
+                      <th>证据保护</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -382,6 +538,31 @@ export function Monitor({
                         <td>{r.status}</td>
                         <td>{r.event_count}</td>
                         <td>{r.seed}</td>
+                        <td>
+                          {r.evidence_classification === "ordinary"
+                            ? "普通记录"
+                            : r.evidence_classification === "protected"
+                              ? "受保护"
+                              : "未知，默认保留"}
+                          {r.evidence_classification !== "protected" && (
+                            <button
+                              onClick={() =>
+                                void setClassification(r.id, "protected")
+                              }
+                            >
+                              保护
+                            </button>
+                          )}
+                          {r.evidence_classification !== "ordinary" && (
+                            <button
+                              onClick={() =>
+                                void setClassification(r.id, "ordinary")
+                              }
+                            >
+                              检查并标为普通
+                            </button>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

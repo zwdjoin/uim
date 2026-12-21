@@ -1,9 +1,8 @@
 import time
 
 import pytest
-from fastapi.testclient import TestClient
-
 import server
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
@@ -391,11 +390,211 @@ def test_storage_overview_does_not_create_missing_database(api, tmp_path, monkey
     assert response.status_code == 200
     assert response.json()["database_exists"] is False
     assert not path.exists()
+    preview = api.get("/api/experiments/cleanup/preview")
+    assert preview.status_code == 200
+    assert preview.json()["cleanup_snapshot_token"] is None
+    assert not path.exists()
 
 
 def test_storage_retention_days_are_bounded(api):
     assert api.get("/api/experiments/storage?retention_days=0").status_code == 422
     assert api.get("/api/experiments/storage?retention_days=36501").status_code == 422
+
+
+def _insert_cleanup_record(db, scenario_id, age_days=120):
+    return db.execute(
+        """INSERT INTO experiments
+           (saved, scenario_id, seed, status, event_count, data)
+           VALUES (datetime('now', ?), ?, '1', 'completed', 1, '{"events": []}')""",
+        (f"-{age_days} days", scenario_id),
+    ).lastrowid
+
+
+def test_legacy_records_are_unknown_and_never_cleanup_eligible(
+    api, tmp_path, monkeypatch
+):
+    import sqlite3
+
+    path = tmp_path / "legacy.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute(
+            """CREATE TABLE experiments(
+               id INTEGER PRIMARY KEY, saved TEXT, scenario_id TEXT, seed TEXT,
+               status TEXT, event_count INTEGER, data TEXT)"""
+        )
+        db.execute(
+            """INSERT INTO experiments VALUES
+               (1, datetime('now','-120 days'), 'legacy', '1', 'completed', 1, '{}')"""
+        )
+    monkeypatch.setenv("STUDIO_DB", str(path))
+
+    overview = api.get("/api/experiments/storage").json()
+    assert overview["cleanup_eligible_count"] == 0
+    assert overview["unclassified_record_count"] == 1
+    assert overview["preview_records"][0]["evidence_classification"] == "unknown"
+    cleanup = api.get("/api/experiments/cleanup/preview").json()
+    assert cleanup["cleanup_eligible_count"] == 0
+    with sqlite3.connect(path) as db:
+        assert "evidence_classification" not in {
+            row[1] for row in db.execute("PRAGMA table_info(experiments)")
+        }
+    assert api.get("/api/experiments").json()[0]["evidence_classification"] == "unknown"
+    with server.experiments.connect() as db:
+        assert (
+            db.execute(
+                "SELECT evidence_classification FROM experiments WHERE id=1"
+            ).fetchone()[0]
+            == "unknown"
+        )
+
+
+def test_concurrent_first_access_serializes_classification_migration(
+    tmp_path, monkeypatch
+):
+    import sqlite3
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "concurrent-legacy.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute(
+            """CREATE TABLE experiments(
+               id INTEGER PRIMARY KEY, saved TEXT, scenario_id TEXT, seed TEXT,
+               status TEXT, event_count INTEGER, data TEXT)"""
+        )
+        db.execute(
+            """INSERT INTO experiments VALUES
+               (1, datetime('now','-120 days'), 'legacy', '1', 'completed', 1, '{}')"""
+        )
+    monkeypatch.setenv("STUDIO_DB", str(path))
+
+    def open_and_read():
+        db = server.experiments.connect()
+        try:
+            return db.execute(
+                "SELECT evidence_classification FROM experiments WHERE id=1"
+            ).fetchone()[0]
+        finally:
+            db.close()
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        assert list(pool.map(lambda _: open_and_read(), range(16))) == ["unknown"] * 16
+    with sqlite3.connect(path) as db:
+        assert (
+            sum(
+                row[1] == "evidence_classification"
+                for row in db.execute("PRAGMA table_info(experiments)")
+            )
+            == 1
+        )
+
+
+def test_cleanup_requires_explicit_classification_confirmation_and_deletes_one(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        record_id = _insert_cleanup_record(db, "old-unclassified")
+    preview = api.get("/api/experiments/cleanup/preview").json()
+    assert preview["cleanup_eligible_count"] == 0
+    denied = api.post(
+        f"/api/experiments/{record_id}/classification",
+        json={"classification": "ordinary", "confirmation": ""},
+    )
+    assert denied.status_code == 422
+    classified = api.post(
+        f"/api/experiments/{record_id}/classification",
+        json={
+            "classification": "ordinary",
+            "confirmation": "I reviewed this record and it is not test or acceptance evidence",
+        },
+    )
+    assert classified.status_code == 200
+    preview = api.get("/api/experiments/cleanup/preview").json()
+    assert preview["cleanup_eligible_count"] == 1
+    assert preview["cleanup_preview_records"][0]["id"] == record_id
+    deleted = api.request(
+        "DELETE",
+        f"/api/experiments/{record_id}",
+        json={
+            "retention_days": 90,
+            "snapshot_token": preview["cleanup_snapshot_token"],
+            "confirmation": f"DELETE #{record_id}",
+        },
+    )
+    assert deleted.status_code == 200, deleted.text
+    assert deleted.json() == {"status": "deleted", "record_id": record_id}
+    assert api.get(f"/api/experiments/{record_id}").status_code == 404
+
+
+def test_cleanup_rejects_stale_snapshot_and_protected_rows(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        record_id = _insert_cleanup_record(db, "old-explicit-ordinary")
+    assert (
+        api.post(
+            f"/api/experiments/{record_id}/classification",
+            json={
+                "classification": "ordinary",
+                "confirmation": "I reviewed this record and it is not test or acceptance evidence",
+            },
+        ).status_code
+        == 200
+    )
+    preview = api.get("/api/experiments/cleanup/preview").json()
+    with closing(server.experiments.connect()) as db, db:
+        _insert_cleanup_record(db, "new-record-after-preview", age_days=200)
+    stale = api.request(
+        "DELETE",
+        f"/api/experiments/{record_id}",
+        json={
+            "retention_days": 90,
+            "snapshot_token": preview["cleanup_snapshot_token"],
+            "confirmation": f"DELETE #{record_id}",
+        },
+    )
+    assert stale.status_code == 409
+    assert api.get(f"/api/experiments/{record_id}").status_code == 200
+    protected = api.post(
+        f"/api/experiments/{record_id}/classification",
+        json={"classification": "protected", "confirmation": ""},
+    )
+    assert protected.status_code == 200
+    latest = api.get("/api/experiments/cleanup/preview").json()
+    assert latest["cleanup_eligible_count"] == 0
+
+
+def test_cleanup_delete_failure_rolls_back_and_preserves_record(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        record_id = _insert_cleanup_record(db, "delete-trigger-failure")
+    assert (
+        api.post(
+            f"/api/experiments/{record_id}/classification",
+            json={
+                "classification": "ordinary",
+                "confirmation": "I reviewed this record and it is not test or acceptance evidence",
+            },
+        ).status_code
+        == 200
+    )
+    preview = api.get("/api/experiments/cleanup/preview").json()
+    with closing(server.experiments.connect()) as db, db:
+        db.execute(
+            """CREATE TRIGGER reject_experiment_delete BEFORE DELETE ON experiments
+               BEGIN SELECT RAISE(ABORT, 'blocked'); END"""
+        )
+    failed = api.request(
+        "DELETE",
+        f"/api/experiments/{record_id}",
+        json={
+            "retention_days": 90,
+            "snapshot_token": preview["cleanup_snapshot_token"],
+            "confirmation": f"DELETE #{record_id}",
+        },
+    )
+    assert failed.status_code == 503
+    assert api.get(f"/api/experiments/{record_id}").status_code == 200
 
 
 def _insert_archive_source(db):
@@ -456,6 +655,7 @@ def test_experiment_archive_restores_without_overwrite(api, tmp_path, monkeypatc
     assert repeated.status_code == 200
     assert repeated.json() == {"status": "already_present", "record_id": 7}
     assert len(api.get("/api/experiments").json()) == 1
+    assert api.get("/api/experiments").json()[0]["evidence_classification"] == "unknown"
     assert source.is_file()
 
 

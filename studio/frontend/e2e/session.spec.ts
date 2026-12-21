@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 test("场景导入、会话恢复和真实仿真", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   await page.goto("/");
   const start = page.getByRole("button", { name: "启动", exact: true });
   const storedCount = page.getByTestId("storage-record-count");
@@ -46,7 +49,39 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
       timeout: 15000,
     })
     .toBe(initialRecords + 1);
-  await expect(page.getByText("所有记录继续保留")).toBeVisible();
+  await expect(page.getByText(/未知和受保护记录默认保留/)).toBeVisible();
+  const databasePath = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    "../../../build/browser-logs.sqlite3",
+  );
+  const cleanupId = Number(
+    execFileSync(
+      "python3",
+      [
+        "-c",
+        "import sqlite3,sys; d=sqlite3.connect(sys.argv[1]); c=d.execute(\"INSERT INTO experiments(saved,scenario_id,seed,status,event_count,data,evidence_classification) VALUES(datetime('now','-120 days'),'e2e-synthetic-ordinary','fixture','completed',0,'{}','ordinary')\"); d.commit(); print(c.lastrowid)",
+        databasePath,
+      ],
+      { encoding: "utf8" },
+    ).trim(),
+  );
+  await page.reload();
+  const cleanupButton = page
+    .getByRole("heading", { name: "逐条清理候选" })
+    .locator("..")
+    .getByRole("button", { name: `清理 #${cleanupId}` });
+  await expect(cleanupButton).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await cleanupButton.click();
+  await expect(
+    page.getByText(`普通记录 #${cleanupId} 已从本地实验库删除`),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      async (id) => (await fetch(`/api/experiments/${id}`)).status,
+      cleanupId,
+    ),
+  ).toBe(404);
   await page
     .getByRole("button", { name: /#.*three-device-chain-temperature-v1/ })
     .first()
@@ -212,7 +247,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
           ? `unknown: ${state.error ?? "Worker error unspecified"}`
           : state.status;
       },
-      { timeout: 60000 },
+      { timeout: 90_000 },
     )
     .toBe("completed");
 });

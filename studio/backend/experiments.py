@@ -41,7 +41,103 @@ def connect():
     db.execute("""CREATE TABLE IF NOT EXISTS experiments(
        id INTEGER PRIMARY KEY, saved TEXT DEFAULT CURRENT_TIMESTAMP,
        scenario_id TEXT, seed TEXT, status TEXT, event_count INTEGER, data TEXT)""")
+    columns = {row[1] for row in db.execute("PRAGMA table_info(experiments)")}
+    if "evidence_classification" not in columns:
+        # Serialize first access and recheck under the write lock so concurrent
+        # connections cannot both try to add the same migration column.
+        db.execute("BEGIN IMMEDIATE")
+        columns = {row[1] for row in db.execute("PRAGMA table_info(experiments)")}
+        if "evidence_classification" not in columns:
+            # Existing rows cannot be classified from their contents or age.
+            # Unknown is the safe default, never eligible for cleanup.
+            db.execute(
+                """ALTER TABLE experiments ADD COLUMN evidence_classification TEXT
+                   NOT NULL DEFAULT 'unknown'
+                   CHECK (evidence_classification IN ('unknown','protected','ordinary'))"""
+            )
+        db.commit()
     return db
+
+
+def _has_classification(db):
+    return "evidence_classification" in {
+        row[1] for row in db.execute("PRAGMA table_info(experiments)")
+    }
+
+
+def _snapshot(db):
+    """Hash all experiment content and classifications for stale-preview checks."""
+    has_classification = _has_classification(db)
+    classification = "evidence_classification" if has_classification else "'unknown'"
+    rows = db.execute(
+        f"""SELECT id, saved, scenario_id, seed, status, event_count, data,
+                   {classification} AS evidence_classification
+            FROM experiments ORDER BY id"""
+    )
+    digest = hashlib.sha256()
+    for row in rows:
+        payload = [
+            row["id"],
+            row["saved"],
+            row["scenario_id"],
+            row["seed"],
+            row["status"],
+            row["event_count"],
+            hashlib.sha256((row["data"] or "").encode("utf-8")).hexdigest(),
+            row["evidence_classification"],
+        ]
+        digest.update(
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+        )
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def _cleanup_preview(db, retention_days):
+    if not 1 <= retention_days <= 36500:
+        raise HTTPException(422, "保留预览天数必须在 1 到 36500 之间")
+    classification = (
+        "evidence_classification"
+        if _has_classification(db)
+        else "'unknown' AS evidence_classification"
+    )
+    rows = (
+        db.execute(
+            f"""SELECT id, saved, scenario_id, status, event_count,
+                   length(CAST(data AS BLOB)) AS payload_bytes,
+                   {classification}
+            FROM experiments
+            WHERE evidence_classification = 'ordinary'
+              AND julianday(saved) IS NOT NULL
+              AND julianday(saved) < julianday('now', ?)
+            ORDER BY saved ASC, id ASC LIMIT ?""",
+            (f"-{retention_days} days", PREVIEW_LIMIT + 1),
+        ).fetchall()
+        if _has_classification(db)
+        else []
+    )
+    count = (
+        db.execute(
+            """SELECT count(*), coalesce(sum(length(CAST(data AS BLOB))), 0)
+           FROM experiments
+           WHERE evidence_classification = 'ordinary'
+             AND julianday(saved) IS NOT NULL
+             AND julianday(saved) < julianday('now', ?)""",
+            (f"-{retention_days} days",),
+        ).fetchone()
+        if _has_classification(db)
+        else (0, 0)
+    )
+    return {
+        "retention_days": retention_days,
+        "cleanup_eligible_count": count[0],
+        "cleanup_candidate_bytes": count[1],
+        "cleanup_preview_records": [dict(row) for row in rows[:PREVIEW_LIMIT]],
+        "cleanup_preview_truncated": len(rows) > PREVIEW_LIMIT,
+        "cleanup_snapshot_token": hashlib.sha256(
+            f"{retention_days}:{_snapshot(db)}".encode("ascii")
+        ).hexdigest(),
+    }
 
 
 def _empty_storage(retention_days):
@@ -63,7 +159,12 @@ def _empty_storage(retention_days):
         "preview_records": [],
         "preview_truncated": False,
         "unclassified_record_count": 0,
+        "protected_record_count": 0,
         "cleanup_eligible_count": 0,
+        "cleanup_candidate_bytes": 0,
+        "cleanup_preview_records": [],
+        "cleanup_preview_truncated": False,
+        "cleanup_snapshot_token": None,
     }
 
 
@@ -104,15 +205,45 @@ def storage_overview(retention_days):
         unknown_age_count = db.execute(
             "SELECT count(*) FROM experiments WHERE saved IS NULL OR julianday(saved) IS NULL"
         ).fetchone()[0]
+        has_classification = _has_classification(db)
+        classification = (
+            "evidence_classification"
+            if has_classification
+            else "'unknown' AS evidence_classification"
+        )
         preview = db.execute(
-            """SELECT id, saved, scenario_id, status, event_count,
-                      length(CAST(data AS BLOB)) AS payload_bytes
+            f"""SELECT id, saved, scenario_id, status, event_count,
+                      length(CAST(data AS BLOB)) AS payload_bytes,
+                      {classification}
                FROM experiments
                WHERE julianday(saved) IS NOT NULL
                  AND julianday(saved) < julianday('now', ?)
                ORDER BY saved ASC, id ASC LIMIT ?""",
             (f"-{retention_days} days", PREVIEW_LIMIT + 1),
         ).fetchall()
+        unknown_count = (
+            db.execute(
+                """SELECT count(*) FROM experiments
+                   WHERE evidence_classification = 'unknown'
+                     AND julianday(saved) IS NOT NULL
+                     AND julianday(saved) < julianday('now', ?)""",
+                (f"-{retention_days} days",),
+            ).fetchone()[0]
+            if has_classification
+            else older["record_count"]
+        )
+        protected_count = (
+            db.execute(
+                """SELECT count(*) FROM experiments
+                   WHERE evidence_classification = 'protected'
+                     AND julianday(saved) IS NOT NULL
+                     AND julianday(saved) < julianday('now', ?)""",
+                (f"-{retention_days} days",),
+            ).fetchone()[0]
+            if has_classification
+            else 0
+        )
+        cleanup = _cleanup_preview(db, retention_days)
         database_bytes = path.stat().st_size
 
     preview_truncated = len(preview) > PREVIEW_LIMIT
@@ -134,9 +265,10 @@ def storage_overview(retention_days):
         "unknown_age_count": unknown_age_count,
         "preview_records": [dict(row) for row in preview],
         "preview_truncated": preview_truncated,
-        # No reliable evidence classification exists yet. Keep every record.
-        "unclassified_record_count": older["record_count"],
-        "cleanup_eligible_count": 0,
+        # Unknown legacy records remain ineligible until explicit review.
+        "unclassified_record_count": unknown_count,
+        "protected_record_count": protected_count,
+        **cleanup,
     }
 
 
@@ -389,7 +521,8 @@ def history(before: int | None = None):
         return [
             dict(row)
             for row in db.execute(
-                """SELECT id,saved,scenario_id,seed,status,event_count
+                """SELECT id,saved,scenario_id,seed,status,event_count,
+                          evidence_classification
             FROM experiments WHERE (? IS NULL OR id < ?) ORDER BY id DESC LIMIT 25""",
                 (before, before),
             )
@@ -404,6 +537,108 @@ def storage(retention_days: int = 90):
         return storage_overview(retention_days)
     except (OSError, sqlite3.Error) as exc:
         raise HTTPException(503, "无法读取实验数据库统计") from exc
+
+
+@router.get("/cleanup/preview")
+def cleanup_preview(retention_days: int = 90):
+    """Return an evidence-safe snapshot; this route never deletes data."""
+    if not 1 <= retention_days <= 36500:
+        raise HTTPException(422, "保留预览天数必须在 1 到 36500 之间")
+    path = database_path()
+    if not path.is_file():
+        return {
+            "retention_days": retention_days,
+            "cleanup_eligible_count": 0,
+            "cleanup_candidate_bytes": 0,
+            "cleanup_preview_records": [],
+            "cleanup_preview_truncated": False,
+            "cleanup_snapshot_token": None,
+        }
+    try:
+        uri = path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=1)) as db:
+            db.row_factory = sqlite3.Row
+            db.execute("BEGIN")
+            return _cleanup_preview(db, retention_days)
+    except (OSError, sqlite3.Error) as exc:
+        raise HTTPException(503, "无法生成实验清理预览") from exc
+
+
+@router.post("/{record_id}/classification")
+async def classify_record(record_id: int, request: Request):
+    """Explicitly classify a record; unknown legacy records stay protected."""
+    try:
+        body = await request.json()
+    except ValueError as exc:
+        raise HTTPException(422, "保护分类请求无效") from exc
+    if not isinstance(body, dict) or set(body) != {"classification", "confirmation"}:
+        raise HTTPException(422, "保护分类请求无效")
+    classification = body["classification"]
+    if classification not in ("ordinary", "protected"):
+        raise HTTPException(422, "分类必须为 ordinary 或 protected")
+    if classification == "ordinary" and body["confirmation"] != (
+        "I reviewed this record and it is not test or acceptance evidence"
+    ):
+        raise HTTPException(422, "将记录标为普通记录前必须确认已检查其证据用途")
+    try:
+        with closing(connect()) as db, db:
+            cursor = db.execute(
+                "UPDATE experiments SET evidence_classification=? WHERE id=?",
+                (classification, record_id),
+            )
+            if cursor.rowcount != 1:
+                raise HTTPException(404, "实验记录不存在")
+    except sqlite3.Error as exc:
+        raise HTTPException(503, "无法更新实验保护分类") from exc
+    return {"record_id": record_id, "classification": classification}
+
+
+@router.delete("/{record_id}")
+async def cleanup_record(record_id: int, request: Request):
+    """Delete one explicitly classified ordinary record after stale checks."""
+    try:
+        body = await request.json()
+    except ValueError as exc:
+        raise HTTPException(422, "清理确认无效") from exc
+    if (
+        not isinstance(body, dict)
+        or set(body) != {"retention_days", "snapshot_token", "confirmation"}
+        or not isinstance(body["retention_days"], int)
+        or isinstance(body["retention_days"], bool)
+        or not isinstance(body["snapshot_token"], str)
+        or body["confirmation"] != f"DELETE #{record_id}"
+    ):
+        raise HTTPException(422, "清理确认无效")
+    retention_days = body["retention_days"]
+    if not 1 <= retention_days <= 36500:
+        raise HTTPException(422, "保留预览天数必须在 1 到 36500 之间")
+    try:
+        with closing(connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            current = _cleanup_preview(db, retention_days)
+            if not hmac.compare_digest(
+                body["snapshot_token"], current["cleanup_snapshot_token"]
+            ):
+                raise HTTPException(409, "数据库已变化，清理预览已过期，请重新预览")
+            candidate = db.execute(
+                """SELECT 1 FROM experiments
+                   WHERE id=? AND evidence_classification='ordinary'
+                     AND julianday(saved) IS NOT NULL
+                     AND julianday(saved) < julianday('now', ?)""",
+                (record_id, f"-{retention_days} days"),
+            ).fetchone()
+            if candidate is None:
+                raise HTTPException(409, "记录不再符合清理条件，未删除")
+            deleted = db.execute(
+                "DELETE FROM experiments WHERE id=? AND evidence_classification='ordinary'",
+                (record_id,),
+            ).rowcount
+            if deleted != 1:
+                raise HTTPException(409, "记录状态已变化，未删除")
+            db.commit()
+    except sqlite3.Error as exc:
+        raise HTTPException(503, "实验记录未能清理") from exc
+    return {"status": "deleted", "record_id": record_id}
 
 
 @router.get("/{record_id}/archive")
