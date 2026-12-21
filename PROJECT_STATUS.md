@@ -1,3 +1,17 @@
+## 当前检查点（2026-12-21，Studio V0.2 完成并进入 Core 嵌入式适配评估）
+
+当前 main 经最近提交核对为 `b47e7958fdaadff25f07eb39287595e95e44f013`，即 Studio V0.2 最后一项产品 PR #100 的 merge commit。Studio V0.2 五项功能已全部普通合并，阶段预算 5/5，旧授权结束、不自动续期；Issue #95 已添加最终交付记录并关闭。新阶段综合入口为 Issue #101：[UIM Core 嵌入式适配与 Studio 工程验证平台建设](https://github.com/zwdjoin/uim/issues/101)。
+
+Studio V0.2 功能交付：V02-1 实验库容量与保留预览 PR #96（merge `895666ff1b08bae1b64f0d0427cbd56358a88722`）；V02-2 归档/导出/恢复 PR #97（merge `c5ca2147f4b96430a7a46dcd7a1095587cda3a95`）；V02-4 场景编辑器 PR #98（merge `1a679e686377b9771581e60a7025a9e0e0741c9b`）；V02-5 仿真暂停/继续/虚拟步进 PR #99；V02-3 证据保护清理 PR #100（merge `b47e7958fdaadff25f07eb39287595e95e44f013`）。注意 PR 编号与 V02 功能编号不完全一致。最终 Head 的必要 CI 和独立评审按各 PR 检查点通过；macOS skipped/deferred，不计通过。V02-3 旧库及归档记录默认 unknown 并保留，只有显式人工分类为 ordinary 的过期记录可在快照重验及事务保护下逐条清理。
+
+Studio V0.1 产品功能此前已交付，见 Issue #89 与 PR #90–#93。Core 复杂场景阶段五项产品功能已交付，见 PR #79、#81、#82、#85、#86；PR #84 为缺陷修复，PR #87 为阶段收尾记录。Core-only Linux C11 构建和真实生命周期 smoke 已有证据，但 MCU 交叉编译、Renode 固件仿真和真实硬件验收尚无证据。OpenSSL Crypto 仍是 Core 的直接依赖，密码学后端解耦及 MCU 资源影响需要评估。
+
+Issue #83 MCU/Renode Backlog 继续保持 Deferred；不得据此启动固件或硬件实施。Issue #101 首先授权评估、设计和规划，不授予产品代码、固件、硬件、合并或发布权限。新阶段优先完成正式 REQ/TC/DAG/Gate 与产品实现差距对账、Core MCU/密码学适配评估、Renode/工具链选型、Studio 工程验证路线及 MAEF v0.5.2 实际调度能力核查。正式 REQ/TC/DAG/Gate/M0/M1/M5 状态不因 Studio 产品 PR 自动改变；MAEF Runner/Lease/Fencing 仍未验证，Progress revision 35 历史 NEEDS_REVALIDATION 保留。
+
+接手时必须重新核对 main、PR、Issue、工作区和授权；本检查点记录的是 2026-12-21 的交付状态，不代表之后未经核实的变更。
+
+---
+
 ## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段已结束）
 
 `main` / `origin/main` 已通过 PR #86 普通合并更新至 `456bf394570e546293854e800af1472a1d16d291`。PR #86 最终 Head `9620ad03cca1e1f16b69bc1709d159a8f801deec` 于 `2026-12-18T08:45:42Z` 合并；Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 均通过，macOS skipped/deferred、不计通过。五项产品功能与产品功能 PR 交付均为5/5，阶段授权已结束；原截止 `2027-01-01T00:00:00Z` 未改变。
