@@ -72,7 +72,8 @@ bool read_control(InteractiveControl* control, std::uint64_t now_ns,
         control->stepping = true;
         control->waiting_for_scenario_event = false;
         control->step_target = next_event_ns <= safe_end_ns
-            ? next_event_ns : safe_end_ns;
+            ? next_event_ns
+            : (safe_end_is_scenario_event ? safe_end_ns : now_ns);
         if (safe_end_is_scenario_event && next_event_ns >= safe_end_ns)
           control->waiting_for_scenario_event = true;
         control_event("control_step_started", now_ns);

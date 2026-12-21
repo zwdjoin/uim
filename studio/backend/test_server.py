@@ -222,6 +222,59 @@ def test_event_step_applies_external_scenario_boundary(api):
     assert server.session.process is None
 
 
+def test_event_step_without_scheduled_event_stays_at_safe_boundary(api):
+    scenario = api.get("/api/examples/three-device-chain.json").json()
+    scenario["scenario_id"] = "control-no-pending-event"
+    scenario["simulation"]["period_ns"] = 100000000
+    scenario["simulation"]["duration_ns"] = 5000000
+    scenario["devices"] = [scenario["devices"][0]]
+    scenario["network"]["topology"] = "full"
+    scenario["workload"]["task_count"] = 0
+    scenario["events"] = []
+    loaded = api.post("/api/load", json=scenario)
+    assert loaded.status_code == 200, loaded.text
+    cmd = {
+        "instance": loaded.json()["instance"],
+        "generation": loaded.json()["generation"],
+        "request_id": "no-event-run",
+    }
+    assert api.post("/api/start", json=cmd).status_code == 200
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] != "running":
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    assert (
+        api.post("/api/pause", json={**cmd, "request_id": "pause"}).status_code == 200
+    )
+    deadline = time.monotonic() + 10
+    while api.get("/api/state").json()["status"] != "paused":
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    paused_time = api.get("/api/state").json()["time_ns"]
+    assert (
+        api.post(
+            "/api/step-event", json={**cmd, "request_id": "empty-step"}
+        ).status_code
+        == 200
+    )
+    deadline = time.monotonic() + 10
+    while True:
+        state = api.get("/api/state").json()
+        completed = [
+            event["time_ns"]
+            for event in state["events"]
+            if event.get("kind") == "control_step_completed"
+        ]
+        if state["status"] == "paused" and completed:
+            break
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
+    assert completed[-1] == paused_time
+    assert api.post("/api/stop", json={**cmd, "request_id": "stop"}).status_code == 200
+    final = finish(api)
+    assert final["status"] == "stopped", final.get("error")
+
+
 @pytest.mark.parametrize("failure", ["timeout", "crash"])
 def test_unknown(api, monkeypatch, failure):
     cmd = load(api, "one-hundred-chain-baseline")
