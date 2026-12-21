@@ -20,6 +20,7 @@
 namespace {
 
 constexpr std::uint32_t kStopDrainAttemptLimit = 1000U;
+constexpr std::uint32_t kStopDrainEventBatchLimit = 1000U;
 using namespace uim::platforms::simulation;
 using namespace uim::simulator::apps;
 
@@ -177,7 +178,12 @@ RuntimeSessionStatus advance_stop_drain(SimulationRuntimeSession &session) {
   if (window_ns == 0U) return RuntimeSessionStatus::InvalidState;
   if (window_ns > UINT64_MAX - now_ns)
     return RuntimeSessionStatus::InvalidArgument;
-  return session.run_until(now_ns + window_ns);
+  const std::uint64_t drain_end_ns = now_ns + window_ns;
+  for (std::uint32_t batch = 0U; batch < kStopDrainEventBatchLimit; ++batch) {
+    const RuntimeSessionStatus status = session.run_until(drain_end_ns);
+    if (status != RuntimeSessionStatus::EventBudgetExhausted) return status;
+  }
+  return RuntimeSessionStatus::EventBudgetExhausted;
 }
 
 int fail(SimulationRuntimeSession &session, const char *message) {
