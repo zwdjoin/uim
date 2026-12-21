@@ -84,7 +84,8 @@ def test_stop(api):
     api.post("/api/start", json=cmd)
     time.sleep(0.1)
     assert api.post("/api/stop", json={**cmd, "request_id": "stop"}).status_code == 200
-    assert finish(api)["status"] == "stopped"
+    final = finish(api)
+    assert final["status"] == "stopped", final.get("error")
     assert (
         api.get("/api/experiments").json()[0]["status"]
         == api.get("/api/state").json()["status"]
@@ -205,10 +206,10 @@ def test_event_step_applies_external_scenario_boundary(api):
     assert after["time_ns"] == 1
     assert sum(event.get("kind") == "link_down" for event in after["events"]) == 1
     assert after["snapshot"]["links"] == [[1, 2]]
-    assert (
-        api.post("/api/resume", json={**cmd, "request_id": "resume"}).status_code == 200
-    )
-    assert finish(api)["status"] == "completed"
+    assert api.post("/api/stop", json={**cmd, "request_id": "stop"}).status_code == 200
+    final = finish(api)
+    assert final["status"] == "stopped", final.get("error")
+    assert server.session.process is None
 
 
 @pytest.mark.parametrize("failure", ["timeout", "crash"])

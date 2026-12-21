@@ -346,7 +346,7 @@ RuntimeSessionStatus run_scenario_until(SimulationRuntimeSession &session,
     if (control != nullptr && !control(session.now_ns(), UINT64_MAX, end_ns,
                                        end_ns, false, &active_end,
                                        control_state))
-      return RuntimeSessionStatus::HostError;
+      return RuntimeSessionStatus::Busy;
   }
   const std::uint64_t scenario_end = scenario.session.initial_time_ns +
       scenario.duration_ns;
