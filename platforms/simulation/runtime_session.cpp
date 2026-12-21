@@ -681,7 +681,12 @@ std::uint64_t SimulationRuntimeSession::stop_drain_window_ns() const noexcept {
           : std::min(service_period, config_.route_pending_timeout_ns);
     }
     if (service_period == 0U) service_period = 1U;
-    if (config_.device_count <= 3U) return service_period;
+    if (config_.device_count <= 3U) {
+      return config_.identity_enabled &&
+                     config_.route_pending_timeout_ns != 0U
+          ? config_.route_pending_timeout_ns
+          : service_period;
+    }
     const std::uint64_t devices =
         static_cast<std::uint64_t>(config_.device_count);
     const std::uint64_t event_budget_per_tick =
