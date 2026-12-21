@@ -191,9 +191,10 @@ RuntimeSessionStatus advance_stop_drain(
   return RuntimeSessionStatus::EventBudgetExhausted;
 }
 
-int fail(SimulationRuntimeSession &session, const char *message) {
+int fail(SimulationRuntimeSession &session, const char *message,
+         std::uint32_t remaining_event_batches =
+             kStopDrainEventBatchLimit) {
   std::fprintf(stderr, "%s\n", message);
-  std::uint32_t remaining_event_batches = kStopDrainEventBatchLimit;
   RuntimeSessionStatus stop_status = session.request_stop();
   for (std::uint32_t attempt = 0U;
        stop_status == RuntimeSessionStatus::Busy &&
@@ -900,7 +901,8 @@ int uim::simulator::apps::run_collaboration(int argc, char **argv,
   }
   if (stop_status != RuntimeSessionStatus::Ok ||
       close_status != RuntimeSessionStatus::Ok)
-    return fail(session, "safe stop/drain/close failed");
+    return fail(session, "safe stop/drain/close failed",
+                remaining_event_batches);
   const std::uint64_t close_ns =
       elapsed_ns(close_start, std::chrono::steady_clock::now());
   const RuntimeSessionStats stats = session.stats();
