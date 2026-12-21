@@ -147,6 +147,16 @@ def test_pause_time_step_event_step_resume_and_stop(api):
         sum(e.get("kind") == "control_step_completed" for e in event_stepped["events"])
         == 2
     )
+    assert (
+        api.post("/api/resume", json={**cmd, "request_id": "resume"}).status_code == 200
+    )
+    deadline = time.monotonic() + 10
+    while not any(
+        event.get("kind") == "control_resumed"
+        for event in api.get("/api/state").json()["events"]
+    ):
+        assert time.monotonic() < deadline
+        time.sleep(0.01)
     assert api.post("/api/stop", json={**cmd, "request_id": "stop"}).status_code == 200
     final = finish(api)
     assert final["status"] == "stopped", final.get("error")

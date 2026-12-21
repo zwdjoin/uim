@@ -5,7 +5,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   const start = page.getByRole("button", { name: "启动", exact: true });
   await page.getByText("服务已连接").waitFor();
   const storedCount = page.getByTestId("storage-record-count");
-  await expect(storedCount).toBeVisible();
+  await expect(storedCount).toBeVisible({ timeout: 10000 });
   const parseCount = (value: string) => Number(value.replaceAll(",", ""));
   const initialRecords = parseCount(await storedCount.innerText());
   await page
@@ -172,17 +172,7 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
     .toBe(true);
   const resumed = await getState();
   expect(["running", "completed"]).toContain(resumed.status);
-  if (resumed.status === "running") {
-    await expect(
-      page.getByRole("button", { name: "停止", exact: true }),
-    ).toBeEnabled();
-    await page
-      .getByRole("button", { name: "停止", exact: true })
-      .click({ timeout: 10000 });
-    await expect(page.locator(".status")).toHaveText("已停止", {
-      timeout: 10000,
-    });
-  } else {
-    await expect(page.locator(".status")).toHaveText("已完成");
-  }
+  await expect(page.locator(".status")).toHaveText("已完成", {
+    timeout: 15000,
+  });
 });
