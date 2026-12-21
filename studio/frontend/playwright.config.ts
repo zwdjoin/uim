@@ -1,4 +1,8 @@
 import { defineConfig } from "@playwright/test";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+const frontendDir = dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = resolve(frontendDir, "../..");
 function configuredPort(name: string, fallback: number): string {
   const raw = process.env[name];
   if (!raw) return String(fallback);
@@ -20,13 +24,14 @@ export default defineConfig({
     {
       command: `uv run --frozen uvicorn server:app --host 127.0.0.1 --port ${backendPort}`,
       env: {
-        STUDIO_DB: process.cwd() + "/../../build/browser-logs.sqlite3",
+        STUDIO_DB: resolve(repositoryRoot, "build/browser-logs.sqlite3"),
         STUDIO_FRONTEND_PORT: frontendPort,
         UV_CACHE_DIR:
           process.env.UV_CACHE_DIR ??
-          process.cwd() + "/../../build/studio-uv-cache",
+          resolve(repositoryRoot, "build/studio-uv-cache"),
       },
-      cwd: process.env.STUDIO_TEST_BACKEND || "../backend",
+      cwd:
+        process.env.STUDIO_TEST_BACKEND || resolve(frontendDir, "../backend"),
       url: `http://127.0.0.1:${backendPort}/api/state`,
     },
     {
