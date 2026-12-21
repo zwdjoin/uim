@@ -4,6 +4,9 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await page.goto("/");
   const start = page.getByRole("button", { name: "启动", exact: true });
   await page.getByText("服务已连接").waitFor();
+  const storedCount = page.getByTestId("storage-record-count");
+  await expect(storedCount).toBeVisible();
+  const initialRecords = Number(await storedCount.innerText());
   await page
     .locator("input[type=file]")
     .setInputFiles("../../scenarios/runtime/invalid-version.json");
@@ -24,6 +27,10 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await expect(page.locator(".status")).toHaveText("已完成", {
     timeout: 15000,
   });
+  await expect
+    .poll(async () => Number(await storedCount.innerText()))
+    .toBe(initialRecords + 1);
+  await expect(page.getByText("所有记录继续保留")).toBeVisible();
   await page
     .getByRole("button", { name: /#.*three-device-chain-temperature-v1/ })
     .first()
@@ -32,14 +39,30 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await page.getByText("返回记录列表").click();
   await page.getByText("百节点分区与恢复").click();
   await start.click();
-  await expect(page.locator(".status")).toHaveText("已完成", { timeout: 20000 });
+  await expect(page.locator(".status")).toHaveText("已完成", {
+    timeout: 20000,
+  });
   await expect(page.getByText(/100 节点/)).toBeVisible();
   await expect(page.getByText(/99 条链路/)).toBeVisible();
-  await expect(page.getByRole("region", { name: "设备检查器" }).getByText("device-000", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "设备检查器" })
+      .getByText("device-000", { exact: true }),
+  ).toBeVisible();
   await page.getByLabel("选择设备").selectOption("50");
-  await expect(page.getByRole("region", { name: "设备检查器" }).getByText("device-050", { exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "设备检查器" }).getByText("是", { exact: true })).toBeVisible();
-  const live = await page.evaluate(async () => (await fetch("/api/state")).json());
+  await expect(
+    page
+      .getByRole("region", { name: "设备检查器" })
+      .getByText("device-050", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "设备检查器" })
+      .getByText("是", { exact: true }),
+  ).toBeVisible();
+  const live = await page.evaluate(async () =>
+    (await fetch("/api/state")).json(),
+  );
   expect(live.events.map((event: { kind: string }) => event.kind)).toEqual(
     expect.arrayContaining(["link_down", "link_up"]),
   );

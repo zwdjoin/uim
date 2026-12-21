@@ -20,10 +20,33 @@ it("等待 Worker 状态，未收到运行消息时不显示成功，断开后�
       close() {}
     },
   );
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => Response.json([])),
+  const fetcher = vi.fn(async (url: RequestInfo | URL) =>
+    Response.json(
+      String(url).includes("/storage?")
+        ? {
+            database_exists: false,
+            database_bytes: 0,
+            page_size: 0,
+            page_count: 0,
+            allocated_bytes: 0,
+            free_bytes: 0,
+            record_count: 0,
+            payload_bytes: 0,
+            event_count: 0,
+            retention_days: 90,
+            older_record_count: 0,
+            older_payload_bytes: 0,
+            oldest_older_saved: null,
+            unknown_age_count: 0,
+            preview_records: [],
+            preview_truncated: false,
+            unclassified_record_count: 0,
+            cleanup_eligible_count: 0,
+          }
+        : [],
+    ),
   );
+  vi.stubGlobal("fetch", fetcher);
   const ui = render(<App />);
   try {
     await act(async () => {
@@ -41,7 +64,9 @@ it("等待 Worker 状态，未收到运行消息时不显示成功，断开后�
     const start = screen.getByText("启动") as HTMLButtonElement;
     expect(start.disabled).toBe(false);
     fireEvent.click(start);
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+    await waitFor(() =>
+      expect(fetcher).toHaveBeenCalledWith("/api/start", expect.any(Object)),
+    );
     expect(screen.queryByText("已完成")).toBeNull();
     act(() => socket.onclose!(new CloseEvent("close")));
     expect(start.disabled).toBe(true);
