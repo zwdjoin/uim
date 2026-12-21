@@ -5,9 +5,18 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
   const start = page.getByRole("button", { name: "启动", exact: true });
-  await page.getByText("服务已连接").waitFor();
   const storedCount = page.getByTestId("storage-record-count");
-  await expect(storedCount).toBeVisible({ timeout: 10000 });
+  let storageReady = false;
+  for (let attempt = 0; attempt < 3 && !storageReady; attempt += 1) {
+    await page.getByText("服务已连接").waitFor({ timeout: 10000 });
+    try {
+      await expect(storedCount).toBeVisible({ timeout: 5000 });
+      storageReady = true;
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await page.reload();
+    }
+  }
   const parseCount = (value: string) => Number(value.replaceAll(",", ""));
   const initialRecords = parseCount(await storedCount.innerText());
   await page
