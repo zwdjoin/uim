@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useStudio } from "./api";
 import { Workspace } from "./Workspace";
+import { ScenarioEditor } from "./ScenarioEditor";
 
 const labels: Record<string, string> = {
   idle: "待加载",
@@ -38,7 +39,10 @@ export function App() {
   const file = useRef<HTMLInputElement>(null);
   const disabled = !online || busy;
   const locked =
-    disabled || state?.status === "running" || state?.status === "stopping" || state?.status === "saving";
+    disabled ||
+    state?.status === "running" ||
+    state?.status === "stopping" ||
+    state?.status === "saving";
   return (
     <>
       <header>
@@ -55,6 +59,19 @@ export function App() {
       <main>
         <aside>
           <h2>场景管理</h2>
+          <ScenarioEditor
+            locked={locked}
+            onLoad={(scenario) => {
+              void send(
+                "load",
+                new File(
+                  [JSON.stringify(scenario)],
+                  `${scenario.scenario_id}.json`,
+                  { type: "application/json" },
+                ),
+              );
+            }}
+          />
           <input
             ref={file}
             type="file"
