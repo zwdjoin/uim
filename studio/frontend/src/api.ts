@@ -3,15 +3,35 @@ import { useEffect, useState } from "react";
 export interface Scenario {
   scenario_id: string;
   schema_version: number;
-  simulation: { duration_ns: number; initial_time_ns: number };
-  random: { seed: string };
+  simulation: {
+    duration_ns: number;
+    initial_time_ns: number;
+    period_ns: number;
+    time_domain_id: number;
+    epoch_id: number;
+    max_events_per_run: number;
+  };
+  random: { algorithm: string; seed: string };
   devices: {
     id: string;
     type: string;
     capabilities: string[];
     initial_state: string;
+    resources: { allocator_budget_bytes: number; task_capacity: number };
+    initial_temperature_millic?: number;
+    temperature_step_millic?: number;
+    temperature_noise_millic?: number;
   }[];
-  network: { topology: string };
+  network: {
+    topology: string;
+    grid_columns?: number;
+    links?: number[][];
+    latency_ns: number;
+    packet_capacity: number;
+    drop_every_n: number;
+    duplicate_every_n: number;
+    reorder_delay_ns: number;
+  };
   workload: { type: string; task_count: number; concurrency: number };
   events: {
     kind: string;
@@ -19,6 +39,13 @@ export interface Scenario {
     first_device?: number;
     second_device?: number;
   }[];
+  energy: {
+    tx_uj_per_frame: number;
+    rx_uj_per_delivered_frame: number;
+    compute_uj_per_host_service: number;
+    idle_power_uw: number;
+    sleep_power_uw: number;
+  };
 }
 
 export interface StudioState {

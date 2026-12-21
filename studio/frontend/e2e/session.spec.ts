@@ -51,7 +51,40 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await expect(page.getByTestId("archive-feedback")).toHaveText(
     "该记录已存在，未重复导入",
   );
+  await page.getByText("新建场景").click();
+  await page.getByLabel("场景 ID").fill("studio-editor-e2e");
+  await page.getByLabel("设备数（2–100）").fill("4");
+  await page.getByLabel("拓扑").selectOption("explicit");
+  await page.getByRole("textbox", { name: "自定义链路" }).fill("0-1, 1-2, 2-3");
+  const scenarioDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "导出场景 JSON" }).click();
+  const scenarioFile = await scenarioDownload;
+  const scenarioPath = await scenarioFile.path();
+  if (!scenarioPath) throw Error("scenario export was not saved");
+  await page.locator('input[type="file"]').first().setInputFiles(scenarioPath);
+  await expect(
+    page.getByRole("heading", { name: "studio-editor-e2e", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".status")).toHaveText("已加载");
+  await expect(page.getByText("配置拓扑").locator("..")).toContainText(
+    "explicit",
+  );
+  await start.click();
+  await expect(page.locator(".status")).toHaveText("已完成", {
+    timeout: 15000,
+  });
+  for (const topology of ["chain", "ring", "grid", "star"]) {
+    await page.getByLabel("拓扑").selectOption(topology);
+    await page.getByRole("button", { name: "校验并加载场景" }).click();
+    await expect(page.locator(".status")).toHaveText("已加载");
+  }
   await page.getByText("百节点分区与恢复").click();
+  await expect(
+    page.getByRole("heading", {
+      name: "hundred-core-chain-partition-recovery-v1",
+      exact: true,
+    }),
+  ).toBeVisible();
   await start.click();
   await expect(page.locator(".status")).toHaveText("已完成", {
     timeout: 20000,
