@@ -1819,37 +1819,6 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_identity_tick()
   identity_tick_scheduled_ = false;
   if (stopping_) return uim::sim::DispatchStatus::Ok;
   const std::uint64_t now_ns = des_->clock().now_ns();
-  if (draining_) {
-    for (const auto &host : hosts_) {
-      const RuntimeHostStatus status = host->service();
-      if (status != RuntimeHostStatus::Ok &&
-          status != RuntimeHostStatus::Busy &&
-          status != RuntimeHostStatus::Capacity) {
-        last_host_status_ = status;
-        return uim::sim::DispatchStatus::Failed;
-      }
-    }
-    const VirtualNetworkStatus pumped = pump_network();
-    if (pumped != VirtualNetworkStatus::Ok &&
-        pumped != VirtualNetworkStatus::Capacity) {
-      last_host_status_ = RuntimeHostStatus::HalError;
-      return uim::sim::DispatchStatus::Failed;
-    }
-    if (config_.identity_hello_interval_ns >
-        std::numeric_limits<std::uint64_t>::max() - now_ns) {
-      last_host_status_ = RuntimeHostStatus::InvalidArgument;
-      return uim::sim::DispatchStatus::Failed;
-    }
-    const auto scheduled = des_->scheduler().schedule(
-        now_ns + config_.identity_hello_interval_ns, 0, kIdentityTickEvent,
-        &identity_tick_token_);
-    if (scheduled != uim::sim::SchedulerStatus::Ok) {
-      last_host_status_ = RuntimeHostStatus::HalError;
-      return uim::sim::DispatchStatus::Failed;
-    }
-    identity_tick_scheduled_ = true;
-    return uim::sim::DispatchStatus::Ok;
-  }
   uim_time_point_v1_t now{};
   now.struct_size = sizeof(now);
   now.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
@@ -1879,13 +1848,17 @@ uim::sim::DispatchStatus SimulationRuntimeSession::dispatch_identity_tick()
     last_host_status_ = RuntimeHostStatus::HalError;
     return uim::sim::DispatchStatus::Failed;
   }
-  if (config_.identity_hello_interval_ns >
+  const std::uint64_t next_identity_interval = draining_
+      ? std::max(config_.identity_hello_interval_ns,
+                 config_.route_pending_timeout_ns)
+      : config_.identity_hello_interval_ns;
+  if (next_identity_interval >
       std::numeric_limits<std::uint64_t>::max() - now_ns) {
     last_host_status_ = RuntimeHostStatus::InvalidArgument;
     return uim::sim::DispatchStatus::Failed;
   }
   const auto scheduled = des_->scheduler().schedule(
-      now_ns + config_.identity_hello_interval_ns, 0, kIdentityTickEvent,
+      now_ns + next_identity_interval, 0, kIdentityTickEvent,
       &identity_tick_token_);
   if (scheduled != uim::sim::SchedulerStatus::Ok) {
     last_host_status_ = RuntimeHostStatus::HalError;

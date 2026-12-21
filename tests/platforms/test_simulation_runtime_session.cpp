@@ -60,7 +60,7 @@ void test_stop_drain_window_respects_run_event_budget() {
   config.period_ns = 100U;
   config.max_events_per_run = 100000U;
   assert(session.open(config) == RuntimeSessionStatus::Ok);
-  assert(session.stop_drain_window_ns() == 10000U);
+  assert(session.stop_drain_window_ns() == 625000U);
   assert(session.close() == RuntimeSessionStatus::Ok);
 
   RuntimeSessionConfig constrained{};
