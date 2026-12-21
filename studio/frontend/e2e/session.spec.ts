@@ -172,7 +172,15 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
     .toBe(true);
   const resumed = await getState();
   expect(["running", "completed"]).toContain(resumed.status);
-  await expect(page.locator(".status")).toHaveText("已完成", {
-    timeout: 15000,
-  });
+  await expect
+    .poll(
+      async () => {
+        const state = await getState();
+        return state.status === "unknown"
+          ? `unknown: ${state.error ?? "Worker error unspecified"}`
+          : state.status;
+      },
+      { timeout: 15000 },
+    )
+    .toBe("completed");
 });
