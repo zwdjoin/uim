@@ -19,11 +19,16 @@ export RENODE_BIN=/path/to/renode
 experiments/wp3-a/run.sh
 ```
 
-The runner builds A/B in ALOHA and CSMA-CA configurations. It checks that
-ALOHA delivers the request frame to node B and that Renode does not report a
-TX completion to node A. It also reproduces the CSMA-CA model gap and verifies
-that node B receives no frame in that configuration. Output is kept under
+The runner builds A/B in no-ACK ALOHA, ACK-request ALOHA, and CSMA-CA
+configurations. It checks that both ALOHA profiles deliver the request frame
+to node B and that Renode does not report a TX completion to node A. It also
+reproduces the CSMA-CA model gap and verifies that node B receives no frame in
+that configuration. Output is kept under
 `experiments/wp3-a/out` unless `WP3A_OUT` is set.
+
+`renode/two-node.resc.in` is a template. The runner fills its firmware and
+UART log paths before starting Renode; invoke the runner instead of loading the
+template directly.
 
 ## Scope of the result
 
@@ -31,10 +36,14 @@ The experiment confirms Zephyr/nRF driver initialization, interface setup,
 raw socket injection, and reception of a valid request frame on the peer when
 CCA is bypassed with ALOHA. Renode 1.17.1 leaves CCA-related radio registers
 unhandled, and the model does not signal `PHYEnd`; consequently Zephyr's TX
-call does not complete. The request/response test therefore cannot establish
-ACK completion, CCA correctness, or reliable repeated TX in this model.
+call does not complete. The ACK-request profile verifies that the peer sees
+the data PSDU with the ACK-request bit set, but cannot establish whether an
+ACK was emitted or received. CCA correctness and reliable repeated TX are
+also not established.
 
-DMA behavior is only exercised indirectly by a received frame. There is no
-independent DMA event/counter evidence in this experiment. These are model
-limitations, not evidence of hardware behavior. No real nRF52840 board was
-used.
+The RX path reaches Zephyr's packet socket through the radio/driver interrupt
+path, as demonstrated by the received payload. No IRQ count or TX-end IRQ
+evidence is exposed, so interrupt behavior beyond this receive-path
+observation is unknown. DMA behavior is likewise not independently counted or
+traced and remains unknown. These are model limitations, not evidence of
+hardware behavior. No real nRF52840 board was used.

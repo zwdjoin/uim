@@ -25,21 +25,12 @@ run_pair() {
 	local b="$OUT/build-${suffix}-b/zephyr/zephyr.elf"
 	local run="$OUT/run-${suffix}"
   mkdir -p "$run"
-  cat >"$run/two-node.resc" <<EOF
-emulation CreateIEEE802_15_4Medium "wireless"
-mach create "node_a"
-machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
-connector Connect sysbus.radio wireless
-uart0 CreateFileBackend @$run/node_a.uart.log
-sysbus LoadELF @$a
-mach create "node_b"
-machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
-connector Connect sysbus.radio wireless
-uart0 CreateFileBackend @$run/node_b.uart.log
-sysbus LoadELF @$b
-emulation SetGlobalQuantum "0.00001"
-start
-EOF
+  sed \
+    -e "s|__NODE_A_ELF__|$a|g" \
+    -e "s|__NODE_B_ELF__|$b|g" \
+    -e "s|__NODE_A_UART__|$run/node_a.uart.log|g" \
+    -e "s|__NODE_B_UART__|$run/node_b.uart.log|g" \
+    "$ROOT/renode/two-node.resc.in" >"$run/two-node.resc"
   # The console is held open for a bounded interval because Zephyr's initiator
   # deliberately exposes a missing TX completion as a model capability result.
   (sleep 20; echo quit) | "$RENODE_BIN" --disable-xwt --console \
@@ -48,6 +39,8 @@ EOF
 
 build_pair aloha aloha.conf
 run_pair aloha
+build_pair ack ack.conf
+run_pair ack
 build_pair csma csma.conf
 run_pair csma
 
@@ -57,11 +50,18 @@ if grep -q 'A_TX_DONE' "$OUT/run-aloha/node_a.uart.log"; then
   echo 'Unexpected TX completion observed; update the expected model result.' >&2
   exit 1
 fi
+grep -q 'B_RX_OK seq=7 payload=UIM-REQ' "$OUT/run-ack/node_b.uart.log"
+grep -q 'A_SENDING' "$OUT/run-ack/node_a.uart.log"
+if grep -q 'A_TX_DONE' "$OUT/run-ack/node_a.uart.log"; then
+  echo 'Unexpected ACK-profile TX completion observed; update expected result.' >&2
+  exit 1
+fi
 grep -Eq 'CCAEDTHRES|CCABusy|CCAIdle' "$OUT/run-csma/renode.log"
 if grep -q 'B_RX_OK' "$OUT/run-csma/node_b.uart.log"; then
   echo 'CSMA run delivered a frame; update the expected model result.' >&2
   exit 1
 fi
 printf '%s\n' \
-  'REPRODUCED: ALOHA permits B to receive the valid data PSDU; A TX completion is not reported.' \
+  'REPRODUCED: ALOHA without ACK request delivers the request PSDU to node B; node A TX completion is absent.' \
+  'REPRODUCED: ALOHA with ACK-request FCF delivers the request PSDU to node B; ACK/TX completion remains unobservable.' \
   'REPRODUCED: CSMA-CA does not deliver the frame; Renode reports unhandled CCA registers.'

@@ -40,8 +40,13 @@ static int open_raw_socket(void)
 static void make_frame(uint8_t *f, uint8_t sequence, uint16_t dst, uint16_t src,
 		       const char *payload)
 {
-	/* IEEE 802.15.4-2006 data, ACK request, PAN compression, short addresses. */
-	const uint16_t fcf = 0x8841;
+	/* IEEE 802.15.4-2006 data, PAN compression, short addresses. */
+	const uint16_t fcf =
+#ifdef CONFIG_UIM_WP3A_ACK_REQUEST
+		0x8861;
+#else
+		0x8841;
+#endif
 	const uint16_t dst_pan = PAN_ID;
 	size_t n = strlen(payload);
 
@@ -57,7 +62,10 @@ int main(void)
 {
 	int fd;
 	struct sockaddr_ll peer = { 0 };
-	uint8_t frame[FRAME_LEN], rx[64];
+	uint8_t frame[FRAME_LEN];
+#ifndef CONFIG_UIM_WP3A_ROLE_A
+	uint8_t rx[64];
+#endif
 	struct zsock_timeval timeout = { .tv_sec = 2, .tv_usec = 0 };
 	int len;
 	struct net_if *iface = net_if_get_default();
