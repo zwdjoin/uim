@@ -1,3 +1,13 @@
+# 当前交接（2026-12-22，PR #103 Runtime 安全关闭修复已集成）
+
+- `origin/main` 为 PR #103 普通 merge commit `59cb7183ce4a0d3f8a8133522351ea2522c8fed2`；PR 精确 Head `3290052bb37f008de336dce3603d55e4592434a2` 是 main 祖先。PR #103 已 MERGED。为避免把 PR #102 文档混入 Runtime 修复，PR #103 从原来的 docs 分支 base 独立重定向至 main，并只保留 Runtime 修复五个路径；原始提交 `c255b7c0f9f02a1dcde0973a12afa7d017f5d743` 已在本地留存引用 `archive/pr103-c255b7c`。
+- 根因与修复：DES run-boundary callback 延长运行 horizon 后，若 heap head 已进入新 horizon，旧路径可能先推进虚拟时间，导致新启用事件迟到并使关闭时收到 DispatchError。修复在推进时间前派发该事件，另增加失败时 Runtime/Core/Host/network/DES 状态诊断；Busy 传播与 Core safety guards 未改。
+- 精确 Head CI（PR event，Head `3290052`）：Studio Browser run `50931521234` 成功；Studio run `50931521265` 的 Runtime、Worker ASan、Worker UBSan 成功；Bootstrap structural checks run `50931521421` 的 Ubuntu Bootstrap、Product Batch、Mesh ASan、Mesh UBSan 成功。macOS job skipped，不计通过。合并后的 main SHA `59cb718` push CI：Studio run `50932301744`、Studio UI run `50932301969`、Bootstrap structural checks run `50932301846` 全部成功；其中 macOS skipped，不计通过。
+- 独立针对性评审由第二评审 Agent 对 Head `3290052bb37f008de336dce3603d55e4592434a2` / base `b47e7958fdaadff25f07eb39287595e95e44f013` 给出 PASS、无阻断。其核实 base-to-head patch 与旧 Head `c255b7c` 的 Runtime patch 字节一致，`git diff --check` clean。评审覆盖 `RuntimeSessionStats`：这是仓库内静态 Simulator/Runtime C++ 类型，不属于 Core 公共 C API/ABI；未发现独立安装/导出或二进制布局稳定承诺，也未发现独立外部消费者。新增字段改变结构布局，因此不承诺对未知 out-of-tree 二进制消费者兼容；仓库内无此消费者证据。
+- PR 描述中的既有回归证据报告 Runtime/Simulator CTest Debug、ASan、UBSan 各 69/69，Studio 前端 10/10 且生产构建成功；100-Core Worker 关闭重放为 100/100 关闭、10,098 帧送达、无 pending/drop；20/20 Playwright E2E 通过。本次未重复执行这些测试。PR 描述报告的原始本地日志未在仓库内找到，因此这里将这些数值标为 PR 描述所载证据，不声称本轮重新采集。
+- PR #102 仍为 OPEN，base `main`，Head `0f921b5cc762e2a6af77476e20f936981d92ef55`，仅承载 HANDOVER.md 和 PROJECT_STATUS.md 文档检查点。PR #103 未包含该文档分支的两条提交。PR #102 的 Studio Browser PR 检查仍需按其当前 Head 单独处理；此处不合并或改动 PR #102。
+- 本次 Runtime 修复归类为 Runtime/Simulator 可靠性缺陷修复，不计任何 Studio 产品功能 PR 预算。正式 REQ、TC、DAG、Gate、M0/M1 和阶段授权均未改变。Issue #101 仍 OPEN、作为评估/规划入口；本次只核对状态，不启动其中的新产品工作。
+
 # 当前交接（2026-12-18，复杂场景仿真与嵌入式准备阶段收尾）
 
 - 环境UTC时间核验为 `2026-12-18T08:46:43Z`；授权保守截止 `2027-01-01T00:00:00Z` 尚未到期。按授权记录及 GitHub 实际合并事实，五项功能 PR #79、#81、#82、#85、#86 已交付，计数5/5，阶段因数量上限结束。PR #80 为恢复文档、PR #84 为缺陷修复，不计产品功能 PR。

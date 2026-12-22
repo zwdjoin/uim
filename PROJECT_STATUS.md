@@ -1,4 +1,13 @@
-## 当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段已结束）
+## 当前检查点（2026-12-22，Runtime 安全关闭修复已合并）
+
+- GitHub PR #103 已普通合并至 `main`，merge SHA `59cb7183ce4a0d3f8a8133522351ea2522c8fed2`；修复 Head `3290052bb37f008de336dce3603d55e4592434a2` 是 main 祖先。修复处理 DES run-boundary horizon 延长后先推进虚拟时间、再派发已到期事件的竞态，并补充失败态诊断。
+- 精确 Head `3290052` 的必需 PR CI：Studio Browser、Runtime、Worker ASan/UBSan、Mesh ASan/UBSan、Product Batch、Ubuntu Bootstrap 全通过；macOS skipped，不计通过。merge 后 main `59cb718` 的 Studio、Studio Browser、Worker ASan/UBSan、Mesh ASan/UBSan、Product Batch、Ubuntu Bootstrap push CI 全通过；macOS skipped，不计通过。详见 HANDOVER 顶部的 workflow run IDs。
+- 独立针对性评审绑定精确 Head `3290052`，结论 PASS、无阻断。`RuntimeSessionStats` 属仓库内静态 Simulator/Runtime C++ 接口，不是 Core 公共 API/ABI；仓库中未发现安装/导出、稳定二进制 ABI 承诺或独立编译外部消费者。布局变化仅给未知的 out-of-tree 二进制消费者带来理论兼容边界。
+- 原 PR #103 描述记录 Debug/ASan/UBSan CTest 各 69/69、Studio 前端 10/10、生产构建成功、20/20 Playwright E2E 通过及 100-Core 关闭重放成功。本次依照要求未重跑 20 次 E2E；PR 描述提及的原始本地日志未在仓库找到，数值按 PR 描述来源记录。
+- PR #102 仍 OPEN，base `main`、Head `0f921b5cc762e2a6af77476e20f936981d92ef55`，保留为独立文档 PR；PR #103 的 Runtime 修复没有合入其文档提交。Runtime 修复不计 Studio 产品 PR 预算；不改变正式 REQ/TC/DAG/Gate、M0/M1 状态或任何阶段授权。
+- Issue #101 经只读核查仍 OPEN，继续作为 Core 嵌入式适配与 Studio 工程验证的评估/规划入口；本次没有启动新的产品实施。
+
+## 历史当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段已结束）
 
 `main` / `origin/main` 已通过 PR #86 普通合并更新至 `456bf394570e546293854e800af1472a1d16d291`。PR #86 最终 Head `9620ad03cca1e1f16b69bc1709d159a8f801deec` 于 `2026-12-18T08:45:42Z` 合并；Ubuntu bootstrap、product-batch、ASan/LSan、UBSan 均通过，macOS skipped/deferred、不计通过。五项产品功能与产品功能 PR 交付均为5/5，阶段授权已结束；原截止 `2027-01-01T00:00:00Z` 未改变。
 
