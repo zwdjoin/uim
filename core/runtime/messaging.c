@@ -1,9 +1,9 @@
 #include "core_runtime_internal.h"
 #include "memory_internal.h"
 #include "routing_internal.h"
+#include "crypto_internal.h"
 #include "uim/core_messaging.h"
 
-#include <openssl/crypto.h>
 
 #include <limits.h>
 #include <stddef.h>
@@ -331,8 +331,8 @@ static uim_status_t message_send_impl(
   status = map_queue(uim_event_queue_push(runtime->message_outbox,
                                            encoded_type, frame, size));
   if (status != UIM_OK) {
-    OPENSSL_cleanse(envelope, sizeof(envelope));
-    OPENSSL_cleanse(frame, sizeof(frame));
+    uim_crypto_wipe(envelope, sizeof(envelope));
+    uim_crypto_wipe(frame, sizeof(frame));
     return status;
   }
   memset(&id, 0, sizeof(id));
@@ -344,8 +344,8 @@ static uim_status_t message_send_impl(
     runtime->message_sequence_exhausted = 1U;
   else
     runtime->message_next_sequence = sequence + 1U;
-  OPENSSL_cleanse(envelope, sizeof(envelope));
-  OPENSSL_cleanse(frame, sizeof(frame));
+  uim_crypto_wipe(envelope, sizeof(envelope));
+  uim_crypto_wipe(frame, sizeof(frame));
   return UIM_OK;
 }
 
@@ -406,7 +406,7 @@ uim_status_t uim_core_runtime_message_sign_frame(
   if (status != UIM_OK) return status;
   frame_size = UIM_MESSAGE_FRAME_HEADER_SIZE + envelope_size;
   if (frame_capacity < frame_size) {
-    OPENSSL_cleanse(envelope, sizeof(envelope));
+    uim_crypto_wipe(envelope, sizeof(envelope));
     return UIM_CORE_RUNTIME_ERR_BUFFER_TOO_SMALL;
   }
   out_frame[0] = (unsigned char)'U';
@@ -431,7 +431,7 @@ uim_status_t uim_core_runtime_message_sign_frame(
   *out_size = frame_size;
   if (sequence == UINT64_MAX) runtime->message_sequence_exhausted = 1U;
   else runtime->message_next_sequence = sequence + 1U;
-  OPENSSL_cleanse(envelope, sizeof(envelope));
+  uim_crypto_wipe(envelope, sizeof(envelope));
   return UIM_OK;
 }
 

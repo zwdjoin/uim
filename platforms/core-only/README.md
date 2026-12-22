@@ -14,15 +14,19 @@ greater than `max_align_t` that divide that alignment; it rejects requests
 that ordinary `malloc` cannot safely satisfy.
 
 ```sh
+python3 -m pip install -r requirements-bootstrap.txt
 cmake -S platforms/core-only -B build/core-only -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/core-only --parallel
 ctest --test-dir build/core-only --output-on-failure
 ```
 
-The standalone project enables only C11. OpenSSL Crypto remains a required
-dependency of the current Core implementation (minimum 1.1.1; verified here
-with 3.5.7). The Core directly uses OpenSSL EVP Ed25519/SHA-256 and
-`OPENSSL_cleanse`; this example does not provide a replacement cryptographic
-backend. MCU/RTOS use therefore requires a compatible target library or a
-separately reviewed backend boundary. No MCU, credential provisioning system,
-hardware clock, network driver, or power measurement is selected or claimed.
+Use the same bootstrap dependency command when selecting the MCU candidate
+backend because TF-PSA-Crypto generates its configured headers during build.
+
+The standalone project enables only C11. The default `OPENSSL` backend requires
+OpenSSL Crypto (minimum 1.1.1). The `MCU` candidate backend can be selected with
+`-DUIM_CRYPTO_BACKEND=MCU`; it uses pinned Monocypher and TF-PSA-Crypto source
+dependencies and does not select a target toolchain. Both options preserve the
+same public Core ABI. The MCU candidate is host-compiled in WP2-A and is not an
+RTOS port or MCU validation. No credential provisioning system, hardware clock,
+network driver, or power measurement is selected or claimed.

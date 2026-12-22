@@ -130,6 +130,17 @@ target_include_directories(test_core_identity PRIVATE
 target_link_libraries(test_core_identity PRIVATE uim_core)
 add_test(NAME core_identity COMMAND test_core_identity)
 
+add_executable(test_core_crypto_backend test_crypto_backend.c)
+target_include_directories(test_core_crypto_backend PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
+target_link_libraries(test_core_crypto_backend PRIVATE uim_core)
+if(UIM_CRYPTO_BACKEND STREQUAL "MCU" AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+   CMAKE_C_COMPILER_ID STREQUAL "GNU")
+  target_compile_definitions(test_core_crypto_backend PRIVATE UIM_TEST_CRYPTO_HEAP_GUARD=1)
+  target_link_options(test_core_crypto_backend PRIVATE
+    -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc)
+endif()
+add_test(NAME core_crypto_backend COMMAND test_core_crypto_backend)
+
 add_executable(test_core_resource_abi_c test_resource_abi.c)
 target_link_libraries(test_core_resource_abi_c PRIVATE uim_core)
 add_test(NAME core_resource_abi_c COMMAND test_core_resource_abi_c)

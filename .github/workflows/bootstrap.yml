@@ -35,6 +35,41 @@ jobs:
       - run: cmake --build --preset bootstrap
       - run: ctest --preset bootstrap
 
+  mcu-crypto-backend:
+    name: MCU crypto backend (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-bootstrap.txt
+      - name: Configure MCU backend without Host Simulator or OpenSSL
+        run: >-
+          cmake -S . -B "${{ runner.temp }}/uim-mcu-crypto"
+          -DCMAKE_BUILD_TYPE=Debug
+          -DUIM_CRYPTO_BACKEND=MCU
+          -DUIM_BUILD_HOST_SIMULATOR=OFF
+      - run: cmake --build "${{ runner.temp }}/uim-mcu-crypto" --parallel 2
+      - run: ctest --test-dir "${{ runner.temp }}/uim-mcu-crypto" --output-on-failure
+      - name: Verify MCU test consumer has no OpenSSL dependency
+        shell: bash
+        run: |
+          consumer="${{ runner.temp }}/uim-mcu-crypto/tests/core/test_core_crypto_backend"
+          if grep -E -i '^OPENSSL_[A-Za-z0-9_]+:|^OpenSSL_DIR:' "${{ runner.temp }}/uim-mcu-crypto/CMakeCache.txt"; then
+            echo "Unexpected OpenSSL CMake lookup state"
+            exit 1
+          fi
+          if nm -u "$consumer" | grep -E 'EVP_|OPENSSL_|CRYPTO_memcmp'; then
+            echo "Unexpected OpenSSL symbols in MCU consumer"
+            exit 1
+          fi
+          if ldd "$consumer" | grep -qi 'libcrypto'; then
+            echo "Unexpected libcrypto dependency in MCU consumer"
+            exit 1
+          fi
+
   product-batch:
     runs-on: ubuntu-latest
     steps:
