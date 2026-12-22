@@ -1,7 +1,7 @@
 # 当前状态（2026-12-22，WP3-A 双向验收阻塞）
 
 - 当前已核实 main：`8107ff661777e3c27174d87d9d57cd521bccd643`；WP2-A 的 PR #110 与记录 PR #111 已合并，WP2 独立预算 1/1 已用完。证据在 WP2-A 交接及报告中。
-- WP3-A PR #112 在本次恢复检查点修正前的 Head：`0f635fb036004443d76fbe15dc23ed341c05e77c`，基础为 main `8107ff6`；随后有仅更新恢复记录的提交。改动限于 `experiments/wp3-a/`、`engineering/reports/product-mvp/wp3-a/` 和本文件/`HANDOVER.md` 的恢复检查点。此处不是当前 PR Head 声明；需从 GitHub 重新读取实时 Head。
+- WP3-A PR #112 的上一版检查点曾记录 Head：`0f635fb036004443d76fbe15dc23ed341c05e77c`，基础为 main `8107ff6`；其后有 `d597229`、`c5ad414` 两个仅更新恢复记录的提交。改动限于 `experiments/wp3-a/`、`engineering/reports/product-mvp/wp3-a/` 和本文件/`HANDOVER.md` 的恢复检查点。此处不是当前 PR Head 声明；需从 GitHub 重新读取实时 Head。
 - 结果：六个 Zephyr nRF52840 固件配置成功构建；ALOHA 请求可由对端收取，响应调用已通过 `B_TX_START` 直接记录，但发起节点没有收到反向帧；CSMA-CA 因 Renode 未处理 CCA 寄存器而未交付帧。`PHYEnd` 未处理导致 TX 调用不完成，ACK UNKNOWN。RX IRQ 仅能从 Zephyr 收包路径间接观察，IRQ 数量/TX-end IRQ 和 DMA 行为 UNKNOWN。PR 报告明确写明 WP3-A 双向 MAC 验收未满足。
 - 独立 artifact review 对 Head `3d2c5d9` 为 PASS；该评审不针对当前 PR Head。PR 精确 Head CI 正在核验，macOS skipped 不计通过。该评审和 CI 只评价交付物质量，不覆盖双向验收条件。
 - Issue #106 等待维护者决定是否接受“模型限制发现”作为非验收实验交付，或另行授权变更/修补仿真模型。未决定前 PR #112 不合并，WP3-A 不标记完成；WP3-B/C 未授权。

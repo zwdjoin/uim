@@ -1,7 +1,7 @@
 # 当前交接（2026-12-22，WP3-A Renode 模型限制待维护者决策）
 
 - 最新已核实 main 基线：`8107ff661777e3c27174d87d9d57cd521bccd643`。WP2-A PR #110 与收尾记录 PR #111 已普通合并；WP2 授权预算 1/1 已使用，主线 CI 通过。完整证据见下方 WP2-A 记录及 `engineering/reports/product-mvp/wp2-a/`。
-- WP3-A 实验 PR [#112](https://github.com/zwdjoin/uim/pull/112) 在本次恢复检查点修正前的 Head 为 `0f635fb036004443d76fbe15dc23ed341c05e77c`，基于上述 main；随后有仅更新恢复记录的提交。该 PR 只新增 `experiments/wp3-a/`、`engineering/reports/product-mvp/wp3-a/` 和本文件/`PROJECT_STATUS.md`，没有改 UIM 产品代码。任何后续执行均须从 GitHub 重新读取实时 Head。
+- WP3-A 实验 PR [#112](https://github.com/zwdjoin/uim/pull/112) 的上一版检查点曾记录 Head `0f635fb036004443d76fbe15dc23ed341c05e77c`，基于上述 main；其后有 `d597229`、`c5ad414` 两个仅更新恢复记录的提交。该 PR 只新增 `experiments/wp3-a/`、`engineering/reports/product-mvp/wp3-a/` 和本文件/`PROJECT_STATUS.md`，没有改 UIM 产品代码。任何后续执行均须从 GitHub 重新读取实时 Head。
 - Zephyr 3.7.0 / SDK 0.17.4 的六个 A/B 固件配置均成功构建。Renode 1.17.1：两种 ALOHA 配置下 B 收到请求并尝试响应（UART `B_TX_START`），A 接收线程超时；CSMA-CA 下 CCA 寄存器未处理且 B 无帧。Renode 未处理 `PHYEnd`，ACK 结果 UNKNOWN；IRQ 仅有接收路径间接证据，计数及 TX-end IRQ 未知，DMA 无独立证据。故 WP3-A 双向验收明确未满足。
 - 独立评审针对 PR #112 Head `3d2c5d9` 给出 artifact quality PASS；这不代表 WP3-A 产品/双向验收通过，也不是当前 PR Head 的评审。当前 GitHub 精确 Head CI 状态需重新读取。
 - Issue #106 已记录两种维护者决策选项：接受并集成已归档的模型限制结果（明确不算双向验收），或保持 WP3-A 未完成并另行批准更换/修补 Renode 模型。PR #112 暂不合并，等待维护者决定；不要启动 WP3-B/C。
