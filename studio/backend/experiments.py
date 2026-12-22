@@ -8,8 +8,9 @@ import sqlite3
 import subprocess
 from contextlib import closing
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import Response
 from jsonschema import Draft202012Validator
 
@@ -56,6 +57,17 @@ def connect():
                    CHECK (evidence_classification IN ('unknown','protected','ordinary'))"""
             )
         db.commit()
+    return db
+
+
+def connect_readonly():
+    """Open an existing experiment database without schema creation or migration."""
+    path = database_path().resolve()
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    db = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=1)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA query_only=ON")
     return db
 
 
@@ -527,6 +539,107 @@ def history(before: int | None = None):
                 (before, before),
             )
         ]
+
+
+@router.get("/compare")
+def compare(ids: Annotated[list[int], Query(min_length=2, max_length=4)]):
+    if len(set(ids)) != len(ids) or any(record_id < 1 for record_id in ids):
+        raise HTTPException(422, "请选择 2 到 4 条不同的实验记录")
+    path = database_path()
+    if not path.is_file():
+        raise HTTPException(404, "实验记录不存在")
+    placeholders = ",".join("?" for _ in ids)
+    try:
+        with closing(connect_readonly()) as db:
+            rows = db.execute(
+                f"""SELECT id,saved,scenario_id,seed,status,event_count,data
+                    FROM experiments WHERE id IN ({placeholders})""",
+                ids,
+            ).fetchall()
+    except (OSError, sqlite3.Error) as exc:
+        raise HTTPException(503, "无法只读读取实验记录") from exc
+    records = {row["id"]: row for row in rows}
+    if len(records) != len(ids):
+        raise HTTPException(404, "一个或多个实验记录不存在")
+
+    result = []
+    for record_id in ids:
+        row = records[record_id]
+        try:
+            payload = json.loads(row["data"])
+        except (TypeError, ValueError, RecursionError) as exc:
+            raise HTTPException(422, f"实验记录 #{record_id} 的数据无法解析") from exc
+        if not isinstance(payload, dict):
+            raise HTTPException(422, f"实验记录 #{record_id} 的数据格式无效")
+
+        scenario = payload.get("scenario")
+        if not isinstance(scenario, dict):
+            scenario = None
+        random = scenario.get("random") if scenario else None
+        scenario_seed = random.get("seed") if isinstance(random, dict) else None
+        payload_status = payload.get("status")
+        payload_event_count = payload.get("event_count")
+        events = payload.get("events")
+        result.append(
+            {
+                "record_id": row["id"],
+                "saved": row["saved"],
+                "scenario_id": row["scenario_id"],
+                "seed": row["seed"],
+                "status": row["status"],
+                "event_count": row["event_count"],
+                "payload_version": (
+                    payload.get("version")
+                    if isinstance(payload.get("version"), int)
+                    and not isinstance(payload.get("version"), bool)
+                    else None
+                ),
+                "scenario": scenario,
+                "result": (
+                    payload.get("result")
+                    if isinstance(payload.get("result"), dict)
+                    else None
+                ),
+                "build": (
+                    payload.get("build")
+                    if isinstance(payload.get("build"), dict)
+                    else None
+                ),
+                "events_truncated": (
+                    payload.get("events_truncated")
+                    if isinstance(payload.get("events_truncated"), bool)
+                    else None
+                ),
+                "stored_event_count": len(events) if isinstance(events, list) else None,
+                "metadata_matches": {
+                    "scenario_id": (
+                        scenario.get("scenario_id") == row["scenario_id"]
+                        if scenario and isinstance(scenario.get("scenario_id"), str)
+                        else None
+                    ),
+                    "seed": (
+                        scenario_seed == row["seed"]
+                        if isinstance(scenario_seed, str)
+                        else None
+                    ),
+                    "status": (
+                        payload_status == row["status"]
+                        if isinstance(payload_status, str)
+                        else None
+                    ),
+                    "event_count": (
+                        payload_event_count == row["event_count"]
+                        if isinstance(payload_event_count, int)
+                        and not isinstance(payload_event_count, bool)
+                        else None
+                    ),
+                },
+                "source_sha256": hashlib.sha256(
+                    _archive_payload(dict(row))
+                ).hexdigest(),
+            }
+        )
+    return {"records": result}
 
 
 @router.get("/storage")

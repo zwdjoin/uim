@@ -119,6 +119,20 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
   await expect(page.locator(".status")).toHaveText("已完成", {
     timeout: 30000,
   });
+  const savedRuns = await page.evaluate(
+    async () =>
+      (await (await fetch("/api/experiments")).json()) as { id: number }[],
+  );
+  expect(savedRuns.length).toBeGreaterThanOrEqual(2);
+  for (const row of savedRuns.slice(0, 2))
+    await page.getByLabel(`选择实验 #${row.id}`).check();
+  await page.getByRole("button", { name: "比较所选记录（2/4）" }).click();
+  await expect(page.getByLabel("实验对比结果")).toBeVisible();
+  await expect(page.getByText("源记录 SHA-256")).toBeVisible();
+  const comparisonDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "导出 JSON" }).click();
+  const comparison = await comparisonDownload;
+  expect(comparison.suggestedFilename()).toBe("uim-experiment-comparison.json");
   for (const topology of ["chain", "ring", "grid", "star"]) {
     await page.getByLabel("拓扑").selectOption(topology);
     await page.getByRole("button", { name: "校验并加载场景" }).click();

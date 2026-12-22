@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { StudioState } from "./api";
+import { ExperimentCompare } from "./ExperimentCompare";
 
 type Row = {
   id: number;
@@ -490,6 +491,7 @@ export function Monitor({
           </>
         ) : (
           <>
+            <ExperimentCompare rows={rows} online={online} />
             <label>
               导入单条实验归档（最多 64 MiB）
               <input
