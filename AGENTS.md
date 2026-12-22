@@ -25,3 +25,7 @@
 - 激活后，按 Skill 的任务路由读取本次操作必需的 References；Git 操作、授权判断、项目恢复、测试/验收和 PR 集成前，先读取对应规则，不要求一次性加载全部 References。
 - 区分 Skill 已安装、宿主已发现、当前会话已激活和具体规则已读取。没有当前会话的宿主证据，不得声称已加载。
 - 如果 Skill 不可用或激活失败，报告 MAEF 流程未激活；不得声称符合 MAEF 规则，不得伪造 lease/fencing token，也不得绕过本文件已有的授权、安全和质量门禁。只继续明确允许的只读检查，并说明阻塞。
+
+## 可选异构 Agent 指导
+
+- 任务复杂度、风险和并行收益适合时，可参考 [HETEROGENEOUS_AGENT_GUIDE.md](docs/development/HETEROGENEOUS_AGENT_GUIDE.md) 选择子 Agent 模型；简单任务由主 Agent 直接完成。该指南是可选建议，不新增门禁，也不替代 MAEF、授权或工程质量规则。
