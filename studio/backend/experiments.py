@@ -729,12 +729,32 @@ def event_trace(
         filtered.append({**item, "device_ids": device_ids})
 
     gaps = []
-    if ordered and all(b > a for a, b in pairwise(sequences)):
-        gaps = [
+    if ordered:
+        if sequences and sequences[0] > 1:
+            gaps.append(
+                {"after": 0, "before": sequences[0], "missing": sequences[0] - 1}
+            )
+        gaps.extend(
             {"after": left, "before": right, "missing": right - left - 1}
             for left, right in pairwise(sequences)
             if right > left + 1
-        ]
+        )
+        expected_count = payload.get("event_count")
+        if (
+            payload.get("events_truncated") is False
+            and isinstance(expected_count, int)
+            and not isinstance(expected_count, bool)
+            and expected_count > 0
+        ):
+            last_sequence = sequences[-1] if sequences else 0
+            if last_sequence < expected_count:
+                gaps.append(
+                    {
+                        "after": last_sequence,
+                        "before": expected_count + 1,
+                        "missing": expected_count - last_sequence,
+                    }
+                )
     page = filtered[offset : offset + limit]
     next_offset = offset + len(page) if offset + len(page) < len(filtered) else None
     total_event_count = row["event_count"]

@@ -823,7 +823,9 @@ def _insert_archive_source(db):
     )
 
 
-def _insert_event_trace_record(db, record_id, events, *, truncated=False):
+def _insert_event_trace_record(
+    db, record_id, events, *, truncated=False, total_count=None
+):
     import json
 
     scenario = json.loads(
@@ -833,7 +835,11 @@ def _insert_event_trace_record(db, record_id, events, *, truncated=False):
         "version": 1,
         "build": {"checkout": "a" * 40, "worker_sha256": "b" * 64},
         "status": "completed",
-        "event_count": len(events) + (4 if truncated else 0),
+        "event_count": (
+            total_count
+            if total_count is not None
+            else len(events) + (4 if truncated else 0)
+        ),
         "scenario": scenario,
         "events": events,
         "events_truncated": truncated,
@@ -904,6 +910,48 @@ def test_persisted_event_trace_paginates_filters_and_preserves_sequence(api):
     assert [event["seq"] for event in filtered.json()["events"]] == [4]
     assert filtered.json()["sequence_gaps"] == [{"after": 2, "before": 4, "missing": 1}]
     assert server.experiments.database_path().read_bytes() == before
+
+
+def test_persisted_event_trace_detects_sequence_boundary_gaps(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        _insert_event_trace_record(
+            db,
+            43,
+            [{"seq": 2, "time_ns": 10, "kind": "link_down"}],
+            total_count=2,
+        )
+        _insert_event_trace_record(
+            db,
+            44,
+            [
+                {"seq": 1, "time_ns": 10, "kind": "link_down"},
+                {"seq": 2, "time_ns": 20, "kind": "link_up"},
+            ],
+            total_count=3,
+        )
+        _insert_event_trace_record(db, 45, [], total_count=3)
+        _insert_event_trace_record(
+            db,
+            46,
+            [{"seq": 1, "time_ns": 10, "kind": "link_down"}],
+            truncated=True,
+            total_count=5,
+        )
+
+    assert api.get("/api/experiments/43/events").json()["sequence_gaps"] == [
+        {"after": 0, "before": 2, "missing": 1}
+    ]
+    assert api.get("/api/experiments/44/events").json()["sequence_gaps"] == [
+        {"after": 2, "before": 4, "missing": 1}
+    ]
+    assert api.get("/api/experiments/45/events").json()["sequence_gaps"] == [
+        {"after": 0, "before": 4, "missing": 3}
+    ]
+    truncated = api.get("/api/experiments/46/events").json()
+    assert truncated["events_truncated"] is True
+    assert truncated["sequence_gaps"] == []
 
 
 def test_persisted_event_trace_rejects_invalid_ranges_and_handles_missing_data(
