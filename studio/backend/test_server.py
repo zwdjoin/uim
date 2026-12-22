@@ -939,6 +939,12 @@ def test_persisted_event_trace_detects_sequence_boundary_gaps(api):
             truncated=True,
             total_count=5,
         )
+        _insert_event_trace_record(
+            db,
+            47,
+            [{"seq": 0, "time_ns": 10, "kind": "invalid"}],
+            total_count=1,
+        )
 
     assert api.get("/api/experiments/43/events").json()["sequence_gaps"] == [
         {"after": 0, "before": 2, "missing": 1}
@@ -952,6 +958,9 @@ def test_persisted_event_trace_detects_sequence_boundary_gaps(api):
     truncated = api.get("/api/experiments/46/events").json()
     assert truncated["events_truncated"] is True
     assert truncated["sequence_gaps"] == []
+    malformed = api.get("/api/experiments/47/events").json()
+    assert malformed["sequence_order_valid"] is False
+    assert malformed["sequence_gaps"] is None
 
 
 def test_persisted_event_trace_rejects_invalid_ranges_and_handles_missing_data(

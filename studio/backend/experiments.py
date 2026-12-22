@@ -704,7 +704,7 @@ def event_trace(
             raise HTTPException(422, "实验事件数据格式无效")
         sequence = item.get("seq")
         if isinstance(sequence, int) and not isinstance(sequence, bool):
-            if previous is not None and sequence <= previous:
+            if sequence < 1 or (previous is not None and sequence <= previous):
                 ordered = False
             previous = sequence
             sequences.append(sequence)
