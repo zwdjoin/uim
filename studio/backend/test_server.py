@@ -823,6 +823,124 @@ def _insert_archive_source(db):
     )
 
 
+def _insert_event_trace_record(db, record_id, events, *, truncated=False):
+    import json
+
+    scenario = json.loads(
+        (server.ROOT / "scenarios/runtime/three-device-chain.json").read_text()
+    )
+    data = {
+        "version": 1,
+        "build": {"checkout": "a" * 40, "worker_sha256": "b" * 64},
+        "status": "completed",
+        "event_count": len(events) + (4 if truncated else 0),
+        "scenario": scenario,
+        "events": events,
+        "events_truncated": truncated,
+    }
+    db.execute(
+        """INSERT INTO experiments
+           (id, scenario_id, seed, status, event_count, data)
+           VALUES (?, ?, ?, 'completed', ?, ?)""",
+        (
+            record_id,
+            scenario["scenario_id"],
+            scenario["random"]["seed"],
+            data["event_count"],
+            json.dumps(data, separators=(",", ":")),
+        ),
+    )
+
+
+def test_persisted_event_trace_paginates_filters_and_preserves_sequence(api):
+    from contextlib import closing
+
+    events = [
+        {
+            "type": "event",
+            "seq": 1,
+            "time_ns": 10,
+            "kind": "link_down",
+            "first": 0,
+            "second": 1,
+        },
+        {
+            "type": "event",
+            "seq": 2,
+            "time_ns": 10,
+            "kind": "task_result",
+            "executor_device_id": "abcd",
+        },
+        {
+            "type": "event",
+            "seq": 4,
+            "time_ns": 20,
+            "kind": "link_up",
+            "first": 0,
+            "second": 1,
+        },
+    ]
+    with closing(server.experiments.connect()) as db, db:
+        _insert_event_trace_record(db, 41, events, truncated=True)
+    before = server.experiments.database_path().read_bytes()
+
+    first = api.get("/api/experiments/41/events", params={"limit": 2})
+    assert first.status_code == 200, first.text
+    page = first.json()
+    assert [event["seq"] for event in page["events"]] == [1, 2]
+    assert [event["time_ns"] for event in page["events"]] == [10, 10]
+    assert page["next_offset"] == 2
+    assert page["stored_event_count"] == 3
+    assert page["event_count"] == 7
+    assert page["events_truncated"] is True
+    assert page["sequence_gaps"] == [{"after": 2, "before": 4, "missing": 1}]
+    assert page["events"][0]["device_ids"] == ["sensor-0", "relay-1"]
+
+    filtered = api.get(
+        "/api/experiments/41/events",
+        params={"kind": "link_up", "device_id": "sensor-0", "from_ns": 20},
+    )
+    assert filtered.status_code == 200, filtered.text
+    assert [event["seq"] for event in filtered.json()["events"]] == [4]
+    assert filtered.json()["sequence_gaps"] == [{"after": 2, "before": 4, "missing": 1}]
+    assert server.experiments.database_path().read_bytes() == before
+
+
+def test_persisted_event_trace_rejects_invalid_ranges_and_handles_missing_data(
+    api, monkeypatch, tmp_path
+):
+    assert (
+        api.get("/api/experiments/41/events", params={"offset": -1}).status_code == 422
+    )
+    assert (
+        api.get(
+            "/api/experiments/41/events", params={"from_ns": 20, "to_ns": 10}
+        ).status_code
+        == 422
+    )
+    monkeypatch.setenv("STUDIO_DB", str(tmp_path / "missing.sqlite3"))
+    response = api.get("/api/experiments/41/events")
+    assert response.status_code == 404
+    assert not (tmp_path / "missing.sqlite3").exists()
+
+
+def test_experiment_summary_is_readonly_and_omits_event_payload(api):
+    from contextlib import closing
+
+    events = [{"type": "event", "seq": 1, "time_ns": 5, "kind": "scenario_loaded"}]
+    with closing(server.experiments.connect()) as db, db:
+        _insert_event_trace_record(db, 42, events)
+    path = server.experiments.database_path()
+    before = path.read_bytes()
+    response = api.get("/api/experiments/42/summary")
+    assert response.status_code == 200, response.text
+    summary = response.json()
+    assert summary["stored_event_count"] == 1
+    assert summary["scenario"]["scenario_id"] == "three-device-chain-temperature-v1"
+    assert "events" not in summary
+    assert path.read_bytes() == before
+
+
 def test_experiment_archive_restores_without_overwrite(api, tmp_path, monkeypatch):
     import hashlib
     import json

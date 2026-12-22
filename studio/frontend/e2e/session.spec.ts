@@ -87,6 +87,16 @@ test("场景导入、会话恢复和真实仿真", async ({ page }) => {
     .first()
     .click();
   await expect(page.getByText("导出场景、结果与日志 JSON")).toBeVisible();
+  const persistedTrace = page.getByLabel("持久化事件追踪");
+  await expect(persistedTrace).toBeVisible();
+  await expect(
+    persistedTrace.getByText("scenario_loaded", { exact: true }),
+  ).toBeVisible();
+  await persistedTrace.getByLabel("事件类型").fill("scenario_loaded");
+  await persistedTrace.getByRole("button", { name: "应用筛选" }).click();
+  await expect(
+    persistedTrace.getByText("scenario_loaded", { exact: true }),
+  ).toBeVisible();
   const archiveDownload = page.waitForEvent("download");
   await page.getByRole("link", { name: "导出可校验归档" }).click();
   const archive = await archiveDownload;

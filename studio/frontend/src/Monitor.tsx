@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type { StudioState } from "./api";
 import { ExperimentCompare } from "./ExperimentCompare";
+import { EventTrace } from "./EventTrace";
 
 type Row = {
   id: number;
@@ -11,9 +12,13 @@ type Row = {
   event_count: number;
   evidence_classification: "unknown" | "protected" | "ordinary";
 };
-type Stored = StudioState & {
+type Stored = Omit<StudioState, "events"> & {
+  record_id: number;
+  saved: string | null;
+  event_count: number | null;
+  stored_event_count: number | null;
   build: { checkout: string; worker_sha256: string };
-  events_truncated: boolean;
+  events_truncated: boolean | null;
 };
 type StorageOverview = {
   database_exists: boolean;
@@ -68,7 +73,7 @@ const metrics: Record<string, string> = {
   humidity_mean_milli_percent: "湿度均值 · m%",
   pressure_mean_pa: "气压均值 · Pa",
 };
-function Result({ record }: { record: StudioState }) {
+function Result({ record }: { record: Pick<StudioState, "result"> }) {
   return (
     <>
       {record.result && (
@@ -81,36 +86,6 @@ function Result({ record }: { record: StudioState }) {
           ))}
         </dl>
       )}
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>序号</th>
-              <th>虚拟时间 ns</th>
-              <th>事件</th>
-              <th>详情</th>
-            </tr>
-          </thead>
-          <tbody>
-            {record.events
-              .slice(-256)
-              .reverse()
-              .map((e) => (
-                <tr key={String(e.seq)}>
-                  <td>{String(e.seq)}</td>
-                  <td>{String(e.time_ns)}</td>
-                  <td>{String(e.kind)}</td>
-                  <td>
-                    <details>
-                      <summary>查看</summary>
-                      {JSON.stringify(e)}
-                    </details>
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
     </>
   );
 }
@@ -142,7 +117,7 @@ export function Monitor({
       const url = "/api/experiments";
       const res = await fetch(
         selected
-          ? url + "/" + selected
+          ? url + "/" + selected + "/summary"
           : url + (before ? "?before=" + before : ""),
         { signal: ctrl.signal },
       );
@@ -486,6 +461,7 @@ export function Monitor({
                   导出可校验归档
                 </a>
                 <Result record={record} />
+                <EventTrace recordId={selected} />
               </>
             )}
           </>

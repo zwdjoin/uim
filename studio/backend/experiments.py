@@ -7,6 +7,7 @@ import os
 import sqlite3
 import subprocess
 from contextlib import closing
+from itertools import pairwise
 from pathlib import Path
 from typing import Annotated
 
@@ -640,6 +641,158 @@ def compare(ids: Annotated[list[int], Query(min_length=2, max_length=4)]):
             }
         )
     return {"records": result}
+
+
+def _event_device_ids(event, devices):
+    found = []
+    for field in ("device", "first", "second"):
+        index = event.get(field)
+        if isinstance(index, int) and not isinstance(index, bool):
+            if 0 <= index < len(devices):
+                device = devices[index]
+                if isinstance(device, dict) and isinstance(device.get("id"), str):
+                    found.append(device["id"])
+        elif isinstance(index, str):
+            found.append(index)
+    executor = event.get("executor_device_id")
+    if isinstance(executor, str):
+        found.append(executor)
+    return list(dict.fromkeys(found))
+
+
+@router.get("/{record_id}/events")
+def event_trace(
+    record_id: int,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=256)] = 100,
+    kind: str | None = None,
+    device_id: str | None = None,
+    from_ns: Annotated[int | None, Query(ge=0)] = None,
+    to_ns: Annotated[int | None, Query(ge=0)] = None,
+):
+    if from_ns is not None and to_ns is not None and from_ns > to_ns:
+        raise HTTPException(422, "虚拟时间范围无效")
+    try:
+        with closing(connect_readonly()) as db:
+            row = db.execute(
+                "SELECT event_count,data FROM experiments WHERE id=?", (record_id,)
+            ).fetchone()
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "实验记录不存在") from exc
+    except (OSError, sqlite3.Error) as exc:
+        raise HTTPException(503, "无法只读读取实验记录") from exc
+    if row is None:
+        raise HTTPException(404, "实验记录不存在")
+    try:
+        payload = json.loads(row["data"])
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise HTTPException(422, "实验记录数据无法解析") from exc
+    if not isinstance(payload, dict) or not isinstance(payload.get("events"), list):
+        raise HTTPException(422, "实验记录没有可读取的持久化事件列表")
+
+    scenario = payload.get("scenario")
+    devices = scenario.get("devices", []) if isinstance(scenario, dict) else []
+    if not isinstance(devices, list):
+        devices = []
+    stored = payload["events"]
+    filtered = []
+    sequences = []
+    ordered = True
+    previous = None
+    for item in stored:
+        if not isinstance(item, dict):
+            raise HTTPException(422, "实验事件数据格式无效")
+        sequence = item.get("seq")
+        if isinstance(sequence, int) and not isinstance(sequence, bool):
+            if previous is not None and sequence <= previous:
+                ordered = False
+            previous = sequence
+            sequences.append(sequence)
+        else:
+            ordered = False
+        time_ns = item.get("time_ns")
+        if kind is not None and item.get("kind") != kind:
+            continue
+        if from_ns is not None and (
+            not isinstance(time_ns, int)
+            or isinstance(time_ns, bool)
+            or time_ns < from_ns
+        ):
+            continue
+        if to_ns is not None and (
+            not isinstance(time_ns, int) or isinstance(time_ns, bool) or time_ns > to_ns
+        ):
+            continue
+        device_ids = _event_device_ids(item, devices)
+        if device_id is not None and device_id not in device_ids:
+            continue
+        filtered.append({**item, "device_ids": device_ids})
+
+    gaps = []
+    if ordered and all(b > a for a, b in pairwise(sequences)):
+        gaps = [
+            {"after": left, "before": right, "missing": right - left - 1}
+            for left, right in pairwise(sequences)
+            if right > left + 1
+        ]
+    page = filtered[offset : offset + limit]
+    next_offset = offset + len(page) if offset + len(page) < len(filtered) else None
+    total_event_count = row["event_count"]
+    payload_event_count = payload.get("event_count")
+    events_truncated = payload.get("events_truncated")
+    return {
+        "record_id": record_id,
+        "offset": offset,
+        "limit": limit,
+        "total_matching": len(filtered),
+        "stored_event_count": len(stored),
+        "event_count": total_event_count,
+        "payload_event_count": payload_event_count,
+        "events_truncated": events_truncated,
+        "sequence_order_valid": ordered,
+        "sequence_gaps": gaps if ordered else None,
+        "events": page,
+        "next_offset": next_offset,
+    }
+
+
+@router.get("/{record_id}/summary")
+def experiment_summary(record_id: int):
+    try:
+        with closing(connect_readonly()) as db:
+            row = db.execute(
+                "SELECT saved,scenario_id,seed,status,event_count,data "
+                "FROM experiments WHERE id=?",
+                (record_id,),
+            ).fetchone()
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "实验记录不存在") from exc
+    except (OSError, sqlite3.Error) as exc:
+        raise HTTPException(503, "无法只读读取实验记录") from exc
+    if row is None:
+        raise HTTPException(404, "实验记录不存在")
+    try:
+        payload = json.loads(row["data"])
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise HTTPException(422, "实验记录数据无法解析") from exc
+    if not isinstance(payload, dict):
+        raise HTTPException(422, "实验记录格式无效")
+    events = payload.get("events")
+    return {
+        "record_id": record_id,
+        "saved": row["saved"],
+        "scenario_id": row["scenario_id"],
+        "seed": row["seed"],
+        "status": row["status"],
+        "event_count": row["event_count"],
+        "payload_event_count": payload.get("event_count"),
+        "stored_event_count": len(events) if isinstance(events, list) else None,
+        "events_truncated": payload.get("events_truncated"),
+        "scenario": payload.get("scenario"),
+        "result": payload.get("result"),
+        "build": payload.get("build"),
+        "error": payload.get("error"),
+    }
 
 
 @router.get("/storage")
