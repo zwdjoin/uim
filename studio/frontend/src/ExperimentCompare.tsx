@@ -78,10 +78,11 @@ function statusText(record: ComparisonRecord) {
 
 function metadataValue(
   record: ComparisonRecord,
-  key: "scenario_id" | "event_count",
+  key: "scenario_id" | "event_count" | "seed",
 ) {
   if (record.metadata_matches[key] === false) return "未知（元数据冲突）";
-  return key === "scenario_id" ? record.scenario_id : record.event_count;
+  if (key === "scenario_id") return record.scenario_id;
+  return key === "seed" ? record.seed : record.event_count;
 }
 
 function saveFile(name: string, type: string, body: string) {
@@ -175,8 +176,7 @@ export function ExperimentCompare({
     },
     {
       label: "随机种子",
-      value: (record) =>
-        record.metadata_matches.seed === false ? undefined : record.seed,
+      value: (record) => metadataValue(record, "seed"),
     },
     { label: "终态", value: statusText },
     { label: "Worker checkout", value: (record) => record.build?.checkout },
@@ -325,7 +325,7 @@ export function ExperimentCompare({
                 ];
                 comparison.forEach((record) => {
                   lines.push(
-                    `| #${record.record_id} | ${record.saved ?? "未知"} | ${record.scenario_id ?? "未知"} | ${record.seed ?? "未知"} | ${statusText(record)} | ${String(record.build?.worker_sha256 ?? "未知")} | ${record.source_sha256} |`,
+                    `| #${record.record_id} | ${record.saved ?? "未知"} | ${String(metadataValue(record, "scenario_id") ?? "未知")} | ${String(metadataValue(record, "seed") ?? "未知")} | ${statusText(record)} | ${String(record.build?.worker_sha256 ?? "未知")} | ${record.source_sha256} |`,
                   );
                 });
                 lines.push(

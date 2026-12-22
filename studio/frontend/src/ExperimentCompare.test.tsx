@@ -120,6 +120,7 @@ it("does not present conflicted scenario or event metadata as verified", async (
   const first = record(1, "chain-a", "chain");
   first.metadata_matches.scenario_id = false;
   first.metadata_matches.event_count = false;
+  first.metadata_matches.seed = false;
   vi.stubGlobal(
     "fetch",
     vi.fn(async () =>
@@ -133,9 +134,28 @@ it("does not present conflicted scenario or event metadata as verified", async (
     fireEvent.click(
       screen.getByRole("button", { name: "比较所选记录（2/4）" }),
     );
-    expect(await screen.findAllByText('"未知（元数据冲突）"')).toHaveLength(2);
+    expect(await screen.findAllByText('"未知（元数据冲突）"')).toHaveLength(3);
+    let markdown: Blob | undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.stubGlobal("URL", {
+      createObjectURL: (blob: Blob) => {
+        markdown = blob;
+        return "blob:test";
+      },
+      revokeObjectURL: () => {},
+    });
+    fireEvent.click(screen.getByRole("button", { name: "导出 Markdown" }));
+    const exportedText = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(markdown!);
+    });
+    expect(exportedText).toContain(
+      "| #1 | 2026-12-22 09:01:00 | 未知（元数据冲突） | 未知（元数据冲突） | completed |",
+    );
   } finally {
     ui.unmount();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   }
 });
