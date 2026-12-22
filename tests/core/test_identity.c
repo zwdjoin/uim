@@ -4,8 +4,7 @@
 #include "core_runtime_internal.h"
 #include "identity_internal.h"
 #include "routing_internal.h"
-
-#include <openssl/evp.h>
+#include "crypto_internal.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -51,12 +50,9 @@ static void deallocate(void *context, void *pointer, size_t size,
 }
 
 static int derive_public(const uint8_t seed[32], uint8_t public_key[32]) {
-  EVP_PKEY *key = EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519, NULL, seed, 32U);
-  size_t size = 32U;
-  const int ok = key != NULL &&
-                 EVP_PKEY_get_raw_public_key(key, public_key, &size) == 1 &&
-                 size == 32U;
-  EVP_PKEY_free(key);
+  uim_crypto_identity_context_t context;
+  const int ok = uim_crypto_identity_init(&context, seed, public_key) == UIM_OK;
+  uim_crypto_wipe(&context, sizeof(context));
   return ok;
 }
 
@@ -192,7 +188,7 @@ static int sign_identity_frame(node_t *signer, uint64_t source_address,
   memcpy(out_frame + UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1, envelope,
          envelope_size);
   *out_size = UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1 + envelope_size;
-  OPENSSL_cleanse(envelope, sizeof(envelope));
+  uim_crypto_wipe(envelope, sizeof(envelope));
   return 1;
 }
 
@@ -781,9 +777,9 @@ int main(void) {
       after.abi_version = UIM_CORE_ROUTING_ABI_VERSION_1;
       CHECK(uim_core_runtime_routing_metrics(b.runtime, &after) == UIM_OK);
       CHECK(after.route_count == before.route_count);
-      OPENSSL_cleanse(advance_envelope, sizeof(advance_envelope));
-      OPENSSL_cleanse(proof_payload, sizeof(proof_payload));
-      OPENSSL_cleanse(proof_frame, sizeof(proof_frame));
+      uim_crypto_wipe(advance_envelope, sizeof(advance_envelope));
+      uim_crypto_wipe(proof_payload, sizeof(proof_payload));
+      uim_crypto_wipe(proof_frame, sizeof(proof_frame));
     }
 
     /* A trusted relay cannot publish a route proof for a different Device ID,

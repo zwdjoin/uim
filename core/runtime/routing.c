@@ -1,9 +1,8 @@
 #include "routing_internal.h"
+#include "crypto_internal.h"
 
 #include "core_runtime_internal.h"
 
-#include <openssl/crypto.h>
-#include <openssl/evp.h>
 #include <limits.h>
 #include <stdint.h>
 #include <string.h>
@@ -114,10 +113,8 @@ static int bytes_nonzero(const unsigned char *bytes, size_t size) {
 
 static int digest_frame(const unsigned char *frame, size_t frame_size,
                         unsigned char out[32]) {
-  unsigned int digest_size = 0U;
   return frame != NULL && frame_size != 0U && out != NULL &&
-      EVP_Digest(frame, frame_size, out, &digest_size, EVP_sha256(), NULL) == 1 &&
-      digest_size == 32U;
+      uim_crypto_sha256(frame, frame_size, out) == UIM_OK;
 }
 
 static void write_u32(unsigned char *p, uint32_t value) {
@@ -195,7 +192,7 @@ static void list_remove_pending(uim_core_routing_manager_t *manager,
   if (*cursor == entry) {
     *cursor = entry->next;
     --manager->pending_count;
-    OPENSSL_cleanse(entry->inner_frame, sizeof(entry->inner_frame));
+    uim_crypto_wipe(entry->inner_frame, sizeof(entry->inner_frame));
     (void)pool_release(manager->pending_pool, (void **)&entry);
   }
 }
@@ -489,7 +486,7 @@ static uim_status_t queue_transit(uim_core_runtime_t *runtime,
     status = uim_core_runtime_message_send_routing_protocol(
         runtime, next_hop, payload, (uint64_t)payload_size, &id);
   }
-  OPENSSL_cleanse(payload, sizeof(payload));
+  uim_crypto_wipe(payload, sizeof(payload));
   return status;
 }
 
@@ -662,9 +659,9 @@ static uim_status_t send_reply(uim_core_runtime_t *runtime,
     }
   }
   (void)now_ns;
-  OPENSSL_cleanse(proof_payload, sizeof(proof_payload));
-  OPENSSL_cleanse(proof_frame, sizeof(proof_frame));
-  OPENSSL_cleanse(local_device_id, sizeof(local_device_id));
+  uim_crypto_wipe(proof_payload, sizeof(proof_payload));
+  uim_crypto_wipe(proof_frame, sizeof(proof_frame));
+  uim_crypto_wipe(local_device_id, sizeof(local_device_id));
   return status;
 }
 
@@ -718,12 +715,12 @@ static uim_status_t handle_discovery_or_data(
     unsigned char digest[32];
     const int digest_ok = digest_frame(inner, inner_size, digest);
     const int exact_local_frame = digest_ok &&
-        CRYPTO_memcmp(digest, seen->frame_digest, sizeof(digest)) == 0;
-    OPENSSL_cleanse(digest, sizeof(digest));
+        uim_crypto_equal32(digest, seen->frame_digest);
+    uim_crypto_wipe(digest, sizeof(digest));
     if (exact_local_frame) {
       add_saturating(&manager->metrics.duplicates_dropped, 1U);
-      OPENSSL_cleanse(target_device_id, sizeof(target_device_id));
-      OPENSSL_cleanse(local_device_id, sizeof(local_device_id));
+      uim_crypto_wipe(target_device_id, sizeof(target_device_id));
+      uim_crypto_wipe(local_device_id, sizeof(local_device_id));
       return UIM_OK;
     }
     /* A matching tuple alone cannot prove this is our looped-back frame.
@@ -836,8 +833,8 @@ static uim_status_t handle_discovery_or_data(
     if (subtype == ROUTE_SUBTYPE_DISCOVERY)
       add_saturating(&manager->metrics.discovery_forwarded, 1U);
   }
-  OPENSSL_cleanse(local_device_id, sizeof(local_device_id));
-  OPENSSL_cleanse(target_device_id, sizeof(target_device_id));
+  uim_crypto_wipe(local_device_id, sizeof(local_device_id));
+  uim_crypto_wipe(target_device_id, sizeof(target_device_id));
   return status;
 }
 
@@ -1227,10 +1224,10 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
     if (!uim_identity_local_device_id(runtime->identity, local_id))
       return UIM_ERR_INVALID_STATE;
     if (memcmp(local_id, destination_device_id, sizeof(local_id)) == 0) {
-      OPENSSL_cleanse(local_id, sizeof(local_id));
+      uim_crypto_wipe(local_id, sizeof(local_id));
       return UIM_ERR_INVALID_ARGUMENT;
     }
-    OPENSSL_cleanse(local_id, sizeof(local_id));
+    uim_crypto_wipe(local_id, sizeof(local_id));
   }
   memset(application, 0, sizeof(application));
   memcpy(application, destination_device_id, 16U);
@@ -1243,14 +1240,14 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
       UIM_CORE_MESSAGE_TYPE_ROUTED_APPLICATION_V1, application,
       ROUTED_APPLICATION_HEADER_SIZE + payload_size, frame, sizeof(frame),
       &frame_size, &id);
-  OPENSSL_cleanse(application, sizeof(application));
+  uim_crypto_wipe(application, sizeof(application));
   if (status != UIM_OK) return status;
   status = parse_inner(runtime, frame, frame_size, runtime->last_now, 0,
       &source, &decoded_destination, &session, &sequence, &info,
       &(uim_identity_acceptance_t){0});
   if (status != UIM_OK ||
       decoded_destination != UIM_CORE_MESSAGE_LOGICAL_DESTINATION_V1) {
-    OPENSSL_cleanse(frame, sizeof(frame));
+    uim_crypto_wipe(frame, sizeof(frame));
     return status == UIM_OK ? UIM_ERR_INTERNAL : status;
   }
   if (uim_identity_resolve_peer(runtime->identity, destination_device_id,
@@ -1259,7 +1256,7 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
     status = install_route(manager, destination_device_id, direct_address,
                            runtime->last_now);
     if (status != UIM_OK) {
-      OPENSSL_cleanse(frame, sizeof(frame));
+      uim_crypto_wipe(frame, sizeof(frame));
       return status;
     }
   }
@@ -1267,12 +1264,12 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
   status = allocate_seen(manager, info.source_device_id, session, sequence,
                          runtime->last_now, &origin_seen);
   if (status != UIM_OK) {
-    OPENSSL_cleanse(frame, sizeof(frame));
+    uim_crypto_wipe(frame, sizeof(frame));
     return status;
   }
   if (!digest_frame(frame, frame_size, origin_seen->frame_digest)) {
     list_remove_seen(manager, origin_seen);
-    OPENSSL_cleanse(frame, sizeof(frame));
+    uim_crypto_wipe(frame, sizeof(frame));
     return UIM_ERR_INTERNAL;
   }
   origin_seen->local_origin = 1U;
@@ -1309,7 +1306,7 @@ uim_status_t uim_routing_send(uim_core_runtime_t *runtime,
   }
   if (status != UIM_OK && origin_seen != NULL)
     list_remove_seen(manager, origin_seen);
-  OPENSSL_cleanse(frame, sizeof(frame));
+  uim_crypto_wipe(frame, sizeof(frame));
   if (status == UIM_OK) *out_id = id;
   return status;
 }

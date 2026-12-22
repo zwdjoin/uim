@@ -2,8 +2,7 @@
 
 #include "core_runtime_internal.h"
 
-#include <openssl/crypto.h>
-#include <openssl/evp.h>
+#include "crypto_internal.h"
 
 #include <limits.h>
 #include <stdint.h>
@@ -35,7 +34,7 @@ struct uim_core_identity_manager {
   size_t peer_count;
   size_t max_neighbors;
   uint8_t local_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES];
-  uint8_t private_seed[UIM_CORE_IDENTITY_PRIVATE_SEED_BYTES];
+  uim_crypto_identity_context_t crypto;
   uint64_t local_address;
   uint64_t local_session_generation;
   uint64_t hello_interval_ns;
@@ -114,47 +113,23 @@ static identity_peer_t *find_peer(uim_core_identity_manager_t *manager,
 
 static uim_status_t derive_public_key(
     const uint8_t seed[UIM_CORE_IDENTITY_PRIVATE_SEED_BYTES], uint8_t out[32]) {
-  EVP_PKEY *key = EVP_PKEY_new_raw_private_key(
-      EVP_PKEY_ED25519, NULL, seed, UIM_CORE_IDENTITY_PRIVATE_SEED_BYTES);
-  size_t size = UIM_CORE_IDENTITY_PUBLIC_KEY_BYTES;
-  const int ok = key != NULL && EVP_PKEY_get_raw_public_key(key, out, &size) == 1 &&
-                 size == UIM_CORE_IDENTITY_PUBLIC_KEY_BYTES;
-  EVP_PKEY_free(key);
-  return ok ? UIM_OK : UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  uim_crypto_identity_context_t context;
+  uim_status_t status = uim_crypto_identity_init(&context, seed, out);
+  uim_crypto_wipe(&context, sizeof(context));
+  return status;
 }
 
-static uim_status_t sign_preimage(const uint8_t seed[32],
+static uim_status_t sign_preimage(const uim_crypto_identity_context_t *context,
                                   const unsigned char *input, size_t input_size,
                                   unsigned char signature[64]) {
-  EVP_PKEY *key = NULL;
-  EVP_MD_CTX *context = NULL;
-  size_t signature_size = UIM_CORE_IDENTITY_SIGNATURE_BYTES;
-  int ok = 0;
-  key = EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519, NULL, seed, 32U);
-  if (key != NULL) context = EVP_MD_CTX_new();
-  if (context != NULL && EVP_DigestSignInit(context, NULL, NULL, NULL, key) == 1 &&
-      EVP_DigestSign(context, signature, &signature_size, input, input_size) == 1 &&
-      signature_size == UIM_CORE_IDENTITY_SIGNATURE_BYTES)
-    ok = 1;
-  EVP_MD_CTX_free(context);
-  EVP_PKEY_free(key);
-  return ok ? UIM_OK : UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  return uim_crypto_sign(context, input, input_size, signature);
 }
 
 static uim_status_t verify_preimage(const uint8_t public_key[32],
                                     const unsigned char *input,
                                     size_t input_size,
                                     const unsigned char signature[64]) {
-  EVP_PKEY *key = NULL;
-  EVP_MD_CTX *context = NULL;
-  int result = 0;
-  key = EVP_PKEY_new_raw_public_key(EVP_PKEY_ED25519, NULL, public_key, 32U);
-  if (key != NULL) context = EVP_MD_CTX_new();
-  if (context != NULL && EVP_DigestVerifyInit(context, NULL, NULL, NULL, key) == 1)
-    result = EVP_DigestVerify(context, signature, 64U, input, input_size);
-  EVP_MD_CTX_free(context);
-  EVP_PKEY_free(key);
-  return result == 1 ? UIM_OK : UIM_CORE_IDENTITY_ERR_AUTHENTICATION;
+  return uim_crypto_verify(public_key, input, input_size, signature);
 }
 
 static size_t make_preimage(uint64_t source, uint64_t destination,
@@ -239,8 +214,9 @@ uim_status_t uim_identity_open(uim_core_runtime_t *runtime,
   manager->neighbor_lease_ns = config->neighbor_lease_ns;
   memcpy(manager->local_device_id, config->local_device_id,
          sizeof(manager->local_device_id));
-  memcpy(manager->private_seed, config->local_private_seed,
-         sizeof(manager->private_seed));
+  status = uim_crypto_identity_init(&manager->crypto, config->local_private_seed,
+                                    local_public);
+  if (status != UIM_OK) goto fail;
 
   if (trusted_count != 0U) {
     pool_config.capacity = trusted_count;
@@ -275,24 +251,24 @@ uim_status_t uim_identity_open(uim_core_runtime_t *runtime,
       manager->peers = peer;
     }
   }
-  OPENSSL_cleanse(local_public, sizeof(local_public));
+  uim_crypto_wipe(local_public, sizeof(local_public));
   *out = manager;
   return UIM_OK;
 
 fail:
-  OPENSSL_cleanse(local_public, sizeof(local_public));
+  uim_crypto_wipe(local_public, sizeof(local_public));
   if (peer_pool != NULL) {
     identity_peer_t *peer = manager->peers;
     while (peer != NULL) {
       identity_peer_t *next = peer->next;
-      OPENSSL_cleanse(peer, sizeof(*peer));
+      uim_crypto_wipe(peer, sizeof(*peer));
       (void)uim_pool_release(peer_pool, (void **)&peer);
       peer = next;
     }
     (void)uim_pool_close(&peer_pool);
     manager->peer_pool = NULL;
   }
-  OPENSSL_cleanse(manager->private_seed, sizeof(manager->private_seed));
+  uim_crypto_wipe(&manager->crypto, sizeof(manager->crypto));
   (void)uim_pool_release(manager_pool, (void **)&manager);
   (void)uim_pool_close(&manager_pool);
   return status;
@@ -307,7 +283,7 @@ uim_status_t uim_identity_close(uim_core_identity_manager_t **inout) {
     identity_peer_t *peer = manager->peers;
     while (peer != NULL) {
       identity_peer_t *next = peer->next;
-      OPENSSL_cleanse(peer, sizeof(*peer));
+      uim_crypto_wipe(peer, sizeof(*peer));
       if (uim_pool_release(manager->peer_pool, (void **)&peer) != UIM_OK)
         return UIM_ERR_INTERNAL;
       peer = next;
@@ -316,7 +292,7 @@ uim_status_t uim_identity_close(uim_core_identity_manager_t **inout) {
     if (uim_pool_close(&manager->peer_pool) != UIM_OK)
       return UIM_ERR_INTERNAL;
   }
-  OPENSSL_cleanse(manager->private_seed, sizeof(manager->private_seed));
+  uim_crypto_wipe(&manager->crypto, sizeof(manager->crypto));
   {
     uim_pool_t *pool = manager->manager_pool;
     if (uim_pool_release(pool, (void **)&manager) != UIM_OK)
@@ -367,16 +343,16 @@ uim_status_t uim_identity_sign(
     memcpy(envelope + IDENTITY_ENVELOPE_HEADER, payload, payload_size);
   preimage_size = make_preimage(source, destination, generation, sequence,
                                 envelope, payload_size, preimage);
-  status = sign_preimage(manager->private_seed, preimage, preimage_size,
+  status = sign_preimage(&manager->crypto, preimage, preimage_size,
                          envelope + IDENTITY_ENVELOPE_HEADER + payload_size);
-  OPENSSL_cleanse(preimage, sizeof(preimage));
+  uim_crypto_wipe(preimage, sizeof(preimage));
   if (status != UIM_OK) {
-    OPENSSL_cleanse(envelope, sizeof(envelope));
+    uim_crypto_wipe(envelope, sizeof(envelope));
     return status;
   }
   memcpy(out, envelope, total);
   *out_size = total;
-  OPENSSL_cleanse(envelope, sizeof(envelope));
+  uim_crypto_wipe(envelope, sizeof(envelope));
   return UIM_OK;
 }
 
@@ -474,7 +450,7 @@ uim_status_t uim_identity_verify(
                                 envelope, payload_size, preimage);
   status = verify_preimage(peer->public_key, preimage, preimage_size,
                            envelope + IDENTITY_ENVELOPE_HEADER + payload_size);
-  OPENSSL_cleanse(preimage, sizeof(preimage));
+  uim_crypto_wipe(preimage, sizeof(preimage));
   if (status != UIM_OK) return status;
 
   memset(&candidate, 0, sizeof(candidate));
@@ -557,7 +533,7 @@ uim_status_t uim_identity_verify_origin(
   status = verify_preimage(peer->public_key, preimage, preimage_size,
                            envelope + IDENTITY_ENVELOPE_HEADER +
                                info.payload_size);
-  OPENSSL_cleanse(preimage, sizeof(preimage));
+  uim_crypto_wipe(preimage, sizeof(preimage));
   if (status != UIM_OK) return status;
   memset(&candidate, 0, sizeof(candidate));
   candidate.peer = peer;
@@ -603,7 +579,7 @@ uim_status_t uim_identity_verify_origin_retransmission(
   status = verify_preimage(peer->public_key, preimage, preimage_size,
                            envelope + IDENTITY_ENVELOPE_HEADER +
                                info.payload_size);
-  OPENSSL_cleanse(preimage, sizeof(preimage));
+  uim_crypto_wipe(preimage, sizeof(preimage));
   if (status != UIM_OK) return status;
   *out_info = info;
   return UIM_OK;
