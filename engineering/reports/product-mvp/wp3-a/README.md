@@ -26,15 +26,17 @@
 - Linux: Debian 13 x86_64. No physical display or hardware was used.
 - Reproduction command: `experiments/wp3-a/run.sh` with `ZEPHYR_BASE`,
   `ZEPHYR_SDK_INSTALL_DIR`, and `RENODE_BIN` set as documented in the probe
-  README. It completed with both expected-result assertions.
+  README. The three-profile runner completed; it confirmed one-way receive
+  under ALOHA, reverse-response timeout under both ALOHA profiles, and the
+  CSMA-CA model gap.
 
 Firmware SHA-256 (A/B roles built from the same app source):
 
 | Medium config | Node A ELF SHA-256 | Node B ELF SHA-256 |
 |---|---|---|
-| ALOHA | `e449627e378f29fe98eb1479dac01793c654cfe2f17437f78e02f2f8c75e7438` | `7ff276248b8b359dbc3fbd5d23ceac7d2516a1903fe61d3a67d83aa874661261` |
-| ACK-request ALOHA | `0dfd8df085555f6e167221ebea495f2e8605afed1a63ad4bbecad51f2ea7501d` | `682541012d64c5c8655286d1a86d6d8016466e94a2062909aeb5553dcea5d515` |
-| CSMA-CA | `addc8a955ab9683c4faab9f461b1fa8b8979129c732bd2f73a1e827edc922d02` | `d1c3965d8571fd4180d10d4ab7a949e71c830a8fe6f8e643678ca475b621d87a` |
+| ALOHA | `7f586944383ee07d2784bbc85468c613b1eab17771abd1e8e41872ff859c13fd` | `914d06864056555f84c024efd9b8c531e08680541f2ccacede2856a72e89bbf3` |
+| ACK-request ALOHA | `fd56bee973d8f1e7bbe726d9d24f2dc4b53da5e90ea1e45a66844a2ec7656244` | `4f6f347bf6d87fb3a84799310ddddafe6933ea7d8b8e2428f4e093ecbc463697` |
+| CSMA-CA | `8922b199b99350ce72cc4a4d50ea88485fee87f97f845f429f8c804dce699d5a` | `fe8df9637e16587fbbafaa63ec4989761843d51806a40f9248a4294514215f91` |
 
 ## Probe and actual result
 
@@ -49,6 +51,11 @@ and the payload `UIM-REQ`. No IP/UDP or 6LoWPAN is enabled.
 | ALOHA with ACK-request FCF | `B_RX_OK seq=7 payload=UIM-REQ len=16`, then `B_RX_DONE` | Remains blocked; no `A_TX_DONE`; ACK transmit/receive is **UNKNOWN** | UART capture and Renode log in `evidence/` |
 | CSMA-CA | No `B_RX_OK` | No completion | Renode reports unhandled `CCAEDTHRES` radio register; UART capture and Renode log in `evidence/` |
 
+For both ALOHA profiles, node B then attempts a `UIM-RSP` data frame. Node A's
+independent raw-socket receive thread reports `A_RX_FAIL len=-1 errno=11`
+after its 3-second timeout. The expected two-way MAC exchange is therefore
+**not achieved**.
+
 The ACK profile is reproducible in the runner, but it does not prove ACK
 transmission or reception: the sender cannot return from `sendto()` because
 the model does not signal TX completion. Renode also reports unhandled
@@ -57,8 +64,9 @@ registers. The Zephyr packet receive path demonstrates that the RX
 interrupt/driver path delivered a frame, but no interrupt count or TX-end
 interrupt evidence is available. DMA counters/events are not exposed by this
 probe. Therefore the result is **partial compatibility evidence**, not a
-complete MAC pass. ACK, CCA, TX-completion, and detailed interrupt/DMA behavior
-remain unresolved in this emulator model.
+complete MAC pass. The Issue #106 bidirectional acceptance condition remains
+unmet. ACK, CCA, TX-completion, and detailed interrupt/DMA behavior remain
+unresolved in this emulator model.
 
 ## Build and runner
 
@@ -83,16 +91,16 @@ manifest is:
 
 | File | SHA-256 |
 |---|---|
-| `aloha-node-a.uart.log.gz` | `9eebbc609f1bff804cda376f5fa4bf6c4b57c2895fbf7870b36a6a2b0d63b117` |
+| `aloha-node-a.uart.log.gz` | `5dc7864eaadeaddcbf4a9159c959446f0c0cd8fe88a85436e0c589ada0e7caea` |
 | `aloha-node-b.uart.log.gz` | `be0a5f1a87c2919403d690c4f5a644dc602b0abd35a5fca2f04b415636bbfdf0` |
-| `aloha-renode.log.gz` | `b4a332e25e83136656ade8c9d57bcbb497564038cb998edefa62b82271238620` |
-| `ack-node-a.uart.log.gz` | `9eebbc609f1bff804cda376f5fa4bf6c4b57c2895fbf7870b36a6a2b0d63b117` |
+| `aloha-renode.log.gz` | `535cea42cae079c3be83cc93d44c1a402b5b37628b1a68681dbbebd89c734b45` |
+| `ack-node-a.uart.log.gz` | `5dc7864eaadeaddcbf4a9159c959446f0c0cd8fe88a85436e0c589ada0e7caea` |
 | `ack-node-b.uart.log.gz` | `be0a5f1a87c2919403d690c4f5a644dc602b0abd35a5fca2f04b415636bbfdf0` |
-| `ack-renode.log.gz` | `cf90b0a7f6109b379dbc6c7e6c793bf096d6477876cc2255ba8fbd16eba7d29b` |
-| `csma-node-a.uart.log.gz` | `9eebbc609f1bff804cda376f5fa4bf6c4b57c2895fbf7870b36a6a2b0d63b117` |
+| `ack-renode.log.gz` | `72011579fa25f5a5e17c19c45802ca07defc836dcf6600eaa94396d19eb65918` |
+| `csma-node-a.uart.log.gz` | `5dc7864eaadeaddcbf4a9159c959446f0c0cd8fe88a85436e0c589ada0e7caea` |
 | `csma-node-b.uart.log.gz` | `cb878debaed3be3f1b105e37a8abb18ac5282ec21e9c2cf10aac26218150c0cb` |
-| `csma-renode.log.gz` | `3473c68c915589c1f2aaa58d4dcfddc089d6dda0ea3f9c907a5fa29b83047ef9` |
-| `full-run-build.log` | `ec5fe387a1aa66092981f9b51340c14534a2da90208438cbc9ecfc9210cbe893` |
+| `csma-renode.log.gz` | `1a87578e31ef1801c97c3765e1b4f258348898567be04d5b761ffb7b33813184` |
+| `full-run-build.log` | `2adedeecec2ca1bfe9bce40210449be538482045ac9d51cbf269db9a39a3c438` |
 
 ## Validation boundary
 

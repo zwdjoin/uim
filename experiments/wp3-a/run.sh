@@ -50,11 +50,21 @@ if grep -q 'A_TX_DONE' "$OUT/run-aloha/node_a.uart.log"; then
   echo 'Unexpected TX completion observed; update the expected model result.' >&2
   exit 1
 fi
+if grep -q 'A_RX_OK seq=8 payload=UIM-RSP' "$OUT/run-aloha/node_a.uart.log"; then
+  echo 'OBSERVED: ALOHA request/response is bidirectional.'
+else
+  echo 'MODEL_LIMITATION: ALOHA reverse response was not observed.'
+fi
 grep -q 'B_RX_OK seq=7 payload=UIM-REQ' "$OUT/run-ack/node_b.uart.log"
 grep -q 'A_SENDING' "$OUT/run-ack/node_a.uart.log"
 if grep -q 'A_TX_DONE' "$OUT/run-ack/node_a.uart.log"; then
   echo 'Unexpected ACK-profile TX completion observed; update expected result.' >&2
   exit 1
+fi
+if grep -q 'A_RX_OK seq=8 payload=UIM-RSP' "$OUT/run-ack/node_a.uart.log"; then
+  echo 'OBSERVED: ACK-request profile delivered a reverse response.'
+else
+  echo 'MODEL_LIMITATION: ACK-request profile reverse response was not observed.'
 fi
 grep -Eq 'CCAEDTHRES|CCABusy|CCAIdle' "$OUT/run-csma/renode.log"
 if grep -q 'B_RX_OK' "$OUT/run-csma/node_b.uart.log"; then

@@ -3,8 +3,8 @@
 This is an isolated compatibility experiment. It is not UIM product firmware,
 does not modify Core APIs, and does not claim validation on physical hardware.
 
-The Zephyr 3.7.0 probe builds two nRF52840 images and exchanges one raw
-IEEE 802.15.4 data PSDU over Renode's wireless medium. It deliberately has no
+The Zephyr 3.7.0 probe builds two nRF52840 images and probes raw IEEE 802.15.4
+data PSDUs over Renode's wireless medium. It deliberately has no
 IPv4, IPv6, UDP, TCP, 6LoWPAN, or application transport layer.
 
 ## Reproduction
@@ -34,16 +34,18 @@ template directly.
 
 The experiment confirms Zephyr/nRF driver initialization, interface setup,
 raw socket injection, and reception of a valid request frame on the peer when
-CCA is bypassed with ALOHA. Renode 1.17.1 leaves CCA-related radio registers
-unhandled, and the model does not signal `PHYEnd`; consequently Zephyr's TX
-call does not complete. The ACK-request profile verifies that the peer sees
-the data PSDU with the ACK-request bit set, but cannot establish whether an
-ACK was emitted or received. CCA correctness and reliable repeated TX are
-also not established.
+CCA is bypassed with ALOHA. A reverse response is attempted but not observed
+at node A. Renode 1.17.1 leaves CCA-related radio registers unhandled, and
+does not signal `PHYEnd`; consequently Zephyr TX calls do not complete. The
+ACK-request profile verifies that the peer sees the data PSDU with the
+ACK-request bit set, but cannot establish whether an ACK was emitted or
+received. CCA correctness and bidirectional MAC exchange are therefore not
+validated.
 
-The RX path reaches Zephyr's packet socket through the radio/driver interrupt
-path, as demonstrated by the received payload. No IRQ count or TX-end IRQ
-evidence is exposed, so interrupt behavior beyond this receive-path
-observation is unknown. DMA behavior is likewise not independently counted or
-traced and remains unknown. These are model limitations, not evidence of
-hardware behavior. No real nRF52840 board was used.
+The one-way RX path reaches Zephyr's packet socket through the radio/driver
+interrupt path, as demonstrated by the received payload. The separate reverse
+receiver times out. No IRQ count or TX-end IRQ evidence is exposed, so
+interrupt behavior beyond the one-way receive-path observation is unknown.
+DMA behavior is not independently counted or traced and remains unknown.
+These are model limitations, not evidence of hardware behavior. No real
+nRF52840 board was used.

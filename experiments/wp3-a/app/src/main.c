@@ -58,6 +58,31 @@ static void make_frame(uint8_t *f, uint8_t sequence, uint16_t dst, uint16_t src,
 	memset(f + 9 + n, 0, FRAME_LEN - 9 - n);
 }
 
+#ifdef CONFIG_UIM_WP3A_ROLE_A
+static void response_receiver(void *p1, void *p2, void *p3)
+{
+	uint8_t rx[64];
+	struct zsock_timeval timeout = { .tv_sec = 3, .tv_usec = 0 };
+	int fd = open_raw_socket();
+	int len;
+
+	ARG_UNUSED(p1); ARG_UNUSED(p2); ARG_UNUSED(p3);
+	if (fd < 0) { return; }
+	setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+	printk("A_RX_READY\n");
+	len = recv(fd, rx, sizeof(rx), 0);
+	if (len >= 16 && rx[2] == 8 && memcmp(rx + 9, "UIM-RSP", 7) == 0) {
+		printk("A_RX_OK seq=%u payload=UIM-RSP len=%d\n", rx[2], len);
+	} else {
+		printk("A_RX_FAIL len=%d errno=%d\n", len, errno);
+	}
+	close(fd);
+}
+
+K_THREAD_STACK_DEFINE(response_stack, 2048);
+static struct k_thread response_thread;
+#endif
+
 int main(void)
 {
 	int fd;
@@ -100,6 +125,8 @@ int main(void)
 
 #ifdef CONFIG_UIM_WP3A_ROLE_A
 	/* Give the peer time to bind before transmitting the single unicast frame. */
+	k_thread_create(&response_thread, response_stack, K_THREAD_STACK_SIZEOF(response_stack),
+			response_receiver, NULL, NULL, NULL, K_PRIO_PREEMPT(5), 0, K_NO_WAIT);
 	k_msleep(1000);
 	printk("A_SENDING\n");
 	make_frame(frame, 7, NODE_B, NODE_A, "UIM-REQ");
@@ -115,6 +142,10 @@ int main(void)
 	}
 	printk("B_RX_OK seq=%u payload=UIM-REQ len=%d\n", rx[2], len);
 	printk("B_RX_DONE\n");
+	k_msleep(100);
+	make_frame(frame, 8, NODE_A, NODE_B, "UIM-RSP");
+	len = sendto(fd, frame, sizeof(frame), 0, (struct sockaddr *)&peer, sizeof(peer));
+	printk("B_TX len=%d errno=%d\n", len, errno);
 #endif
 	close(fd);
 	return 0;
