@@ -71,6 +71,13 @@ bool extend_past_safe_end(std::uint64_t now_ns, std::uint64_t,
   if (now_ns == original_end_ns) *active_end_ns = safe_end_ns + 1U;
   return true;
 }
+bool extend_horizon_before_deadline(std::uint64_t, std::uint64_t,
+                                    std::uint64_t, std::uint64_t safe_end_ns,
+                                    bool, std::uint64_t* active_end_ns,
+                                    void*) noexcept {
+  *active_end_ns = safe_end_ns;
+  return true;
+}
 
 DispatchStatus successful_dispatch(std::uint64_t, void*) noexcept {
   return DispatchStatus::Ok;
@@ -305,6 +312,22 @@ void test_interrupt_preserves_next_event() {
 }
 
 void test_control_can_extend_only_to_safe_end() {
+  DesLoop resumed{0, 2};
+  EventToken resumed_event{};
+  expect(resumed.scheduler().schedule(15, 0, 15, &resumed_event) ==
+             SchedulerStatus::Ok,
+         "schedule event newly included by resumed horizon");
+  DispatchContext resumed_context{};
+  resumed_context.loop = &resumed;
+  const RunResult resumed_result = resumed.run_until(
+      10, 2, test_dispatch, &resumed_context,
+      extend_horizon_before_deadline, nullptr, 20);
+  expect(resumed_result.status == DesStatus::Ok &&
+             resumed_result.events_dispatched == 1 &&
+             resumed_context.count == 1 && resumed_context.seen[0] == 15 &&
+             resumed.clock().now_ns() == 20 && resumed.scheduler().size() == 0,
+         "horizon extension dispatches newly due event before clock advance");
+
   DesLoop loop{0, 2};
   EventToken token{};
   expect(loop.scheduler().schedule(15, 0, 15, &token) == SchedulerStatus::Ok,

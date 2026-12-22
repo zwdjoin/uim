@@ -64,6 +64,13 @@ RunResult DesLoop::run_until(std::uint64_t end_ns, std::size_t max_events,
           running_ = false;
           return result;
         }
+        /* A control boundary may extend the horizon so that the event which
+           was just beyond the old horizon becomes due. Re-check that event
+           before advancing the clock to the new horizon; otherwise it would
+           be stranded in the virtual past. */
+        if (deadline_status == SchedulerStatus::Ok &&
+            deadline_ns <= active_end_ns)
+          continue;
         if (active_end_ns == clock_.now_ns()) {
           running_ = false;
           return result;
