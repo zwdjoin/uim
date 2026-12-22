@@ -76,6 +76,14 @@ function statusText(record: ComparisonRecord) {
   return record.status ?? "未知";
 }
 
+function metadataValue(
+  record: ComparisonRecord,
+  key: "scenario_id" | "event_count",
+) {
+  if (record.metadata_matches[key] === false) return "未知（元数据冲突）";
+  return key === "scenario_id" ? record.scenario_id : record.event_count;
+}
+
 function saveFile(name: string, type: string, body: string) {
   const blob = new Blob([body], { type });
   const url = URL.createObjectURL(blob);
@@ -160,7 +168,7 @@ export function ExperimentCompare({
     value: (record: ComparisonRecord) => unknown;
   }[] = [
     { label: "保存时间 UTC", value: (record) => record.saved },
-    { label: "场景", value: (record) => record.scenario_id },
+    { label: "场景", value: (record) => metadataValue(record, "scenario_id") },
     {
       label: "Schema 版本",
       value: (record) => record.scenario?.schema_version,
@@ -173,7 +181,10 @@ export function ExperimentCompare({
     { label: "终态", value: statusText },
     { label: "Worker checkout", value: (record) => record.build?.checkout },
     { label: "Worker SHA-256", value: (record) => record.build?.worker_sha256 },
-    { label: "事件总数", value: (record) => record.event_count },
+    {
+      label: "事件总数",
+      value: (record) => metadataValue(record, "event_count"),
+    },
     { label: "持久化事件数", value: (record) => record.stored_event_count },
     { label: "事件截断", value: (record) => record.events_truncated },
     { label: "源记录 SHA-256", value: (record) => record.source_sha256 },

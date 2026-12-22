@@ -116,6 +116,30 @@ it("marks unknown schema as incomparable instead of assuming v1", async () => {
   }
 });
 
+it("does not present conflicted scenario or event metadata as verified", async () => {
+  const first = record(1, "chain-a", "chain");
+  first.metadata_matches.scenario_id = false;
+  first.metadata_matches.event_count = false;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({ records: [first, record(2, "ring-b", "ring")] }),
+    ),
+  );
+  const ui = render(<ExperimentCompare rows={rows} online />);
+  try {
+    fireEvent.click(screen.getByLabelText("选择实验 #1"));
+    fireEvent.click(screen.getByLabelText("选择实验 #2"));
+    fireEvent.click(
+      screen.getByRole("button", { name: "比较所选记录（2/4）" }),
+    );
+    expect(await screen.findAllByText('"未知（元数据冲突）"')).toHaveLength(2);
+  } finally {
+    ui.unmount();
+    vi.unstubAllGlobals();
+  }
+});
+
 it("limits selection to four records", () => {
   const fiveRows = [...rows, { ...rows[0], id: 4 }, { ...rows[0], id: 5 }];
   const ui = render(<ExperimentCompare rows={fiveRows} online />);
