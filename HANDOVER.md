@@ -1,3 +1,15 @@
+# 当前交接（2026-12-22，WP2-A Crypto Backend 已集成）
+
+- 基线 main 为 `98192f83e74579e1d4f6772d77f70b047b572575`。WP2-A 产品 PR [#110](https://github.com/zwdjoin/uim/pull/110) 的精确 Head `7471ce5ea8c7b24f391918b875428552efe8073c` 已普通合并，merge SHA 为 `b2148d2218203324462f45c004721681e1d2a5f0`；Head 是当前 main 祖先。主线 push CI 三个 workflow 均成功：Bootstrap structural checks `51044874591`、Studio `51044874590`、Studio UI `51044874535`。PR 精确 Head 必需检查全部成功；macOS Bootstrap 为 skipped，不计通过。
+- 独立只读代码评审绑定精确 Head `7471ce5ea8c7b24f391918b875428552efe8073c`，结论 PASS，无阻断或高严重度问题；评审覆盖内部 backend、ABI/wire 兼容、密钥清理、CMake 隔离、依赖与许可证。PSA 配置未启用 threading backend，候选实现依赖 Core 外部串行调用；多线程并行首次使用未验证。
+- Host OpenSSL Debug、ASan/LSan、UBSan CTest 各 70/70；MCU 候选 Debug、Release（CMake 固定 revision 实际抓取）、ASan/LSan、UBSan CTest 各 35/35。Standalone Core Host 与 MCU 候选 adapter smoke 各 1/1。验证均在 Debian 13 x86_64 / GCC 14.2，不是 MCU 交叉编译或硬件验证。新增 Linux/GNU linker allocation guard 在测试期间覆盖 `malloc/calloc/realloc`，未观察到候选 PSA 初始化、签名、验签、hash 和 wipe 路径分配；此为受测 host 路径证据，不是目标设备全局堆证明。
+- 依赖锁定：Monocypher 4.0.3 `ab2b16dd619ad5f6979a4fbe69cfa324a6fcc35f`、TF-PSA-Crypto 1.1.2 `6315e1554bc28fddeb1d8ef7646fc06a5da6aa8e`、framework `ced31491c5ec907a6be533512f19dc1779230ac1`。详细证据、原始 CTest 输出及 SHA-256 位于 `engineering/reports/product-mvp/wp2-a/`。
+- PR/阶段计数：WP2-A 已消耗其独立授权的 1 个产品功能 PR；WP3-A 仍有单独授权，但按维护者要求必须串行，WP2 收尾后才开始。WP2-B、WP3-B、WP3-C 不在授权范围。没有变更正式 REQ/TC/DAG/Gate/M0/M1 状态。
+- MAEF 锁仍为 v0.5.2；当前环境 `maef` CLI 不可用，正式 Runner、Lease/Fencing 未验证。本轮使用已批准的隔离 Worktree 本地例外，未伪造凭据。MAEF 原生 Progress revision 未更新；本交接与 Issue #105/106 进度记录供恢复，不能冒充原生 Progress 操作。
+- 下一步：先完成 WP2 记录 PR 的普通集成，再按 Issue #106 已批准范围实施 WP3-A：Zephyr nRF52840 双节点 Renode IEEE 802.15.4 MAC 实验。WP3-A 是模拟实验，不代表真实硬件验证；不涉及 Core 产品代码、WP3-B/C 或其他 MCU 扩展。
+
+---
+
 # 当前交接（2026-12-22，PR #103 Runtime 安全关闭修复已集成）
 
 - `origin/main` 最新核对为 PR #104 merge commit `885e9bab56fe52ea49cbc7f7c959270adbc7bec5`。PR #103 Runtime fix Head `3290052bb37f008de336dce3603d55e4592434a2` 以 merge `59cb7183ce4a0d3f8a8133522351ea2522c8fed2` 进入 main，且是 main 祖先。PR #104 恢复文档 Head `207643944f4c3b46af5360d6938195115c21ee37` 普通合并至 `885e9ba`。为保持 PR #103 独立，Runtime 修复从原来的 docs 分支 base 重放到 main 并只保留五个 Runtime 路径；原始 `c255b7c0f9f02a1dcde0973a12afa7d017f5d743` 不属于 main 祖先，不能将其 SHA 描述为已合并。
