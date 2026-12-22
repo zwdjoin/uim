@@ -1,3 +1,4 @@
+import json
 import time
 
 import pytest
@@ -327,6 +328,207 @@ def test_restart_history():
         assert not record["events_truncated"]
         assert len(record["build"]["worker_sha256"]) == 64
         assert client.get("/api/experiments/0").status_code == 404
+
+
+def _comparison_payload(
+    scenario_id="comparison-run",
+    seed="7",
+    status="completed",
+    event_count=3,
+    schema_version=1,
+    events_truncated=False,
+):
+    return {
+        "version": 1,
+        "scenario": {
+            "schema_version": schema_version,
+            "scenario_id": scenario_id,
+            "random": {"seed": seed},
+            "devices": [{"id": "device-a"}],
+            "events": [],
+        },
+        "status": status,
+        "event_count": event_count,
+        "result": {"tasks_succeeded": 1},
+        "build": {"checkout": "abc123", "worker_sha256": "f" * 64},
+        "events": [{"seq": 1, "time_ns": 9, "kind": "link_up"}],
+        "events_truncated": events_truncated,
+    }
+
+
+def _insert_comparison_record(db, record_id, payload, **overrides):
+    values = {
+        "saved": "2026-12-22 09:00:00",
+        "scenario_id": payload["scenario"]["scenario_id"],
+        "seed": payload["scenario"]["random"]["seed"],
+        "status": payload["status"],
+        "event_count": payload["event_count"],
+        "data": json.dumps(payload, separators=(",", ":")),
+    }
+    values.update(overrides)
+    db.execute(
+        """INSERT INTO experiments
+           (id,saved,scenario_id,seed,status,event_count,data)
+           VALUES (?,?,?,?,?,?,?)""",
+        (
+            record_id,
+            values["saved"],
+            values["scenario_id"],
+            values["seed"],
+            values["status"],
+            values["event_count"],
+            values["data"],
+        ),
+    )
+
+
+def test_comparison_projects_two_to_four_records_without_event_payload(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        _insert_comparison_record(db, 1, _comparison_payload())
+        _insert_comparison_record(
+            db,
+            2,
+            _comparison_payload(
+                scenario_id="second-run",
+                seed="9",
+                schema_version=2,
+                events_truncated=True,
+            ),
+        )
+    path = server.experiments.database_path()
+    before = path.read_bytes()
+    response = api.get("/api/experiments/compare", params=[("ids", 2), ("ids", 1)])
+    assert response.status_code == 200, response.text
+    records = response.json()["records"]
+    assert [record["record_id"] for record in records] == [2, 1]
+    assert records[0]["scenario"]["schema_version"] == 2
+    assert records[0]["events_truncated"] is True
+    assert records[0]["stored_event_count"] == 1
+    assert "events" not in records[0]
+    assert records[0]["source_sha256"]
+    assert records[0]["metadata_matches"] == {
+        "scenario_id": True,
+        "seed": True,
+        "status": True,
+        "event_count": True,
+    }
+    assert path.read_bytes() == before
+
+
+def test_comparison_marks_conflicting_metadata_unknown(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        _insert_comparison_record(db, 1, _comparison_payload())
+        _insert_comparison_record(
+            db,
+            2,
+            _comparison_payload(),
+            seed="8",
+            status="unknown",
+            event_count=4,
+        )
+    records = api.get(
+        "/api/experiments/compare", params=[("ids", 1), ("ids", 2)]
+    ).json()["records"]
+    assert records[1]["metadata_matches"] == {
+        "scenario_id": True,
+        "seed": False,
+        "status": False,
+        "event_count": False,
+    }
+
+
+def test_comparison_rejects_invalid_or_missing_records_without_creating_database(
+    api, monkeypatch, tmp_path
+):
+    missing = tmp_path / "missing" / "studio.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(missing))
+    assert api.get("/api/experiments/compare", params=[("ids", 1)]).status_code == 422
+    assert (
+        api.get("/api/experiments/compare", params=[("ids", 1), ("ids", 1)]).status_code
+        == 422
+    )
+    assert (
+        api.get(
+            "/api/experiments/compare",
+            params=[("ids", 1), ("ids", 2), ("ids", 3), ("ids", 4), ("ids", 5)],
+        ).status_code
+        == 422
+    )
+    assert (
+        api.get("/api/experiments/compare", params=[("ids", 1), ("ids", 2)]).status_code
+        == 404
+    )
+    assert not missing.exists()
+    assert not missing.parent.exists()
+
+
+def test_comparison_reads_legacy_database_without_migrating_it(
+    api, monkeypatch, tmp_path
+):
+    import hashlib
+    import sqlite3
+
+    path = tmp_path / "legacy studio.sqlite3"
+    monkeypatch.setenv("STUDIO_DB", str(path))
+    db = sqlite3.connect(path)
+    db.execute(
+        """CREATE TABLE experiments(
+           id INTEGER PRIMARY KEY, saved TEXT, scenario_id TEXT, seed TEXT,
+           status TEXT, event_count INTEGER, data TEXT)"""
+    )
+    _insert_comparison_record(db, 1, _comparison_payload())
+    _insert_comparison_record(db, 2, _comparison_payload(scenario_id="legacy-second"))
+    db.commit()
+    db.close()
+    before = hashlib.sha256(path.read_bytes()).digest()
+    response = api.get("/api/experiments/compare", params=[("ids", 1), ("ids", 2)])
+    assert response.status_code == 200, response.text
+    assert hashlib.sha256(path.read_bytes()).digest() == before
+    db = sqlite3.connect(path)
+    columns = {row[1] for row in db.execute("PRAGMA table_info(experiments)")}
+    db.close()
+    assert "evidence_classification" not in columns
+
+
+def test_comparison_reports_unreadable_record_without_mutating_database(api):
+    from contextlib import closing
+
+    with closing(server.experiments.connect()) as db, db:
+        _insert_comparison_record(db, 1, _comparison_payload())
+        _insert_comparison_record(db, 2, _comparison_payload(), data="not-json")
+    path = server.experiments.database_path()
+    before = path.read_bytes()
+    response = api.get("/api/experiments/compare", params=[("ids", 1), ("ids", 2)])
+    assert response.status_code == 422
+    assert path.read_bytes() == before
+
+
+def test_comparison_returns_real_worker_records_without_changing_database(api):
+    ids = []
+    for name in ("three-device-chain", "four-device-heterogeneous-environment"):
+        cmd = load(api, name)
+        assert api.post("/api/start", json=cmd).status_code == 200
+        state = finish(api)
+        assert state["status"] == "completed", state.get("error")
+        ids.append(state["experiment_id"])
+    path = server.experiments.database_path()
+    before = path.read_bytes()
+    response = api.get(
+        "/api/experiments/compare", params=[("ids", ids[0]), ("ids", ids[1])]
+    )
+    assert response.status_code == 200, response.text
+    records = response.json()["records"]
+    assert [record["scenario"]["scenario_id"] for record in records] == [
+        "three-device-chain-temperature-v1",
+        "four-device-heterogeneous-environment-v1",
+    ]
+    assert all(record["build"]["worker_sha256"] for record in records)
+    assert all(record["result"] for record in records)
+    assert path.read_bytes() == before
 
 
 def test_storage_overview_previews_without_changing_records(api):

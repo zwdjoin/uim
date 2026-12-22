@@ -188,6 +188,47 @@ article,
   padding: 12px 16px;
   gap: 10px;
 }
+.experiment-compare {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0;
+  background: #f8fafb;
+}
+.experiment-compare h3,
+.experiment-compare h4 {
+  margin: 0 0 8px;
+}
+.compare-run-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.compare-run-grid label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.compare-run-grid input {
+  flex: none;
+  margin-top: 4px;
+}
+.comparison-result {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.comparison-result .toolbar {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
 .status {
   border-radius: 5px;
   padding: 5px 10px;
