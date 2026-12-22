@@ -45,6 +45,7 @@ build_pair csma csma.conf
 run_pair csma
 
 grep -q 'B_RX_OK seq=7 payload=UIM-REQ' "$OUT/run-aloha/node_b.uart.log"
+grep -q 'B_TX_START seq=8 payload=UIM-RSP' "$OUT/run-aloha/node_b.uart.log"
 grep -q 'A_SENDING' "$OUT/run-aloha/node_a.uart.log"
 if grep -q 'A_TX_DONE' "$OUT/run-aloha/node_a.uart.log"; then
   echo 'Unexpected TX completion observed; update the expected model result.' >&2
@@ -56,6 +57,7 @@ else
   echo 'MODEL_LIMITATION: ALOHA reverse response was not observed.'
 fi
 grep -q 'B_RX_OK seq=7 payload=UIM-REQ' "$OUT/run-ack/node_b.uart.log"
+grep -q 'B_TX_START seq=8 payload=UIM-RSP' "$OUT/run-ack/node_b.uart.log"
 grep -q 'A_SENDING' "$OUT/run-ack/node_a.uart.log"
 if grep -q 'A_TX_DONE' "$OUT/run-ack/node_a.uart.log"; then
   echo 'Unexpected ACK-profile TX completion observed; update expected result.' >&2

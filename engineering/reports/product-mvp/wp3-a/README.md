@@ -34,9 +34,9 @@ Firmware SHA-256 (A/B roles built from the same app source):
 
 | Medium config | Node A ELF SHA-256 | Node B ELF SHA-256 |
 |---|---|---|
-| ALOHA | `7f586944383ee07d2784bbc85468c613b1eab17771abd1e8e41872ff859c13fd` | `914d06864056555f84c024efd9b8c531e08680541f2ccacede2856a72e89bbf3` |
-| ACK-request ALOHA | `fd56bee973d8f1e7bbe726d9d24f2dc4b53da5e90ea1e45a66844a2ec7656244` | `4f6f347bf6d87fb3a84799310ddddafe6933ea7d8b8e2428f4e093ecbc463697` |
-| CSMA-CA | `8922b199b99350ce72cc4a4d50ea88485fee87f97f845f429f8c804dce699d5a` | `fe8df9637e16587fbbafaa63ec4989761843d51806a40f9248a4294514215f91` |
+| ALOHA | `3f3d57f6d69bf4f6d29d4fd3f3ea769d86e5d17d69bd6ceb91407052acfa3458` | `dc62084f2c1bc16ef78ec74e8740c4ea812899e527ff8b9e8e385b2b18124d3f` |
+| ACK-request ALOHA | `f2efb50dff6093d7180e1646ba728aa5608985e967c95700e3fe00eb9e042a1e` | `814bd4834c9a1a11e368f9d10259de86fcdc291d962a3ddac660f4b941cf3ab6` |
+| CSMA-CA | `c69857d58844e5eb4aacc22d0b94580e5eec5c3afe40f621c3c95a683242fe7d` | `eb27758a5f7fde0281c507eab570e37fab46f4b5bc2eae284c2ebd93080162a4` |
 
 ## Probe and actual result
 
@@ -51,10 +51,11 @@ and the payload `UIM-REQ`. No IP/UDP or 6LoWPAN is enabled.
 | ALOHA with ACK-request FCF | `B_RX_OK seq=7 payload=UIM-REQ len=16`, then `B_RX_DONE` | Remains blocked; no `A_TX_DONE`; ACK transmit/receive is **UNKNOWN** | UART capture and Renode log in `evidence/` |
 | CSMA-CA | No `B_RX_OK` | No completion | Renode reports unhandled `CCAEDTHRES` radio register; UART capture and Renode log in `evidence/` |
 
-For both ALOHA profiles, node B then attempts a `UIM-RSP` data frame. Node A's
-independent raw-socket receive thread reports `A_RX_FAIL len=-1 errno=11`
-after its 3-second timeout. The expected two-way MAC exchange is therefore
-**not achieved**.
+For both ALOHA profiles, node B logs `B_TX_START seq=8 payload=UIM-RSP` and
+calls `sendto()` for a response. Node A's independent raw-socket receive
+thread reports `A_RX_FAIL len=-1 errno=11` after its 3-second timeout. Node B
+does not return from its send call; Renode logs unhandled `PHYEnd` on that
+radio as well. The expected two-way MAC exchange is therefore **not achieved**.
 
 The ACK profile is reproducible in the runner, but it does not prove ACK
 transmission or reception: the sender cannot return from `sendto()` because
@@ -92,15 +93,15 @@ manifest is:
 | File | SHA-256 |
 |---|---|
 | `aloha-node-a.uart.log.gz` | `5dc7864eaadeaddcbf4a9159c959446f0c0cd8fe88a85436e0c589ada0e7caea` |
-| `aloha-node-b.uart.log.gz` | `be0a5f1a87c2919403d690c4f5a644dc602b0abd35a5fca2f04b415636bbfdf0` |
-| `aloha-renode.log.gz` | `535cea42cae079c3be83cc93d44c1a402b5b37628b1a68681dbbebd89c734b45` |
+| `aloha-node-b.uart.log.gz` | `a6ddfc28736cc690a0149746411e8e5e007f52e745a4aa6166fd3cd2267ad38c` |
+| `aloha-renode.log.gz` | `38fc666087cca66dd9e5ffef8443bfe3aea97d9f9ec7a8b04138e695b6cdead0` |
 | `ack-node-a.uart.log.gz` | `5dc7864eaadeaddcbf4a9159c959446f0c0cd8fe88a85436e0c589ada0e7caea` |
-| `ack-node-b.uart.log.gz` | `be0a5f1a87c2919403d690c4f5a644dc602b0abd35a5fca2f04b415636bbfdf0` |
-| `ack-renode.log.gz` | `72011579fa25f5a5e17c19c45802ca07defc836dcf6600eaa94396d19eb65918` |
+| `ack-node-b.uart.log.gz` | `a6ddfc28736cc690a0149746411e8e5e007f52e745a4aa6166fd3cd2267ad38c` |
+| `ack-renode.log.gz` | `2ce29181677e6037c44795da8df2a5e8a59cebdb809870ae82533f60d8609bdd` |
 | `csma-node-a.uart.log.gz` | `5dc7864eaadeaddcbf4a9159c959446f0c0cd8fe88a85436e0c589ada0e7caea` |
 | `csma-node-b.uart.log.gz` | `cb878debaed3be3f1b105e37a8abb18ac5282ec21e9c2cf10aac26218150c0cb` |
-| `csma-renode.log.gz` | `1a87578e31ef1801c97c3765e1b4f258348898567be04d5b761ffb7b33813184` |
-| `full-run-build.log` | `2adedeecec2ca1bfe9bce40210449be538482045ac9d51cbf269db9a39a3c438` |
+| `csma-renode.log.gz` | `0c6028e927d7b1f4fd801f7bd7c3ad4e7425699cd43b10b00cb14f6b27bc6a1e` |
+| `full-run-build.log` | `ed61b5492e06b85fba1256faa783efbf43be5b52c6ecb2e12cc73dfeaf98c401` |
 
 ## Validation boundary
 

@@ -144,6 +144,7 @@ int main(void)
 	printk("B_RX_DONE\n");
 	k_msleep(100);
 	make_frame(frame, 8, NODE_A, NODE_B, "UIM-RSP");
+	printk("B_TX_START seq=8 payload=UIM-RSP\n");
 	len = sendto(fd, frame, sizeof(frame), 0, (struct sockaddr *)&peer, sizeof(peer));
 	printk("B_TX len=%d errno=%d\n", len, errno);
 #endif

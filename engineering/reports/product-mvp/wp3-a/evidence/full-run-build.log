@@ -72,7 +72,7 @@ Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
 Loaded configuration '/tmp/uim-wp3-two-way/build-aloha-b/zephyr/.config'
 No change to configuration in '/tmp/uim-wp3-two-way/build-aloha-b/zephyr/.config'
 No change to Kconfig header in '/tmp/uim-wp3-two-way/build-aloha-b/zephyr/include/generated/zephyr/autoconf.h'
--- Configuring done (3.6s)
+-- Configuring done (3.8s)
 -- Generating done (0.2s)
 -- Build files have been written to: /tmp/uim-wp3-two-way/build-aloha-b
 -- west build: building application
@@ -86,7 +86,7 @@ No change to Kconfig header in '/tmp/uim-wp3-two-way/build-aloha-b/zephyr/includ
 [8/9] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
 [9/9] Linking C executable zephyr/zephyr.elf
 Memory region         Used Size  Region Size  %age Used
-           FLASH:       76936 B         1 MB      7.34%
+           FLASH:       76988 B         1 MB      7.34%
              RAM:       33288 B       256 KB     12.70%
         IDT_LIST:          0 GB        32 KB      0.00%
 Generating files from /tmp/uim-wp3-two-way/build-aloha-b/zephyr/zephyr.elf for board: nrf52840dk
@@ -164,7 +164,7 @@ Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
 Loaded configuration '/tmp/uim-wp3-two-way/build-ack-b/zephyr/.config'
 No change to configuration in '/tmp/uim-wp3-two-way/build-ack-b/zephyr/.config'
 No change to Kconfig header in '/tmp/uim-wp3-two-way/build-ack-b/zephyr/include/generated/zephyr/autoconf.h'
--- Configuring done (4.0s)
+-- Configuring done (3.9s)
 -- Generating done (0.2s)
 -- Build files have been written to: /tmp/uim-wp3-two-way/build-ack-b
 -- west build: building application
@@ -178,7 +178,7 @@ No change to Kconfig header in '/tmp/uim-wp3-two-way/build-ack-b/zephyr/include/
 [8/9] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
 [9/9] Linking C executable zephyr/zephyr.elf
 Memory region         Used Size  Region Size  %age Used
-           FLASH:       76936 B         1 MB      7.34%
+           FLASH:       76988 B         1 MB      7.34%
              RAM:       33288 B       256 KB     12.70%
         IDT_LIST:          0 GB        32 KB      0.00%
 Generating files from /tmp/uim-wp3-two-way/build-ack-b/zephyr/zephyr.elf for board: nrf52840dk
@@ -210,7 +210,7 @@ Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
 Loaded configuration '/tmp/uim-wp3-two-way/build-csma-a/zephyr/.config'
 No change to configuration in '/tmp/uim-wp3-two-way/build-csma-a/zephyr/.config'
 No change to Kconfig header in '/tmp/uim-wp3-two-way/build-csma-a/zephyr/include/generated/zephyr/autoconf.h'
--- Configuring done (3.8s)
+-- Configuring done (3.9s)
 -- Generating done (0.2s)
 -- Build files have been written to: /tmp/uim-wp3-two-way/build-csma-a
 -- west build: building application
@@ -270,7 +270,7 @@ No change to Kconfig header in '/tmp/uim-wp3-two-way/build-csma-b/zephyr/include
 [8/9] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
 [9/9] Linking C executable zephyr/zephyr.elf
 Memory region         Used Size  Region Size  %age Used
-           FLASH:       81064 B         1 MB      7.73%
+           FLASH:       81116 B         1 MB      7.74%
              RAM:       33288 B       256 KB     12.70%
         IDT_LIST:          0 GB        32 KB      0.00%
 Generating files from /tmp/uim-wp3-two-way/build-csma-b/zephyr/zephyr.elf for board: nrf52840dk
