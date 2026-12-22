@@ -1,0 +1,10 @@
+mainmenu "UIM WP3-A IEEE 802.15.4 MAC probe"
+
+config UIM_WP3A_ROLE_A
+	bool "Node A (initiator)"
+	default n
+
+config UIM_WP3A_ROLE_B
+	bool "Node B (responder)"
+
+source "Kconfig.zephyr"
