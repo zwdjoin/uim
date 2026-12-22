@@ -322,6 +322,7 @@ RuntimeSessionStatus SimulationRuntimeSession::open(
           config.network_reorder_delay_ns);
     pending_service_.resize(config.device_count, 0U);
     host_faults_.resize(config.device_count, RuntimeHostStatus::Ok);
+    hosts_stopped_.assign(config.device_count, 0U);
     sleep_states_.resize(config.device_count);
     energy_states_.resize(config.device_count);
     network_tx_seen_.resize(config.device_count, 0U);
@@ -651,6 +652,10 @@ RuntimeSessionStatus SimulationRuntimeSession::request_stop() noexcept {
   for (std::size_t i = 0U; i < hosts_.size(); ++i) {
     const RuntimeHostStatus status = hosts_[i]->stop();
     if (status == RuntimeHostStatus::Ok) {
+      if (hosts_stopped_[i] == 0U) {
+        hosts_stopped_[i] = 1U;
+        ++counters_.cores_stopped;
+      }
       pending_service_[i] = 0U;
       continue;
     }
@@ -715,6 +720,17 @@ std::uint64_t SimulationRuntimeSession::stop_drain_window_ns() const noexcept {
 
 RuntimeSessionStats SimulationRuntimeSession::stats() const noexcept {
   RuntimeSessionStats result = counters_;
+  if (des_) {
+    result.des_events_remaining = des_->scheduler().size();
+    result.des_current_time_ns = des_->clock().now_ns();
+    std::uint64_t next_event_time_ns = 0U;
+    if (des_->scheduler().next_deadline(&next_event_time_ns) ==
+        uim::sim::SchedulerStatus::Ok) {
+      result.des_next_event_available = true;
+      result.des_next_event_time_ns = next_event_time_ns;
+    }
+  }
+  result.last_host_status = last_host_status_;
   if (network_)
     result.network = network_->metrics();
   if (metrics_absorbed_)
