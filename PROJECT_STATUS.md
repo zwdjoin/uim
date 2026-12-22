@@ -1,11 +1,27 @@
 ## 当前检查点（2026-12-22，Runtime 安全关闭修复已合并）
 
-- GitHub PR #103 已普通合并至 `main`，merge SHA `59cb7183ce4a0d3f8a8133522351ea2522c8fed2`；修复 Head `3290052bb37f008de336dce3603d55e4592434a2` 是 main 祖先。修复处理 DES run-boundary horizon 延长后先推进虚拟时间、再派发已到期事件的竞态，并补充失败态诊断。
-- 精确 Head `3290052` 的必需 PR CI：Studio Browser、Runtime、Worker ASan/UBSan、Mesh ASan/UBSan、Product Batch、Ubuntu Bootstrap 全通过；macOS skipped，不计通过。merge 后 main `59cb718` 的 Studio、Studio Browser、Worker ASan/UBSan、Mesh ASan/UBSan、Product Batch、Ubuntu Bootstrap push CI 全通过；macOS skipped，不计通过。详见 HANDOVER 顶部的 workflow run IDs。
+- PR #103 Runtime fix Head `3290052bb37f008de336dce3603d55e4592434a2` 普通合并至 main，merge SHA `59cb7183ce4a0d3f8a8133522351ea2522c8fed2`；该 head 是 main 祖先。PR #104 恢复记录 Head `207643944f4c3b46af5360d6938195115c21ee37` 普通合并至 main，merge SHA `885e9bab56fe52ea49cbc7f7c959270adbc7bec5`。原 c255b7c SHA 不是 main 祖先。
+- PR #103 与 PR #104 的精确 Head 必需 CI 及各次合并后 main push CI 全部成功；各 macOS 检查为 skipped，不计通过。Run IDs 见 HANDOVER 顶部。
 - 独立针对性评审绑定精确 Head `3290052`，结论 PASS、无阻断。`RuntimeSessionStats` 属仓库内静态 Simulator/Runtime C++ 接口，不是 Core 公共 API/ABI；仓库中未发现安装/导出、稳定二进制 ABI 承诺或独立编译外部消费者。布局变化仅给未知的 out-of-tree 二进制消费者带来理论兼容边界。
 - 原 PR #103 描述记录 Debug/ASan/UBSan CTest 各 69/69、Studio 前端 10/10、生产构建成功、20/20 Playwright E2E 通过及 100-Core 关闭重放成功。本次依照要求未重跑 20 次 E2E；PR 描述提及的原始本地日志未在仓库找到，数值按 PR 描述来源记录。
-- PR #102 仍 OPEN，base `main`、Head `0f921b5cc762e2a6af77476e20f936981d92ef55`，保留为独立文档 PR；PR #103 的 Runtime 修复没有合入其文档提交。Runtime 修复不计 Studio 产品 PR 预算；不改变正式 REQ/TC/DAG/Gate、M0/M1 状态或任何阶段授权。
+- Runtime 修复不计 Studio 产品 PR 预算；本次不改变正式 REQ/TC/DAG/Gate、M0/M1 状态或任何阶段授权。
 - Issue #101 经只读核查仍 OPEN，继续作为 Core 嵌入式适配与 Studio 工程验证的评估/规划入口；本次没有启动新的产品实施。
+- PR #102 原 Head `0f921b5` 的 Studio Browser PR 检查失败于真实 Worker/Core E2E 的 safe-stop/drain/close（90秒等待，stop/close code 4）；前序单测、build 和安装步骤通过。失败与 #103 Runtime 根因相符。其文档仍有 V0.2 阶段收尾信息，未因失败删除或关闭；已把当前 main 纳入文档分支准备复跑。
+- MAEF 0.5.2 project lock 的 host 仍为 `NOT_CONFIGURED`，环境无 `maef` CLI；Progress revision 35 和旧 `NEEDS_REVALIDATION` 保持未改。V0.2 PR #96–#100 已5/5并结束阶段授权；#103/#104不计产品 PR。Issue #101 仅为评估/规划授权，当前没有可执行的产品实现权限。
+
+## 历史检查点（2026-12-21，Studio V0.2 完成并进入 Core 嵌入式适配评估）
+
+当前 main 经最近提交核对为 `b47e7958fdaadff25f07eb39287595e95e44f013`，即 Studio V0.2 最后一项产品 PR #100 的 merge commit。Studio V0.2 五项功能已全部普通合并，阶段预算 5/5，旧授权结束、不自动续期；Issue #95 已添加最终交付记录并关闭。新阶段综合入口为 Issue #101：[UIM Core 嵌入式适配与 Studio 工程验证平台建设](https://github.com/zwdjoin/uim/issues/101)。
+
+Studio V0.2 功能交付：V02-1 实验库容量与保留预览 PR #96（merge `895666ff1b08bae1b64f0d0427cbd56358a88722`）；V02-2 归档/导出/恢复 PR #97（merge `c5ca2147f4b96430a7a46dcd7a1095587cda3a95`）；V02-4 场景编辑器 PR #98（merge `1a679e686377b9771581e60a7025a9e0e0741c9b`）；V02-5 仿真暂停/继续/虚拟步进 PR #99；V02-3 证据保护清理 PR #100（merge `b47e7958fdaadff25f07eb39287595e95e44f013`）。注意 PR 编号与 V02 功能编号不完全一致。最终 Head 的必要 CI 和独立评审按各 PR 检查点通过；macOS skipped/deferred，不计通过。V02-3 旧库及归档记录默认 unknown 并保留，只有显式人工分类为 ordinary 的过期记录可在快照重验及事务保护下逐条清理。
+
+Studio V0.1 产品功能此前已交付，见 Issue #89 与 PR #90–#93。Core 复杂场景阶段五项产品功能已交付，见 PR #79、#81、#82、#85、#86；PR #84 为缺陷修复，PR #87 为阶段收尾记录。Core-only Linux C11 构建和真实生命周期 smoke 已有证据，但 MCU 交叉编译、Renode 固件仿真和真实硬件验收尚无证据。OpenSSL Crypto 仍是 Core 的直接依赖，密码学后端解耦及 MCU 资源影响需要评估。
+
+Issue #83 MCU/Renode Backlog 继续保持 Deferred；不得据此启动固件或硬件实施。Issue #101 首先授权评估、设计和规划，不授予产品代码、固件、硬件、合并或发布权限。新阶段优先完成正式 REQ/TC/DAG/Gate 与产品实现差距对账、Core MCU/密码学适配评估、Renode/工具链选型、Studio 工程验证路线及 MAEF v0.5.2 实际调度能力核查。正式 REQ/TC/DAG/Gate/M0/M1/M5 状态不因 Studio 产品 PR 自动改变；MAEF Runner/Lease/Fencing 仍未验证，Progress revision 35 历史 NEEDS_REVALIDATION 保留。
+
+接手时必须重新核对 main、PR、Issue、工作区和授权；本检查点记录的是 2026-12-21 的交付状态，不代表之后未经核实的变更。
+
+---
 
 ## 历史当前检查点（2026-12-18，复杂场景仿真与嵌入式准备阶段已结束）
 
