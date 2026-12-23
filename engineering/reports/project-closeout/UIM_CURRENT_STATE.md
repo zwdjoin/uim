@@ -7,7 +7,7 @@
 - PR #121 reviewed Head `5dde4234c0e866196ee8cdb94512b172ee6f4cb0`，merge SHA `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`。PR #122 reviewed Head `8344d6938858a5e4bb9dae07eedadb445e750c2a`，merge/current main `77eb42fd1f88c0ff5a5151e7be53003155066261`。PR #119 merge `c2839672d5c09f5c20f45e88cd443e9102504862` 仍是 WP3-C.0 实验起点，不是当前 main。
 - PR #121 精确 Head 的必需 PR checks 全部 SUCCESS；macOS `SKIPPED`，不计为通过。独立会话 Agent 文档 Review PASS，绑定该精确 Head；这不是 GitHub 正式 Review。
 - PR #121 合并 main `2876466…` 与 PR #122 合并 main `77eb42fd1f88c0ff5a5151e7be53003155066261` 的 Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only push CI 均 SUCCESS；macOS skipped 项不计通过。见 Evidence Index。
-- `HANDOVER.md`、`PROJECT_STATUS.md` 和本目录收尾报告已更新到 PR #121 合并后的冻结基线。
+- `HANDOVER.md`、`PROJECT_STATUS.md` 和本目录收尾报告已由 PR #122 同步到当时核验的 main `77eb42fd1f88c0ff5a5151e7be53003155066261`；PR #123 是当前这次同步记录的文档 PR。
 
 ## 阶段结论
 
