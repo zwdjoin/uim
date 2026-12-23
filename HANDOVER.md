@@ -1,3 +1,33 @@
+# 当前交接（2026-12-22，WP3-A Renode 模型限制待维护者决策）
+
+## 更新检查点（2026-12-23，WP3-A.2 精确构建/API 阻塞及 CCA 模型回归）
+
+- 重新从隔离 worktree 核验 Renode v1.17.1 outer commit `e91f8232b77f0b73d8f0804da6d2b231be4af046` 和 Infrastructure merge `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`。Infrastructure Release assembly 已从精确 tree 编译，SHA-256 `b85b43800bed78a18a062b85b4c889df95aae0e54f231696d0f0dc6981d0dc6b`。
+- 外层 Renode 应用未能从这两个精确版本组合构建。全构建遇到 SystemCPlugin 缺少新接口 `IMappedSegment.MappedAccess`；排除该可选插件后，outer `CreationDriver.cs` 仍调用精确 Infrastructure 不再提供的 `Machine.TryRemoveBusController`。因此没有 exact-tree app、运行时程序集路径/哈希 UNKNOWN，不能将既有 API-compatible Robot/E2E 结果替代本轮验证。
+- 通过真实模型 radio TX → `IEEE802_15_4Medium` → peer RADIO 的三轮重复测试，验证每轮有帧活动时 CCA BUSY，发送结束后 CCA IDLE，且三帧均由 medium 交付；另验证 5-byte ACK PSDU 可由 peer radio 经 medium 到达接收 RADIO，FCF、sequence 和 END 匹配（仅模型帧传输，不是 Zephyr auto-ACK/发送端匹配）。Fork test commit `c44c50e3fc238d40c2dc9280cfc6378193bc90a5`，个人 Fork PR [#3](https://github.com/zwdjoin/renode-infrastructure/pull/3) OPEN；精确 Head CI IN_PROGRESS，GitHub Review 为空。完整 `PeripheralsTests` 为 133 passed、5 skipped。该模型只按帧活动判断 busy；不代表 RSSI/noise threshold 或真实 RF。
+- Zephyr driver source 确认 auto-ACK 的过滤、ACK-request、生成、TX/等待匹配和超时路径；已有 `post-radio-merge/ack-1` 日志只证明 ACK-request 被 B 接收以及两端 `Result: 5`，没有 ACK 帧 TX/RX 独立证据。ACK 闭环和 Zephyr CSMA busy E2E 仍 UNKNOWN；WP3-A 仍 PARTIAL。
+- 详细命令、程序集 SHA、测试输出、失败分类及维护者决策请求见 `engineering/reports/product-mvp/wp3-a/evidence/wp3-a2/PROGRESS.md`。本轮未改 UIM Core、Worker、HAL 或正式 REQ/TC/DAG/Gate；WP3-B/C 未启动。
+
+## 更新检查点（2026-12-23，Renode RADIO Fork PR #1 已合并；WP3-A 双节点回归重测）
+
+- Renode Infrastructure 个人 Fork PR [#1](https://github.com/zwdjoin/renode-infrastructure/pull/1) 已合并，merge SHA `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`；精确 Head `3ec0d856636153dfe0d6ca3a4ae61bdfcc392acd` 的 CI run `51225256872` SUCCESS（Infrastructure Release build、PeripheralsTests）。合并 RADIO 文件 SHA-256 `b30b5df83b80b3b6dc2d18f74cc40f0bb7f21d6665a5a8f3be870eb98ba40edf`。未声称该 CI 覆盖外层 Renode 全构建。
+- 使用 Zephyr 3.7.0 (`36940db938a8f4a1e919496793ed439850a221c2`)、SDK 0.17.4/GCC 12.2.0、Renode 1.17.1 的可用构建，对 no-ACK ALOHA、ACK-request ALOHA、CSMA-CA 各重复 3 次。九次均退出 0 且双向 payload 路径通过；只有 no-ACK ALOHA 与 CSMA 六次记录成功 TX completion (`Result: 0`)。ACK-request 三次是 Zephyr `NO_ACK` (`Result: 5`)，不能算 TX completion 成功。CSMA 只观察到 idle CCA (`Channel free? 1`)，未测 busy CCA。
+- ACK-request 的 FCF 为 `0x8861`；Zephyr nRF driver 日志 `Result: 5`，其 v3.7.0 定义为 `NRF_802154_TX_ERROR_NO_ACK`。数据仍双向到达，但 ACK TX/RX 未证明，按 UNKNOWN/模型限制处理；不把 socket `sendto` 返回长度当 ACK 通过。WP3-A 整体验收仍 PARTIAL，不能升级为通过。
+- NRF52840 Robot regression 重跑结果：其他用例通过，已有 UARTE 用例 skipped。此 Robot 运行二进制来自 API 迁移前兼容构建；RADIO 源文件 SHA-256 与合并源码相同，但不能声称外层应用由合并后的精确 API tree 重建。PR #1 CI 才是合并后 Infrastructure 精确 Head 的构建与测试证据。
+- 最新补充日志、三轮各配置的 UART/Renode trace、exit status、固件 SHA-256 和执行环境存放在 `engineering/reports/product-mvp/wp3-a/evidence/post-radio-merge/`。只改变实验 probe、runner 和报告，不修改 Core/Worker/API/ABI 或正式 REQ/TC/DAG/Gate；不涉及真实硬件/RF/功耗。WP3-B/C 未启动。
+- UIM PR #112 保持 OPEN、未合并。实验和 evidence commit `e1d703fff184bf27e274cd902f46a87436ba12c5` 的 PR-event Runtime、Worker ASan/UBSan、Mesh ASan/UBSan、Product Batch、Studio Browser、MCU Crypto Backend、Ubuntu Bootstrap 检查均通过；macOS Bootstrap skipped，不计通过。独立只读评审绑定该 evidence commit 为 PASS。之后的 `feec9035ffa59a6543c8779cb8338e01a4641b09` 只改 HANDOVER/PROJECT_STATUS；该检查点记录提交时其 PR CI 正在重跑，不能沿用 e1d 的 CI 作为 feec 的精确 Head 结果。GitHub 正式 Review 列表仍为空。Issue #106 comment `7977100157` 对应 e1d 时点。授权仍为既有 WP3-A 单一实验 PR/期限；不另开 PR、不合并 #112、不重置授权。
+
+---
+
+- 最新已核实 main 基线：`8107ff661777e3c27174d87d9d57cd521bccd643`。WP2-A PR #110 与收尾记录 PR #111 已普通合并；WP2 授权预算 1/1 已使用，主线 CI 通过。完整证据见下方 WP2-A 记录及 `engineering/reports/product-mvp/wp2-a/`。
+- WP3-A 实验 PR [#112](https://github.com/zwdjoin/uim/pull/112) 的上一版检查点曾记录 Head `0f635fb036004443d76fbe15dc23ed341c05e77c`，基于上述 main；其后有 `d597229`、`c5ad414` 两个仅更新恢复记录的提交。该 PR 只新增 `experiments/wp3-a/`、`engineering/reports/product-mvp/wp3-a/` 和本文件/`PROJECT_STATUS.md`，没有改 UIM 产品代码。任何后续执行均须从 GitHub 重新读取实时 Head。
+- Zephyr 3.7.0 / SDK 0.17.4 的六个 A/B 固件配置均成功构建。Renode 1.17.1：两种 ALOHA 配置下 B 收到请求并尝试响应（UART `B_TX_START`），A 接收线程超时；CSMA-CA 下 CCA 寄存器未处理且 B 无帧。Renode 未处理 `PHYEnd`，ACK 结果 UNKNOWN；IRQ 仅有接收路径间接证据，计数及 TX-end IRQ 未知，DMA 无独立证据。故 WP3-A 双向验收明确未满足。
+- 独立评审针对 PR #112 Head `3d2c5d9` 给出 artifact quality PASS；这不代表 WP3-A 产品/双向验收通过，也不是当前 PR Head 的评审。当前 GitHub 精确 Head CI 状态需重新读取。
+- Issue #106 已记录两种维护者决策选项：接受并集成已归档的模型限制结果（明确不算双向验收），或保持 WP3-A 未完成并另行批准更换/修补 Renode 模型。PR #112 暂不合并，等待维护者决定；不要启动 WP3-B/C。
+- WP3-A 独立授权为截至 2027-01-05 UTC 或 1 个实验 PR 孰先；PR #112 已是本阶段唯一实验 PR。不得另开实验 PR 或自行降低验收条件。正式 MAEF Runner/Lease/Fencing 未验证，仍按已批准本地例外执行且不伪造凭据；MAEF Progress 未写入。
+
+---
+
 # 当前交接（2026-12-22，WP2-A Crypto Backend 已集成）
 
 - 基线 main 为 `98192f83e74579e1d4f6772d77f70b047b572575`。WP2-A 产品 PR [#110](https://github.com/zwdjoin/uim/pull/110) 的精确 Head `7471ce5ea8c7b24f391918b875428552efe8073c` 已普通合并，merge SHA 为 `b2148d2218203324462f45c004721681e1d2a5f0`；Head 是当前 main 祖先。主线 push CI 三个 workflow 均成功：Bootstrap structural checks `51044874591`、Studio `51044874590`、Studio UI `51044874535`。PR 精确 Head 必需检查全部成功；macOS Bootstrap 为 skipped，不计通过。
@@ -286,3 +316,9 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 100节点 A/C 路由寿命实验在独立工作树 `/workspace/uim-routing-lifetime-experiment`、分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，尚未推送/建 PR。固定环形场景、相同初始条件与消息率下，最短策略首节点耗尽48,503 ns，能量策略65,502 ns（约长35%）；每成功消息能耗7,836与7,754 μJ，能量策略总耗能更多，因为投递消息也更多。该分支的报告在 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现初始条件、负载、控制开销或计算方面的阻断；正在按建议补充发现完成时逐节点能量对照和等量投递比较，以避免过度解读约1%的单位消息能耗差异。它只比较无休眠 A/C，不代表四策略或多拓扑对照。
 
 下一步：按独立复核结果完成网络休眠代码集成；单独复核 A/C 寿命实验后，整合为可审核交付。随后继续100节点网络级休眠及相同负载的 B/D 对照，扩展到网格和固定随机种子拓扑。正式 S4/M0/M1 验收未通过、未变更。
+
+## 2026-12-23 WP3-A.3.2 ACK checkpoint
+
+WP3-A.3.2 remains **PARTIAL**. The Renode v1.17.1 outer application was rebuilt after temporary `WP3A_VT` probes were removed; the clean-source rerun again observed Zephyr `NO_ACK`, with no ACK PSDU. Node B recognizes ACK-request and enters Nordic HAL automatic ACK handling, but reports `tx_armed=0`, `now=1001978`, `ramp=130`, RADIO Disabled, TXREADY false. The process exit 0 is only simulator completion. No positive trial counted; the 100-run batch and negative matrix remain NOT RUN. Exact source, DLL hashes, UART and Renode logs, test evidence, SHA256SUMS: `engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/`.
+
+Renode Infrastructure PR #3 is open at head `63fd8bfafbb1fdaba33d0b1d4086ccd246b44fc4`; exact-head CI run `51287571107` succeeded. GitHub formal reviews are absent. The narrow TIMER SHUTDOWN stop+clear change and regression do not establish ACK root cause or close WP3-A. No UIM product code/Core ABI or formal REQ/TC/DAG/Gate changed; no real hardware testing. Continue ACK layer diagnosis only within WP3-A.3.2 authorization, without treating repeated DISABLED events as a defect absent authoritative evidence.

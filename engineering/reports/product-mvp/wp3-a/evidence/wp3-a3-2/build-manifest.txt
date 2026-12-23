@@ -1,0 +1,25 @@
+WP3-A.3.2 final exact-source build manifest
+Date: 2026-12-23
+Renode outer source: 93cc2400fb754f6d14e9360163a1ac8d73f886f1 (v1.17.1)
+Infrastructure candidate source baseline: e4b33f5431ec1590bfc639658527536a8feae158
+Infrastructure PR head: 63fd8bfafbb1fdaba33d0b1d4086ccd246b44fc4
+Zephyr: 36940db938a8f4a1e919496793ed439850a221c2 (v3.7.0)
+Nordic HAL: ab5cb2e2faeb1edfad7a25286dcb513929ae55da
+Zephyr SDK: 0.17.4
+Compiler: GCC 12.2.0
+
+Outer build command:
+XDG_CONFIG_HOME=/workspace/wp3a32-xdg DOTNET_CLI_HOME=/workspace/.dotnet-home-wp3a3 NUGET_PACKAGES=/workspace/.nuget-wp3a3 PATH=/workspace/.tooling/dotnet:$PATH dotnet build src/Renode/Renode.csproj -c Release --no-restore
+Result: exit 0; 0 warnings; 0 errors.
+
+Loaded Renode.dll: /workspace/wp3a32-renode-clean/output/bin/Release/Renode.dll
+SHA-256: a1308287c928d423a31946e4b3e9974c09ec32b2d87741143f32607cc844c34b
+Loaded Infrastructure.dll: /workspace/wp3a32-renode-clean/output/bin/Release/Infrastructure.dll
+SHA-256: a7e35e9843f4ac92abeeda0d99681c8e83e9fe58ab10a7e3c6788dfe0023cd6f
+
+Diagnostic firmware A SHA-256: b274af833680f4f45834370e5fba4a74f75aeb04ca3196c5e674cd04a150cbf0
+Diagnostic firmware B SHA-256: f6c682f5ebe8363f917cd28731b6c0b3c226262ba60f59ab049303e475a17aea
+Note: firmware includes temporary HAL printks; diagnostic only, not acceptance firmware.
+
+Exact-source two-node diagnostic run: shutdown-clear/clean-final/ (Renode exit 0; protocol NO_ACK on A and B; no ACK PSDU).
+Infrastructure PR #3 exact-head CI: run 51287571107 SUCCESS at HEAD 63fd8bfafbb1fdaba33d0b1d4086ccd246b44fc4.

@@ -1,0 +1,266 @@
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /workspace/uim-wp3-a/experiments/wp3-a/app
+-- CMake version: 3.31.6
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+CMake Warning at /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/boards.cmake:110 (message):
+  Deprecated BOARD=nrf52840dk_nrf52840 specified, board automatically changed
+  to: nrf52840dk/nrf52840.
+Call Stack (most recent call first):
+  /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/zephyr_default.cmake:132 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:97 (include_boilerplate)
+  CMakeLists.txt:2 (find_package)
+
+
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/wp3a1-postmerge-evidence/build-aloha-a/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /workspace/wp3a1-postmerge-evidence/build-aloha-a/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /workspace/wp3a1-postmerge-evidence/build-aloha-a/zephyr/dts.cmake
+Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
+Loaded configuration '/workspace/wp3a1-postmerge-evidence/build-aloha-a/zephyr/.config'
+No change to configuration in '/workspace/wp3a1-postmerge-evidence/build-aloha-a/zephyr/.config'
+No change to Kconfig header in '/workspace/wp3a1-postmerge-evidence/build-aloha-a/zephyr/include/generated/zephyr/autoconf.h'
+-- Configuring done (4.9s)
+-- Generating done (0.2s)
+-- Build files have been written to: /workspace/wp3a1-postmerge-evidence/build-aloha-a
+-- west build: building application
+[1/7] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/7] Generating linker_zephyr_pre0.cmd
+[3/7] Linking C executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       78440 B         1 MB      7.48%
+             RAM:       35592 B       256 KB     13.58%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /workspace/wp3a1-postmerge-evidence/build-aloha-a/zephyr/zephyr.elf for board: nrf52840dk
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /workspace/uim-wp3-a/experiments/wp3-a/app
+-- CMake version: 3.31.6
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+CMake Warning at /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/boards.cmake:110 (message):
+  Deprecated BOARD=nrf52840dk_nrf52840 specified, board automatically changed
+  to: nrf52840dk/nrf52840.
+Call Stack (most recent call first):
+  /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/zephyr_default.cmake:132 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:97 (include_boilerplate)
+  CMakeLists.txt:2 (find_package)
+
+
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/wp3a1-postmerge-evidence/build-aloha-b/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /workspace/wp3a1-postmerge-evidence/build-aloha-b/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /workspace/wp3a1-postmerge-evidence/build-aloha-b/zephyr/dts.cmake
+Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
+Loaded configuration '/workspace/wp3a1-postmerge-evidence/build-aloha-b/zephyr/.config'
+No change to configuration in '/workspace/wp3a1-postmerge-evidence/build-aloha-b/zephyr/.config'
+No change to Kconfig header in '/workspace/wp3a1-postmerge-evidence/build-aloha-b/zephyr/include/generated/zephyr/autoconf.h'
+-- Configuring done (4.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/wp3a1-postmerge-evidence/build-aloha-b
+-- west build: building application
+[1/7] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/7] Generating linker_zephyr_pre0.cmd
+[3/7] Linking C executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       78272 B         1 MB      7.46%
+             RAM:       33288 B       256 KB     12.70%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /workspace/wp3a1-postmerge-evidence/build-aloha-b/zephyr/zephyr.elf for board: nrf52840dk
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /workspace/uim-wp3-a/experiments/wp3-a/app
+-- CMake version: 3.31.6
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+CMake Warning at /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/boards.cmake:110 (message):
+  Deprecated BOARD=nrf52840dk_nrf52840 specified, board automatically changed
+  to: nrf52840dk/nrf52840.
+Call Stack (most recent call first):
+  /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/zephyr_default.cmake:132 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:97 (include_boilerplate)
+  CMakeLists.txt:2 (find_package)
+
+
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/dts.cmake
+Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
+Loaded configuration '/workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/.config'
+No change to configuration in '/workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/.config'
+No change to Kconfig header in '/workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/include/generated/zephyr/autoconf.h'
+-- Configuring done (4.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/wp3a1-postmerge-evidence/build-ack-a
+-- west build: building application
+[1/7] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/7] Generating linker_zephyr_pre0.cmd
+[3/7] Linking C executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       78440 B         1 MB      7.48%
+             RAM:       35592 B       256 KB     13.58%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/zephyr.elf for board: nrf52840dk
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /workspace/uim-wp3-a/experiments/wp3-a/app
+-- CMake version: 3.31.6
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+CMake Warning at /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/boards.cmake:110 (message):
+  Deprecated BOARD=nrf52840dk_nrf52840 specified, board automatically changed
+  to: nrf52840dk/nrf52840.
+Call Stack (most recent call first):
+  /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/zephyr_default.cmake:132 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:97 (include_boilerplate)
+  CMakeLists.txt:2 (find_package)
+
+
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/dts.cmake
+Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
+Loaded configuration '/workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/.config'
+No change to configuration in '/workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/.config'
+No change to Kconfig header in '/workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/include/generated/zephyr/autoconf.h'
+-- Configuring done (4.8s)
+-- Generating done (0.3s)
+-- Build files have been written to: /workspace/wp3a1-postmerge-evidence/build-ack-b
+-- west build: building application
+[1/7] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/7] Generating linker_zephyr_pre0.cmd
+[3/7] Linking C executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       78272 B         1 MB      7.46%
+             RAM:       33288 B       256 KB     12.70%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/zephyr.elf for board: nrf52840dk
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /workspace/uim-wp3-a/experiments/wp3-a/app
+-- CMake version: 3.31.6
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+CMake Warning at /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/boards.cmake:110 (message):
+  Deprecated BOARD=nrf52840dk_nrf52840 specified, board automatically changed
+  to: nrf52840dk/nrf52840.
+Call Stack (most recent call first):
+  /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/zephyr_default.cmake:132 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:97 (include_boilerplate)
+  CMakeLists.txt:2 (find_package)
+
+
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/wp3a1-postmerge-evidence/build-csma-a/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /workspace/wp3a1-postmerge-evidence/build-csma-a/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /workspace/wp3a1-postmerge-evidence/build-csma-a/zephyr/dts.cmake
+Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
+Loaded configuration '/workspace/wp3a1-postmerge-evidence/build-csma-a/zephyr/.config'
+No change to configuration in '/workspace/wp3a1-postmerge-evidence/build-csma-a/zephyr/.config'
+No change to Kconfig header in '/workspace/wp3a1-postmerge-evidence/build-csma-a/zephyr/include/generated/zephyr/autoconf.h'
+-- Configuring done (4.1s)
+-- Generating done (0.2s)
+-- Build files have been written to: /workspace/wp3a1-postmerge-evidence/build-csma-a
+-- west build: building application
+[1/7] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/7] Generating linker_zephyr_pre0.cmd
+[3/7] Linking C executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       82568 B         1 MB      7.87%
+             RAM:       35592 B       256 KB     13.58%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /workspace/wp3a1-postmerge-evidence/build-csma-a/zephyr/zephyr.elf for board: nrf52840dk
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /workspace/uim-wp3-a/experiments/wp3-a/app
+-- CMake version: 3.31.6
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+CMake Warning at /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/boards.cmake:110 (message):
+  Deprecated BOARD=nrf52840dk_nrf52840 specified, board automatically changed
+  to: nrf52840dk/nrf52840.
+Call Stack (most recent call first):
+  /workspace/wp3a1-zephyrproject/zephyr/cmake/modules/zephyr_default.cmake:132 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:66 (include)
+  /workspace/wp3a1-zephyrproject/zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake:97 (include_boilerplate)
+  CMakeLists.txt:2 (find_package)
+
+
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/wp3a1-postmerge-evidence/build-csma-b/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /workspace/wp3a1-postmerge-evidence/build-csma-b/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /workspace/wp3a1-postmerge-evidence/build-csma-b/zephyr/dts.cmake
+Parsing /workspace/uim-wp3-a/experiments/wp3-a/app/Kconfig
+Loaded configuration '/workspace/wp3a1-postmerge-evidence/build-csma-b/zephyr/.config'
+No change to configuration in '/workspace/wp3a1-postmerge-evidence/build-csma-b/zephyr/.config'
+No change to Kconfig header in '/workspace/wp3a1-postmerge-evidence/build-csma-b/zephyr/include/generated/zephyr/autoconf.h'
+-- Configuring done (4.2s)
+-- Generating done (0.2s)
+-- Build files have been written to: /workspace/wp3a1-postmerge-evidence/build-csma-b
+-- west build: building application
+[1/7] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/7] Generating linker_zephyr_pre0.cmd
+[3/7] Linking C executable zephyr/zephyr_pre0.elf
+[4/7] Generating linker.cmd
+[5/7] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[6/7] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[7/7] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:       82400 B         1 MB      7.86%
+             RAM:       33288 B       256 KB     12.70%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /workspace/wp3a1-postmerge-evidence/build-csma-b/zephyr/zephyr.elf for board: nrf52840dk
+PASS: bidirectional data path in 3 trials for each profile; successful TX completion in ALOHA/CSMA trials only.
+ACK-request trials report Zephyr NRF_802154_TX_ERROR_NO_ACK (5); ACK delivery is NOT supported/verified by this model run.

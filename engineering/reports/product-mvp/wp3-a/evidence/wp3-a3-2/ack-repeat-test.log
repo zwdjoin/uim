@@ -1,0 +1,1 @@
+NOT RUN. The required 100 positive repetitions are blocked until a single true ACK is generated, transmitted over WirelessMedium, received/matched and completed successfully. No repeated failures were counted as positive trials.

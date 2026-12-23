@@ -1,0 +1,73 @@
+[07:16:09.5979] [INFO] Loaded monitor commands from: /workspace/wp3a32-renode-clean/scripts/monitor.py
+[0mRenode, version 1.17.1 (1.17.1+20261223git93cc2400f)
+
+[91m(monitor) [0minclude @/tmp/wp3a32-layer-debug/two-node.resc
+[07:16:09.6502] [INFO] Including script(s): /tmp/wp3a32-layer-debug/two-node.resc
+[07:16:09.8923] [INFO] System bus created.
+[07:16:10.6620] [INFO] Downloading https://dl.antmicro.com/projects/renode/svd/NRF52840.svd.gz.
+[07:16:11.7412] [INFO] Download done.
+[07:16:11.7506] [INFO] Decompressing file
+[07:16:11.7626] [INFO] Decompression done
+[07:16:12.5455] [INFO] sysbus: Loaded SVD: /tmp/renode-180902/2838df48-2f9b-4231-b2cb-ae4f093a9d81.tmp. Name: nrf52840. Description: nRF52840 reference description for radio MCU with ARM 32-bit Cortex-M4 Microcontroller .
+[07:16:13.1144] [INFO] Old file /tmp/wp3a32-layer-debug/node_a.uart.log moved to /tmp/wp3a32-layer-debug/node_a.uart.log.1
+[07:16:13.1439] [INFO] sysbus: Loading block of 76904 bytes length at 0x0.
+[07:16:13.1614] [INFO] sysbus: Loading block of 1940 bytes length at 0x12C68.
+[07:16:13.1616] [INFO] sysbus: Loading block of 4 bytes length at 0x133FC.
+[07:16:13.1616] [INFO] sysbus: Loading block of 33608 bytes length at 0x200007C0.
+[07:16:13.2118] [INFO] System bus created.
+[07:16:13.4215] [INFO] Reading cache
+[07:16:13.5407] [INFO] node_b/sysbus: Loaded SVD: /tmp/renode-180902/9a031246-dbf6-4b5a-929e-bad3c35f4d64.tmp. Name: nrf52840. Description: nRF52840 reference description for radio MCU with ARM 32-bit Cortex-M4 Microcontroller .
+[07:16:13.5461] [INFO] Old file /tmp/wp3a32-layer-debug/node_b.uart.log moved to /tmp/wp3a32-layer-debug/node_b.uart.log.1
+[07:16:13.5607] [INFO] node_b/sysbus: Loading block of 76752 bytes length at 0x0.
+[07:16:13.5633] [INFO] node_b/sysbus: Loading block of 1940 bytes length at 0x12BD0.
+[07:16:13.5633] [INFO] node_b/sysbus: Loading block of 4 bytes length at 0x13364.
+[07:16:13.5633] [INFO] node_b/sysbus: Loading block of 31304 bytes length at 0x200007C0.
+Starting emulation...
+[07:16:13.6018] [INFO] node_a/cpu: Guessing VectorTableOffset value to be 0x0.
+[07:16:13.6143] [INFO] node_a/cpu: Setting initial values: PC = 0x23F9, SP = 0x20005EC0.
+[07:16:13.6170] [INFO] node_a: Machine started.
+[07:16:13.6176] [INFO] node_b/cpu: Guessing VectorTableOffset value to be 0x0.
+[07:16:13.6216] [INFO] node_b/cpu: Setting initial values: PC = 0x236D, SP = 0x200055C0.
+[07:16:13.6231] [INFO] node_b: Machine started.
+[07:16:13.6633] [WARNING] node_b/sysbus: [cpu: 0xA61E] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6633] [WARNING] node_a/sysbus: [cpu: 0xA6AA] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6638] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6638] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6638] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6638] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6639] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6639] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6639] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6639] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6639] [WARNING] node_a/sysbus: [cpu: 0xA7A4] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6639] [WARNING] node_b/sysbus: [cpu: 0xA718] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.6639] [WARNING] node_a/sysbus: [cpu: 0xA7E6] (tag: 'PSELRESET') ReadDoubleWord from non existing peripheral at 0x10001200, returning 0x00000000.
+[07:16:13.6640] [WARNING] node_b/sysbus: [cpu: 0xA75A] (tag: 'PSELRESET') ReadDoubleWord from non existing peripheral at 0x10001200, returning 0x00000000.
+[07:16:13.6648] [WARNING] node_a/sysbus: [cpu: 0xA7EE] ReadDoubleWord from non existing peripheral at 0x10001204.
+[07:16:13.6648] [WARNING] node_b/sysbus: [cpu: 0xA762] ReadDoubleWord from non existing peripheral at 0x10001204.
+[07:16:13.6917] [WARNING] node_b/nvic: Unhandled write to offset 0xD2C. Unhandled bits: [0, 2-29, 31] when writing value 0xFFFFFFFF. Tags: RESERVED (0x1), RESERVED (0xFFFFFFF), DEBUGEVT (0x1).
+[07:16:13.6952] [WARNING] node_b/sysbus: [cpu: 0x29F8] WriteDoubleWord of value 0x1 to an unimplemented register NVMC:ICACHECNF (0x4001E540) generated from SVD
+[07:16:13.6953] [WARNING] node_a/nvic: Unhandled write to offset 0xD2C. Unhandled bits: [0, 2-29, 31] when writing value 0xFFFFFFFF. Tags: RESERVED (0x1), RESERVED (0xFFFFFFF), DEBUGEVT (0x1).
+[07:16:13.6965] [WARNING] node_a/sysbus: [cpu: 0x2A84] WriteDoubleWord of value 0x1 to an unimplemented register NVMC:ICACHECNF (0x4001E540) generated from SVD
+[07:16:13.7012] [WARNING] node_a/clock: Unhandled write to offset 0x578 (TraceConfig+0x1c), value 0x1.
+[07:16:13.7012] [WARNING] node_b/clock: Unhandled write to offset 0x578 (TraceConfig+0x1c), value 0x1.
+[07:16:13.7014] [WARNING] node_a/sysbus: [cpu: 0x2A94] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.7014] [WARNING] node_b/sysbus: [cpu: 0x2A08] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:16:13.7016] [WARNING] node_b/clock: Unhandled write to offset 0x580 (TraceConfig+0x24), value 0x1.
+[07:16:13.7029] [WARNING] node_a/clock: Unhandled write to offset 0x580 (TraceConfig+0x24), value 0x1.
+[07:16:13.7078] [WARNING] node_b/uart0: Unhandled write to offset 0x50C. Unhandled bits: [0, 3-31] when writing value 0x6. Tags: PIN (0x6), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:16:13.7157] [WARNING] node_b/uart0: Unhandled write to offset 0x508. Unhandled bits: [1, 3-31] when writing value 0x5. Tags: PIN (0x5), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:16:13.7159] [WARNING] node_b/uart0: Unhandled write to offset 0x514. Unhandled bits: [0-2, 4-31] when writing value 0x8. Tags: PIN (0x8), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:16:13.7162] [WARNING] node_b/uart0: Unhandled write to offset 0x510. Unhandled bits: [3-31] when writing value 0x7. Tags: PIN (0x7), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:16:13.7177] [WARNING] node_a/uart0: Unhandled write to offset 0x50C. Unhandled bits: [0, 3-31] when writing value 0x6. Tags: PIN (0x6), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:16:13.7179] [WARNING] node_a/uart0: Unhandled write to offset 0x508. Unhandled bits: [1, 3-31] when writing value 0x5. Tags: PIN (0x5), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:16:13.7179] [WARNING] node_a/uart0: Unhandled write to offset 0x514. Unhandled bits: [0-2, 4-31] when writing value 0x8. Tags: PIN (0x8), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:16:13.7179] [WARNING] node_a/uart0: Unhandled write to offset 0x510. Unhandled bits: [3-31] when writing value 0x7. Tags: PIN (0x7), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[33m(node_b) [0m[07:16:13.7285] [WARNING] node_a/rtc1: Unhandled write to offset 0x308. Unhandled bits: [1, 19] when writing value 0xF0003. Tags: OVRFLW (0x1).
+[07:16:13.7285] [WARNING] node_b/rtc1: Unhandled write to offset 0x308. Unhandled bits: [1, 19] when writing value 0xF0003. Tags: OVRFLW (0x1).
+[07:16:13.7294] [WARNING] node_a/rtc1: Unhandled write to offset 0x304. Unhandled bits: [1] when writing value 0x2. Tags: OVRFLW (0x1).
+[07:16:13.7294] [WARNING] node_b/rtc1: Unhandled write to offset 0x304. Unhandled bits: [1] when writing value 0x2. Tags: OVRFLW (0x1).
+[07:16:13.7320] [INFO] node_a: Machine paused.
+[07:16:13.7321] [INFO] node_b: Machine paused.
+[07:16:13.7653] [INFO] node_a: Disposed.
+[07:16:13.7781] [INFO] node_b: Disposed.

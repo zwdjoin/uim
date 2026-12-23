@@ -1,0 +1,11 @@
+Test run for /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/bin/Release/net10.0/PeripheralsTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Skipped ShouldSendAndReceiveIPI [84 ms]
+  Skipped ReadFromSlaveTest [< 1 ms]
+  Skipped TemperatureMeasurementTest [< 1 ms]
+  Skipped ReadHumidityTest [< 1 ms]
+  Skipped AnotherTest [< 1 ms]
+  Skipped LoopbackMessageTest [< 1 ms]
+
+Passed!  - Failed:     0, Passed:   133, Skipped:     5, Total:   138, Duration: 3 s - PeripheralsTests.dll (net10.0)
+VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.

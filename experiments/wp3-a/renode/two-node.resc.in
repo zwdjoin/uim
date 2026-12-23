@@ -1,0 +1,13 @@
+emulation CreateIEEE802_15_4Medium "wireless"
+mach create "node_a"
+machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
+connector Connect sysbus.radio wireless
+uart0 CreateFileBackend @__NODE_A_UART__
+sysbus LoadELF @__NODE_A_ELF__
+mach create "node_b"
+machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
+connector Connect sysbus.radio wireless
+uart0 CreateFileBackend @__NODE_B_UART__
+sysbus LoadELF @__NODE_B_ELF__
+emulation SetGlobalQuantum "0.00001"
+start

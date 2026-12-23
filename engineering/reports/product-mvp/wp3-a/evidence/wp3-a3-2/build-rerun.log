@@ -1,0 +1,27 @@
+  Xwt -> /workspace/wp3a32-renode-clean/lib/termsharp/xwt/Xwt/bin/Release/net10.0/Xwt.dll
+  Migrant -> /workspace/wp3a32-renode-clean/lib/Migrant/Migrant/bin/Release/net10.0/Migrant.dll
+  OptionsParser -> /workspace/wp3a32-renode-clean/lib/options-parser/bin/Release/net10.0/OptionsParser.dll
+  ELFSharp -> /workspace/wp3a32-renode-clean/lib/ELFSharp/ELFSharp/bin/Release/net10.0/ELFSharp.dll
+  FdtSharp -> /workspace/wp3a32-renode-clean/lib/FdtSharp/FdtSharp/bin/Release/net10.0/FdtSharp.dll
+  crypto -> /workspace/wp3a32-renode-clean/lib/bc-csharp/crypto/bin/Release/net10.0/crypto.dll
+  PacketDotNet -> /workspace/wp3a32-renode-clean/lib/Packet.Net/PacketDotNet/bin/Release/net10.0/PacketDotNet.dll
+  Xwt.Gtk3 -> /workspace/wp3a32-renode-clean/output/bin/Release/Xwt.Gtk3.dll
+  TermSharp -> /workspace/wp3a32-renode-clean/lib/termsharp/bin/Release/net10.0/TermSharp.dll
+  BigGustave -> /workspace/wp3a32-renode-clean/lib/BigGustave/src/BigGustave/bin/Release/net10.0/BigGustave.dll
+  CxxDemangler -> /workspace/wp3a32-renode-clean/lib/CxxDemangler/CxxDemangler/bin/Release/net10.0/CxxDemangler.dll
+  AntShell -> /workspace/wp3a32-renode-clean/lib/AntShell/AntShell/bin/Release/net10.0/AntShell.dll
+  Analyzers -> /workspace/wp3a32-renode-clean/tools/analyzers/bin/Release/netstandard2.0/Analyzers.dll
+  libtftp_alt -> /workspace/wp3a32-renode-clean/lib/InpliTftpServer/libtftp/bin/Release/net10.0/libtftp.dll
+  Infrastructure -> /workspace/wp3a32-renode-clean/src/Infrastructure/src/bin/Release/net10.0/Infrastructure.dll
+  CoSimulationPlugin -> /workspace/wp3a32-renode-clean/src/Plugins/CoSimulationPlugin/bin/Release/net10.0/CoSimulationPlugin.dll
+  SampleCommandPlugin -> /workspace/wp3a32-renode-clean/src/Infrastructure/src/Plugins/SampleCommandPlugin/bin/Release/net10.0/SampleCommandPlugin.dll
+  TracePlugin -> /workspace/wp3a32-renode-clean/src/Infrastructure/src/Plugins/TracePlugin/bin/Release/net10.0/TracePlugin.dll
+  SystemCPlugin -> /workspace/wp3a32-renode-clean/src/Plugins/SystemCPlugin/bin/Release/net10.0/SystemCPlugin.dll
+  WiresharkPlugin -> /workspace/wp3a32-renode-clean/src/Plugins/WiresharkPlugin/bin/Release/net10.0/WiresharkPlugin.dll
+  Renode -> /workspace/wp3a32-renode-clean/output/bin/Release/Renode.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.07

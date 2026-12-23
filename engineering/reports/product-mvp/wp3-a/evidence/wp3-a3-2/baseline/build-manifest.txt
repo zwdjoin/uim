@@ -1,0 +1,9 @@
+Renode outer SHA: 93cc2400fb754f6d14e9360163a1ac8d73f886f1
+Infrastructure runtime model SHA: cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9
+Zephyr SHA: 36940db938a8f4a1e919496793ed439850a221c2
+Nordic HAL SHA: ab5cb2e2faeb1edfad7a25286dcb513929ae55da
+Zephyr SDK: 0.17.4 (arm-zephyr-eabi-gcc 12.2.0)
+Renode reported: 1.17.1+20261223git93cc2400f
+Firmware hashes: firmware.sha256
+Invocation used Renode CLI with baseline/two-node-noisy.resc; monitor logLevel -1 (NOISY); clean exit via `quit`.
+No source modifications were made for this baseline capture.

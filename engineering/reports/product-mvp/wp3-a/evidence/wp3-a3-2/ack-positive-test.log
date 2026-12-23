@@ -1,0 +1,8 @@
+Intended positive ACK-request trial (single diagnostic run; not a successful positive trial)
+
+Final clean-source Renode candidate build, exact command and DLL hashes: shutdown-clear/RUN-MANIFEST.md
+Full original output: shutdown-clear/renode.log
+UART A: shutdown-clear/node_a.uart.log
+UART B: shutdown-clear/node_b.uart.log
+
+Observed: A emits FCF 0x8861 ACK_REQ=1. B accepts seq 7 and Nordic HAL decides filtered=1, parse=1, req=1, auto=1. HAL reports B tx_armed=0, timer now=1001978, ramp=130, radio disabled, txready=0. A also reports tx_armed=0, timer now=1, ramp=130. Both Zephyr send paths report Result: 5 (NRF_802154_TX_ERROR_NO_ACK). No ACK PSDU was emitted. Result: FAIL; successful positive trial count: 0.
