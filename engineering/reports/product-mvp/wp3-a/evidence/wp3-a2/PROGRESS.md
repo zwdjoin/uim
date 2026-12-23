@@ -8,7 +8,7 @@ Status: PARTIAL. This checkpoint preserves the work possible without changing th
 - Infrastructure source: merged Fork commit `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`, tree `d49937e93d46f602d6db5abf50c17300bf6943c2`; the requested release submodule baseline `137582ff0564c25f0bf3ea24870018c87a66f88c` is an ancestor.
 - Toolchain: .NET SDK 10.0.405, CMake 3.31.6, GCC 14.2.0. Zephyr sources remain v3.7.0 (`36940db938a8f4a1e919496793ed439850a221c2`), Zephyr SDK 0.17.4.
 - The exact Infrastructure assembly compiled at `src/Infrastructure/src/bin/Release/net10.0/Infrastructure.dll`, SHA-256 `b85b43800bed78a18a062b85b4c889df95aae0e54f231696d0f0dc6981d0dc6b`.
-- The test assembly used for the CCA regression run was `PeripheralsTests.dll`, SHA-256 `d891a5921932a9f4d22f824ea472d0ba1f9f3e75e57f9425fd891b76bb4aa1fb`.
+- The test assembly after adding CCA and ACK frame transfer cases was `PeripheralsTests.dll`, SHA-256 `1696071a222301b8b2e4d3443d76c31a675d48d7b64b7cc63d68d2f20c81393f`.
 
 The clean build command was `./build.sh --skip-fetch --no-gui`, with an isolated .NET CLI home and NuGet cache. C native builds and the exact Infrastructure project completed. The complete Renode application did not build: the `SystemCPlugin` source in the v1.17.1 outer tree does not implement the newer `IMappedSegment.MappedAccess` member, and Renode's `CreationDriver.cs` calls `Machine.TryRemoveBusController`, absent from the exact Infrastructure tree (which has `TryRemoveBusControllerWrapper`). A second compile with the unrelated SystemC plugin excluded still failed at `TryRemoveBusController`. This is a source/API integration mismatch, not a RADIO test failure.
 
@@ -21,7 +21,8 @@ No exact-tree Renode application was produced. Runtime loaded path, assembly has
 | Exact Infrastructure Release compilation | PASS | Infrastructure assembly hash above; build attempt logs alongside this file |
 | Existing focused `NRF52840_RadioTests` | PASS, 18/18 | Run against exact `cea1dc…` tree before adding the new CCA case |
 | Medium-driven CCA busy/idle regression | PASS at model level | New test sends a legal 802.15.4 data PSDU through `IEEE802_15_4Medium`; three repetitions each observed `CCABUSY` during peer transmission and `CCAIDLE` after transmission ended; all three frames were reported delivered |
-| Full `PeripheralsTests` with new CCA case | PASS, 132 passed, 5 skipped | `peripherals-regression.log` |
+| ACK PSDU medium transfer | PASS at RADIO model level | A 5-byte ACK PSDU traversed the medium; receiver END, FCF, and sequence number matched. This does not exercise Zephyr auto-ACK or sender matching. |
+| Full `PeripheralsTests` with new CCA and ACK cases | PASS, 133 passed, 5 skipped | `peripherals-regression.log` |
 | Renode v1.17.1 outer application against exact merged API tree | FAIL / blocked | `outer-renode-build-api-mismatch.log`; no application artifact |
 | CCA threshold/noise and analog carrier sensing | UNKNOWN / unsupported by this model abstraction | `WirelessMedium` supplies frames; `CCACTRL` threshold fields are retained for readback but the RADIO implementation classifies in-flight frame presence |
 | ACK driver path | Static source path confirmed; ACK delivery UNKNOWN | Details below |
@@ -29,7 +30,7 @@ No exact-tree Renode application was produced. Runtime loaded path, assembly has
 | Zephyr CSMA-CA busy-channel end-to-end | UNKNOWN / blocked by outer build | Model-level medium CCA passes; existing UIM profile only covered idle CCA |
 | BLE integration regression | PARTIAL | The full peripheral suite passed, including the existing legacy-rate timing case; no exact-app BLE run was possible |
 
-The CCA test is not a real RF test and does not prove energy-threshold detection. It uses actual model radio TX and medium delivery rather than writing a software BUSY flag.
+The medium tests are not real RF tests and do not prove energy-threshold detection. They use actual model radio TX and medium delivery rather than writing a software BUSY flag. The ACK test proves only that the model transports a syntactically valid ACK PSDU when explicitly transmitted by a peer radio.
 
 ## ACK source trace and observed baseline
 
@@ -45,7 +46,7 @@ The retained prior UIM ACK trial logs (under `../post-radio-merge/ack-1/`) show 
 
 ## Submitted test change
 
-The medium CCA test is committed to personal Fork branch `feature/wp3-a2-radio-ack-cca` at `3fcbbcf55294e117fcf9bcb379b54c05c4b91cbf`, file SHA-256 `bd5e81d13ac185cc66b5574a934c713d939a3fb14f01d7ab60dd096705318723`. Fork PR [#3](https://github.com/zwdjoin/renode-infrastructure/pull/3) is OPEN; exact-head CI was QUEUED at this checkpoint and no formal Review exists. This test-only PR is not merged.
+The medium CCA and ACK model tests are committed to personal Fork branch `feature/wp3-a2-radio-ack-cca` at `c44c50e3fc238d40c2dc9280cfc6378193bc90a5`, test file SHA-256 `f162350db15e969716772c17041d3e902697c7532bd3aad712a3fff127804c1c`. Fork PR [#3](https://github.com/zwdjoin/renode-infrastructure/pull/3) is OPEN; exact-head CI was IN_PROGRESS at this checkpoint and no formal Review exists. This test-only PR is not merged.
 
 ## Blocking decision and next work
 
