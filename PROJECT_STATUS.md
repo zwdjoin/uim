@@ -1,5 +1,13 @@
 # 当前状态（2026-12-22，WP3-A 双向验收阻塞）
 
+## WP3-A.2 检查点（2026-12-23）
+
+- Exact Infrastructure merge `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9` 的 Release assembly 已编译，SHA-256 `b85b43800bed78a18a062b85b4c889df95aae0e54f231696d0f0dc6981d0dc6b`；Renode v1.17.1 outer application 因 API mismatch 未编译成功。SystemCPlugin 缺少 `IMappedSegment.MappedAccess`，排除后仍有 `CreationDriver.cs` 引用缺失的 `Machine.TryRemoveBusController`。exact-tree app runtime UNKNOWN。
+- 真实 medium 帧活动触发 CCA BUSY、发送停止后触发 CCA IDLE，模型 test 做了 3 轮；完整 `PeripheralsTests` 132 passed / 5 skipped。模型只代表帧存在检测，不代表 RF 能量感知。见 `engineering/reports/product-mvp/wp3-a/evidence/wp3-a2/PROGRESS.md` 和相邻原始日志。
+- ACK source path 已核查，但没有 ACK TX/RX 独立 trace。已有 UIM ACK-request 结果 `NO_ACK` (`Result: 5`) 仍未定位到生成、发送、接收匹配或时序具体哪一环；ACK closure 与 Zephyr CSMA busy E2E UNKNOWN。WP3-A 整体保持 PARTIAL。
+- Renode personal Fork PR [#3](https://github.com/zwdjoin/renode-infrastructure/pull/3) 提交 CCA medium regression test，Head `3fcbbcf55294e117fcf9bcb379b54c05c4b91cbf`；当时 CI queued、正式 Review 未有记录。没有合并任何 PR，也没有改 UIM Core、Worker/HAL 或正式 REQ/TC/DAG/Gate。
+- 继续 exact-app ACK / CSMA E2E 前需要维护者决定：授权匹配此 Infrastructure API 的 Renode host 版本，或授权 Renode v1.17.1 外层兼容修改。当前不以旧应用结果替代 exact build。
+
 - 当前已核实 main：`8107ff661777e3c27174d87d9d57cd521bccd643`；WP2-A 的 PR #110 与记录 PR #111 已合并，WP2 独立预算 1/1 已用完。证据在 WP2-A 交接及报告中。
 - WP3-A PR #112 的上一版检查点曾记录 Head：`0f635fb036004443d76fbe15dc23ed341c05e77c`，基础为 main `8107ff6`；其后有 `d597229`、`c5ad414` 两个仅更新恢复记录的提交。改动限于 `experiments/wp3-a/`、`engineering/reports/product-mvp/wp3-a/` 和本文件/`HANDOVER.md` 的恢复检查点。此处不是当前 PR Head 声明；需从 GitHub 重新读取实时 Head。
 - 结果：六个 Zephyr nRF52840 固件配置成功构建；ALOHA 请求可由对端收取，响应调用已通过 `B_TX_START` 直接记录，但发起节点没有收到反向帧；CSMA-CA 因 Renode 未处理 CCA 寄存器而未交付帧。`PHYEnd` 未处理导致 TX 调用不完成，ACK UNKNOWN。RX IRQ 仅能从 Zephyr 收包路径间接观察，IRQ 数量/TX-end IRQ 和 DMA 行为 UNKNOWN。PR 报告明确写明 WP3-A 双向 MAC 验收未满足。

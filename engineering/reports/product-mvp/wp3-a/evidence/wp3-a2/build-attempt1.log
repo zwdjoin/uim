@@ -1,0 +1,1312 @@
+Skipping init/update of submodules
+Skipping library fetch
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/virt
+[  5%] Building C object CMakeFiles/virt-x86.dir/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/renode/virt/renode_callbacks.c.o
+[ 16%] Building C object CMakeFiles/virt-x86_64.dir/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/renode/virt/renode_callbacks.c.o
+[ 22%] Building C object CMakeFiles/virt-x86_64.dir/src/callbacks.c.o
+[ 22%] Building C object CMakeFiles/virt-x86.dir/src/debug.c.o
+[ 27%] Building C object CMakeFiles/virt-x86.dir/src/callbacks.c.o
+[ 33%] Building C object CMakeFiles/virt-x86_64.dir/src/debug.c.o
+[ 38%] Building C object CMakeFiles/virt-x86.dir/src/kvm_cpu.c.o
+[ 44%] Building C object CMakeFiles/virt-x86.dir/src/memory_range.c.o
+[ 50%] Building C object CMakeFiles/virt-x86.dir/src/registers.c.o
+[ 55%] Building C object CMakeFiles/virt-x86.dir/src/utils.c.o
+[ 61%] Building C object CMakeFiles/virt-x86.dir/src/x86_reports.c.o
+[ 66%] Building C object CMakeFiles/virt-x86_64.dir/src/kvm_cpu.c.o
+[ 72%] Building C object CMakeFiles/virt-x86_64.dir/src/memory_range.c.o
+[ 77%] Building C object CMakeFiles/virt-x86_64.dir/src/registers.c.o
+[ 83%] Building C object CMakeFiles/virt-x86_64.dir/src/utils.c.o
+[ 88%] Building C object CMakeFiles/virt-x86_64.dir/src/x86_reports.c.o
+[ 94%] Linking C shared library kvm-x86.so
+[ 94%] Built target virt-x86
+[100%] Linking C shared library kvm-x86_64.so
+[100%] Built target virt-x86_64
+'kvm-x86.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/kvm-x86.so'
+'kvm-x86_64.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/kvm-x86_64.so'
+Starting parallel tlib build
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/arm/le
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  4%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 13%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 18%] Built target tcg
+[ 20%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_callbacks.c.o
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_exports.c.o
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/configuration_signals.c.o
+[ 29%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/cpu_registers.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/helper.c.o
+[ 34%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/iwmmxt_helper.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/mve_helper.c.o
+[ 38%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/neon_helper.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/op_helper.c.o
+[ 43%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/pmu.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/system_registers.c.o
+[ 47%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/translate.c.o
+[ 50%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/arch_exports_common.c.o
+[ 52%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/helper_common.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/tightly_coupled_memory.c.o
+[ 56%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/translate_common.c.o
+[ 59%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/vec_common.c.o
+[ 61%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 65%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 70%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 79%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/arm/renode_arm_callbacks.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-arm-le.so
+[100%] Built target tlib
+'tlib/translate-arm-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-arm-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/arm/be
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  4%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 13%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 18%] Built target tcg
+[ 20%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/configuration_signals.c.o
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_callbacks.c.o
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_exports.c.o
+[ 29%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/cpu_registers.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/helper.c.o
+[ 34%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/mve_helper.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/iwmmxt_helper.c.o
+[ 38%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/neon_helper.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/op_helper.c.o
+[ 43%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/pmu.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/system_registers.c.o
+[ 47%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/translate.c.o
+[ 50%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/arch_exports_common.c.o
+[ 52%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/helper_common.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/tightly_coupled_memory.c.o
+[ 56%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/translate_common.c.o
+[ 59%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/vec_common.c.o
+[ 61%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 65%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 70%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 79%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/arm/renode_arm_callbacks.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-arm-be.so
+[100%] Built target tlib
+'tlib/translate-arm-be.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-arm-be.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/arm64/le
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  5%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  7%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 14%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 14%] Built target tcg
+[ 16%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/arch_exports.c.o
+[ 18%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 20%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/crc32.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/arch_callbacks.c.o
+[ 24%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/cpu_registers.c.o
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/crypto_helper.c.o
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/helper-a64.c.o
+[ 29%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/helper.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/helper_v7.c.o
+[ 33%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/iwmmxt_helper.c.o
+[ 35%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/mmu.c.o
+[ 37%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/mte_helper.c.o
+[ 38%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/neon_helper.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/op_helper.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/sve_helper.c.o
+[ 44%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/system_registers.c.o
+[ 46%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-a64.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-neon.c.o
+[ 50%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-sve.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-vfp.c.o
+[ 53%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate.c.o
+[ 55%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/vec_helper.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/vfp_helper.c.o
+[ 59%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/arch_exports_common.c.o
+[ 61%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/helper_common.c.o
+[ 62%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/tightly_coupled_memory.c.o
+[ 64%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/translate_common.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/vec_common.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 70%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 74%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 79%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 83%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 85%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 92%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/arm64/renode_arm64_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 98%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-arm64-le.so
+[100%] Built target tlib
+'tlib/translate-arm64-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-arm64-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/arm-m/le
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  4%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 13%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 18%] Built target tcg
+[ 20%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_callbacks.c.o
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_exports.c.o
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/configuration_signals.c.o
+[ 29%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/cpu_registers.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/helper.c.o
+[ 34%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/iwmmxt_helper.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/mve_helper.c.o
+[ 38%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/neon_helper.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/op_helper.c.o
+[ 43%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/pmu.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/system_registers.c.o
+[ 47%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/translate.c.o
+[ 50%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/arch_exports_common.c.o
+[ 52%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/helper_common.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/tightly_coupled_memory.c.o
+[ 56%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/translate_common.c.o
+[ 59%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/vec_common.c.o
+[ 61%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 65%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 70%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 79%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/arm/renode_arm_callbacks.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-arm-m-le.so
+[100%] Built target tlib
+'tlib/translate-arm-m-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-arm-m-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/arm-m/be
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  4%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 13%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 18%] Built target tcg
+[ 20%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_callbacks.c.o
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/arch_exports.c.o
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/configuration_signals.c.o
+[ 29%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/cpu_registers.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/helper.c.o
+[ 34%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/iwmmxt_helper.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/mve_helper.c.o
+[ 38%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/neon_helper.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/op_helper.c.o
+[ 43%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/pmu.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/system_registers.c.o
+[ 47%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm/translate.c.o
+[ 50%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/arch_exports_common.c.o
+[ 52%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/helper_common.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/tightly_coupled_memory.c.o
+[ 56%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/translate_common.c.o
+[ 59%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/vec_common.c.o
+[ 61%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 65%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 70%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 79%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/arm/renode_arm_callbacks.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-arm-m-be.so
+[100%] Built target tlib
+'tlib/translate-arm-m-be.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-arm-m-be.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/ppc/le
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 21%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 24%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 24%] Built target tcg
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 30%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_callbacks.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/cpu_registers.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/helper.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_exports.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/op_helper.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/translate.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 69%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 78%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/ppc/renode_ppc_callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-ppc-le.so
+[100%] Built target tlib
+'tlib/translate-ppc-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-ppc-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/ppc/be
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 21%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 24%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 24%] Built target tcg
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 30%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_callbacks.c.o
+[ 33%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_exports.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/cpu_registers.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/helper.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/op_helper.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/translate.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 69%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 78%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/ppc/renode_ppc_callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-ppc-be.so
+[100%] Built target tlib
+'tlib/translate-ppc-be.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-ppc-be.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/ppc64/le
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 21%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 24%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 24%] Built target tcg
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_callbacks.c.o
+[ 30%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/cpu_registers.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_exports.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/helper.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/op_helper.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/translate.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 69%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 78%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/ppc/renode_ppc_callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-ppc64-le.so
+[100%] Built target tlib
+'tlib/translate-ppc64-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-ppc64-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/ppc64/be
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 21%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 24%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 24%] Built target tcg
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 30%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_callbacks.c.o
+[ 33%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/arch_exports.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/cpu_registers.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/helper.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/op_helper.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/ppc/translate.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 69%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 78%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/ppc/renode_ppc_callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-ppc64-be.so
+[100%] Built target tlib
+'tlib/translate-ppc64-be.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-ppc64-be.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (0.8s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/i386/le
+[  5%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  8%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  8%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 14%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 17%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 20%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 22%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 22%] Built target tcg
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 28%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/arch_callbacks.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/arch_exports.c.o
+[ 34%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/cpu_registers.c.o
+[ 37%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/cpuid.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/helper.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/op_helper.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/translate.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/x86.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 62%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 65%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 71%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 74%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 80%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 82%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 85%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 91%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/i386/renode_i386_callbacks.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-i386-le.so
+[100%] Built target tlib
+'tlib/translate-i386-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-i386-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/x86_64/le
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  5%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[ 14%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 17%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 20%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 22%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 22%] Built target tcg
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/arch_exports.c.o
+[ 28%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/arch_callbacks.c.o
+[ 34%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/cpu_registers.c.o
+[ 37%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/cpuid.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/helper.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/translate.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/op_helper.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/i386/x86.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 62%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 65%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 71%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 74%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 80%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 82%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 85%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 91%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/i386/renode_i386_callbacks.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-x86_64-le.so
+[100%] Built target tlib
+'tlib/translate-x86_64-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-x86_64-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/riscv/le
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[  2%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_add.c.o
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[  3%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_classify.c.o
+[  4%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[  4%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_div.c.o
+[  4%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[  5%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_eq.c.o
+[  5%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_eq_signaling.c.o
+[  6%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_isSignalingNaN.c.o
+[  7%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[  7%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_le.c.o
+[  8%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_le_quiet.c.o
+[  8%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_lt.c.o
+[  9%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_lt_quiet.c.o
+[  9%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_mul.c.o
+[ 10%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_mulAdd.c.o
+[ 10%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_rem.c.o
+[ 11%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_roundToInt.c.o
+[ 11%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_sqrt.c.o
+[ 12%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_sub.c.o
+[ 12%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_f32.c.o
+[ 13%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_f64.c.o
+[ 13%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i32.c.o
+[ 14%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i32_r_minMag.c.o
+[ 14%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i64.c.o
+[ 15%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i64_r_minMag.c.o
+[ 15%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui32.c.o
+[ 16%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui32_r_minMag.c.o
+[ 16%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui64.c.o
+[ 17%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui64_r_minMag.c.o
+[ 17%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_add.c.o
+[ 18%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_classify.c.o
+[ 19%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_div.c.o
+[ 19%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_eq.c.o
+[ 20%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_eq_signaling.c.o
+[ 20%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_isSignalingNaN.c.o
+[ 21%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_le.c.o
+[ 21%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_le_quiet.c.o
+[ 22%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_lt.c.o
+[ 22%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_lt_quiet.c.o
+[ 23%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_mul.c.o
+[ 23%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_mulAdd.c.o
+[ 24%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_rem.c.o
+[ 24%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_roundToInt.c.o
+[ 25%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_sqrt.c.o
+[ 25%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_sub.c.o
+[ 26%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_f16.c.o
+[ 26%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_f64.c.o
+[ 27%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i16.c.o
+[ 27%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i32.c.o
+[ 28%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i32_r_minMag.c.o
+[ 28%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i64.c.o
+[ 29%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i64_r_minMag.c.o
+[ 29%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui16.c.o
+[ 30%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui32.c.o
+[ 30%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui32_r_minMag.c.o
+[ 31%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui64.c.o
+[ 31%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui64_r_minMag.c.o
+[ 32%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_add.c.o
+[ 33%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_classify.c.o
+[ 33%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_div.c.o
+[ 34%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_eq.c.o
+[ 34%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_eq_signaling.c.o
+[ 35%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_isSignalingNaN.c.o
+[ 35%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_le.c.o
+[ 36%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_le_quiet.c.o
+[ 36%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_lt.c.o
+[ 37%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_lt_quiet.c.o
+[ 37%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_mul.c.o
+[ 38%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_mulAdd.c.o
+[ 38%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_rem.c.o
+[ 39%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_roundToInt.c.o
+[ 39%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_sqrt.c.o
+[ 40%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_sub.c.o
+[ 40%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_f16.c.o
+[ 41%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_f32.c.o
+[ 41%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i32.c.o
+[ 42%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i32_r_minMag.c.o
+[ 42%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i64.c.o
+[ 43%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i64_r_minMag.c.o
+[ 43%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui32.c.o
+[ 44%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui32_r_minMag.c.o
+[ 44%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui64.c.o
+[ 45%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui64_r_minMag.c.o
+[ 45%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/fall_maxmin.c.o
+[ 46%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i32_to_f16.c.o
+[ 47%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/fall_reciprocal.c.o
+[ 47%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i32_to_f32.c.o
+[ 48%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i32_to_f64.c.o
+[ 48%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i64_to_f16.c.o
+[ 49%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i64_to_f32.c.o
+[ 49%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i64_to_f64.c.o
+[ 50%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_add128.c.o
+[ 50%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_addMagsF16.c.o
+[ 51%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_addMagsF32.c.o
+[ 51%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_addMagsF64.c.o
+[ 52%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecip32_1.c.o
+[ 52%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecipSqrt32_1.c.o
+[ 53%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecipSqrt_1Ks.c.o
+[ 53%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecip_1Ks.c.o
+[ 54%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros16.c.o
+[ 54%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros32.c.o
+[ 55%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros64.c.o
+[ 55%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros8.c.o
+[ 56%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_eq128.c.o
+[ 56%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_le128.c.o
+[ 57%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_lt128.c.o
+[ 57%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mul128By32.c.o
+[ 57%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mul64To128.c.o
+[ 58%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mul64ByShifted32To128.c.o
+[ 59%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mulAddF16.c.o
+[ 59%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mulAddF32.c.o
+[ 60%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mulAddF64.c.o
+[ 60%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normRoundPackToF16.c.o
+[ 61%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normRoundPackToF32.c.o
+[ 62%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normRoundPackToF64.c.o
+[ 62%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normSubnormalF16Sig.c.o
+[ 63%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normSubnormalF32Sig.c.o
+[ 63%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normSubnormalF64Sig.c.o
+[ 64%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_remStepMBy32.c.o
+[ 64%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundMToI64.c.o
+[ 65%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundMToUI64.c.o
+[ 65%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundPackToF16.c.o
+[ 66%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundPackToF32.c.o
+[ 66%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundPackToF64.c.o
+[ 67%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToI32.c.o
+[ 67%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToI64.c.o
+[ 68%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToUI32.c.o
+[ 68%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToUI64.c.o
+[ 69%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam128.c.o
+[ 69%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam128Extra.c.o
+[ 69%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam64.c.o
+[ 70%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam32.c.o
+[ 71%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam64Extra.c.o
+[ 71%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftLeft128.c.o
+[ 72%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRight128.c.o
+[ 72%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam128.c.o
+[ 73%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam128Extra.c.o
+[ 73%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam64.c.o
+[ 74%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam64Extra.c.o
+[ 74%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_sub128.c.o
+[ 75%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_subMagsF16.c.o
+[ 76%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_subMagsF32.c.o
+[ 76%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_subMagsF64.c.o
+[ 77%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/softfloat_state.c.o
+[ 77%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui32_to_f16.c.o
+[ 78%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui32_to_f32.c.o
+[ 78%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui32_to_f64.c.o
+[ 79%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui64_to_f16.c.o
+[ 79%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui64_to_f32.c.o
+[ 80%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui64_to_f64.c.o
+[ 80%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_commonNaNToF16UI.c.o
+[ 81%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_commonNaNToF32UI.c.o
+[ 81%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_commonNaNToF64UI.c.o
+[ 81%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_f32UIToCommonNaN.c.o
+[ 82%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_f16UIToCommonNaN.c.o
+[ 83%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_propagateNaNF16UI.c.o
+[ 83%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_f64UIToCommonNaN.c.o
+[ 84%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_propagateNaNF32UI.c.o
+[ 84%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_propagateNaNF64UI.c.o
+[ 85%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/softfloat_raiseFlags.c.o
+[ 85%] Built target softfloat-3
+[ 85%] Built target tcg
+[ 85%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/arch_callbacks.c.o
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/fpu_helper.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/arch_exports.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/cpu_registers.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/helper.c.o
+[ 89%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/op_helper.c.o
+[ 89%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/pmp.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/translate.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/vector_helper.c.o
+[ 91%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 91%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 92%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 92%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 98%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/riscv/renode_riscv_callbacks.c.o
+[ 98%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 99%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-riscv-le.so
+[100%] Built target tlib
+'tlib/translate-riscv-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-riscv-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.6s)
+-- Generating done (0.5s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/riscv64/le
+[  0%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  2%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[  2%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_add.c.o
+[  3%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_classify.c.o
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[  4%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[  4%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_div.c.o
+[  5%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_eq.c.o
+[  5%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_eq_signaling.c.o
+[  5%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[  7%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_isSignalingNaN.c.o
+[  7%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_le.c.o
+[  8%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_le_quiet.c.o
+[  8%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_lt.c.o
+[  9%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_lt_quiet.c.o
+[  9%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_mul.c.o
+[ 10%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_mulAdd.c.o
+[ 10%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_rem.c.o
+[ 11%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_roundToInt.c.o
+[ 11%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_sqrt.c.o
+[ 12%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_sub.c.o
+[ 12%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_f32.c.o
+[ 13%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_f64.c.o
+[ 14%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i32.c.o
+[ 14%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i32_r_minMag.c.o
+[ 14%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i64.c.o
+[ 15%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_i64_r_minMag.c.o
+[ 15%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui32.c.o
+[ 16%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui32_r_minMag.c.o
+[ 16%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui64.c.o
+[ 17%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f16_to_ui64_r_minMag.c.o
+[ 17%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_add.c.o
+[ 18%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_classify.c.o
+[ 19%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_div.c.o
+[ 19%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_eq.c.o
+[ 20%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_eq_signaling.c.o
+[ 20%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_isSignalingNaN.c.o
+[ 21%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_le.c.o
+[ 21%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_le_quiet.c.o
+[ 22%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_lt.c.o
+[ 22%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_lt_quiet.c.o
+[ 23%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_mul.c.o
+[ 23%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_mulAdd.c.o
+[ 24%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_rem.c.o
+[ 24%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_roundToInt.c.o
+[ 25%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_sqrt.c.o
+[ 25%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_sub.c.o
+[ 26%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_f16.c.o
+[ 26%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_f64.c.o
+[ 27%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i16.c.o
+[ 27%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i32.c.o
+[ 28%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i32_r_minMag.c.o
+[ 28%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i64.c.o
+[ 29%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_i64_r_minMag.c.o
+[ 29%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui16.c.o
+[ 30%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui32.c.o
+[ 30%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui32_r_minMag.c.o
+[ 31%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui64.c.o
+[ 31%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f32_to_ui64_r_minMag.c.o
+[ 32%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_add.c.o
+[ 33%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_classify.c.o
+[ 33%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_div.c.o
+[ 34%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_eq.c.o
+[ 34%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_eq_signaling.c.o
+[ 35%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_isSignalingNaN.c.o
+[ 35%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_le.c.o
+[ 36%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_le_quiet.c.o
+[ 35%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_lt.c.o
+[ 37%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_lt_quiet.c.o
+[ 38%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_mulAdd.c.o
+[ 38%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_mul.c.o
+[ 38%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_rem.c.o
+[ 39%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_roundToInt.c.o
+[ 39%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_sqrt.c.o
+[ 40%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_sub.c.o
+[ 40%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_f16.c.o
+[ 41%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_f32.c.o
+[ 41%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i32.c.o
+[ 42%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i32_r_minMag.c.o
+[ 42%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i64.c.o
+[ 43%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_i64_r_minMag.c.o
+[ 43%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui32.c.o
+[ 44%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui32_r_minMag.c.o
+[ 44%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui64.c.o
+[ 45%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/f64_to_ui64_r_minMag.c.o
+[ 45%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/fall_maxmin.c.o
+[ 46%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/fall_reciprocal.c.o
+[ 47%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i32_to_f16.c.o
+[ 47%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i32_to_f32.c.o
+[ 48%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i32_to_f64.c.o
+[ 48%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i64_to_f16.c.o
+[ 49%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i64_to_f32.c.o
+[ 49%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/i64_to_f64.c.o
+[ 50%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_add128.c.o
+[ 50%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_addMagsF16.c.o
+[ 51%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_addMagsF32.c.o
+[ 51%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_addMagsF64.c.o
+[ 52%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecip32_1.c.o
+[ 52%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecipSqrt32_1.c.o
+[ 53%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecipSqrt_1Ks.c.o
+[ 54%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros16.c.o
+[ 54%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_approxRecip_1Ks.c.o
+[ 54%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros32.c.o
+[ 55%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros64.c.o
+[ 55%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_countLeadingZeros8.c.o
+[ 56%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_eq128.c.o
+[ 56%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_le128.c.o
+[ 57%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_lt128.c.o
+[ 57%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mul128By32.c.o
+[ 58%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mul64ByShifted32To128.c.o
+[ 58%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mul64To128.c.o
+[ 59%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mulAddF16.c.o
+[ 59%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mulAddF32.c.o
+[ 60%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_mulAddF64.c.o
+[ 60%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normRoundPackToF16.c.o
+[ 61%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normRoundPackToF32.c.o
+[ 62%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normRoundPackToF64.c.o
+[ 62%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normSubnormalF16Sig.c.o
+[ 63%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normSubnormalF32Sig.c.o
+[ 63%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_normSubnormalF64Sig.c.o
+[ 64%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_remStepMBy32.c.o
+[ 64%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundMToI64.c.o
+[ 65%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundMToUI64.c.o
+[ 65%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundPackToF16.c.o
+[ 66%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundPackToF32.c.o
+[ 66%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundPackToF64.c.o
+[ 67%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToI32.c.o
+[ 67%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToI64.c.o
+[ 68%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToUI32.c.o
+[ 68%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_roundToUI64.c.o
+[ 69%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam128.c.o
+[ 69%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam128Extra.c.o
+[ 70%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam32.c.o
+[ 70%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam64.c.o
+[ 70%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftLeft128.c.o
+[ 71%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shiftRightJam64Extra.c.o
+[ 72%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRight128.c.o
+[ 72%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam128.c.o
+[ 73%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam64.c.o
+[ 73%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam128Extra.c.o
+[ 74%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_shortShiftRightJam64Extra.c.o
+[ 74%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_sub128.c.o
+[ 75%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_subMagsF16.c.o
+[ 76%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_subMagsF32.c.o
+[ 76%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/s_subMagsF64.c.o
+[ 77%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/softfloat_state.c.o
+[ 77%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui32_to_f16.c.o
+[ 78%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui32_to_f32.c.o
+[ 78%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui32_to_f64.c.o
+[ 79%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui64_to_f16.c.o
+[ 79%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui64_to_f32.c.o
+[ 80%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/ui64_to_f64.c.o
+[ 80%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_commonNaNToF16UI.c.o
+[ 81%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_commonNaNToF32UI.c.o
+[ 81%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_commonNaNToF64UI.c.o
+[ 81%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_f32UIToCommonNaN.c.o
+[ 82%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_f16UIToCommonNaN.c.o
+[ 83%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_f64UIToCommonNaN.c.o
+[ 83%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_propagateNaNF16UI.c.o
+[ 83%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_propagateNaNF64UI.c.o
+[ 84%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/s_propagateNaNF32UI.c.o
+[ 85%] Building C object tlib/softfloat-3/CMakeFiles/softfloat-3.dir/source/RISCV/softfloat_raiseFlags.c.o
+[ 85%] Built target softfloat-3
+[ 85%] Built target tcg
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/arch_callbacks.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/arch_exports.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/cpu_registers.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/fpu_helper.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/helper.c.o
+[ 89%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/op_helper.c.o
+[ 89%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/pmp.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/translate.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/arch/riscv/vector_helper.c.o
+[ 91%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 91%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 92%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 92%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 95%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 97%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 98%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/riscv/renode_riscv_callbacks.c.o
+[ 98%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 99%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-riscv64-le.so
+[100%] Built target tlib
+'tlib/translate-riscv64-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-riscv64-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/sparc/le
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 21%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 24%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 24%] Built target tcg
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 30%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/cpu_registers.c.o
+[ 33%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/helper.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/arch_callbacks.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/arch_exports.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/op_helper.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/translate.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 69%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 78%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/sparc/renode_sparc_callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-sparc-le.so
+[100%] Built target tlib
+'tlib/translate-sparc-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-sparc-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/sparc/be
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[ 15%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[ 18%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 21%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 24%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 24%] Built target tcg
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 30%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/arch_exports.c.o
+[ 33%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/arch_callbacks.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/helper.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/cpu_registers.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/op_helper.c.o
+[ 45%] Building C object tlib/CMakeFiles/tlib.dir/arch/sparc/translate.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 54%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 69%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 78%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/sparc/renode_sparc_callbacks.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-sparc-be.so
+[100%] Built target tlib
+'tlib/translate-sparc-be.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-sparc-be.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/xtensa/le
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[  5%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  6%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[  8%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[ 10%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 13%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 13%] Built target tcg
+[ 15%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 17%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 18%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/arch_callbacks.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/arch_exports.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-apollolake.c.o
+[ 24%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-baytrail.c.o
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-cannonlake.c.o
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-dc233c.c.o
+[ 29%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-de212.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-de233_fpu.c.o
+[ 32%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-dsp3400.c.o
+[ 34%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-esp32.c.o
+[ 36%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-esp32s2.c.o
+[ 37%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-esp32s3.c.o
+[ 39%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-haswell.c.o
+[ 41%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-icelake.c.o
+[ 43%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-imx8.c.o
+[ 44%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-imx8m.c.o
+[ 46%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-sample_controller.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-test_kc705_be.c.o
+[ 50%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-test_mmuhifi_c3.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/core-tigerlake.c.o
+[ 53%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/cpu.c.o
+[ 55%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/cpu_registers.c.o
+[ 56%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/dbg_helper.c.o
+[ 58%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/exc_helper.c.o
+[ 60%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/fpu_helper.c.o
+[ 62%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/helper.c.o
+[ 63%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/mmu_helper.c.o
+[ 65%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/op_helper.c.o
+[ 67%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/translate.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/win_helper.c.o
+[ 70%] Building C object tlib/CMakeFiles/tlib.dir/arch/xtensa/xtensa-isa.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 74%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 79%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 82%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 84%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 86%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 89%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 91%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 93%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/xtensa/renode_xtensa_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 98%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-xtensa-le.so
+[100%] Built target tlib
+'tlib/translate-xtensa-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-xtensa-le.so'
+-- The C compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC
+-- Performing Test LINKER_SUPPORTS_BSYMBOLIC - Success
+-- Configuring done (1.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/obj/Release/linux-x64/arm-experimental/le
+[  1%] Building C object tlib/tcg/CMakeFiles/tcg.dir/host-utils.c.o
+[  3%] Building C object tlib/tcg/CMakeFiles/tcg.dir/optimize.c.o
+[  5%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-gvec.c.o
+[  7%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg.c.o
+[  9%] Building C object tlib/tcg/CMakeFiles/tcg.dir/additional.c.o
+[ 11%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-op-vec.c.o
+[ 12%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime.c.o
+[ 14%] Building C object tlib/tcg/CMakeFiles/tcg.dir/tcg-runtime-gvec.c.o
+[ 14%] Built target tcg
+[ 16%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/arch_exports.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/cpu_registers.c.o
+[ 22%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/arch_callbacks.c.o
+[ 24%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/crc32.c.o
+[ 18%] Building C object tlib/CMakeFiles/tlib.dir/address-translation.c.o
+[ 25%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/crypto_helper.c.o
+[ 27%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/helper-a64.c.o
+[ 29%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/helper.c.o
+[ 31%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/helper_v7.c.o
+[ 33%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/iwmmxt_helper.c.o
+[ 35%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/mmu.c.o
+[ 37%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/mte_helper.c.o
+[ 38%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/neon_helper.c.o
+[ 40%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/op_helper.c.o
+[ 42%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/sve_helper.c.o
+[ 44%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/system_registers.c.o
+[ 46%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-a64.c.o
+[ 48%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-neon.c.o
+[ 50%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-sve.c.o
+[ 51%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate-vfp.c.o
+[ 53%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/translate.c.o
+[ 55%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/vec_helper.c.o
+[ 57%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm64/vfp_helper.c.o
+[ 59%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/arch_exports_common.c.o
+[ 61%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/helper_common.c.o
+[ 62%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/tightly_coupled_memory.c.o
+[ 64%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/translate_common.c.o
+[ 66%] Building C object tlib/CMakeFiles/tlib.dir/arch/arm_common/vec_common.c.o
+[ 68%] Building C object tlib/CMakeFiles/tlib.dir/arch/translate-all.c.o
+[ 70%] Building C object tlib/CMakeFiles/tlib.dir/atomic-intrinsics.c.o
+[ 72%] Building C object tlib/CMakeFiles/tlib.dir/atomic.c.o
+[ 74%] Building C object tlib/CMakeFiles/tlib.dir/callbacks.c.o
+[ 75%] Building C object tlib/CMakeFiles/tlib.dir/cpu-exec.c.o
+[ 77%] Building C object tlib/CMakeFiles/tlib.dir/debug.c.o
+[ 79%] Building C object tlib/CMakeFiles/tlib.dir/exec.c.o
+[ 81%] Building C object tlib/CMakeFiles/tlib.dir/exports.c.o
+[ 83%] Building C object tlib/CMakeFiles/tlib.dir/hash-table-store-test.c.o
+[ 85%] Building C object tlib/CMakeFiles/tlib.dir/helper.c.o
+[ 87%] Building C object tlib/CMakeFiles/tlib.dir/infrastructure.c.o
+[ 88%] Building C object tlib/CMakeFiles/tlib.dir/profile-helper.c.o
+[ 90%] Building C object tlib/CMakeFiles/tlib.dir/softfloat-2/softfloat-2.c.o
+[ 92%] Building C object tlib/CMakeFiles/tlib.dir/tlib-alloc.c.o
+[ 94%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/arch/arm64/renode_arm64_callbacks.c.o
+[ 96%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_callbacks.c.o
+[ 98%] Building C object tlib/CMakeFiles/tlib.dir/__/renode/renode_memory.c.o
+[100%] Linking C shared library translate-arm-experimental-le.so
+[100%] Built target tlib
+'tlib/translate-arm-experimental-le.so' -> '/workspace/renode-wp3-a2-exact/src/Infrastructure/src/Emulator/Cores/bin/Release/linux-x64/translate-arm-experimental-le.so'
+System.IO.IOException: The system cannot open the device or file specified. : 'NuGet-Migrations'.
+   at System.Threading.Mutex.CreateMutexCore(Boolean initiallyOwned, String name, NamedWaitHandleOptionsInternal options, Boolean& createdNew)
+   at System.Threading.Mutex..ctor(Boolean initiallyOwned, String name)
+   at NuGet.Common.Migrations.MigrationRunner.Run(String migrationsDirectory, IEnvironmentVariableReader environmentVariableReader)
+   at Microsoft.DotNet.Configurer.DotnetFirstTimeUseConfigurer.Configure()
+   at Microsoft.DotNet.Cli.Program.ConfigureDotNetForFirstTimeUse(IFirstTimeUseNoticeSentinel firstTimeUseNoticeSentinel, IAspNetCertificateSentinel aspNetCertificateSentinel, IFileSentinel toolPathSentinel, Boolean isDotnetBeingInvokedFromNativeInstaller, DotnetFirstRunConfiguration dotnetFirstRunConfiguration, IEnvironmentProvider environmentProvider, Dictionary`2 performanceMeasurements, Boolean skipFirstTimeUseCheck)
+   at Microsoft.DotNet.Cli.Program.ProcessArgs(String[] args, TimeSpan startupTime)
+   at Microsoft.DotNet.Cli.Program.Main(String[] args)

@@ -1,5 +1,13 @@
 # 当前交接（2026-12-22，WP3-A Renode 模型限制待维护者决策）
 
+## 更新检查点（2026-12-23，WP3-A.2 精确构建/API 阻塞及 CCA 模型回归）
+
+- 重新从隔离 worktree 核验 Renode v1.17.1 outer commit `e91f8232b77f0b73d8f0804da6d2b231be4af046` 和 Infrastructure merge `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`。Infrastructure Release assembly 已从精确 tree 编译，SHA-256 `b85b43800bed78a18a062b85b4c889df95aae0e54f231696d0f0dc6981d0dc6b`。
+- 外层 Renode 应用未能从这两个精确版本组合构建。全构建遇到 SystemCPlugin 缺少新接口 `IMappedSegment.MappedAccess`；排除该可选插件后，outer `CreationDriver.cs` 仍调用精确 Infrastructure 不再提供的 `Machine.TryRemoveBusController`。因此没有 exact-tree app、运行时程序集路径/哈希 UNKNOWN，不能将既有 API-compatible Robot/E2E 结果替代本轮验证。
+- 通过真实模型 radio TX → `IEEE802_15_4Medium` → peer RADIO 的三轮重复测试，验证每轮有帧活动时 CCA BUSY，发送结束后 CCA IDLE，且三帧均由 medium 交付。新 Infrastructure 测试提交 `3fcbbcf55294e117fcf9bcb379b54c05c4b91cbf`，个人 Fork PR [#3](https://github.com/zwdjoin/renode-infrastructure/pull/3) OPEN；检查当时 QUEUED，GitHub Review 为空。完整 `PeripheralsTests` 为 132 passed、5 skipped。该模型只按帧活动判断 busy；不代表 RSSI/noise threshold 或真实 RF。
+- Zephyr driver source 确认 auto-ACK 的过滤、ACK-request、生成、TX/等待匹配和超时路径；已有 `post-radio-merge/ack-1` 日志只证明 ACK-request 被 B 接收以及两端 `Result: 5`，没有 ACK 帧 TX/RX 独立证据。ACK 闭环和 Zephyr CSMA busy E2E 仍 UNKNOWN；WP3-A 仍 PARTIAL。
+- 详细命令、程序集 SHA、测试输出、失败分类及维护者决策请求见 `engineering/reports/product-mvp/wp3-a/evidence/wp3-a2/PROGRESS.md`。本轮未改 UIM Core、Worker、HAL 或正式 REQ/TC/DAG/Gate；WP3-B/C 未启动。
+
 ## 更新检查点（2026-12-23，Renode RADIO Fork PR #1 已合并；WP3-A 双节点回归重测）
 
 - Renode Infrastructure 个人 Fork PR [#1](https://github.com/zwdjoin/renode-infrastructure/pull/1) 已合并，merge SHA `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`；精确 Head `3ec0d856636153dfe0d6ca3a4ae61bdfcc392acd` 的 CI run `51225256872` SUCCESS（Infrastructure Release build、PeripheralsTests）。合并 RADIO 文件 SHA-256 `b30b5df83b80b3b6dc2d18f74cc40f0bb7f21d6665a5a8f3be870eb98ba40edf`。未声称该 CI 覆盖外层 Renode 全构建。
