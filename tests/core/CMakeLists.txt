@@ -15,6 +15,13 @@ target_include_directories(test_zephyr_static_pool PRIVATE
   ${PROJECT_SOURCE_DIR}/platforms/zephyr/include)
 add_test(NAME zephyr_static_pool COMMAND test_zephyr_static_pool)
 
+add_executable(test_zephyr_clock
+  ${PROJECT_SOURCE_DIR}/tests/core/test_zephyr_clock.c
+  ${PROJECT_SOURCE_DIR}/platforms/zephyr/src/clock.c)
+target_include_directories(test_zephyr_clock PRIVATE
+  ${PROJECT_SOURCE_DIR}/platforms/zephyr/include)
+add_test(NAME zephyr_clock COMMAND test_zephyr_clock)
+
 add_executable(test_core_abi_c test_abi_c.c)
 target_link_libraries(test_core_abi_c PRIVATE uim_core)
 add_test(NAME core_abi_c COMMAND test_core_abi_c)

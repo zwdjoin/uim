@@ -6,8 +6,9 @@ list(APPEND ZEPHYR_EXTRA_MODULES "${UIM_ROOT}/platforms/zephyr")
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(uim_core_boot LANGUAGES C)
 
-target_sources(app PRIVATE src/main.c)
-target_include_directories(app PRIVATE ${UIM_ROOT}/platforms/zephyr/include)
+target_sources(app PRIVATE src/main.c
+  ${UIM_ROOT}/platforms/zephyr/src/clock.c
+  ${UIM_ROOT}/platforms/zephyr/src/runtime.c)
 target_link_libraries(app PRIVATE uim_core)
 set_target_properties(app PROPERTIES
   C_STANDARD 11

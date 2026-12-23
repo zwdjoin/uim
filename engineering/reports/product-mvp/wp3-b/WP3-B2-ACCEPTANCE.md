@@ -56,6 +56,6 @@ Artifacts:
 ## Review and limits
 
 - Independent review identified a C effective-type issue in the initial record declaration. The sample now uses the shared `uim_zephyr_pool_record_t`; the clean Zephyr build and all 36 Host tests were rerun after this correction.
-- Final independent re-review: pending.
+- Final independent focused re-review: PASS after the effective-type correction; pool release and residual allocation checks were also covered.
 - This is compile/link and Host allocator evidence. Runtime pool behavior on Renode and end-to-end Core lifecycle are reserved for WP3-B.4; no physical board or hardware validation is claimed here.
-- Product PR/CI/merge: pending.
+- PR #115 Head `6a5d7ec938a8313428610cc823cf192a38524e67` was ordinarily merged as `6e0890e25a6c8a51d670506abd2a672b6655a7b1`. Exact-Head CI passed for Zephyr Core-only, MCU crypto, Runtime, Studio Browser, Worker ASan/UBSan, Mesh ASan/UBSan, Ubuntu bootstrap and product batch; macOS bootstrap was skipped and is not counted as a pass. Merge-main CI runs `51322098082`, `51322097964`, `51322097971`, and `51322097902` succeeded; macOS bootstrap was skipped.

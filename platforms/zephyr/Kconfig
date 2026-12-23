@@ -15,4 +15,34 @@ config UIM_CORE_POOL_MAX_ALLOCS
 	default 64
 	range 8 256
 
+config UIM_ZEPHYR_OWNER_STACK_SIZE
+	int "UIM Core owner thread stack size"
+	default 4096
+	range 2048 8192
+
+config UIM_ZEPHYR_EVENT_CAPACITY
+	int "UIM Core external completion queue capacity"
+	default 8
+	range 2 32
+
+config UIM_ZEPHYR_MAX_RESULT_BYTES
+	int "Maximum result bytes in one provider completion notification"
+	default 64
+	range 16 256
+
+config UIM_ZEPHYR_MAX_REQUEST_BYTES
+	int "Maximum provider request bytes handled on the owner thread"
+	default 128
+	range 16 512
+
+config UIM_ZEPHYR_MAX_INFLIGHT
+	int "Maximum tracked asynchronous provider operations"
+	default 8
+	range 2 32
+
+config UIM_ZEPHYR_POLL_WORK_BUDGET
+	int "Maximum Core Runtime work items processed per Poll"
+	default 8
+	range 1 32
+
 endif
