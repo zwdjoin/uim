@@ -1,10 +1,10 @@
 # UIM 项目阶段性全面收尾报告
 
-核验时间：2026-12-23 UTC。基准以 GitHub `main` 与可核查 PR/Issue/报告为准。
+最终冻结核验时间：2026-12-23 UTC。权威基线为 PR #121 合并后的 GitHub `main`。WP3-C.0 的实验基线仍是其启动时的历史 main `c2839672d5c09f5c20f45e88cd443e9102504862`。
 
 ## 结论摘要
 
-当前 UIM `main` 为 `c2839672d5c09f5c20f45e88cd443e9102504862`，由文档 PR #119 合并产生。该精确 SHA 的四个主线 push workflow（Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only）均成功；所有 macOS skipped 项均未计为通过。
+最终 UIM `main` 为 `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`，即 PR #121 普通 merge commit。PR #121 精确 Head `5dde4234c0e866196ee8cdb94512b172ee6f4cb0` 的必需 CI 全部 SUCCESS，独立 Review PASS；macOS skipped 项不计为通过。该 merge SHA 的四个 main push workflow（Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only）均 SUCCESS，macOS skipped 项仍不计通过。
 
 - **WP1**：形成 Core/MCU 只读评估基线；有条件技术评审结论不是产品验收。
 - **WP2-A**：Crypto backend 实施与文档已通过 #110/#111 合入 main，保留 Host/MCU 验证边界。
@@ -23,7 +23,7 @@
 - #112 OPEN，head `e3b022213e959b30ee03d5efd01e87e4f8754f34`，reviewDecision 为空；本次不修改该 PR。
 - Renode Fork #1/#2 merged，#3 OPEN；Fork PR 通过不等于 WP3-A 产品验收。
 - Issues #95 CLOSED；#101/#106/#113/#120 OPEN。#113 的 B1–B4 产品预算已 4/4 使用；#120 只批准 C0，7 天期限从 2026-12-23 14:35:05Z 起算，未授予 C1–C3。
-- 当前 main 的具体 workflow run ID、PR checks 和报告入口见 `UIM_EVIDENCE_INDEX.md`。
+- 最终 main 的具体 workflow run ID、PR checks 和报告入口见 `UIM_EVIDENCE_INDEX.md`。
 
 ## WP3-A：无线模型及 MAC 验收
 
@@ -65,7 +65,7 @@ P3：MAEF Runner/Lease/Fencing 未验证、CLI 不可用；历史 PR #80/#6/#1 �
 4. 与无线问题无依赖的 Core/Studio 工作，仅在明确需求、授权和正常质量门禁下继续。
 5. 按需核实 MAEF CLI/Runner，而不伪称 Progress revision 35 已恢复。
 
-本次文档 PR #121 已创建；本报告记录的文档提交为 `944d39cff7e351372dd61f549d7e26619caa7b71`，后续修订以 PR 当前 Head 为准。PR 不自动合并，需完成独立 Review 和精确 Head CI 后再按正常流程处理。正式 REQ/TC/DAG/Gate 与 M0/M1 状态保持不变。
+项目收尾 PR #121 已合并，merge SHA `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`；其精确 Head Review、CI 和 merge 后 main CI 均已核验。正式 REQ/TC/DAG/Gate 与 M0/M1 状态保持不变。本次冻结不批准下一阶段产品开发。
 
 ## 本地 worktree 核查
 
@@ -79,4 +79,4 @@ P3：MAEF Runner/Lease/Fencing 未验证、CLI 不可用；历史 PR #80/#6/#1 �
 
 ## 本次文档变更与检查
 
-写集限于 `HANDOVER.md`、`PROJECT_STATUS.md` 和 `engineering/reports/project-closeout/` 下五份收尾文档。没有把本地 C0 实验文件并入该文档 PR。初始文档提交已创建并推送到 PR #121；`git diff --check` 通过，PR 尚未合并。
+写集限于 `HANDOVER.md`、`PROJECT_STATUS.md` 和 `engineering/reports/project-closeout/` 下五份收尾文档。没有把本地 C0 实验文件并入该文档 PR。最终收尾文档 PR #121 已普通合并，merge SHA `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`；精确 Head 与合并后主线 CI 均通过（macOS skipped 不计通过）。

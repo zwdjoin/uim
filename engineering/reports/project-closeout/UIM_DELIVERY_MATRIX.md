@@ -1,4 +1,4 @@
-# UIM 交付矩阵（核验基线：main `c2839672d5c09f5c20f45e88cd443e9102504862`）
+# UIM 交付矩阵（最终冻结基线：main `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`）
 
 ## WP1–WP3 汇总
 
@@ -11,7 +11,7 @@
 | WP3-B.2 bounded memory | 静态有界 allocator、失败与复用语义 | #115 merged `6e0890e25a6c8a51d670506abd2a672b6655a7b1` | 测试、资源报告见 B2 | 已交付 |
 | WP3-B.3 Zephyr Runtime | owner thread、clock、poll/wake、provider lifecycle | #116 merged `705df83753082f0bfc0a298caf98c38ec9eebb04` | PR 精确 Head review/CI；B3 报告 | 已交付 |
 | WP3-B.4 Renode 生命周期 | 真实 C11 Core ELF 单节点生命周期、故障注入 | #117 merged `2bf7e4933ca575c08d28802a787756c9ff51bc57` | Host CTest 37/37；Renode 3/3 runs × 3 generations；资源见 B4 报告 | Renode 软件验收通过；非实体硬件/无线 |
-| WP3-B closeout | B4/main 文档同步 | #118 merged `ed479275e7d91ac8e18b28a85597495d56972317`; #119 merged `c2839672d5c09f5c20f45e88cd443e9102504862` | #119 精确 Head checks required success；macOS skipped | 文档集成完成 |
+| WP3-B closeout | B4/main 文档同步 | #118 merged `ed479275e7d91ac8e18b28a85597495d56972317`; #119 merged `c2839672d5c09f5c20f45e88cd443e9102504862`; #121 merged `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b` | #121 exact-head required CI and post-merge main CI passed; macOS skipped | 项目阶段收尾集成完成 |
 | WP3-C.0 | 双节点 6LoWPAN/IPv6/UDP feasibility probe | 本地 commits `fea70aa…`, `a3494c3…`，未推送/未合并 | Default ACK NO_ACK；no-ACK diagnostic 3 repeats；review PASS exact final SHA | PARTIAL；未集成 main |
 
 ## UIM PR 对账
@@ -35,6 +35,7 @@
 | #117 | MERGED | `6df72e5266676088a3f37d154d12e239fdec9291` | `2bf7e4933ca575c08d28802a787756c9ff51bc57` |
 | #118 | MERGED | `88bed59830faf939a3f47610304e10a458c7631d` | `ed479275e7d91ac8e18b28a85597495d56972317` |
 | #119 | MERGED | `dda36eb6f68e9d45cd63d085fb0d364f3da3a6e3` | `c2839672d5c09f5c20f45e88cd443e9102504862` |
+| #121 | MERGED | `5dde4234c0e866196ee8cdb94512b172ee6f4cb0` | `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b` |
 
 PR #90–#100 (Studio/Core stages) are merged; exact product delivery is summarized in Issues #89/#95 and historical project records. Open PRs #80/#6/#1 are historical and unrelated to this closeout; they remain open.
 

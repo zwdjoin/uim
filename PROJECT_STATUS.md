@@ -1,6 +1,6 @@
 # 当前状态（2026-12-23，UIM 阶段性全面收尾）
 
-- GitHub main：`c2839672d5c09f5c20f45e88cd443e9102504862`；PR #119 已普通合并。该精确 main push 上 Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only 均 SUCCESS；macOS skipped 不计通过。
+- GitHub main：`2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`，由 PR #121 普通合并。PR #121 精确 Head 的必需检查均 SUCCESS；合并后 main 上 Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only 均 SUCCESS；macOS skipped 不计通过。
 - WP1 是只读技术评估基线；WP2-A 已交付；WP3-B B1–B4 已合入并完成 Renode 单节点软件验收；WP3-A 和 WP3-C.0 均保持 PARTIAL。
 - WP3-A/C 的主要缺口为默认 IEEE 802.15.4 ACK NO_ACK；CCA/CSMA-CA 受控 busy/release 验证不完整。WP3-C.0 no-ACK 诊断成功不等于默认验收。C1–C3 未授权。
 - WP3-B 产品授权 PR 预算 4/4 用尽；不自动续期。Issue #120 仅授权 C0，期限 7 天自 2026-12-23 14:35:05Z 起算；C0 PARTIAL 需维护者决定后续。

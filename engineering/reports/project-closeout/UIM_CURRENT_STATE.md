@@ -3,11 +3,11 @@
 ## 基线
 
 - 仓库：`zwdjoin/uim`；默认分支：`main`。
-- 当前 HEAD：`c2839672d5c09f5c20f45e88cd443e9102504862`，由 PR #119 普通合并产生。
-- PR #119 Head `dda36eb6f68e9d45cd63d085fb0d364f3da3a6e3`，merge SHA 与当前 HEAD 相同。
-- PR #119 精确 Head CI：所有必需 Ubuntu/产品检查 SUCCESS；macOS `SKIPPED`，不计为通过。
-- 当前 HEAD 的 push CI：Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only 均 SUCCESS；macOS skipped 项不计通过。见 Evidence Index。
-- `HANDOVER.md` 和 `PROJECT_STATUS.md` 此前最后更新指向 PR #118；本文件及本次文档 PR 用于补齐 PR #119 和 WP3-C.0 事实。
+- 最终冻结 HEAD：`2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`，为 PR #121 的 merge commit。
+- PR #121 reviewed Head `5dde4234c0e866196ee8cdb94512b172ee6f4cb0`；merge SHA `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`。PR #119 是前一基线 `c2839672d5c09f5c20f45e88cd443e9102504862`，该 SHA 仍是 WP3-C.0 实验起点，不是最终当前 main。
+- PR #121 精确 Head 的必需 PR checks 全部 SUCCESS；macOS `SKIPPED`，不计为通过。独立会话 Agent 文档 Review PASS，绑定该精确 Head；这不是 GitHub 正式 Review。
+- 合并后 main `2876466…` 的 Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only push CI 均 SUCCESS；macOS skipped 项不计通过。见 Evidence Index。
+- `HANDOVER.md`、`PROJECT_STATUS.md` 和本目录收尾报告已更新到 PR #121 合并后的冻结基线。
 
 ## 阶段结论
 
