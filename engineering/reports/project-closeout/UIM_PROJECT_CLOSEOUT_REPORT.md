@@ -39,7 +39,7 @@ PR #114–#117 依序交付 Zephyr Core-only target、静态有界内存、Zephy
 
 C0 的最终实验工作树为 `/workspace/uim-wp3-c0`，分支 `experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，相对 main ahead 2；未推送、未创建 PR。该隔离工作树报告实际 Zephyr 3.7.0 firmware、Renode 1.17.1 精确加载构建。default ACK-required 观察到 `NRF_802154_TX_ERROR_NO_ACK`，因此 C0 PARTIAL。ACK-disabled/CSMA-disabled ALOHA diagnostic 56/512/1080 B 三轮双向 echo 及 1080 CRC32 `82e05eb1` 只是诊断；不能作为默认 C0 通过或 UIM Core Frame 验收。
 
-独立只读 review 绑定精确 C0 SHA，PASS（范围仅为脚本、Robot、证据真实性/报告、授权边界复核）。审阅者确认没有阻断项，并指出 Robot 断言直接覆盖 1080 B，56/512 B 三轮结果由归档运行日志支撑。review PASS 不改变 C0 PARTIAL。CCA 受控三轮与峰值 RAM 仍未完成/UNKNOWN。
+独立会话 Agent 对精确 C0 SHA 执行只读 review，PASS（范围仅为脚本、Robot、证据真实性/报告、授权边界复核）；这不是 GitHub 正式 Review，也没有 GitHub review comment/approval artifact。审阅者确认没有阻断项，并指出 Robot 断言直接覆盖 1080 B，56/512 B 三轮结果由归档运行日志支撑。review PASS 不改变 C0 PARTIAL。CCA 受控三轮与峰值 RAM 仍未完成/UNKNOWN。
 
 ## 未解决问题和阻塞边界
 
@@ -65,7 +65,7 @@ P3：MAEF Runner/Lease/Fencing 未验证、CLI 不可用；历史 PR #80/#6/#1 �
 4. 与无线问题无依赖的 Core/Studio 工作，仅在明确需求、授权和正常质量门禁下继续。
 5. 按需核实 MAEF CLI/Runner，而不伪称 Progress revision 35 已恢复。
 
-本次文档 PR 不自动合并；需走独立 Review 和精确 Head CI 普通流程。正式 REQ/TC/DAG/Gate 与 M0/M1 状态保持不变。
+本次文档 PR #121 已创建；本报告记录的文档提交为 `944d39cff7e351372dd61f549d7e26619caa7b71`，后续修订以 PR 当前 Head 为准。PR 不自动合并，需完成独立 Review 和精确 Head CI 后再按正常流程处理。正式 REQ/TC/DAG/Gate 与 M0/M1 状态保持不变。
 
 ## 本地 worktree 核查
 
@@ -79,4 +79,4 @@ P3：MAEF Runner/Lease/Fencing 未验证、CLI 不可用；历史 PR #80/#6/#1 �
 
 ## 本次文档变更与检查
 
-写集限于 `HANDOVER.md`、`PROJECT_STATUS.md` 和 `engineering/reports/project-closeout/` 下五份收尾文档。没有把本地 C0 实验文件并入该文档 PR。执行 `git diff --check` 通过；尚未提交或推送，也未创建 PR/合并。
+写集限于 `HANDOVER.md`、`PROJECT_STATUS.md` 和 `engineering/reports/project-closeout/` 下五份收尾文档。没有把本地 C0 实验文件并入该文档 PR。初始文档提交已创建并推送到 PR #121；`git diff --check` 通过，PR 尚未合并。

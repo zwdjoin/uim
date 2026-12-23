@@ -25,7 +25,7 @@
 
 ## WP3-C.0 实验摘要
 
-最终实验提交为 `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，基于 main `c283967…`。Zephyr native 802.15.4/6LoWPAN/IPv6/UDP 使用实际固件和精确 Renode 构建。默认 ACK-required 配置下驱动报告 `NRF_802154_TX_ERROR_NO_ACK`；观察到的小包 UDP echo 不证明 MAC ACK 闭环。无 ACK/ALOHA 诊断对照中 56/512/1080 B 三次重复成功，1080 B CRC32 `82e05eb1`，但它不满足 C0 默认 MAC 验收要求，也不是 UIM Core Frame。受控 CCA BUSY→release→IDLE 未完成；运行峰值 RAM UNKNOWN。C0 精确提交的独立只读 Review 为 PASS（仅审查结论，不是产品验收）。因此 C0 仍 PARTIAL，且 C1/C2/C3 未授权。
+最终实验提交为 `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，基于 main `c283967…`。Zephyr native 802.15.4/6LoWPAN/IPv6/UDP 使用实际固件和精确 Renode 构建。默认 ACK-required 配置下驱动报告 `NRF_802154_TX_ERROR_NO_ACK`；观察到的小包 UDP echo 不证明 MAC ACK 闭环。无 ACK/ALOHA 诊断对照中 56/512/1080 B 三次重复成功，1080 B CRC32 `82e05eb1`，但它不满足 C0 默认 MAC 验收要求，也不是 UIM Core Frame。受控 CCA BUSY→release→IDLE 未完成；运行峰值 RAM UNKNOWN。C0 精确提交的独立会话 Agent 只读 review 为 PASS（不是 GitHub 正式 Review，也不是产品验收）。因此 C0 仍 PARTIAL，且 C1/C2/C3 未授权。
 
 ## 治理和恢复
 

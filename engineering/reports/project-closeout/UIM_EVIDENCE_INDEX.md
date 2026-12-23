@@ -33,7 +33,7 @@ Not present in current main. Exact experiment branch `experiment/wp3-c0-6lowpan-
 - Runtime loaded `Infrastructure.dll` SHA-256 `7d907193c7c4ff2e13a2361202c099883c57f1434a3bab9c2f7b1f2b21fe957e`; Renode.dll SHA-256 `173461de4aa1b85008efd61d0674d8089c153ae91a6d5ae7ed2b41c42b2ef66b`.
 - Default ACK-required run: NO_ACK; no successful ACK event closure.
 - Diagnostic no-ACK/ALOHA: 56/512/1080 B, three repeat runs; 1080 B CRC32 `82e05eb1`; explicitly not acceptance.
-- Independent read-only review: PASS, exact C0 SHA `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`, no blocking findings. The reviewer noted Robot asserts the 1080-byte exchange; separate archived logs support the broader 56/512/1080 repeat claim.
+- Independent session-Agent read-only review: PASS, exact C0 SHA `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`, no blocking findings. This is not a formal GitHub review/comment or product acceptance. The reviewer noted Robot asserts the 1080-byte exchange; separate archived logs support the broader 56/512/1080 repeat claim.
 - CCA controlled three-round busy/release and runtime peak RAM remain incomplete/UNKNOWN.
 
 ## PR / Issue records
