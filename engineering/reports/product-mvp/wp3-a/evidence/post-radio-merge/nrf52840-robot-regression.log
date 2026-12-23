@@ -1,0 +1,53 @@
+Preparing suites
+Will run the following 1 test files:
+  - /workspace/renode-wp3-a1/tests/platforms/NRF52840.robot
+
+Starting suites
+Running suite on Renode pid 86109 using port 49152: /workspace/renode-wp3-a1/tests/platforms/NRF52840.robot
++++++ Starting test 'NRF52840.Should Run ZephyrRTOS Shell On UART'
++++++ Finished test 'NRF52840.Should Run ZephyrRTOS Shell On UART' in 1.78 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Run ZephyrRTOS Shell On UARTE'
++++++ Finished test 'NRF52840.Should Run ZephyrRTOS Shell On UARTE' in 0.00 seconds with status [94mskipped[0m
+      ╔═
+      ║ Test skipped using 'robot:skip' tag.
+      ╚═
++++++ Starting test 'NRF52840.Should Run Alarm Sample'
++++++ Finished test 'NRF52840.Should Run Alarm Sample' in 6.48 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Handle LED and Button'
++++++ Finished test 'NRF52840.Should Handle LED and Button' in 2.36 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Detect Passed Interrupt In WFE'
++++++ Finished test 'NRF52840.Should Detect Passed Interrupt In WFE' in 0.34 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Handle SPI'
++++++ Finished test 'NRF52840.Should Handle SPI' in 7.19 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Handle I2C'
++++++ Finished test 'NRF52840.Should Handle I2C' in 7.16 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Echo I2S Audio'
++++++ Finished test 'NRF52840.Should Echo I2S Audio' in 0.24 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Detect Yes Pattern'
++++++ Finished test 'NRF52840.Should Detect Yes Pattern' in 1.71 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Run Zephyr's kernel.interrupt Test'
++++++ Finished test 'NRF52840.Should Run Zephyr's kernel.interrupt Test' in 0.98 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Run Zephyr's cmsis_dps.transform.rq15 Test'
++++++ Finished test 'NRF52840.Should Run Zephyr's cmsis_dps.transform.rq15 Test' in 0.35 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Restart After Watchdog Timeout'
++++++ Finished test 'NRF52840.Should Restart After Watchdog Timeout' in 1.72 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Run Task Watchdog Subsystem'
++++++ Finished test 'NRF52840.Should Run Task Watchdog Subsystem' in 14.33 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Run Bluetooth sample'
++++++ Finished test 'NRF52840.Should Run Bluetooth sample' in 1.82 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Run Bluetooth Hci Uart Sample'
++++++ Finished test 'NRF52840.Should Run Bluetooth Hci Uart Sample' in 3.00 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Return The Chip Id With I2C'
++++++ Finished test 'NRF52840.Should Return The Chip Id With I2C' in 3.40 seconds with status [92mOK[0m
++++++ Starting test 'NRF52840.Should Scan The I2C Bus Correctly'
++++++ Finished test 'NRF52840.Should Scan The I2C Bus Correctly' in 0.32 seconds with status [92mOK[0m
+Suite /workspace/renode-wp3-a1/tests/platforms/NRF52840.robot finished successfully in 53.36 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 86109
+Renode pid 86109 closed
+Aggregating all robot results
+Output:  /workspace/renode-wp3-a1/tests/tests/robot_output.xml
+Log:     /workspace/renode-wp3-a1/tests/tests/log.html
+Report:  /workspace/renode-wp3-a1/tests/tests/report.html
+Tests finished successfully :)

@@ -21,6 +21,14 @@
 
 ---
 
+# 当前状态更新（2026-12-23：Renode RADIO 修复已集成，WP3-A 重复实验完成）
+
+- Renode Infrastructure Fork PR #1 已普通合并（merge `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`），精确 Head CI `51225256872` 通过 Infrastructure Release build 和 PeripheralsTests。
+- UIM WP3-A probe 使用 Renode 1.17.1 / Zephyr 3.7.0 / SDK 0.17.4 对三种配置各执行三轮。九轮请求与响应双向数据交付、Renode 正常退出；成功 TX completion 仅在 no-ACK ALOHA 与 CSMA 六轮观察到。ACK-request 三轮均为 driver `NO_ACK` (5)，不算 TX completion 成功，ACK 仍未验证。
+- NRF52840 Robot 回归非 skipped 项通过，预有 UARTE skip 保留；回归 binary 的 API-compatible model checkout 与合并模型 RADIO 源 SHA 相同，但并非 exact merged outer Renode build。
+- WP3-A 仍为 PARTIAL，不能据此标记双向 MAC / ACK 验收通过。PR #112 保持 OPEN，不合并。没有变更 Core/Worker/API/ABI、正式 REQ/TC/DAG/Gate；WP3-B/C 和真实硬件工作未启动。
+- 证据及 SHA manifest：`engineering/reports/product-mvp/wp3-a/evidence/post-radio-merge/`。详细边界和版本在该报告新增的 post-radio-merge 段落。
+
 ## 当前检查点（2026-12-22，Runtime 安全关闭修复已合并）
 
 - PR #103 Runtime fix Head `3290052bb37f008de336dce3603d55e4592434a2` 普通合并至 main，merge SHA `59cb7183ce4a0d3f8a8133522351ea2522c8fed2`；该 head 是 main 祖先。PR #104 恢复记录 Head `207643944f4c3b46af5360d6938195115c21ee37` 普通合并至 main，merge SHA `885e9bab56fe52ea49cbc7f7c959270adbc7bec5`。原 c255b7c SHA 不是 main 祖先。

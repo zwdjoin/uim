@@ -4,9 +4,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP="$ROOT/app"
 OUT="${WP3A_OUT:-$ROOT/out}"
+REPEATS="${WP3A_REPEATS:-3}"
+RUNTIME_SECONDS="${WP3A_RUNTIME_SECONDS:-20}"
 : "${ZEPHYR_BASE:?set ZEPHYR_BASE to a Zephyr 3.7.0 checkout}"
 : "${ZEPHYR_SDK_INSTALL_DIR:?set ZEPHYR_SDK_INSTALL_DIR to Zephyr SDK 0.17.4}"
 : "${RENODE_BIN:?set RENODE_BIN to Renode 1.17.1 executable}"
+[[ "$REPEATS" =~ ^[1-9][0-9]*$ ]] || { echo "WP3A_REPEATS must be a positive integer" >&2; exit 2; }
+[[ "$RUNTIME_SECONDS" =~ ^[1-9][0-9]*$ ]] || { echo "WP3A_RUNTIME_SECONDS must be a positive integer" >&2; exit 2; }
 mkdir -p "$OUT"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$OUT/xdg}"
 mkdir -p "$XDG_CONFIG_HOME"
@@ -20,10 +24,10 @@ build_pair() {
 }
 
 run_pair() {
-	local suffix="$1"
+	local suffix="$1" trial="$2"
 	local a="$OUT/build-${suffix}-a/zephyr/zephyr.elf"
 	local b="$OUT/build-${suffix}-b/zephyr/zephyr.elf"
-	local run="$OUT/run-${suffix}"
+	local run="$OUT/run-${suffix}-${trial}"
   mkdir -p "$run"
   sed \
     -e "s|__NODE_A_ELF__|$a|g" \
@@ -31,49 +35,58 @@ run_pair() {
     -e "s|__NODE_A_UART__|$run/node_a.uart.log|g" \
     -e "s|__NODE_B_UART__|$run/node_b.uart.log|g" \
     "$ROOT/renode/two-node.resc.in" >"$run/two-node.resc"
-  # The console is held open for a bounded interval because Zephyr's initiator
-  # deliberately exposes a missing TX completion as a model capability result.
-  (sleep 20; echo quit) | "$RENODE_BIN" --disable-xwt --console \
-    --execute "include @$run/two-node.resc" >"$run/renode.log" 2>&1
+  # Keep every run bounded and preserve the monitor's exit status with its logs.
+  local renode_status=0
+  (sleep "$RUNTIME_SECONDS"; echo quit) | "$RENODE_BIN" --disable-xwt --console \
+    --execute "include @$run/two-node.resc" >"$run/renode.log" 2>&1 || renode_status=$?
+  printf '%s\n' "$renode_status" >"$run/renode.exit"
+  if [[ "$renode_status" -ne 0 ]]; then
+    echo "Renode failed in profile $suffix trial $trial (exit $renode_status)" >&2
+    return "$renode_status"
+  fi
 }
 
-build_pair aloha aloha.conf
-run_pair aloha
-build_pair ack ack.conf
-run_pair ack
-build_pair csma csma.conf
-run_pair csma
+run_profile() {
+  local suffix="$1" overlay="$2" trial
+  build_pair "$suffix" "$overlay"
+  for ((trial = 1; trial <= REPEATS; ++trial)); do
+    run_pair "$suffix" "$trial"
+  done
+}
 
-grep -q 'B_RX_OK seq=7 payload=UIM-REQ' "$OUT/run-aloha/node_b.uart.log"
-grep -q 'B_TX_START seq=8 payload=UIM-RSP' "$OUT/run-aloha/node_b.uart.log"
-grep -q 'A_SENDING' "$OUT/run-aloha/node_a.uart.log"
-if grep -q 'A_TX_DONE' "$OUT/run-aloha/node_a.uart.log"; then
-  echo 'Unexpected TX completion observed; update the expected model result.' >&2
-  exit 1
-fi
-if grep -q 'A_RX_OK seq=8 payload=UIM-RSP' "$OUT/run-aloha/node_a.uart.log"; then
-  echo 'OBSERVED: ALOHA request/response is bidirectional.'
-else
-  echo 'MODEL_LIMITATION: ALOHA reverse response was not observed.'
-fi
-grep -q 'B_RX_OK seq=7 payload=UIM-REQ' "$OUT/run-ack/node_b.uart.log"
-grep -q 'B_TX_START seq=8 payload=UIM-RSP' "$OUT/run-ack/node_b.uart.log"
-grep -q 'A_SENDING' "$OUT/run-ack/node_a.uart.log"
-if grep -q 'A_TX_DONE' "$OUT/run-ack/node_a.uart.log"; then
-  echo 'Unexpected ACK-profile TX completion observed; update expected result.' >&2
-  exit 1
-fi
-if grep -q 'A_RX_OK seq=8 payload=UIM-RSP' "$OUT/run-ack/node_a.uart.log"; then
-  echo 'OBSERVED: ACK-request profile delivered a reverse response.'
-else
-  echo 'MODEL_LIMITATION: ACK-request profile reverse response was not observed.'
-fi
-grep -Eq 'CCAEDTHRES|CCABusy|CCAIdle' "$OUT/run-csma/renode.log"
-if grep -q 'B_RX_OK' "$OUT/run-csma/node_b.uart.log"; then
-  echo 'CSMA run delivered a frame; update the expected model result.' >&2
-  exit 1
-fi
-printf '%s\n' \
-  'REPRODUCED: ALOHA without ACK request delivers the request PSDU to node B; node A TX completion is absent.' \
-  'REPRODUCED: ALOHA with ACK-request FCF delivers the request PSDU to node B; ACK/TX completion remains unobservable.' \
-  'REPRODUCED: CSMA-CA does not deliver the frame; Renode reports unhandled CCA registers.'
+run_profile aloha aloha.conf
+run_profile ack ack.conf
+run_profile csma csma.conf
+
+for profile in aloha ack csma; do
+  for ((trial = 1; trial <= REPEATS; ++trial)); do
+    run="$OUT/run-${profile}-${trial}"
+    grep -q 'A_TX_SUBMITTED seq=7' "$run/node_a.uart.log"
+    grep -q 'WP3A_REQUEST_SUBMITTED' "$run/node_a.uart.log"
+    grep -q 'B_RX_OK seq=7 payload=UIM-REQ' "$run/node_b.uart.log"
+    grep -q 'B_TX_START seq=8 payload=UIM-RSP' "$run/node_b.uart.log"
+    grep -q 'B_TX len=16' "$run/node_b.uart.log"
+    grep -q 'A_RX_OK seq=8 payload=UIM-RSP' "$run/node_a.uart.log"
+    grep -q '^0$' "$run/renode.exit"
+    if [[ "$profile" == ack ]]; then
+      grep -q 'A_TX_FCF=0x8861 ACK_REQ=1' "$run/node_a.uart.log"
+      grep -q 'B_RX_FCF=0x8861 ACK_REQ=1' "$run/node_b.uart.log"
+      grep -q 'B_TX_FCF=0x8861 ACK_REQ=1' "$run/node_b.uart.log"
+      grep -q 'A_RX_FCF=0x8861 ACK_REQ=1' "$run/node_a.uart.log"
+      # Zephyr's nRF driver maps result 5 to NRF_802154_TX_ERROR_NO_ACK.
+      # Keep this as an explicit model limitation; the socket's sendto return
+      # does not prove that a MAC ACK PSDU was emitted or received.
+      grep -q 'Result: 5' "$run/node_a.uart.log"
+      grep -q 'Result: 5' "$run/node_b.uart.log"
+    elif [[ "$profile" == aloha ]]; then
+      grep -q 'A_TX_FCF=0x8841 ACK_REQ=0' "$run/node_a.uart.log"
+      grep -q 'Result: 0' "$run/node_a.uart.log"
+    else
+      grep -q 'Channel free? 1' "$run/node_a.uart.log"
+      grep -q 'Result: 0' "$run/node_a.uart.log"
+    fi
+  done
+done
+
+printf 'PASS: bidirectional data path in %s trials for each profile; successful TX completion in ALOHA/CSMA trials only.\n' "$REPEATS"
+printf 'ACK-request trials report Zephyr NRF_802154_TX_ERROR_NO_ACK (5); ACK delivery is NOT supported/verified by this model run.\n'

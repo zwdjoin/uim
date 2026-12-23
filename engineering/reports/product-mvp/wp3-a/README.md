@@ -38,7 +38,7 @@ Firmware SHA-256 (A/B roles built from the same app source):
 | ACK-request ALOHA | `f2efb50dff6093d7180e1646ba728aa5608985e967c95700e3fe00eb9e042a1e` | `814bd4834c9a1a11e368f9d10259de86fcdc291d962a3ddac660f4b941cf3ab6` |
 | CSMA-CA | `c69857d58844e5eb4aacc22d0b94580e5eec5c3afe40f621c3c95a683242fe7d` | `eb27758a5f7fde0281c507eab570e37fab46f4b5bc2eae284c2ebd93080162a4` |
 
-## Probe and actual result
+## Original pre-fix probe result (historical)
 
 The two firmware roles use Zephyr's Nordic IEEE 802.15.4 driver and raw
 `AF_PACKET/SOCK_RAW` sockets. Frames use IEEE 802.15.4-2006 data frame format,
@@ -110,3 +110,11 @@ RF characteristics, timing, interoperable ACK behavior, CCA, or DMA details.
 Renode's missing peripheral events prevent those conclusions. WP3-A identifies
 an emulator model gap and supplies a reproducible MAC receive probe. It does
 not authorize WP3-B/WP3-C or MCU product integration.
+
+## Post RADIO model merge (2026-12-23)
+
+Renode Infrastructure Fork PR #1 is merged at `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`; its exact PR head CI run `51225256872` passed the Infrastructure Release build and full PeripheralsTests. The three WP3-A profiles were each repeated three times against the post-merge RADIO source. All nine runs exited 0 and observed A-to-B request delivery, B response TX, and B-to-A response delivery. Successful A TX completion (`Result: 0`) was observed only in the six no-ACK ALOHA and CSMA trials. The three ACK-request trials ended with `NO_ACK` (`Result: 5`). The CSMA runs observed the idle CCA result only. See `evidence/post-radio-merge/RUN-MANIFEST.md`, the per-run compressed UART/Renode logs, and `SHA256SUMS`.
+
+ACK-request trials used FCF `0x8861`, but Zephyr v3.7.0 logged TX result 5 (`NRF_802154_TX_ERROR_NO_ACK`). ACK transmit/receive therefore remains unverified and does not pass the WP3-A ACK criterion. The packet socket's submitted-length return is not ACK evidence. The Robot nRF52840 regression passed 16 tests and skipped the pre-existing UARTE case; its build used an API-compatible pre-rebase checkout whose RADIO source hash matches the merged file, not the exact merged outer Renode tree. The merge PR CI provides the precise merge-head Infrastructure build/test evidence.
+
+No physical hardware/RF/power testing was performed. The full WP3-A acceptance remains PARTIAL; the original and post-fix evidence are retained separately and the older pre-fix findings remain historical.

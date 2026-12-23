@@ -72,6 +72,7 @@ static void response_receiver(void *p1, void *p2, void *p3)
 	printk("A_RX_READY\n");
 	len = recv(fd, rx, sizeof(rx), 0);
 	if (len >= 16 && rx[2] == 8 && memcmp(rx + 9, "UIM-RSP", 7) == 0) {
+		printk("A_RX_FCF=0x%04x ACK_REQ=%u\n", (uint16_t)(rx[0] | (rx[1] << 8)), !!(rx[0] & 0x20));
 		printk("A_RX_OK seq=%u payload=UIM-RSP len=%d\n", rx[2], len);
 	} else {
 		printk("A_RX_FAIL len=%d errno=%d\n", len, errno);
@@ -130,20 +131,23 @@ int main(void)
 	k_msleep(1000);
 	printk("A_SENDING\n");
 	make_frame(frame, 7, NODE_B, NODE_A, "UIM-REQ");
+	printk("A_TX_FCF=0x%04x ACK_REQ=%u\n", (uint16_t)(frame[0] | (frame[1] << 8)), !!(frame[0] & 0x20));
 	len = sendto(fd, frame, sizeof(frame), 0, (struct sockaddr *)&peer, sizeof(peer));
 	printk("A_TX len=%d errno=%d\n", len, errno);
 	if (len != sizeof(frame)) { close(fd); return 2; }
-	printk("A_TX_DONE seq=7\n");
-	printk("WP3A_PASS\n");
+	printk("A_TX_SUBMITTED seq=7\n");
+	printk("WP3A_REQUEST_SUBMITTED\n");
 #else
 	len = recv(fd, rx, sizeof(rx), 0);
 	if (len < 13 || rx[2] != 7 || memcmp(rx + 9, "UIM-REQ", 7) != 0) {
 		printk("FAIL B_RX len=%d errno=%d\n", len, errno); close(fd); return 4;
 	}
+	printk("B_RX_FCF=0x%04x ACK_REQ=%u\n", (uint16_t)(rx[0] | (rx[1] << 8)), !!(rx[0] & 0x20));
 	printk("B_RX_OK seq=%u payload=UIM-REQ len=%d\n", rx[2], len);
 	printk("B_RX_DONE\n");
 	k_msleep(100);
 	make_frame(frame, 8, NODE_A, NODE_B, "UIM-RSP");
+	printk("B_TX_FCF=0x%04x ACK_REQ=%u\n", (uint16_t)(frame[0] | (frame[1] << 8)), !!(frame[0] & 0x20));
 	printk("B_TX_START seq=8 payload=UIM-RSP\n");
 	len = sendto(fd, frame, sizeof(frame), 0, (struct sockaddr *)&peer, sizeof(peer));
 	printk("B_TX len=%d errno=%d\n", len, errno);

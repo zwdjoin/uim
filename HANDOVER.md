@@ -1,5 +1,16 @@
 # 当前交接（2026-12-22，WP3-A Renode 模型限制待维护者决策）
 
+## 更新检查点（2026-12-23，Renode RADIO Fork PR #1 已合并；WP3-A 双节点回归重测）
+
+- Renode Infrastructure 个人 Fork PR [#1](https://github.com/zwdjoin/renode-infrastructure/pull/1) 已合并，merge SHA `cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9`；精确 Head `3ec0d856636153dfe0d6ca3a4ae61bdfcc392acd` 的 CI run `51225256872` SUCCESS（Infrastructure Release build、PeripheralsTests）。合并 RADIO 文件 SHA-256 `b30b5df83b80b3b6dc2d18f74cc40f0bb7f21d6665a5a8f3be870eb98ba40edf`。未声称该 CI 覆盖外层 Renode 全构建。
+- 使用 Zephyr 3.7.0 (`36940db938a8f4a1e919496793ed439850a221c2`)、SDK 0.17.4/GCC 12.2.0、Renode 1.17.1 的可用构建，对 no-ACK ALOHA、ACK-request ALOHA、CSMA-CA 各重复 3 次。九次均退出 0 且双向 payload 路径通过；只有 no-ACK ALOHA 与 CSMA 六次记录成功 TX completion (`Result: 0`)。ACK-request 三次是 Zephyr `NO_ACK` (`Result: 5`)，不能算 TX completion 成功。CSMA 只观察到 idle CCA (`Channel free? 1`)，未测 busy CCA。
+- ACK-request 的 FCF 为 `0x8861`；Zephyr nRF driver 日志 `Result: 5`，其 v3.7.0 定义为 `NRF_802154_TX_ERROR_NO_ACK`。数据仍双向到达，但 ACK TX/RX 未证明，按 UNKNOWN/模型限制处理；不把 socket `sendto` 返回长度当 ACK 通过。WP3-A 整体验收仍 PARTIAL，不能升级为通过。
+- NRF52840 Robot regression 重跑结果：其他用例通过，已有 UARTE 用例 skipped。此 Robot 运行二进制来自 API 迁移前兼容构建；RADIO 源文件 SHA-256 与合并源码相同，但不能声称外层应用由合并后的精确 API tree 重建。PR #1 CI 才是合并后 Infrastructure 精确 Head 的构建与测试证据。
+- 最新补充日志、三轮各配置的 UART/Renode trace、exit status、固件 SHA-256 和执行环境存放在 `engineering/reports/product-mvp/wp3-a/evidence/post-radio-merge/`。只改变实验 probe、runner 和报告，不修改 Core/Worker/API/ABI 或正式 REQ/TC/DAG/Gate；不涉及真实硬件/RF/功耗。WP3-B/C 未启动。
+- UIM PR #112 保持 OPEN；提交本次归档前 Head 为 `c5e186bbcf2e6db4f9646e5ec4e60d5e5010cb76`，精确新 Head/CI/独立评审需在推送后核实。Issue #106 将补充实际结果及 ACK 限制。授权仍为既有 WP3-A 单一实验 PR /期限，不另开 PR、不合并 #112、不重置授权。
+
+---
+
 - 最新已核实 main 基线：`8107ff661777e3c27174d87d9d57cd521bccd643`。WP2-A PR #110 与收尾记录 PR #111 已普通合并；WP2 授权预算 1/1 已使用，主线 CI 通过。完整证据见下方 WP2-A 记录及 `engineering/reports/product-mvp/wp2-a/`。
 - WP3-A 实验 PR [#112](https://github.com/zwdjoin/uim/pull/112) 的上一版检查点曾记录 Head `0f635fb036004443d76fbe15dc23ed341c05e77c`，基于上述 main；其后有 `d597229`、`c5ad414` 两个仅更新恢复记录的提交。该 PR 只新增 `experiments/wp3-a/`、`engineering/reports/product-mvp/wp3-a/` 和本文件/`PROJECT_STATUS.md`，没有改 UIM 产品代码。任何后续执行均须从 GitHub 重新读取实时 Head。
 - Zephyr 3.7.0 / SDK 0.17.4 的六个 A/B 固件配置均成功构建。Renode 1.17.1：两种 ALOHA 配置下 B 收到请求并尝试响应（UART `B_TX_START`），A 接收线程超时；CSMA-CA 下 CCA 寄存器未处理且 B 无帧。Renode 未处理 `PHYEnd`，ACK 结果 UNKNOWN；IRQ 仅有接收路径间接证据，计数及 TX-end IRQ 未知，DMA 无独立证据。故 WP3-A 双向验收明确未满足。
