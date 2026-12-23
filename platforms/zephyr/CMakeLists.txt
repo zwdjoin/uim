@@ -16,6 +16,8 @@ set(UIM_CRYPTO_BACKEND MCU)
 add_subdirectory("${UIM_REPOSITORY_ROOT}/core"
                  "${CMAKE_CURRENT_BINARY_DIR}/uim_core")
 target_sources(uim_core PRIVATE "${CMAKE_CURRENT_LIST_DIR}/src/atomic_64.c")
+target_sources(uim_core PRIVATE "${CMAKE_CURRENT_LIST_DIR}/src/pool.c")
+target_include_directories(uim_core PUBLIC "${CMAKE_CURRENT_LIST_DIR}/include")
 target_link_libraries(uim_core PRIVATE zephyr_interface)
 
 # Cortex-M4 has no native 64-bit atomic instructions. The Core's relaxed
