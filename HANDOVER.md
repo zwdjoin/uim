@@ -7,7 +7,7 @@
 - ACK-request 的 FCF 为 `0x8861`；Zephyr nRF driver 日志 `Result: 5`，其 v3.7.0 定义为 `NRF_802154_TX_ERROR_NO_ACK`。数据仍双向到达，但 ACK TX/RX 未证明，按 UNKNOWN/模型限制处理；不把 socket `sendto` 返回长度当 ACK 通过。WP3-A 整体验收仍 PARTIAL，不能升级为通过。
 - NRF52840 Robot regression 重跑结果：其他用例通过，已有 UARTE 用例 skipped。此 Robot 运行二进制来自 API 迁移前兼容构建；RADIO 源文件 SHA-256 与合并源码相同，但不能声称外层应用由合并后的精确 API tree 重建。PR #1 CI 才是合并后 Infrastructure 精确 Head 的构建与测试证据。
 - 最新补充日志、三轮各配置的 UART/Renode trace、exit status、固件 SHA-256 和执行环境存放在 `engineering/reports/product-mvp/wp3-a/evidence/post-radio-merge/`。只改变实验 probe、runner 和报告，不修改 Core/Worker/API/ABI 或正式 REQ/TC/DAG/Gate；不涉及真实硬件/RF/功耗。WP3-B/C 未启动。
-- UIM PR #112 保持 OPEN、未合并；最终更新 Head `e1d703fff184bf27e274cd902f46a87436ba12c5`。该 Head 的 Runtime、Worker ASan/UBSan、Mesh ASan/UBSan、Product Batch、Studio Browser、MCU Crypto Backend、Ubuntu Bootstrap 检查均通过；macOS Bootstrap skipped，不计通过。独立只读评审绑定此 Head 为 PASS；GitHub 正式 Review 列表仍为空。Issue #106 已追加本轮结果，comment `7977100157`。授权仍为既有 WP3-A 单一实验 PR/期限；不另开 PR、不合并 #112、不重置授权。
+- UIM PR #112 保持 OPEN、未合并。实验和 evidence commit `e1d703fff184bf27e274cd902f46a87436ba12c5` 的 PR-event Runtime、Worker ASan/UBSan、Mesh ASan/UBSan、Product Batch、Studio Browser、MCU Crypto Backend、Ubuntu Bootstrap 检查均通过；macOS Bootstrap skipped，不计通过。独立只读评审绑定该 evidence commit 为 PASS。之后的 `feec9035ffa59a6543c8779cb8338e01a4641b09` 只改 HANDOVER/PROJECT_STATUS；该检查点记录提交时其 PR CI 正在重跑，不能沿用 e1d 的 CI 作为 feec 的精确 Head 结果。GitHub 正式 Review 列表仍为空。Issue #106 comment `7977100157` 对应 e1d 时点。授权仍为既有 WP3-A 单一实验 PR/期限；不另开 PR、不合并 #112、不重置授权。
 
 ---
 

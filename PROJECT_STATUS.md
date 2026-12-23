@@ -28,7 +28,7 @@
 - NRF52840 Robot 回归非 skipped 项通过，预有 UARTE skip 保留；回归 binary 的 API-compatible model checkout 与合并模型 RADIO 源 SHA 相同，但并非 exact merged outer Renode build。
 - WP3-A 仍为 PARTIAL，不能据此标记双向 MAC / ACK 验收通过。PR #112 保持 OPEN，不合并。没有变更 Core/Worker/API/ABI、正式 REQ/TC/DAG/Gate；WP3-B/C 和真实硬件工作未启动。
 - 证据及 SHA manifest：`engineering/reports/product-mvp/wp3-a/evidence/post-radio-merge/`。详细边界和版本在该报告新增的 post-radio-merge 段落。
-- PR #112 为 OPEN、未合并，Head `e1d703fff184bf27e274cd902f46a87436ba12c5`；其 Ubuntu Bootstrap、MCU backend、Runtime、Worker/Mesh ASan/UBSan、Product Batch、Studio Browser 的 PR-event 检查通过，macOS skipped。针对该 Head 的独立只读 Review 为 PASS；GitHub 正式 Review 尚无记录。Issue #106 已记录本轮结果（comment `7977100157`）。
+- PR #112 为 OPEN、未合并。实验/evidence commit `e1d703fff184bf27e274cd902f46a87436ba12c5` 的 Ubuntu Bootstrap、MCU backend、Runtime、Worker/Mesh ASan/UBSan、Product Batch、Studio Browser 的 PR-event 检查及独立只读 Review 均 PASS；macOS skipped。后续纯文档 commit `feec9035ffa59a6543c8779cb8338e01a4641b09` 为记录检查状态而新增，提交时其 PR CI 正在重跑，e1d 的结果不可冒充 feec 精确 Head CI。GitHub 正式 Review 尚无记录；Issue #106 comment `7977100157` 记录 e1d 时点。
 
 ## 当前检查点（2026-12-22，Runtime 安全关闭修复已合并）
 
