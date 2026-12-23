@@ -6,8 +6,13 @@ menuconfig UIM_CORE
 if UIM_CORE
 
 config UIM_CORE_HEAP_SIZE
-	int "Static backing heap size for the UIM Core adapter"
+	int "Static backing region size for the UIM Core adapter"
 	default 16384
 	range 8192 65536
+
+config UIM_CORE_POOL_MAX_ALLOCS
+	int "Maximum simultaneous Core allocations tracked by the static pool"
+	default 64
+	range 8 256
 
 endif

@@ -1,5 +1,6 @@
 #include "uim/core.h"
 #include "uim/core_runtime.h"
+#include <uim/zephyr_pool.h>
 
 #include <stddef.h>
 #include <stdint.h>
@@ -8,20 +9,19 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 
-K_HEAP_DEFINE(uim_core_heap, CONFIG_UIM_CORE_HEAP_SIZE);
+static uint8_t uim_core_region[CONFIG_UIM_CORE_HEAP_SIZE]
+    __aligned(16) __attribute__((section(".noinit.uim_core_pool")));
+static uim_zephyr_pool_t uim_core_pool;
+static uim_zephyr_pool_record_t
+    uim_core_records[CONFIG_UIM_CORE_POOL_MAX_ALLOCS];
 
 static void *core_allocate(void *context, size_t size, size_t alignment) {
-  struct k_heap *heap = context;
-  if (heap == NULL || size == 0U || alignment == 0U) return NULL;
-  return k_heap_aligned_alloc(heap, alignment, size, K_NO_WAIT);
+  return uim_zephyr_pool_alloc((uim_zephyr_pool_t *)context, size, alignment);
 }
 
 static void core_deallocate(void *context, void *ptr, size_t size,
                             size_t alignment) {
-  (void)size;
-  (void)alignment;
-  if (context != NULL && ptr != NULL)
-    k_heap_free((struct k_heap *)context, ptr);
+  (void)uim_zephyr_pool_free((uim_zephyr_pool_t *)context, ptr, size, alignment);
 }
 
 static int report_failure(const char *operation, uim_status_t status) {
@@ -41,10 +41,13 @@ int main(void) {
   uim_status_t status;
   int failed = 0;
 
+  uim_zephyr_pool_init(&uim_core_pool, uim_core_region, sizeof(uim_core_region),
+                       uim_core_records, ARRAY_SIZE(uim_core_records));
+
   memset(&allocator, 0, sizeof(allocator));
   allocator.struct_size = (uint32_t)sizeof(allocator);
   allocator.abi_version = UIM_ABI_VERSION_1;
-  allocator.context = &uim_core_heap;
+  allocator.context = &uim_core_pool;
   allocator.allocate = core_allocate;
   allocator.deallocate = core_deallocate;
   allocator.instance_budget_bytes = CONFIG_UIM_CORE_HEAP_SIZE;
@@ -134,6 +137,18 @@ done:
     status = uim_core_destroy(&core);
     if (status != UIM_OK && !failed)
       failed = report_failure("core_destroy", status);
+  }
+  {
+    uim_zephyr_pool_stats_t stats;
+    uim_zephyr_pool_get_stats(&uim_core_pool, &stats);
+    printk("UIM_POOL capacity=%u committed=%u peak=%u allocs=%u peak_allocs=%u failed=%u\n",
+           (unsigned int)stats.capacity_bytes,
+           (unsigned int)stats.committed_bytes,
+           (unsigned int)stats.peak_bytes,
+           (unsigned int)stats.allocation_count,
+           (unsigned int)stats.peak_allocation_count,
+           (unsigned int)stats.failed_allocations);
+    if (stats.committed_bytes != 0U || stats.allocation_count != 0U) failed = 1;
   }
   return failed;
 }

@@ -8,6 +8,13 @@ target_link_libraries(test_core_memory PRIVATE uim_core)
 target_include_directories(test_core_memory PRIVATE ${PROJECT_SOURCE_DIR}/core/runtime)
 add_test(NAME core_memory COMMAND test_core_memory)
 
+add_executable(test_zephyr_static_pool
+  ${PROJECT_SOURCE_DIR}/tests/platforms/test_zephyr_pool.c
+  ${PROJECT_SOURCE_DIR}/platforms/zephyr/src/pool.c)
+target_include_directories(test_zephyr_static_pool PRIVATE
+  ${PROJECT_SOURCE_DIR}/platforms/zephyr/include)
+add_test(NAME zephyr_static_pool COMMAND test_zephyr_static_pool)
+
 add_executable(test_core_abi_c test_abi_c.c)
 target_link_libraries(test_core_abi_c PRIVATE uim_core)
 add_test(NAME core_abi_c COMMAND test_core_abi_c)
