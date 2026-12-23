@@ -1,4 +1,6 @@
-# 当前交接（2026-12-23，WP3-B.4 已完成本地验收，PR 收尾中）
+# 当前交接（2026-12-23，WP3-B 最终集成完成）
+
+- WP3-B 收尾文档 PR [#118](https://github.com/zwdjoin/uim/pull/118) 精确 Head `88bed59830faf939a3f47610304e10a458c7631d` 经独立 Review PASS、精确 Head 必需 PR CI 成功后，以普通 merge commit `ed479275e7d91ac8e18b28a85597495d56972317` 合入 main。PR merge 后的 main push CI：Studio `51346615644`、Studio UI `51346615611`、Bootstrap structural checks `51346615563`、WP3-B Zephyr Core-only `51346615698`；Bootstrap macOS skipped，不计通过。
 
 - WP3-B 授权来自 Issue #113，期限为批准后 14 天或 4 个产品 PR 孰先。PR #114/B1 与 #115/B2 已合并，PR #116/B3 已合并；B4 为第 4 个且最后一个产品功能 PR，授权未延期。当前阶段授权没有扩大，MAEF v0.5.2 正式 Runner、Lease/Fencing 仍未验证，使用批准的有限本地执行例外。
 - `origin/main` 在 B3 合并后为 `705df83753082f0bfc0a298caf98c38ec9eebb04`。B1/B2/B3 merge 分别为 `58aa0c56b88199070dc4d7ee376f196c2bc4628e`、`6e0890e25a6c8a51d670506abd2a672b6655a7b1`、`705df83753082f0bfc0a298caf98c38ec9eebb04`。B3 PR #116 精确 Head `66cfc65aad40fb5bd20432f80daa08cd38c12866` 独立 Review PASS、必需精确 Head CI PASS；其 main push 工作流 `51335757568`、`51335757618`、`51335757544`、`51335757552` 成功。macOS Bootstrap skipped，不计通过。

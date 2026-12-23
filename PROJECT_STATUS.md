@@ -1,4 +1,6 @@
-# 当前项目状态（2026-12-23，WP3-B.4 本地验收完成）
+# 当前项目状态（2026-12-23，WP3-B 最终集成完成）
+
+- WP3-B 收尾文档 PR [#118](https://github.com/zwdjoin/uim/pull/118) 精确 Head `88bed59830faf939a3f47610304e10a458c7631d` 独立 Review PASS、必需 PR CI 成功，已普通合并，merge SHA `ed479275e7d91ac8e18b28a85597495d56972317`。合并后 main push CI：Studio `51346615644`、Studio UI `51346615611`、Bootstrap structural checks `51346615563`、WP3-B Zephyr Core-only `51346615698`；macOS Bootstrap skipped，不计通过。
 
 - 当前研发阶段：维护者已在 Issue #113 批准 WP3-B.1–B.4，14 天或 4 个产品 PR 孰先。B1/B2/B3/B4（PR #114/#115/#116/#117）均已普通合并，产品功能预算 4/4，授权因 PR 上限到达而结束。正式 MAEF Runner/Lease/Fencing 未验证，实施使用已批准的有限本地例外。
 - B3 当前 main merge SHA：`705df83753082f0bfc0a298caf98c38ec9eebb04`。其 merge-main CI runs `51335757568`、`51335757618`、`51335757544`、`51335757552` 均成功；macOS Bootstrap skipped。
