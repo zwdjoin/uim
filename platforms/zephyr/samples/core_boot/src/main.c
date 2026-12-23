@@ -274,10 +274,143 @@ static void owner_stopped(uim_status_t status, void *context) {
          total_runtime_stats.poll_count);
 }
 
+static int exercise_close_busy_recovery(void) {
+  uim_allocator_v1_t allocator;
+  uim_core_config_v1_t core_config;
+  uim_core_runtime_config_v1_t runtime_config;
+  uim_core_t *core = NULL;
+  uim_core_runtime_t *runtime = NULL;
+  uim_operation_id_v1_t operation;
+  uim_provider_request_v1_t request;
+  uim_provider_cancel_v1_t cancel;
+  uim_completion_view_v1_t completion_view;
+  uim_zephyr_pool_stats_t pool_stats;
+  uint8_t request_bytes[16];
+  uint64_t required = 0U;
+
+  uim_zephyr_pool_init(&uim_core_pool, uim_core_region, sizeof(uim_core_region),
+                       uim_core_records, ARRAY_SIZE(uim_core_records));
+  memset(&allocator, 0, sizeof(allocator));
+  memset(&core_config, 0, sizeof(core_config));
+  memset(&runtime_config, 0, sizeof(runtime_config));
+  allocator.struct_size = (uint32_t)sizeof(allocator);
+  allocator.abi_version = UIM_ABI_VERSION_1;
+  allocator.context = &uim_core_pool;
+  allocator.allocate = core_allocate;
+  allocator.deallocate = core_deallocate;
+  allocator.instance_budget_bytes = CONFIG_UIM_CORE_HEAP_SIZE;
+  core_config.struct_size = (uint32_t)sizeof(core_config);
+  core_config.abi_version = UIM_ABI_VERSION_1;
+  runtime_config.struct_size = (uint32_t)sizeof(runtime_config);
+  runtime_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  runtime_config.event_capacity = 2U;
+  runtime_config.max_event_payload_bytes = 64U;
+  runtime_config.timer_capacity = 2U;
+  runtime_config.operation_capacity = 2U;
+  runtime_config.completion_capacity = 2U;
+  runtime_config.max_request_bytes = sizeof(request_bytes);
+  runtime_config.max_result_bytes = 16U;
+  runtime_config.time_domain_id = 91U;
+  runtime_config.epoch_id = 1U;
+  printk("UIM_ZEPHYR_CLOSE_TEST begin\n");
+  uim_status_t step_status = uim_core_create(&core_config, &allocator, &core);
+  printk("UIM_ZEPHYR_CLOSE_TEST create=%d\n", (int)step_status);
+  if (step_status != UIM_OK) return 0;
+  step_status = uim_core_init(core);
+  printk("UIM_ZEPHYR_CLOSE_TEST init=%d\n", (int)step_status);
+  if (step_status != UIM_OK) return 0;
+  step_status = uim_core_runtime_open(core, &runtime_config, &runtime);
+  printk("UIM_ZEPHYR_CLOSE_TEST open=%d\n", (int)step_status);
+  if (step_status != UIM_OK) return 0;
+  step_status = uim_core_start(core);
+  printk("UIM_ZEPHYR_CLOSE_TEST start=%d\n", (int)step_status);
+  if (step_status != UIM_OK) return 0;
+  step_status = uim_core_runtime_operation_submit(runtime, 7U, 2U, "hold", 4U,
+                                                  &operation);
+  printk("UIM_ZEPHYR_CLOSE_TEST submitted=%d\n", (int)step_status);
+  if (step_status != UIM_OK) return 0;
+  memset(&request, 0, sizeof(request));
+  request.struct_size = (uint32_t)sizeof(request);
+  request.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  if (uim_core_runtime_provider_request_next(runtime, &request, request_bytes,
+                                             sizeof(request_bytes),
+                                             &required) != UIM_OK ||
+      uim_core_runtime_operation_cancel(runtime, &operation) != UIM_OK)
+    return 0;
+  printk("UIM_ZEPHYR_CLOSE_TEST cancel_queued\n");
+  memset(&cancel, 0, sizeof(cancel));
+  cancel.struct_size = (uint32_t)sizeof(cancel);
+  cancel.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  if (uim_core_runtime_provider_cancel_next(runtime, &cancel) != UIM_OK ||
+      cancel.operation_id.opaque[0] != operation.opaque[0] ||
+      cancel.operation_id.opaque[1] != operation.opaque[1] ||
+      uim_core_runtime_operation_mark_unknown(
+          runtime, &operation, UIM_OPERATION_UNKNOWN_REASON_HOST) != UIM_OK ||
+      uim_core_runtime_quiesce(runtime) != UIM_OK ||
+      uim_core_runtime_close(&runtime) != UIM_ERR_BUSY || runtime == NULL ||
+      uim_core_runtime_provider_respond(
+          runtime, &operation, UIM_PROVIDER_OUTCOME_CANCELLED, 0U, NULL,
+          0U) != UIM_OK)
+    return 0;
+  printk("UIM_ZEPHYR_CLOSE_TEST busy_close_recovered\n");
+  memset(&completion_view, 0, sizeof(completion_view));
+  completion_view.struct_size = (uint32_t)sizeof(completion_view);
+  completion_view.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+  if (uim_core_runtime_completion_peek(runtime, &completion_view) != UIM_OK ||
+      completion_view.terminal_state != UIM_OPERATION_STATE_CANCELLED ||
+      completion_view.id.opaque[0] != operation.opaque[0] ||
+      completion_view.id.opaque[1] != operation.opaque[1] ||
+      uim_core_runtime_completion_consume(runtime, &operation, NULL, 0U,
+                                          &required) != UIM_OK ||
+      uim_core_request_stop(core) != UIM_OK ||
+      uim_core_runtime_close(&runtime) != UIM_OK ||
+      uim_core_destroy(&core) != UIM_OK)
+    return 0;
+  uim_zephyr_pool_get_stats(&uim_core_pool, &pool_stats);
+  if (pool_stats.allocation_count != 0U || pool_stats.committed_bytes != 0U)
+    return 0;
+  printk("UIM_ZEPHYR_FAULT close_busy_recovery status=%d pool_live=%u\n",
+         (int)UIM_ERR_BUSY, (unsigned int)pool_stats.allocation_count);
+  return 1;
+}
+
 int main(void) {
   uim_zephyr_runtime_config_t config;
   uim_status_t status;
   uint64_t generation;
+  /* Exercise the real Core creation failure path with a deliberately
+   * undersized bounded allocator before the normal lifecycle runs. */
+  uint8_t exhausted_region[8] __aligned(16);
+  uim_zephyr_pool_t exhausted_pool;
+  uim_zephyr_pool_record_t exhausted_records[2];
+  uim_allocator_v1_t exhausted_allocator;
+  uim_core_config_v1_t exhausted_core_config;
+  uim_core_t *failed_core = NULL;
+  uim_zephyr_pool_stats_t exhausted_stats;
+
+  memset(&exhausted_allocator, 0, sizeof(exhausted_allocator));
+  memset(&exhausted_core_config, 0, sizeof(exhausted_core_config));
+  uim_zephyr_pool_init(&exhausted_pool, exhausted_region,
+                       sizeof(exhausted_region), exhausted_records,
+                       ARRAY_SIZE(exhausted_records));
+  exhausted_allocator.struct_size = (uint32_t)sizeof(exhausted_allocator);
+  exhausted_allocator.abi_version = UIM_ABI_VERSION_1;
+  exhausted_allocator.context = &exhausted_pool;
+  exhausted_allocator.allocate = core_allocate;
+  exhausted_allocator.deallocate = core_deallocate;
+  exhausted_allocator.instance_budget_bytes = sizeof(exhausted_region);
+  exhausted_core_config.struct_size = (uint32_t)sizeof(exhausted_core_config);
+  exhausted_core_config.abi_version = UIM_ABI_VERSION_1;
+  status = uim_core_create(&exhausted_core_config, &exhausted_allocator,
+                           &failed_core);
+  uim_zephyr_pool_get_stats(&exhausted_pool, &exhausted_stats);
+  if (status == UIM_OK || failed_core != NULL ||
+      exhausted_stats.allocation_count != 0U ||
+      exhausted_stats.committed_bytes != 0U) return 5;
+  printk("UIM_ZEPHYR_FAULT memory_exhaustion status=%d pool_live=%u\n",
+         (int)status, (unsigned int)exhausted_stats.allocation_count);
+  if (!exercise_close_busy_recovery()) return 6;
+
   uim_zephyr_pool_init(&uim_core_pool, uim_core_region, sizeof(uim_core_region),
                        uim_core_records, ARRAY_SIZE(uim_core_records));
   memset(&config, 0, sizeof(config));
@@ -306,7 +439,7 @@ int main(void) {
   config.provider_timeout = provider_timeout;
   config.stopped = owner_stopped;
   config.provider_timeout_ms = 1U;
-  for (unsigned int run = 0U; run < 2U; ++run) {
+  for (unsigned int run = 0U; run < 3U; ++run) {
     uim_zephyr_pool_stats_t stats;
     if (uim_zephyr_runtime_start(&config, &generation) != 0) return 1;
     printk("UIM_ZEPHYR_OWNER_STARTED generation=%llu\n",
@@ -326,8 +459,9 @@ int main(void) {
     }
     else if (last_runtime_stats.stale_generation_callbacks == 0U ||
              last_runtime_stats.rejected_completions == 0U) return 4;
-    printk("UIM_ZEPHYR_LIFECYCLE_OK generation=%llu\n",
-           (unsigned long long)generation);
+    printk("UIM_ZEPHYR_LIFECYCLE_OK run=%u generation=%llu pool_live=%u\n",
+           run + 1U, (unsigned long long)generation,
+           (unsigned int)stats.allocation_count);
   }
   return 0;
 }

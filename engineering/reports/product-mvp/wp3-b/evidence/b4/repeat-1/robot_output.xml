@@ -1,0 +1,709 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Rebot 6.1 (Python 3.12.14 on linux)" generated="20261223 13:07:38.358" rpa="false" schemaversion="4">
+<suite id="s1" name="Test Suite" source="/workspace/uim-wp3-b/tests/platforms/zephyr/wp3_b4_lifecycle.robot">
+<kw name="Renode Suite Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261223 13:07:34.635" level="TRACE">Arguments: [  ]</msg>
+<kw name="Evaluate" library="BuiltIn">
+<var>${SYSTEM}</var>
+<arg>platform.system()</arg>
+<arg>modules=platform</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<msg timestamp="20261223 13:07:34.635" level="TRACE">Arguments: [ 'platform.system()' | modules='platform' ]</msg>
+<msg timestamp="20261223 13:07:34.635" level="TRACE">Return: 'Linux'</msg>
+<msg timestamp="20261223 13:07:34.635" level="INFO">${SYSTEM} = Linux</msg>
+<status status="PASS" starttime="20261223 13:07:34.635" endtime="20261223 13:07:34.635"/>
+</kw>
+<kw name="Set Variable If" library="BuiltIn">
+<var>${CONFIGURATION}</var>
+<arg>not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG}</arg>
+<arg>Debug</arg>
+<arg>${CONFIGURATION}</arg>
+<doc>Sets variable based on the given condition.</doc>
+<msg timestamp="20261223 13:07:34.636" level="TRACE">Arguments: [ 'not True and False' | 'Debug' | '${CONFIGURATION}' ]</msg>
+<msg timestamp="20261223 13:07:34.636" level="TRACE">Return: 'Release'</msg>
+<msg timestamp="20261223 13:07:34.636" level="INFO">${CONFIGURATION} = Release</msg>
+<status status="PASS" starttime="20261223 13:07:34.635" endtime="20261223 13:07:34.636"/>
+</kw>
+<kw name="Create List" library="BuiltIn">
+<var>@{PARAMS}</var>
+<arg>--robot-server-port</arg>
+<arg>${PORT_NUMBER}</arg>
+<arg>--hide-log</arg>
+<doc>Returns a list containing given items.</doc>
+<msg timestamp="20261223 13:07:34.636" level="TRACE">Arguments: [ '--robot-server-port' | '49152' | '--hide-log' ]</msg>
+<msg timestamp="20261223 13:07:34.636" level="TRACE">Return: ['--robot-server-port', '49152', '--hide-log']</msg>
+<msg timestamp="20261223 13:07:34.636" level="INFO">@{PARAMS} = [ --robot-server-port | 49152 | --hide-log ]</msg>
+<status status="PASS" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.636"/>
+</kw>
+<if>
+<branch type="IF" condition="${DISABLE_GUI}">
+<kw name="Insert Into List" library="Collections">
+<arg>${PARAMS}</arg>
+<arg>0</arg>
+<arg>--disable-gui</arg>
+<doc>Inserts ``value`` into ``list`` to the position specified with ``index``.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.636"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.636"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.636"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="File Should Exist" library="OperatingSystem">
+<arg>${DIRECTORY}/${BINARY_NAME}</arg>
+<arg>msg=Robot Framework remote server binary not found (${DIRECTORY}/${BINARY_NAME}). Did you forget to build it in ${CONFIGURATION} configuration?</arg>
+<doc>Fails unless the given ``path`` points to an existing file.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.636"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.636"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.636"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG} and '${SYSTEM}' == 'Windows'">
+<kw name="Fatal Error" library="BuiltIn">
+<arg>Windows doesn't support server remote debug option.</arg>
+<doc>Stops the whole test execution.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:34.637" endtime="20261223 13:07:34.637"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.637"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.636" endtime="20261223 13:07:34.637"/>
+</if>
+<if>
+<branch type="IF" condition="not '${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<msg timestamp="20261223 13:07:34.637" level="TRACE">Arguments: [ '60s' | '1s' | 'Import Library' | 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}' | 'AS' | 'Renode' ]</msg>
+<kw name="Import Library" library="BuiltIn">
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Imports a library with the given name and optional arguments.</doc>
+<msg timestamp="20261223 13:07:34.637" level="TRACE">Arguments: [ 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}' | 'AS' | 'Renode' ]</msg>
+<msg timestamp="20261223 13:07:34.696" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:34.637" endtime="20261223 13:07:34.696"/>
+</kw>
+<msg timestamp="20261223 13:07:34.696" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:34.637" endtime="20261223 13:07:34.696"/>
+</kw>
+<status status="PASS" starttime="20261223 13:07:34.637" endtime="20261223 13:07:34.696"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.637" endtime="20261223 13:07:34.696"/>
+</if>
+<if>
+<branch type="IF" condition="'${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://localhost:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:34.697" endtime="20261223 13:07:34.697"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:34.696" endtime="20261223 13:07:34.697"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.696" endtime="20261223 13:07:34.697"/>
+</if>
+<kw name="Setup Renode" library="renode-keywords">
+<msg timestamp="20261223 13:07:34.697" level="TRACE">Arguments: [  ]</msg>
+<kw name="Set Default Uart Timeout" library="Renode">
+<arg>${DEFAULT_UART_TIMEOUT}</arg>
+<msg timestamp="20261223 13:07:34.697" level="TRACE">Arguments: [ '8' ]</msg>
+<msg timestamp="20261223 13:07:34.714" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:34.697" endtime="20261223 13:07:34.714"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${allowed_chars}</var>
+<arg>abcdefghijklmnopqrstuvwxyz01234567890_-</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261223 13:07:34.715" level="TRACE">Arguments: [ 'abcdefghijklmnopqrstuvwxyz01234567890_-' ]</msg>
+<msg timestamp="20261223 13:07:34.715" level="TRACE">Return: 'abcdefghijklmnopqrstuvwxyz01234567890_-'</msg>
+<msg timestamp="20261223 13:07:34.715" level="INFO">${allowed_chars} = abcdefghijklmnopqrstuvwxyz01234567890_-</msg>
+<status status="PASS" starttime="20261223 13:07:34.714" endtime="20261223 13:07:34.715"/>
+</kw>
+<kw name="Convert To Lower Case" library="String">
+<var>${metrics_fname}</var>
+<arg>${SUITE_NAME}</arg>
+<doc>Converts string to lower case.</doc>
+<msg timestamp="20261223 13:07:34.715" level="TRACE">Arguments: [ 'wp3_b4_lifecycle' ]</msg>
+<msg timestamp="20261223 13:07:34.715" level="TRACE">Return: 'wp3_b4_lifecycle'</msg>
+<msg timestamp="20261223 13:07:34.715" level="INFO">${metrics_fname} = wp3_b4_lifecycle</msg>
+<status status="PASS" starttime="20261223 13:07:34.715" endtime="20261223 13:07:34.715"/>
+</kw>
+<kw name="Replace String" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261223 13:07:34.716" level="TRACE">Arguments: [ 'wp3_b4_lifecycle' | ' ' | '_' ]</msg>
+<msg timestamp="20261223 13:07:34.716" level="TRACE">Return: 'wp3_b4_lifecycle'</msg>
+<msg timestamp="20261223 13:07:34.716" level="INFO">${metrics_fname} = wp3_b4_lifecycle</msg>
+<status status="PASS" starttime="20261223 13:07:34.715" endtime="20261223 13:07:34.716"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>[^${allowed_chars}]+</arg>
+<arg>${EMPTY}</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261223 13:07:34.717" level="TRACE">Arguments: [ 'wp3_b4_lifecycle' | '[^abcdefghijklmnopqrstuvwxyz01234567890_-]+' | '' ]</msg>
+<msg timestamp="20261223 13:07:34.717" level="TRACE">Return: 'wp3_b4_lifecycle'</msg>
+<msg timestamp="20261223 13:07:34.717" level="INFO">${metrics_fname} = wp3_b4_lifecycle</msg>
+<status status="PASS" starttime="20261223 13:07:34.716" endtime="20261223 13:07:34.717"/>
+</kw>
+<kw name="Join Path" library="OperatingSystem">
+<var>${metrics_path}</var>
+<arg>${RESULTS_DIRECTORY}</arg>
+<arg>profiler-${metrics_fname}</arg>
+<doc>Joins the given path part(s) to the given base path.</doc>
+<msg timestamp="20261223 13:07:34.717" level="TRACE">Arguments: [ '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/' | 'profiler-wp3_b4_lifecycle' ]</msg>
+<msg timestamp="20261223 13:07:34.717" level="TRACE">Return: '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/profiler-wp3_b4_lifecycle'</msg>
+<msg timestamp="20261223 13:07:34.717" level="INFO">${metrics_path} = /workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/profiler-wp3_b4_lifecycle</msg>
+<status status="PASS" starttime="20261223 13:07:34.717" endtime="20261223 13:07:34.717"/>
+</kw>
+<if>
+<branch type="IF" condition="${CREATE_EXECUTION_METRICS}">
+<kw name="Execute Command" library="Renode">
+<arg>EnableProfilerGlobally "${metrics_path}"</arg>
+<status status="NOT RUN" starttime="20261223 13:07:34.717" endtime="20261223 13:07:34.717"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:34.717" endtime="20261223 13:07:34.717"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.717" endtime="20261223 13:07:34.717"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261223 13:07:34.718" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261223 13:07:34.760" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:34.718" endtime="20261223 13:07:34.760"/>
+</kw>
+<msg timestamp="20261223 13:07:34.760" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:34.697" endtime="20261223 13:07:34.760"/>
+</kw>
+<msg timestamp="20261223 13:07:34.760" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:34.635" endtime="20261223 13:07:34.760"/>
+</kw>
+<test id="s1-t1" name="Core Runtime Three Generation Lifecycle And Fault Injection" line="10">
+<kw name="Renode Test Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261223 13:07:34.761" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="'profiling' in @{TEST TAGS}">
+<kw name="Start Profiler" library="renode-keywords">
+<status status="NOT RUN" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.761"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.761"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.761"/>
+</if>
+<if>
+<branch type="IF" condition="${SAVE_LOGS}">
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261223 13:07:34.761" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261223 13:07:34.762" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261223 13:07:34.762" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261223 13:07:34.762" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261223 13:07:34.763" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261223 13:07:34.762" endtime="20261223 13:07:34.763"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261223 13:07:34.763" level="TRACE">Arguments: [ 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0' ]</msg>
+<msg timestamp="20261223 13:07:34.763" level="TRACE">Return: 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:34.763" level="INFO">${test_name} = wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:34.763" endtime="20261223 13:07:34.763"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261223 13:07:34.763" level="TRACE">Arguments: [ ${test_name}='wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261223 13:07:34.763" level="TRACE">Arguments: [ 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261223 13:07:34.763" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:34.763" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:34.763" endtime="20261223 13:07:34.763"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261223 13:07:34.763" level="TRACE">Arguments: [ 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261223 13:07:34.763" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:34.763" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:34.763" endtime="20261223 13:07:34.763"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261223 13:07:34.763" endtime="20261223 13:07:34.764"/>
+</return>
+<msg timestamp="20261223 13:07:34.764" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:34.764" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:34.763" endtime="20261223 13:07:34.764"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261223 13:07:34.764" endtime="20261223 13:07:34.764"/>
+</return>
+<msg timestamp="20261223 13:07:34.764" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:34.764" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.764"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261223 13:07:34.764" level="TRACE">Arguments: [ '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs' ]</msg>
+<msg timestamp="20261223 13:07:34.764" level="TRACE">Return: '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs'</msg>
+<msg timestamp="20261223 13:07:34.764" level="INFO">${logs_dir} = /workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs</msg>
+<status status="PASS" starttime="20261223 13:07:34.764" endtime="20261223 13:07:34.764"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261223 13:07:34.764" level="TRACE">Arguments: [ '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs' ]</msg>
+<msg timestamp="20261223 13:07:34.765" level="INFO" html="true">Created directory '&lt;a href="file:///workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/logs"&gt;/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/logs&lt;/a&gt;'.</msg>
+<msg timestamp="20261223 13:07:34.765" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:34.764" endtime="20261223 13:07:34.765"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261223 13:07:34.765" endtime="20261223 13:07:34.765"/>
+</return>
+<msg timestamp="20261223 13:07:34.765" level="TRACE">Return: '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log'</msg>
+<msg timestamp="20261223 13:07:34.765" level="INFO">${log_path} = /workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log</msg>
+<status status="PASS" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.765"/>
+</kw>
+<kw name="Open Log File" library="Renode">
+<arg>${log_path}</arg>
+<msg timestamp="20261223 13:07:34.765" level="TRACE">Arguments: [ '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log' ]</msg>
+<msg timestamp="20261223 13:07:34.771" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:34.765" endtime="20261223 13:07:34.771"/>
+</kw>
+<status status="PASS" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.771"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.771"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261223 13:07:34.771" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261223 13:07:34.776" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:34.771" endtime="20261223 13:07:34.776"/>
+</kw>
+<kw name="Set Crash On Abort" library="Renode">
+<arg>True</arg>
+<msg timestamp="20261223 13:07:34.777" level="TRACE">Arguments: [ 'True' ]</msg>
+<msg timestamp="20261223 13:07:34.781" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:34.776" endtime="20261223 13:07:34.781"/>
+</kw>
+<msg timestamp="20261223 13:07:34.781" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:34.761" endtime="20261223 13:07:34.781"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>mach create "uim"</arg>
+<msg timestamp="20261223 13:07:34.781" level="TRACE">Arguments: [ 'mach create "uim"' ]</msg>
+<msg timestamp="20261223 13:07:34.844" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:34.781" endtime="20261223 13:07:34.844"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl</arg>
+<msg timestamp="20261223 13:07:34.844" level="TRACE">Arguments: [ 'machine LoadPlatformDescription @/workspace/renode-wp3-a1/platforms/cpus/nrf52840.repl' ]</msg>
+<msg timestamp="20261223 13:07:36.808" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:34.844" endtime="20261223 13:07:36.809"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>sysbus LoadELF @${ELF}</arg>
+<msg timestamp="20261223 13:07:36.809" level="TRACE">Arguments: [ 'sysbus LoadELF @/tmp/uim-wp3-b4-final/zephyr/zephyr.elf' ]</msg>
+<msg timestamp="20261223 13:07:36.929" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:36.809" endtime="20261223 13:07:36.929"/>
+</kw>
+<kw name="Create Terminal Tester" library="Renode">
+<arg>sysbus.uart0</arg>
+<msg timestamp="20261223 13:07:36.930" level="TRACE">Arguments: [ 'sysbus.uart0' ]</msg>
+<msg timestamp="20261223 13:07:36.946" level="TRACE">Return: 0</msg>
+<status status="PASS" starttime="20261223 13:07:36.930" endtime="20261223 13:07:36.946"/>
+</kw>
+<kw name="Start Emulation" library="Renode">
+<msg timestamp="20261223 13:07:36.947" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261223 13:07:37.095" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:36.947" endtime="20261223 13:07:37.098"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT memory_exhaustion</arg>
+<msg timestamp="20261223 13:07:37.099" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT memory_exhaustion' ]</msg>
+<msg timestamp="20261223 13:07:37.188" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0',
+ 'Timestamp': 0.3}</msg>
+<status status="PASS" starttime="20261223 13:07:37.098" endtime="20261223 13:07:37.189"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT close_busy_recovery</arg>
+<msg timestamp="20261223 13:07:37.189" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT close_busy_recovery' ]</msg>
+<msg timestamp="20261223 13:07:37.221" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT close_busy_recovery status=6 pool_live=0',
+ 'Timestamp': 1.7}</msg>
+<status status="PASS" starttime="20261223 13:07:37.189" endtime="20261223 13:07:37.221"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=1</arg>
+<msg timestamp="20261223 13:07:37.221" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=1' ]</msg>
+<msg timestamp="20261223 13:07:37.421" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=1 generation=1 pool_live=0',
+ 'Timestamp': 8.3}</msg>
+<status status="PASS" starttime="20261223 13:07:37.221" endtime="20261223 13:07:37.421"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=2</arg>
+<msg timestamp="20261223 13:07:37.421" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=2' ]</msg>
+<msg timestamp="20261223 13:07:37.752" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=2 generation=2 pool_live=0',
+ 'Timestamp': 14.7}</msg>
+<status status="PASS" starttime="20261223 13:07:37.421" endtime="20261223 13:07:37.752"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=3</arg>
+<msg timestamp="20261223 13:07:37.752" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=3' ]</msg>
+<msg timestamp="20261223 13:07:38.124" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=3 generation=3 pool_live=0',
+ 'Timestamp': 21.1}</msg>
+<status status="PASS" starttime="20261223 13:07:37.752" endtime="20261223 13:07:38.124"/>
+</kw>
+<kw name="Renode Test Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261223 13:07:38.125" level="TRACE">Arguments: [  ]</msg>
+<kw name="Stop Profiler" library="renode-keywords">
+<msg timestamp="20261223 13:07:38.125" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="${PROFILER_PROCESS}">
+<kw name="Terminate Process" library="Process">
+<arg>${PROFILER_PROCESS}</arg>
+<doc>Stops the process gracefully or forcefully.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.126"/>
+</kw>
+<kw name="Set Test Variable" library="BuiltIn">
+<arg>${PROFILER_PROCESS}</arg>
+<arg>None</arg>
+<doc>Makes a variable available everywhere within the scope of the current test.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.126"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:38.125" endtime="20261223 13:07:38.126"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.125" endtime="20261223 13:07:38.126"/>
+</if>
+<msg timestamp="20261223 13:07:38.126" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.125" endtime="20261223 13:07:38.126"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${failed}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261223 13:07:38.126" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261223 13:07:38.126" level="TRACE">Return: None</msg>
+<msg timestamp="20261223 13:07:38.126" level="INFO">${failed} = None</msg>
+<status status="PASS" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.126"/>
+</kw>
+<if>
+<branch type="IF" condition="${failed}">
+<kw name="Strip String" library="String">
+<var>${message}</var>
+<arg>${TEST_MESSAGE}</arg>
+<arg>mode=right</arg>
+<doc>Remove leading and/or trailing whitespaces from the given string.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.126"/>
+</kw>
+<kw name="Set Test Message" library="BuiltIn">
+<arg>${message}</arg>
+<doc>Sets message for the current test case.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.126"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.126"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.126"/>
+</if>
+<kw name="Run Keyword If Timeout Occurred" library="BuiltIn">
+<var>${timed_out}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword if either a test or a keyword timeout has occurred.</doc>
+<msg timestamp="20261223 13:07:38.127" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261223 13:07:38.127" level="TRACE">Return: None</msg>
+<msg timestamp="20261223 13:07:38.127" level="INFO">${timed_out} = None</msg>
+<status status="PASS" starttime="20261223 13:07:38.126" endtime="20261223 13:07:38.127"/>
+</kw>
+<if>
+<branch type="IF" condition="${timed_out}">
+<return>
+<status status="NOT RUN" starttime="20261223 13:07:38.127" endtime="20261223 13:07:38.127"/>
+</return>
+<status status="NOT RUN" starttime="20261223 13:07:38.127" endtime="20261223 13:07:38.127"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.127" endtime="20261223 13:07:38.127"/>
+</if>
+<if>
+<branch type="IF" condition="${CREATE_SNAPSHOT_ON_FAIL}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Create Snapshot Of Failed Test</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261223 13:07:38.127" level="TRACE">Arguments: [ 'Create Snapshot Of Failed Test' ]</msg>
+<msg timestamp="20261223 13:07:38.127" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.127" endtime="20261223 13:07:38.127"/>
+</kw>
+<status status="PASS" starttime="20261223 13:07:38.127" endtime="20261223 13:07:38.127"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.127" endtime="20261223 13:07:38.127"/>
+</if>
+<kw name="Close Log File" library="Renode">
+<msg timestamp="20261223 13:07:38.127" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261223 13:07:38.146" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:38.127" endtime="20261223 13:07:38.146"/>
+</kw>
+<if>
+<branch type="IF" condition="&quot;${SAVE_LOGS_WHEN}&quot; == &quot;Always&quot; or ${failed}">
+<kw name="Print Log Saved Message" library="renode-keywords">
+<status status="NOT RUN" starttime="20261223 13:07:38.147" endtime="20261223 13:07:38.147"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:38.147" endtime="20261223 13:07:38.147"/>
+</branch>
+<branch type="ELSE">
+<kw name="Remove Log" library="renode-keywords">
+<msg timestamp="20261223 13:07:38.147" level="TRACE">Arguments: [  ]</msg>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>'skipped' in @{TEST TAGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261223 13:07:38.147" level="TRACE">Arguments: [ "'skipped' in []" ]</msg>
+<msg timestamp="20261223 13:07:38.147" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.147" endtime="20261223 13:07:38.147"/>
+</kw>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>not ${SAVE_LOGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261223 13:07:38.147" level="TRACE">Arguments: [ 'not True' ]</msg>
+<msg timestamp="20261223 13:07:38.147" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.147" endtime="20261223 13:07:38.147"/>
+</kw>
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261223 13:07:38.148" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261223 13:07:38.148" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261223 13:07:38.148" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261223 13:07:38.149" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261223 13:07:38.149" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261223 13:07:38.148" endtime="20261223 13:07:38.149"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261223 13:07:38.149" level="TRACE">Arguments: [ 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0' ]</msg>
+<msg timestamp="20261223 13:07:38.149" level="TRACE">Return: 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:38.149" level="INFO">${test_name} = wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:38.149" endtime="20261223 13:07:38.149"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261223 13:07:38.149" level="TRACE">Arguments: [ ${test_name}='wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261223 13:07:38.149" level="TRACE">Arguments: [ 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261223 13:07:38.150" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:38.150" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:38.149" endtime="20261223 13:07:38.150"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261223 13:07:38.150" level="TRACE">Arguments: [ 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261223 13:07:38.150" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:38.150" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:38.150" endtime="20261223 13:07:38.150"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261223 13:07:38.150" endtime="20261223 13:07:38.150"/>
+</return>
+<msg timestamp="20261223 13:07:38.150" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:38.150" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:38.149" endtime="20261223 13:07:38.150"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261223 13:07:38.150" endtime="20261223 13:07:38.150"/>
+</return>
+<msg timestamp="20261223 13:07:38.150" level="TRACE">Return: 'wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0'</msg>
+<msg timestamp="20261223 13:07:38.150" level="INFO">${test_name} = wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0</msg>
+<status status="PASS" starttime="20261223 13:07:38.148" endtime="20261223 13:07:38.150"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261223 13:07:38.151" level="TRACE">Arguments: [ '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs' ]</msg>
+<msg timestamp="20261223 13:07:38.151" level="TRACE">Return: '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs'</msg>
+<msg timestamp="20261223 13:07:38.151" level="INFO">${logs_dir} = /workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs</msg>
+<status status="PASS" starttime="20261223 13:07:38.150" endtime="20261223 13:07:38.151"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261223 13:07:38.151" level="TRACE">Arguments: [ '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs' ]</msg>
+<msg timestamp="20261223 13:07:38.151" level="INFO" html="true">Directory '&lt;a href="file:///workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/logs"&gt;/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/logs&lt;/a&gt;' already exists.</msg>
+<msg timestamp="20261223 13:07:38.152" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.151" endtime="20261223 13:07:38.152"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261223 13:07:38.152" endtime="20261223 13:07:38.152"/>
+</return>
+<msg timestamp="20261223 13:07:38.152" level="TRACE">Return: '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log'</msg>
+<msg timestamp="20261223 13:07:38.152" level="INFO">${log_path} = /workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log</msg>
+<status status="PASS" starttime="20261223 13:07:38.148" endtime="20261223 13:07:38.152"/>
+</kw>
+<kw name="Remove File" library="OperatingSystem">
+<arg>${log_path}</arg>
+<doc>Removes a file with the given path.</doc>
+<msg timestamp="20261223 13:07:38.152" level="TRACE">Arguments: [ '/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1//logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log' ]</msg>
+<msg timestamp="20261223 13:07:38.153" level="INFO" html="true">Removed file '&lt;a href="file:///workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log"&gt;/workspace/uim-wp3-b/engineering/reports/product-mvp/wp3-b/evidence/b4/repeat-1/logs/wp3_b4_lifecycle.Core_Runtime_Three_Generation_Lifecycle_And_Fault_Injection.fail0.log&lt;/a&gt;'.</msg>
+<msg timestamp="20261223 13:07:38.153" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.152" endtime="20261223 13:07:38.153"/>
+</kw>
+<msg timestamp="20261223 13:07:38.153" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.147" endtime="20261223 13:07:38.153"/>
+</kw>
+<status status="PASS" starttime="20261223 13:07:38.147" endtime="20261223 13:07:38.153"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.146" endtime="20261223 13:07:38.153"/>
+</if>
+<if>
+<branch type="IF" condition="${HOLD_ON_ERROR}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${res}</var>
+<arg>Run Keyword And Ignore Error</arg>
+<arg>Import Library</arg>
+<arg>Dialogs</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:38.153" endtime="20261223 13:07:38.153"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Run Keywords</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' == 'FAIL'</arg>
+<arg>Log</arg>
+<arg>Couldn't load the Dialogs library - interactive debugging is not possible</arg>
+<arg>console=True</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Open GUI</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Pause Execution</arg>
+<arg>Test failed. Press OK once done debugging.</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Close GUI</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:38.153" endtime="20261223 13:07:38.153"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:38.153" endtime="20261223 13:07:38.153"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.153" endtime="20261223 13:07:38.153"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261223 13:07:38.153" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261223 13:07:38.226" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261223 13:07:38.153" endtime="20261223 13:07:38.226"/>
+</kw>
+<msg timestamp="20261223 13:07:38.226" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.125" endtime="20261223 13:07:38.226"/>
+</kw>
+<status status="PASS" starttime="20261223 13:07:34.760" endtime="20261223 13:07:38.226"/>
+</test>
+<kw name="Renode Suite Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261223 13:07:38.227" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Stop Remote Server" library="Renode">
+<status status="NOT RUN" starttime="20261223 13:07:38.227" endtime="20261223 13:07:38.227"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:38.227" endtime="20261223 13:07:38.228"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.227" endtime="20261223 13:07:38.228"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Wait For Process" library="Process">
+<doc>Waits for the process to complete or to reach the given timeout.</doc>
+<status status="NOT RUN" starttime="20261223 13:07:38.230" endtime="20261223 13:07:38.230"/>
+</kw>
+<status status="NOT RUN" starttime="20261223 13:07:38.228" endtime="20261223 13:07:38.230"/>
+</branch>
+<status status="PASS" starttime="20261223 13:07:38.228" endtime="20261223 13:07:38.230"/>
+</if>
+<msg timestamp="20261223 13:07:38.231" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261223 13:07:38.227" endtime="20261223 13:07:38.231"/>
+</kw>
+<meta name="HotSpot_Action">-</meta>
+<status status="PASS" starttime="20261223 13:07:34.590" endtime="20261223 13:07:38.232"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat pass="1" fail="0" skip="0" id="s1" name="Test Suite">Test Suite</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

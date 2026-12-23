@@ -1,3 +1,13 @@
+# 当前交接（2026-12-23，WP3-B.4 已完成本地验收，PR 收尾中）
+
+- WP3-B 授权来自 Issue #113，期限为批准后 14 天或 4 个产品 PR 孰先。PR #114/B1 与 #115/B2 已合并，PR #116/B3 已合并；B4 为第 4 个且最后一个产品功能 PR，授权未延期。当前阶段授权没有扩大，MAEF v0.5.2 正式 Runner、Lease/Fencing 仍未验证，使用批准的有限本地执行例外。
+- `origin/main` 在 B3 合并后为 `705df83753082f0bfc0a298caf98c38ec9eebb04`。B1/B2/B3 merge 分别为 `58aa0c56b88199070dc4d7ee376f196c2bc4628e`、`6e0890e25a6c8a51d670506abd2a672b6655a7b1`、`705df83753082f0bfc0a298caf98c38ec9eebb04`。B3 PR #116 精确 Head `66cfc65aad40fb5bd20432f80daa08cd38c12866` 独立 Review PASS、必需精确 Head CI PASS；其 main push 工作流 `51335757568`、`51335757618`、`51335757544`、`51335757552` 成功。macOS Bootstrap skipped，不计通过。
+- B4 实现和本地测试已经准备：实际 C11 Core/Zephyr 固件在 Renode 1.17.1 运行，pristine 构建产物 SHA、Host 37/37、三次 Robot 成功结果及故障注入证据见 `engineering/reports/product-mvp/wp3-b/WP3-B4-ACCEPTANCE.md` 与同目录 `evidence/b4/`。Renode 结果仅是单节点软件验证，不是实体板、RF 或功耗验证。
+- B4 修改写集为 `platforms/zephyr/samples/core_boot/src/main.c`、`tests/platforms/zephyr/wp3_b4_lifecycle.robot`、WP3-B.4 验收报告/日志及本交接/项目状态记录。未修改 `include/uim/**`、Core 产品源码或公共 API/ABI，未改 REQ/TC/DAG/Gate/M0/M1。
+- 下一步：对 B4 精确 Head 独立 Review，完成必需 CI 后普通合并；核对 merge SHA/main CI，并在 Issue #113 记录最终阶段收尾。PR #117 未合并前，已合并预算计数为 3/4。
+
+---
+
 # 当前交接（2026-12-22，WP2-A Crypto Backend 已集成）
 
 - 基线 main 为 `98192f83e74579e1d4f6772d77f70b047b572575`。WP2-A 产品 PR [#110](https://github.com/zwdjoin/uim/pull/110) 的精确 Head `7471ce5ea8c7b24f391918b875428552efe8073c` 已普通合并，merge SHA 为 `b2148d2218203324462f45c004721681e1d2a5f0`；Head 是当前 main 祖先。主线 push CI 三个 workflow 均成功：Bootstrap structural checks `51044874591`、Studio `51044874590`、Studio UI `51044874535`。PR 精确 Head 必需检查全部成功；macOS Bootstrap 为 skipped，不计通过。

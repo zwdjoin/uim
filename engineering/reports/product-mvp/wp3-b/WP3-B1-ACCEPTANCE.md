@@ -55,7 +55,7 @@ Result: 35/35 tests passed, including Core lifecycle, memory, handles, runtime, 
 
 ## Limits and next gate
 
-This evidence proves a clean cross-build and link, not firmware execution. Renode startup and runtime lifecycle are reserved for WP3-B.4. Independent review passed on final Head `e145e929df4b117622e740907a3878a5024a6fd8`; PR #114 was ordinarily merged as `58aa0c56b88199070dc4d7ee376f196c2bc4628e`, and the PR Head is an ancestor of main. Merge-main CI runs `51318073368`, `51318073489`, and `51318073389` succeeded; macOS bootstrap was skipped and is not counted as a pass. The reported memory figures cover this sample build only and are not the WP3-B.2 full RAM budget.
+This evidence proves a clean cross-build and link, not firmware execution. The reserved WP3-B.4 Renode startup and Runtime lifecycle validation is now complete; see `WP3-B4-ACCEPTANCE.md` and `evidence/b4/`. Independent review passed on final Head `e145e929df4b117622e740907a3878a5024a6fd8`; PR #114 was ordinarily merged as `58aa0c56b88199070dc4d7ee376f196c2bc4628e`, and the PR Head is an ancestor of main. Merge-main CI runs `51318073368`, `51318073489`, and `51318073389` succeeded; macOS bootstrap was skipped and is not counted as a pass. The reported memory figures cover this sample build only and are not the WP3-B.2 full RAM budget.
 
 The first PR CI run (`51315576440`, pull_request event, original Head
 `0c4ee59740ce2bf91366cc00e8bf0299da5f2fa1`) failed before compilation because
