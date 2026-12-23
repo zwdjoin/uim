@@ -37,7 +37,7 @@ PR #114–#117 依序交付 Zephyr Core-only target、静态有界内存、Zephy
 
 ## WP3-C.0：本地实验与独立 Review
 
-C0 的最终实验工作树为 `/workspace/uim-wp3-c0`，分支 `experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，相对 main ahead 2；未推送、未创建 PR。该隔离工作树报告实际 Zephyr 3.7.0 firmware、Renode 1.17.1 精确加载构建。default ACK-required 观察到 `NRF_802154_TX_ERROR_NO_ACK`，因此 C0 PARTIAL。ACK-disabled/CSMA-disabled ALOHA diagnostic 56/512/1080 B 三轮双向 echo 及 1080 CRC32 `82e05eb1` 只是诊断；不能作为默认 C0 通过或 UIM Core Frame 验收。
+C0 的最终实验工作树为 `/workspace/uim-wp3-c0`，分支 `experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`；该分支从 C0 起始 main `c2839672d5c09f5c20f45e88cd443e9102504862` 增加两个本地实验提交，未推送、未创建 PR。该隔离工作树报告实际 Zephyr 3.7.0 firmware、Renode 1.17.1 精确加载构建。default ACK-required 观察到 `NRF_802154_TX_ERROR_NO_ACK`，因此 C0 PARTIAL。ACK-disabled/CSMA-disabled ALOHA diagnostic 56/512/1080 B 三轮双向 echo 及 1080 CRC32 `82e05eb1` 只是诊断；不能作为默认 C0 通过或 UIM Core Frame 验收。
 
 独立会话 Agent 对精确 C0 SHA 执行只读 review，PASS（范围仅为脚本、Robot、证据真实性/报告、授权边界复核）；这不是 GitHub 正式 Review，也没有 GitHub review comment/approval artifact。审阅者确认没有阻断项，并指出 Robot 断言直接覆盖 1080 B，56/512 B 三轮结果由归档运行日志支撑。review PASS 不改变 C0 PARTIAL。CCA 受控三轮与峰值 RAM 仍未完成/UNKNOWN。
 
@@ -72,7 +72,7 @@ P3：MAEF Runner/Lease/Fencing 未验证、CLI 不可用；历史 PR #80/#6/#1 �
 在收尾 worktree 建立后再次读取 `git worktree list` 和各 worktree Git 状态：
 
 - `/workspace/uim-project-closeout`：本次文档 worktree，基于核验时的当前 main；该检查点的工作树干净。随后 PR #121/#122 均为文档记录变更，精确 SHA 以 GitHub PR 记录为准。
-- `/workspace/uim-wp3-c0`：`experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，干净，`origin/main` ahead 2 / behind 0；保留未推送提交。
+- `/workspace/uim-wp3-c0`：`experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，干净；相对 C0 起始 main `c2839672d5c09f5c20f45e88cd443e9102504862` 有两个本地实验提交，未推送。
 - `/workspace/uim-maef-v056-recovery`：HEAD `cc386a97b27067722089333313cc501df4e27835`，4 个未提交改动，behind 73；未触碰。
 - `/workspace/uim`：`work`，干净，HEAD `44434322457fb5480649d7491011436165e54445`，是当前 main 的祖先。
 - 其余 Studio、WP2、WP3-A 和历史 worktree 在本次检查时均干净；多个分支停留在已合并的旧 Head 或落后 main。未清理、重置或删除任何 worktree。

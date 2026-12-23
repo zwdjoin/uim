@@ -3,7 +3,7 @@
 - 最新核验的 GitHub `main`：`77eb42fd1f88c0ff5a5151e7be53003155066261`（PR #122 文档基线同步普通 merge；PR #121 收尾 merge `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`）。PR #121 和 PR #122 的精确 Head 必需 checks，以及 PR #121/122 合并后 main 的四个 push workflow 均 SUCCESS；macOS skipped 不计通过。
 - WP3-B B1–B4 已合入（#114–#117，产品预算 4/4），文档 #118/#119、项目收尾 PR #121 和基线同步 PR #122 已合入。B4 为 Renode 单节点真实 C11 Core 生命周期软件验证，不是实体板/RF/功耗验收。
 - WP3-A 仍 PARTIAL：默认 MAC ACK NO_ACK；完整 ACK 闭环和受控 CCA/CSMA-CA busy 证据未完成；PR #112 OPEN，Head `e3b022213e959b30ee03d5efd01e87e4f8754f34`，未见 GitHub formal reviewDecision。
-- WP3-C.0 本地分支最终 SHA `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`（ahead 2，未推送/未合并），状态 PARTIAL。默认 ACK FAIL；no-ACK/ALOHA 结果仅诊断。精确 SHA 的独立只读 review PASS，但不表示产品验收。C1–C3 未授权。
+- WP3-C.0 本地分支最终 SHA `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`（基于 C0 起始 main `c2839672d5c09f5c20f45e88cd443e9102504862` 的两个本地实验提交，未推送/未合并），状态 PARTIAL。默认 ACK FAIL；no-ACK/ALOHA 结果仅诊断。精确 SHA 的独立只读 review PASS，但不表示产品验收。C1–C3 未授权。
 - MAEF lock 0.5.2、host NOT_CONFIGURED；本环境 `maef` CLI 不可用；Progress revision 35 未更新。不得宣称正式 recover/Runner/Lease/Fencing 已验证。
 - 本次新增的细节、PR/Issue 清单、开放问题和证据入口见 `engineering/reports/project-closeout/` 五份报告。正式 REQ/TC/DAG/Gate/M0/M1 未变。
 - 下一步先由维护者决定 ACK/CCA 专项授权及 C0 后续；无关 Core/Studio 任务只有在另有明确有效授权时继续。
