@@ -25,6 +25,8 @@ jobs:
         working-directory: platforms/zephyr/samples/core_boot
         env:
           UIM_ROOT: ${{ github.workspace }}
+          ZEPHYR_TOOLCHAIN_VARIANT: zephyr
+          ZEPHYR_SDK_INSTALL_DIR: ${{ github.workspace }}/platforms/zephyr/samples/zephyr-sdk
         run: >-
           west build -p always -d "${{ runner.temp }}/uim-wp3-b-core"
           -b nrf52840dk/nrf52840 --

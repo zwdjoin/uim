@@ -57,4 +57,12 @@ Result: 35/35 tests passed, including Core lifecycle, memory, handles, runtime, 
 
 This evidence proves a clean cross-build and link, not firmware execution. Renode startup and runtime lifecycle are reserved for WP3-B.4. B.1 has not yet passed independent review, exact-Head CI, or merge; it must not be treated as integrated until those gates complete. The reported memory figures cover this sample build only and are not the WP3-B.2 full RAM budget.
 
+The first PR CI run (`51315576440`, pull_request event, original Head
+`0c4ee59740ce2bf91366cc00e8bf0299da5f2fa1`) failed before compilation because
+`action-zephyr-setup` installs the SDK but does not export
+`ZEPHYR_TOOLCHAIN_VARIANT` or `ZEPHYR_SDK_INSTALL_DIR` to later steps. The
+workflow now sets both explicitly to the installed SDK location. The corrected
+workflow result must be read from the new PR Head; the first run is retained as
+a failed environment-setup attempt and is not a passing CI result.
+
 Build logs were captured during execution at `/tmp/uim-wp3b-b1-clean-build.log` and `/tmp/uim-wp3b-b1-final-build.log`; the build directory is `/tmp/uim-wp3-b1-clean`.
