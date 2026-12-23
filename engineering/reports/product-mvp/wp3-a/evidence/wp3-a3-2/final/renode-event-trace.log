@@ -1,0 +1,156 @@
+Script started on 2026-12-23 07:59:26+00:00 [COMMAND="/workspace/wp3a32-renode-clean/renode --disable-xwt --console" <not executed on terminal>]
+include @/workspace/uim-wp3-a/engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/final/two-node.resc
+[07:59:30.4698] [INFO] Loaded monitor commands from: /workspace/wp3a32-renode-clean/scripts/monitor.py
+[0mRenode, version 1.17.1 (1.17.1+20261223)
+
+[91m(monitor) [0minclude @/workspace/uim-wp3-a/engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/final/two-node.resc
+[07:59:30.5349] [INFO] Including script(s): /workspace/uim-wp3-a/engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/final/two-node.resc
+[07:59:30.8088] [INFO] System bus created.
+[07:59:33.0351] [INFO] sysbus: Loaded SVD: /tmp/renode-190561/f9466382-776c-480b-91cf-d8a34d313430.tmp. Name: nrf52840. Description: nRF52840 reference description for radio MCU with ARM 32-bit Cortex-M4 Microcontroller .
+[07:59:33.3634] [INFO] Old file /workspace/uim-wp3-a/engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/final/node_a.uart.log moved to /workspace/uim-wp3-a/engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/final/node_a.uart.log.2
+[07:59:33.3869] [INFO] sysbus: Loading block of 76904 bytes length at 0x0.
+[07:59:33.3980] [INFO] sysbus: Loading block of 1940 bytes length at 0x12C68.
+[07:59:33.3982] [INFO] sysbus: Loading block of 4 bytes length at 0x133FC.
+[07:59:33.3983] [INFO] sysbus: Loading block of 33608 bytes length at 0x200007C0.
+[07:59:33.4280] [INFO] System bus created.
+[07:59:33.5628] [INFO] Reading cache
+[07:59:33.6130] [INFO] node_b/sysbus: Loaded SVD: /tmp/renode-190561/46c82b21-0507-43b6-a8d7-2b7e0078641c.tmp. Name: nrf52840. Description: nRF52840 reference description for radio MCU with ARM 32-bit Cortex-M4 Microcontroller .
+[07:59:33.6179] [INFO] Old file /workspace/uim-wp3-a/engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/final/node_b.uart.log moved to /workspace/uim-wp3-a/engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/final/node_b.uart.log.2
+[07:59:33.6254] [INFO] node_b/sysbus: Loading block of 76752 bytes length at 0x0.
+[07:59:33.6264] [INFO] node_b/sysbus: Loading block of 1940 bytes length at 0x12BD0.
+[07:59:33.6264] [INFO] node_b/sysbus: Loading block of 4 bytes length at 0x13364.
+[07:59:33.6265] [INFO] node_b/sysbus: Loading block of 31304 bytes length at 0x200007C0.
+Starting emulation...
+[07:59:33.6578] [INFO] node_a/cpu: Guessing VectorTableOffset value to be 0x0.
+[07:59:33.6752] [INFO] node_a/cpu: Setting initial values: PC = 0x23F9, SP = 0x20005EC0.
+[07:59:33.6786] [INFO] node_a: Machine started.
+[07:59:33.6790] [INFO] node_b/cpu: Guessing VectorTableOffset value to be 0x0.
+[07:59:33.6813] [INFO] node_b/cpu: Setting initial values: PC = 0x236D, SP = 0x200055C0.
+[07:59:33.6838] [INFO] node_b: Machine started.
+[07:59:33.7239] [WARNING] node_b/sysbus: [cpu: 0xA61E] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7239] [WARNING] node_a/sysbus: [cpu: 0xA6AA] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7242] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_a/sysbus: [cpu: 0xA674] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_a/sysbus: [cpu: 0xA7A4] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_b/sysbus: [cpu: 0xA5E8] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7243] [WARNING] node_b/sysbus: [cpu: 0xA718] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7244] [WARNING] node_a/sysbus: [cpu: 0xA7E6] (tag: 'PSELRESET') ReadDoubleWord from non existing peripheral at 0x10001200, returning 0x00000000.
+[07:59:33.7244] [WARNING] node_b/sysbus: [cpu: 0xA75A] (tag: 'PSELRESET') ReadDoubleWord from non existing peripheral at 0x10001200, returning 0x00000000.
+[07:59:33.7250] [WARNING] node_a/sysbus: [cpu: 0xA7EE] ReadDoubleWord from non existing peripheral at 0x10001204.
+[07:59:33.7250] [WARNING] node_b/sysbus: [cpu: 0xA762] ReadDoubleWord from non existing peripheral at 0x10001204.
+[07:59:33.7574] [WARNING] node_b/nvic: Unhandled write to offset 0xD2C. Unhandled bits: [0, 2-29, 31] when writing value 0xFFFFFFFF. Tags: RESERVED (0x1), RESERVED (0xFFFFFFF), DEBUGEVT (0x1).
+[07:59:33.7627] [WARNING] node_a/nvic: Unhandled write to offset 0xD2C. Unhandled bits: [0, 2-29, 31] when writing value 0xFFFFFFFF. Tags: RESERVED (0x1), RESERVED (0xFFFFFFF), DEBUGEVT (0x1).
+[07:59:33.7634] [WARNING] node_b/sysbus: [cpu: 0x29F8] WriteDoubleWord of value 0x1 to an unimplemented register NVMC:ICACHECNF (0x4001E540) generated from SVD
+[07:59:33.7651] [WARNING] node_a/sysbus: [cpu: 0x2A84] WriteDoubleWord of value 0x1 to an unimplemented register NVMC:ICACHECNF (0x4001E540) generated from SVD
+[07:59:33.7704] [WARNING] node_a/clock: Unhandled write to offset 0x578 (TraceConfig+0x1c), value 0x1.
+[07:59:33.7704] [WARNING] node_b/clock: Unhandled write to offset 0x578 (TraceConfig+0x1c), value 0x1.
+[07:59:33.7706] [WARNING] node_a/sysbus: [cpu: 0x2A94] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7706] [WARNING] node_b/sysbus: [cpu: 0x2A08] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[07:59:33.7712] [WARNING] node_b/clock: Unhandled write to offset 0x580 (TraceConfig+0x24), value 0x1.
+[07:59:33.7727] [WARNING] node_a/clock: Unhandled write to offset 0x580 (TraceConfig+0x24), value 0x1.
+[07:59:33.7786] [WARNING] node_b/uart0: Unhandled write to offset 0x50C. Unhandled bits: [0, 3-31] when writing value 0x6. Tags: PIN (0x6), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[33m(node_b) [0m[07:59:33.7872] [WARNING] node_b/uart0: Unhandled write to offset 0x508. Unhandled bits: [1, 3-31] when writing value 0x5. Tags: PIN (0x5), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:59:33.7874] [WARNING] node_b/uart0: Unhandled write to offset 0x514. Unhandled bits: [0-2, 4-31] when writing value 0x8. Tags: PIN (0x8), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:59:33.7876] [WARNING] node_b/uart0: Unhandled write to offset 0x510. Unhandled bits: [3-31] when writing value 0x7. Tags: PIN (0x7), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:59:33.7895] [WARNING] node_a/uart0: Unhandled write to offset 0x50C. Unhandled bits: [0, 3-31] when writing value 0x6. Tags: PIN (0x6), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:59:33.7898] [WARNING] node_a/uart0: Unhandled write to offset 0x508. Unhandled bits: [1, 3-31] when writing value 0x5. Tags: PIN (0x5), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:59:33.7898] [WARNING] node_a/uart0: Unhandled write to offset 0x514. Unhandled bits: [0-2, 4-31] when writing value 0x8. Tags: PIN (0x8), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:59:33.7899] [WARNING] node_a/uart0: Unhandled write to offset 0x510. Unhandled bits: [3-31] when writing value 0x7. Tags: PIN (0x7), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[07:59:33.8019] [WARNING] node_a/rtc1: Unhandled write to offset 0x308. Unhandled bits: [1, 19] when writing value 0xF0003. Tags: OVRFLW (0x1).
+[07:59:33.8018] [WARNING] node_b/rtc1: Unhandled write to offset 0x308. Unhandled bits: [1, 19] when writing value 0xF0003. Tags: OVRFLW (0x1).
+[07:59:33.8028] [WARNING] node_b/rtc1: Unhandled write to offset 0x304. Unhandled bits: [1] when writing value 0x2. Tags: OVRFLW (0x1).
+[07:59:33.8029] [WARNING] node_a/rtc1: Unhandled write to offset 0x304. Unhandled bits: [1] when writing value 0x2. Tags: OVRFLW (0x1).
+[07:59:33.8103] [WARNING] node_b/clock: Unhandled read from offset 0x414 (LFCLKStartTriggered).
+[07:59:33.8224] [WARNING] node_a/clock: Unhandled read from offset 0x414 (LFCLKStartTriggered).
+[07:59:33.8326] [INFO] Pseudorandom Number Generator was created with seed: 614179682
+[07:59:33.8643] [WARNING] node_b/sysbus: [cpu: 0x61C0] WriteDoubleWord of value 0x1 to an unimplemented register TEMP:INTENSET (0x4000C304) generated from SVD
+[07:59:33.8651] [WARNING] node_a/sysbus: [cpu: 0x624C] WriteDoubleWord of value 0x1 to an unimplemented register TEMP:INTENSET (0x4000C304) generated from SVD
+[07:59:33.8659] [WARNING] node_b/sysbus: [cpu: 0x10466] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000060, returning 0x00000000.
+[07:59:33.8660] [WARNING] node_b/sysbus: [cpu: 0x10468] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000064, returning 0x00000000.
+[07:59:33.8665] [WARNING] node_a/sysbus: [cpu: 0x104F2] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000060, returning 0x00000000.
+[07:59:33.8666] [WARNING] node_a/sysbus: [cpu: 0x104F4] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000064, returning 0x00000000.
+[07:59:33.9020] [WARNING] node_b/sysbus: [cpu: 0x60C8] WriteDoubleWord of value 0x1 to an unimplemented register TEMP:TASKS_START (0x4000C000) generated from SVD
+[07:59:33.9027] [WARNING] node_a/sysbus: [cpu: 0x6154] WriteDoubleWord of value 0x1 to an unimplemented register TEMP:TASKS_START (0x4000C000) generated from SVD
+[07:59:34.0059] [WARNING] node_b/timer0: Unhandled read from offset 0x508 (BitMode).
+[07:59:34.0060] [WARNING] node_b/timer0: Unhandled write to offset 0x508 (BitMode), value 0x3.
+[07:59:34.0070] [WARNING] node_b/radio: Unhandled write to offset 0x514. Unhandled bits: [25] when writing value 0x6000008. Tags: PLEN (0x2).
+[07:59:34.0071] [WARNING] node_b/radio: Unhandled write to offset 0x650. Unhandled bits: [0, 9] when writing value 0x1. Tags: RU (0x1), DTX (0x0).
+[07:59:34.0075] [WARNING] node_a/timer0: Unhandled read from offset 0x508 (BitMode).
+[07:59:34.0075] [WARNING] node_a/timer0: Unhandled write to offset 0x508 (BitMode), value 0x3.
+[07:59:34.0078] [WARNING] node_a/radio: Unhandled write to offset 0x514. Unhandled bits: [25] when writing value 0x6000008. Tags: PLEN (0x2).
+[07:59:34.0078] [WARNING] node_a/radio: Unhandled write to offset 0x650. Unhandled bits: [0, 9] when writing value 0x1. Tags: RU (0x1), DTX (0x0).
+[07:59:34.0128] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:34.0128] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:34.0141] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:34.0141] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:34.0151] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:34.0152] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:34.0159] [WARNING] node_b/timer0: WP3A_TIMER_TRACE start c0=0 short0=True
+[07:59:34.0183] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:34.0183] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:34.0183] [WARNING] node_b/timer0: WP3A_TIMER_TRACE start c0=1 short0=True
+[07:59:34.0184] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:34.0185] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:34.0187] [WARNING] node_a/timer0: WP3A_TIMER_TRACE start c0=0 short0=True
+[07:59:34.0187] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:34.0187] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:34.0188] [WARNING] node_a/timer0: WP3A_TIMER_TRACE start c0=0 short0=True
+[07:59:38.1209] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1209] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1240] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Ready state=TxIdle
+[07:59:38.1241] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=TxReady state=TxIdle
+[07:59:38.1498] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=End state=TxIdle
+[07:59:38.1498] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=PHYEnd state=TxIdle
+[07:59:38.1498] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1507] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1510] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=End state=RxIdle
+[07:59:38.1517] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.1517] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.1517] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.1517] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.1518] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1610] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1610] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1621] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.1621] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.1623] [WARNING] node_a/timer0: WP3A_TIMER_TRACE start c0=1 short0=True
+[07:59:38.1701] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.1713] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.1714] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.1714] [WARNING] node_b/timer0: WP3A_TIMER_TRACE start c0=1002181 short0=True
+[07:59:38.5084] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5084] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5094] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Ready state=TxIdle
+[07:59:38.5094] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=TxReady state=TxIdle
+[07:59:38.5186] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=End state=TxIdle
+[07:59:38.5186] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=PHYEnd state=TxIdle
+[07:59:38.5187] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5194] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5195] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=End state=RxIdle
+[07:59:38.5202] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.5202] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.5202] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.5202] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.5202] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5288] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5288] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5298] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.5299] [WARNING] node_b/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.5299] [WARNING] node_b/timer0: WP3A_TIMER_TRACE start c0=1103651 short0=True
+[07:59:38.5354] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Disabled state=Disabled
+[07:59:38.5363] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=Ready state=RxIdle
+[07:59:38.5363] [WARNING] node_a/radio: WP3A_RADIO_TRACE event=RxReady state=RxIdle
+[07:59:38.5364] [WARNING] node_a/timer0: WP3A_TIMER_TRACE start c0=102991 short0=True
+quit
+[92mR[0m[92me[0m[92mn[0m[92mo[0m[92md[0m[92me[0m[92m [0m[92mi[0m[92ms[0m[92m [0m[92mq[0m[92mu[0m[92mi[0m[92mt[0m[92mt[0m[92mi[0m[92mn[0m[92mg[0m[92m[0m[92m
+[0m[92m[0m[0m[0m[07:59:51.7992] [INFO] node_a: Machine paused.
+[07:59:51.7994] [INFO] node_b: Machine paused.
+[07:59:51.8742] [INFO] node_a: Disposed.
+[07:59:51.9194] [INFO] node_b: Disposed.
+
+Script done on 2026-12-23 07:59:52+00:00 [COMMAND_EXIT_CODE="0"]

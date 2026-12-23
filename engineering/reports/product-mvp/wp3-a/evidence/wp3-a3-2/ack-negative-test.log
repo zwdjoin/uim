@@ -1,0 +1,1 @@
+NOT RUN. Negative ACK scenarios (auto-ACK disabled, wrong DSN/PAN/address, ACK loss) depend on first establishing one valid positive ACK closure. No negative result is claimed.

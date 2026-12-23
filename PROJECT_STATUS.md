@@ -215,3 +215,7 @@ PR #16（基础能耗）和 PR #17（日常/正式 CI 分层及 S1 CLI 覆盖）
 边界：路由广告和完整路径目前由实验场景夹具预置；本轮验证的是设备基于本地收到的广告选择端到端路径、虚拟 Mesh 实际逐跳转发，不是完整自主分布式路由发现或每个中继独立重选。只验证4节点菱形与100节点环的短负载，不代表长时间、多拓扑网络寿命结果。网络级休眠协调仍未实现。Debug/ASan/UBSan 本轮 S3 各2/2、S4 各6/6；详细日志和结构化输出见 `engineering/reports/product-mvp/s4-100network/run4/`。
 
 正式 S4、M0/M1 状态不变。下一步完成 PR #18 的 macOS 检查及仓库合并要求核对，然后在本实验分支基础上继续分布式路由发现、网络休眠协调和多拓扑长期实验。
+
+## 2026-12-23 WP3-A.3.2 ACK status
+
+WP3-A remains PARTIAL. Current Renode exact-source rerun (outer v1.17.1, Infrastructure PR #3 head `63fd8bfafbb1fdaba33d0b1d4086ccd246b44fc4`) still ends in Zephyr NO_ACK: ACK request reaches B and HAL auto-ACK handling, but B does not arm the RADIO TX and no ACK PSDU is observed. Renode process exit 0 is not MAC success. PR #3 CI exact-head run `51287571107` is SUCCESS; PR remains open with no formal GitHub review. The 100 successful ACK repetitions and negative matrix are not run. Evidence and checksums are under `engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/`. Formal product REQ/TC/DAG/Gate, Core API/ABI and hardware status remain unchanged.

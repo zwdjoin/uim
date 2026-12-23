@@ -1,0 +1,39 @@
+[00:00:00.000,061] [0m<dbg> ieee802154_nrf5: nrf5_rx_thread: Waiting for frame[0m
+[00:00:00.000,305] [0m<inf> ieee802154_nrf5: nRF5 802154 radio initialized[0m
+[00:00:00.000,579] [0m<dbg> ieee802154_nrf5: nrf5_filter: Applying filter 0[0m
+[00:00:00.000,854] [0m<dbg> ieee802154_nrf5: nrf5_set_ieee_addr: IEEE address f4:ce:36:00:00:00:00:00[0m
+[00:00:00.001,220] [0m<dbg> ieee802154_nrf5: nrf5_set_txpower: 0[0m
+*** Booting Zephyr OS build v3.7.0 ***
+WP3A MAC probe start role=B
+NET_READY
+[00:00:00.001,678] [0m<dbg> ieee802154_nrf5: nrf5_filter: Applying filter 2[0m
+[00:00:00.001,922] [0m<dbg> ieee802154_nrf5: nrf5_filter: Applying filter 2[0m
+[00:00:00.002,166] [0m<dbg> ieee802154_nrf5: nrf5_set_pan_id: 0xcafe[0m
+CONFIG_PAN 0
+[00:00:00.002,471] [0m<dbg> ieee802154_nrf5: nrf5_set_channel: 26[0m
+CONFIG_CHANNEL 0
+[00:00:00.002,746] [0m<dbg> ieee802154_nrf5: nrf5_filter: Applying filter 4[0m
+[00:00:00.002,990] [0m<dbg> ieee802154_nrf5: nrf5_filter: Applying filter 1[0m
+[00:00:00.003,265] [0m<dbg> ieee802154_nrf5: nrf5_set_short_addr: 0x2[0m
+CONFIG_ADDRESS 0
+CONFIG_ACK 0
+[00:00:00.010,009] [0m<dbg> ieee802154_nrf5: nrf5_start: nRF5 802154 radio started (channel: 26)[0m
+INTERFACE_UP 0
+SOCKET_READY fd=3
+TIMEOUT_SET 0
+DBG_ACK decision filtered=1 parse=1 req=1 auto=1 ptr=0x20002e61
+DBG_ACK trx begin delay=192 timer_end=1
+DBG_ACK trx result=0 now=1001978 ramp=130 fem=1 radio_state=0 txready=0
+DBG_ACK tx_armed=0 ifs=192
+[00:00:01.012,298] [0m<dbg> ieee802154_nrf5: nrf5_rx_thread: Frame received[0m
+[00:00:01.012,542] [0m<dbg> ieee802154_nrf5: nrf5_rx_thread: Caught a packet (16) (LQI: 0)[0m
+[00:00:01.012,817] [0m<dbg> ieee802154_nrf5: nrf5_rx_thread: Waiting for frame[0m
+B_RX_FCF=0x8861 ACK_REQ=1
+B_RX_OK seq=7 payload=UIM-REQ len=16
+B_RX_DONE
+B_TX_FCF=0x8861 ACK_REQ=1
+B_TX_START seq=8 payload=UIM-RSP
+[00:00:01.113,525] [0m<dbg> ieee802154_nrf5: nrf5_tx: 0x20006a40 (16)[0m
+[00:00:01.113,769] [0m<dbg> ieee802154_nrf5: nrf5_tx: Sending frame (ch:26, txpower:0)[0m
+[00:00:01.114,990] [0m<dbg> ieee802154_nrf5: nrf5_tx: Result: 5[0m
+B_TX len=16 errno=0

@@ -1,0 +1,14 @@
+emulation CreateIEEE802_15_4Medium "wireless"
+mach create "node_a"
+machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
+connector Connect sysbus.radio wireless
+uart0 CreateFileBackend @/tmp/wp3a32-baseline/node_a.uart.log
+sysbus LoadELF @/workspace/wp3a1-postmerge-evidence/build-ack-a/zephyr/zephyr.elf
+mach create "node_b"
+machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
+connector Connect sysbus.radio wireless
+uart0 CreateFileBackend @/tmp/wp3a32-baseline/node_b.uart.log
+sysbus LoadELF @/workspace/wp3a1-postmerge-evidence/build-ack-b/zephyr/zephyr.elf
+emulation SetGlobalQuantum "0.00001"
+logLevel -1
+start

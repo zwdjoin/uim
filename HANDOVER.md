@@ -316,3 +316,9 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 100节点 A/C 路由寿命实验在独立工作树 `/workspace/uim-routing-lifetime-experiment`、分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，尚未推送/建 PR。固定环形场景、相同初始条件与消息率下，最短策略首节点耗尽48,503 ns，能量策略65,502 ns（约长35%）；每成功消息能耗7,836与7,754 μJ，能量策略总耗能更多，因为投递消息也更多。该分支的报告在 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现初始条件、负载、控制开销或计算方面的阻断；正在按建议补充发现完成时逐节点能量对照和等量投递比较，以避免过度解读约1%的单位消息能耗差异。它只比较无休眠 A/C，不代表四策略或多拓扑对照。
 
 下一步：按独立复核结果完成网络休眠代码集成；单独复核 A/C 寿命实验后，整合为可审核交付。随后继续100节点网络级休眠及相同负载的 B/D 对照，扩展到网格和固定随机种子拓扑。正式 S4/M0/M1 验收未通过、未变更。
+
+## 2026-12-23 WP3-A.3.2 ACK checkpoint
+
+WP3-A.3.2 remains **PARTIAL**. The Renode v1.17.1 outer application was rebuilt after temporary `WP3A_VT` probes were removed; the clean-source rerun again observed Zephyr `NO_ACK`, with no ACK PSDU. Node B recognizes ACK-request and enters Nordic HAL automatic ACK handling, but reports `tx_armed=0`, `now=1001978`, `ramp=130`, RADIO Disabled, TXREADY false. The process exit 0 is only simulator completion. No positive trial counted; the 100-run batch and negative matrix remain NOT RUN. Exact source, DLL hashes, UART and Renode logs, test evidence, SHA256SUMS: `engineering/reports/product-mvp/wp3-a/evidence/wp3-a3-2/`.
+
+Renode Infrastructure PR #3 is open at head `63fd8bfafbb1fdaba33d0b1d4086ccd246b44fc4`; exact-head CI run `51287571107` succeeded. GitHub formal reviews are absent. The narrow TIMER SHUTDOWN stop+clear change and regression do not establish ACK root cause or close WP3-A. No UIM product code/Core ABI or formal REQ/TC/DAG/Gate changed; no real hardware testing. Continue ACK layer diagnosis only within WP3-A.3.2 authorization, without treating repeated DISABLED events as a defect absent authoritative evidence.
