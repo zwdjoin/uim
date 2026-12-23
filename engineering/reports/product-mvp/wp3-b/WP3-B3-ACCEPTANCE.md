@@ -64,6 +64,6 @@ Result: Robot exit code 0. Renode runtime test source was external temporary inp
 
 ## Review and integration status
 
-- Independent review is being repeated against the final B.3 diff. Earlier findings about late queued completions, owner-state data races, queue-full evidence, and immediate-work/Poll coverage were addressed and retested; the final review must bind to the committed Head.
-- Product PR, exact-Head CI, and merge: pending.
-- No physical nRF52840, RF, or power validation is claimed.
+- Independent review on final PR #116 Head `66cfc65aad40fb5bd20432f80daa08cd38c12866`: PASS, no blocking findings (review evidence: <https://github.com/zwdjoin/uim/pull/116#issuecomment-7992985578>).
+- PR #116 exact-Head required checks passed: Zephyr Core-only, Studio Browser, Runtime, Worker ASan/UBSan, Mesh ASan/UBSan, MCU crypto, Ubuntu bootstrap, and product batch. macOS bootstrap was skipped and is not counted as passing. PR #116 was ordinarily merged as `705df83753082f0bfc0a298caf98c38ec9eebb04`; its Head is an ancestor of main. Merge-main runs `51335757568`, `51335757618`, `51335757544`, and `51335757552` succeeded.
+- The subsequent WP3-B.4 Renode validation is recorded in `WP3-B4-ACCEPTANCE.md`. No physical nRF52840, RF, or power validation is claimed.

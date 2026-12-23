@@ -1,0 +1,80 @@
+Internal ctest changing into directory: /tmp/uim-wp3-b3-host
+Test project /tmp/uim-wp3-b3-host
+      Start  1: bootstrap_header_c
+ 1/37 Test  #1: bootstrap_header_c ...............   Passed    0.00 sec
+      Start  2: bootstrap_header_cpp
+ 2/37 Test  #2: bootstrap_header_cpp .............   Passed    0.00 sec
+      Start  3: core_lifecycle
+ 3/37 Test  #3: core_lifecycle ...................   Passed    0.00 sec
+      Start  4: core_memory
+ 4/37 Test  #4: core_memory ......................   Passed    0.00 sec
+      Start  5: zephyr_static_pool
+ 5/37 Test  #5: zephyr_static_pool ...............   Passed    0.00 sec
+      Start  6: zephyr_clock
+ 6/37 Test  #6: zephyr_clock .....................   Passed    0.00 sec
+      Start  7: core_abi_c
+ 7/37 Test  #7: core_abi_c .......................   Passed    0.01 sec
+      Start  8: core_abi_cpp
+ 8/37 Test  #8: core_abi_cpp .....................   Passed    0.01 sec
+      Start  9: core_handle
+ 9/37 Test  #9: core_handle ......................   Passed    0.00 sec
+      Start 10: core_event_queue
+10/37 Test #10: core_event_queue .................   Passed    0.00 sec
+      Start 11: core_timer
+11/37 Test #11: core_timer .......................   Passed    0.00 sec
+      Start 12: core_operation
+12/37 Test #12: core_operation ...................   Passed    0.01 sec
+      Start 13: core_poll
+13/37 Test #13: core_poll ........................   Passed    0.01 sec
+      Start 14: core_runtime
+14/37 Test #14: core_runtime .....................   Passed    0.01 sec
+      Start 15: core_provider_source
+15/37 Test #15: core_provider_source .............   Passed    0.01 sec
+      Start 16: core_runtime_abi_cpp
+16/37 Test #16: core_runtime_abi_cpp .............   Passed    0.00 sec
+      Start 17: core_provider_registry
+17/37 Test #17: core_provider_registry ...........   Passed    0.00 sec
+      Start 18: core_provider_registry_abi
+18/37 Test #18: core_provider_registry_abi .......   Passed    0.00 sec
+      Start 19: core_capability_registry
+19/37 Test #19: core_capability_registry .........   Passed    0.00 sec
+      Start 20: core_task
+20/37 Test #20: core_task ........................   Passed    0.00 sec
+      Start 21: core_task_abi_c
+21/37 Test #21: core_task_abi_c ..................   Passed    0.00 sec
+      Start 22: core_task_abi_cpp
+22/37 Test #22: core_task_abi_cpp ................   Passed    0.00 sec
+      Start 23: core_capability_abi
+23/37 Test #23: core_capability_abi ..............   Passed    0.00 sec
+      Start 24: core_capability_abi_cpp
+24/37 Test #24: core_capability_abi_cpp ..........   Passed    0.00 sec
+      Start 25: core_messaging
+25/37 Test #25: core_messaging ...................   Passed    0.00 sec
+      Start 26: core_identity
+26/37 Test #26: core_identity ....................   Passed    0.05 sec
+      Start 27: core_crypto_backend
+27/37 Test #27: core_crypto_backend ..............   Passed    0.01 sec
+      Start 28: core_resource_abi_c
+28/37 Test #28: core_resource_abi_c ..............   Passed    0.00 sec
+      Start 29: core_resource_abi_cpp
+29/37 Test #29: core_resource_abi_cpp ............   Passed    0.01 sec
+      Start 30: core_messaging_abi_c
+30/37 Test #30: core_messaging_abi_c .............   Passed    0.00 sec
+      Start 31: core_messaging_abi_cpp
+31/37 Test #31: core_messaging_abi_cpp ...........   Passed    0.00 sec
+      Start 32: core_identity_abi_c
+32/37 Test #32: core_identity_abi_c ..............   Passed    0.01 sec
+      Start 33: core_identity_abi_cpp
+33/37 Test #33: core_identity_abi_cpp ............   Passed    0.01 sec
+      Start 34: core_routing_abi_c
+34/37 Test #34: core_routing_abi_c ...............   Passed    0.01 sec
+      Start 35: core_routing_abi_cpp
+35/37 Test #35: core_routing_abi_cpp .............   Passed    0.01 sec
+      Start 36: core_remote_capability_abi_c
+36/37 Test #36: core_remote_capability_abi_c .....   Passed    0.00 sec
+      Start 37: core_remote_capability_abi_cpp
+37/37 Test #37: core_remote_capability_abi_cpp ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 37
+
+Total Test time (real) =   0.25 sec
