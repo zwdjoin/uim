@@ -76,4 +76,11 @@ The fixture shuts Renode down at suite teardown. No Renode process remained afte
 
 - No `include/uim/**`, Core product source, public API/ABI, formal REQ/TC/DAG/Gate, or M0/M1 status changed. The B4 application/test/evidence additions are confined to the Zephyr sample and WP3-B report/test paths.
 - No hardware was flashed. Results represent Renode single-node software validation only.
-- PR review, exact-Head CI, and merge status are recorded on PR #117 and in the final Issue #113 integration record; the PR-head report does not label pending gates as passed.
+
+## Integration outcome
+
+- Final B4 PR: [#117](https://github.com/zwdjoin/uim/pull/117), exact Head `6df72e5266676088a3f37d154d12e239fdec9291`.
+- Independent review: PASS, no blockers; exact-head evidence at [PR review comment](https://github.com/zwdjoin/uim/pull/117#issuecomment-7993844919).
+- Required PR-event checks on that exact Head passed: Zephyr Core-only run `51340472878`, Bootstrap structural checks run `51340472979` (Ubuntu bootstrap, product batch, MCU crypto, Mesh ASan and UBSan), Studio run `51340472869` (Runtime and Worker ASan/UBSan), Studio UI run `51340472941` (Studio Browser). macOS bootstrap was skipped and is not counted as pass.
+- PR #117 was ordinarily merged as `2bf7e4933ca575c08d28802a787756c9ff51bc57`; the reviewed Head is an ancestor of main. Merge-main checks are being verified against this merge SHA. The exact result is recorded in the final Issue #113 update.
+- WP3-B product-function budget is 4/4 (PRs #114–#117); reaching that limit ends this authorization. No physical hardware validation is claimed.
