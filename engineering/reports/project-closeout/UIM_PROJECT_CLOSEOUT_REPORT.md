@@ -4,7 +4,7 @@
 
 ## 结论摘要
 
-最终 UIM `main` 为 `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`，即 PR #121 普通 merge commit。PR #121 精确 Head `5dde4234c0e866196ee8cdb94512b172ee6f4cb0` 的必需 CI 全部 SUCCESS，独立 Review PASS；macOS skipped 项不计为通过。该 merge SHA 的四个 main push workflow（Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only）均 SUCCESS，macOS skipped 项仍不计通过。
+阶段收尾 PR #121 普通 merge commit 为 `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`；其后只含恢复资料同步的 PR #122 普通合并，最新 main 为 `77eb42fd1f88c0ff5a5151e7be53003155066261`。#121/#122 的精确 Head 必需 CI 和各自合并后的 main 四个 push workflow 均 SUCCESS；独立文档 Review 均 PASS，macOS skipped 项不计为通过。
 
 - **WP1**：形成 Core/MCU 只读评估基线；有条件技术评审结论不是产品验收。
 - **WP2-A**：Crypto backend 实施与文档已通过 #110/#111 合入 main，保留 Host/MCU 验证边界。
@@ -37,7 +37,7 @@ PR #114–#117 依序交付 Zephyr Core-only target、静态有界内存、Zephy
 
 ## WP3-C.0：本地实验与独立 Review
 
-C0 的最终实验工作树为 `/workspace/uim-wp3-c0`，分支 `experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，相对 main ahead 2；未推送、未创建 PR。该隔离工作树报告实际 Zephyr 3.7.0 firmware、Renode 1.17.1 精确加载构建。default ACK-required 观察到 `NRF_802154_TX_ERROR_NO_ACK`，因此 C0 PARTIAL。ACK-disabled/CSMA-disabled ALOHA diagnostic 56/512/1080 B 三轮双向 echo 及 1080 CRC32 `82e05eb1` 只是诊断；不能作为默认 C0 通过或 UIM Core Frame 验收。
+C0 的最终实验工作树为 `/workspace/uim-wp3-c0`，分支 `experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`；该分支从 C0 起始 main `c2839672d5c09f5c20f45e88cd443e9102504862` 增加两个本地实验提交，未推送、未创建 PR。该隔离工作树报告实际 Zephyr 3.7.0 firmware、Renode 1.17.1 精确加载构建。default ACK-required 观察到 `NRF_802154_TX_ERROR_NO_ACK`，因此 C0 PARTIAL。ACK-disabled/CSMA-disabled ALOHA diagnostic 56/512/1080 B 三轮双向 echo 及 1080 CRC32 `82e05eb1` 只是诊断；不能作为默认 C0 通过或 UIM Core Frame 验收。
 
 独立会话 Agent 对精确 C0 SHA 执行只读 review，PASS（范围仅为脚本、Robot、证据真实性/报告、授权边界复核）；这不是 GitHub 正式 Review，也没有 GitHub review comment/approval artifact。审阅者确认没有阻断项，并指出 Robot 断言直接覆盖 1080 B，56/512 B 三轮结果由归档运行日志支撑。review PASS 不改变 C0 PARTIAL。CCA 受控三轮与峰值 RAM 仍未完成/UNKNOWN。
 
@@ -65,14 +65,14 @@ P3：MAEF Runner/Lease/Fencing 未验证、CLI 不可用；历史 PR #80/#6/#1 �
 4. 与无线问题无依赖的 Core/Studio 工作，仅在明确需求、授权和正常质量门禁下继续。
 5. 按需核实 MAEF CLI/Runner，而不伪称 Progress revision 35 已恢复。
 
-项目收尾 PR #121 已合并，merge SHA `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`；其精确 Head Review、CI 和 merge 后 main CI 均已核验。正式 REQ/TC/DAG/Gate 与 M0/M1 状态保持不变。本次冻结不批准下一阶段产品开发。
+项目收尾 PR #121 已合并（`2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`）；PR #122 随后完成只读恢复记录基线同步（`77eb42fd1f88c0ff5a5151e7be53003155066261`）。两者各自精确 Head Review、CI 及合并后 main CI 均已核验。正式 REQ/TC/DAG/Gate 与 M0/M1 状态保持不变。本次冻结不批准下一阶段产品开发。
 
 ## 本地 worktree 核查
 
 在收尾 worktree 建立后再次读取 `git worktree list` 和各 worktree Git 状态：
 
-- `/workspace/uim-project-closeout`：本次文档 worktree，基于核验时的当前 main；该检查点的工作树干净。随后文档 PR #121 经过内容更正，准确 HEAD 以 GitHub PR 记录为准。
-- `/workspace/uim-wp3-c0`：`experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，干净，`origin/main` ahead 2 / behind 0；保留未推送提交。
+- `/workspace/uim-project-closeout`：本次文档 worktree，基于核验时的当前 main；该检查点的工作树干净。随后 PR #121/#122 均为文档记录变更，精确 SHA 以 GitHub PR 记录为准。
+- `/workspace/uim-wp3-c0`：`experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，干净；相对 C0 起始 main `c2839672d5c09f5c20f45e88cd443e9102504862` 有两个本地实验提交，未推送。
 - `/workspace/uim-maef-v056-recovery`：HEAD `cc386a97b27067722089333313cc501df4e27835`，4 个未提交改动，behind 73；未触碰。
 - `/workspace/uim`：`work`，干净，HEAD `44434322457fb5480649d7491011436165e54445`，是当前 main 的祖先。
 - 其余 Studio、WP2、WP3-A 和历史 worktree 在本次检查时均干净；多个分支停留在已合并的旧 Head 或落后 main。未清理、重置或删除任何 worktree。

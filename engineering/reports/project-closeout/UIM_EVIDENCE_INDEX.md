@@ -1,13 +1,15 @@
 # UIM 项目收尾证据索引
 
-最终核验时间：2026-12-23 UTC；主线基线 `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`。
+最终核验时间：2026-12-23 UTC；最新 main `77eb42fd1f88c0ff5a5151e7be53003155066261`。
 
 ## GitHub 主线与 CI
 
 - PR #119: https://github.com/zwdjoin/uim/pull/119 — Head `dda36eb6f68e9d45cd63d085fb0d364f3da3a6e3`, historical merge `c2839672d5c09f5c20f45e88cd443e9102504862` (also the C0 experiment baseline).
-- PR #121: https://github.com/zwdjoin/uim/pull/121 — reviewed Head `5dde4234c0e866196ee8cdb94512b172ee6f4cb0`; merge/current main `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`; exact-head required checks and independent docs review passed.
+- PR #121: https://github.com/zwdjoin/uim/pull/121 — reviewed Head `5dde4234c0e866196ee8cdb94512b172ee6f4cb0`; merge `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`; exact-head required checks and independent docs review passed.
+- PR #122: https://github.com/zwdjoin/uim/pull/122 — reviewed Head `8344d6938858a5e4bb9dae07eedadb445e750c2a`; merge/current main `77eb42fd1f88c0ff5a5151e7be53003155066261`; exact-head required checks and independent docs review passed.
 - PR #119-era main push CI at `c283967…` (historical, prior to final closeout): Studio UI https://github.com/zwdjoin/uim/actions/runs/51348255004, Bootstrap structural checks https://github.com/zwdjoin/uim/actions/runs/51348254929, WP3-B Zephyr Core-only https://github.com/zwdjoin/uim/actions/runs/51348254926, Studio https://github.com/zwdjoin/uim/actions/runs/51348255030 — all SUCCESS; macOS skipped jobs excluded.
-- PR #121 merge main runs at `2876466…`: Studio https://github.com/zwdjoin/uim/actions/runs/51381073084, Studio UI https://github.com/zwdjoin/uim/actions/runs/51381073087, Bootstrap structural checks https://github.com/zwdjoin/uim/actions/runs/51381073172, WP3-B Zephyr Core-only https://github.com/zwdjoin/uim/actions/runs/51381073242 — all SUCCESS. macOS skipped is not counted as pass.
+- PR #121 merge main runs at `2876466…`: Studio https://github.com/zwdjoin/uim/actions/runs/51381073084, Studio UI https://github.com/zwdjoin/uim/actions/runs/51381073087, Bootstrap structural checks https://github.com/zwdjoin/uim/actions/runs/51381073172, WP3-B Zephyr Core-only https://github.com/zwdjoin/uim/actions/runs/51381073242 — all SUCCESS.
+- PR #122 merge main runs at `77eb42f…`: Studio https://github.com/zwdjoin/uim/actions/runs/51384646256, Studio UI https://github.com/zwdjoin/uim/actions/runs/51384646151, Bootstrap structural checks https://github.com/zwdjoin/uim/actions/runs/51384646312, WP3-B Zephyr Core-only https://github.com/zwdjoin/uim/actions/runs/51384646164 — all SUCCESS. macOS skipped is not counted as pass.
 - PR #119 exact-Head checks include Studio/Runtime, Studio Browser, Worker ASan/UBSan, mesh ASan/UBSan, MCU crypto, product-batch, Zephyr Core-only and Ubuntu bootstrap successes. macOS checks were SKIPPED, not passed.
 
 ## WP3-B reports
