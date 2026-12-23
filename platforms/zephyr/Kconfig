@@ -1,0 +1,13 @@
+menuconfig UIM_CORE
+	bool "UIM Core"
+	default y
+	select REQUIRES_STD_C11
+
+if UIM_CORE
+
+config UIM_CORE_HEAP_SIZE
+	int "Static backing heap size for the UIM Core adapter"
+	default 16384
+	range 8192 65536
+
+endif
