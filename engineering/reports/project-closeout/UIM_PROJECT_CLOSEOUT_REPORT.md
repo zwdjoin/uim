@@ -71,7 +71,7 @@ P3：MAEF Runner/Lease/Fencing 未验证、CLI 不可用；历史 PR #80/#6/#1 �
 
 在收尾 worktree 建立后再次读取 `git worktree list` 和各 worktree Git 状态：
 
-- `/workspace/uim-project-closeout`：本次文档分支，最终 HEAD `bb6fabad50702e626a07e7815a0eeee3c69890ec`，基于当前 main；当前工作树干净。文档变更共 7 个路径，分布于初始提交和一个更正提交。
+- `/workspace/uim-project-closeout`：本次文档分支，最终 HEAD `9d51afc9b76e76647ef1d4cbbb42a24ee0a0eb02`，基于当前 main；当前工作树干净。文档变更共 7 个路径，分布于初始提交和两个更正提交。
 - `/workspace/uim-wp3-c0`：`experiment/wp3-c0-6lowpan-udp`，HEAD `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`，干净，`origin/main` ahead 2 / behind 0；保留未推送提交。
 - `/workspace/uim-maef-v056-recovery`：HEAD `cc386a97b27067722089333313cc501df4e27835`，4 个未提交改动，behind 73；未触碰。
 - `/workspace/uim`：`work`，干净，HEAD `44434322457fb5480649d7491011436165e54445`，是当前 main 的祖先。
