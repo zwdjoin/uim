@@ -54,4 +54,14 @@ if(UIM_CRYPTO_BACKEND STREQUAL "MCU")
     ${uim_tf_psa_crypto_SOURCE_DIR}/include)
 endif()
 target_link_libraries(uim_core PUBLIC uim_contracts PRIVATE ${_uim_crypto_libraries})
-target_compile_features(uim_core PUBLIC c_std_11)
+if("c_std_11" IN_LIST CMAKE_C_COMPILE_FEATURES)
+  target_compile_features(uim_core PUBLIC c_std_11)
+else()
+  # Zephyr's cross toolchain may omit CMake's feature table even though the
+  # compiler supports C11. Keep the Core language contract explicit without
+  # making CMake reject that valid toolchain during feature negotiation.
+  set_target_properties(uim_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF)
+endif()

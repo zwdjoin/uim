@@ -1,0 +1,45 @@
+name: WP3-B Zephyr Core-only
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  zephyr-core-only:
+    name: Zephyr Core-only (nRF52840)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: zephyrproject-rtos/action-zephyr-setup@0730177bc65c3964b56af3574230381f6a783a40
+        with:
+          app-path: core_boot
+          base-path: platforms/zephyr/samples
+          manifest-file-name: west.yml
+          sdk-version: 0.17.4
+          toolchains: arm-zephyr-eabi
+          west-version: 1.3.0
+      - name: Install pinned UIM bootstrap requirements
+        run: python -m pip install -r requirements-bootstrap.txt
+      - name: Build clean nRF52840 Core-only firmware
+        working-directory: platforms/zephyr/samples/core_boot
+        env:
+          UIM_ROOT: ${{ github.workspace }}
+          ZEPHYR_TOOLCHAIN_VARIANT: zephyr
+          ZEPHYR_SDK_INSTALL_DIR: ${{ github.workspace }}/platforms/zephyr/samples/zephyr-sdk
+        run: >-
+          west build -p always -d "${{ runner.temp }}/uim-wp3-b-core"
+          -b nrf52840dk/nrf52840 --
+          -DUIM_ROOT="${{ github.workspace }}"
+      - name: Verify target artifacts and link closure
+        shell: bash
+        run: |
+          build="${{ runner.temp }}/uim-wp3-b-core/zephyr"
+          test -s "$build/zephyr.elf"
+          test -s "$build/zephyr.hex"
+          test -s "$build/zephyr.map"
+          if "$GITHUB_WORKSPACE/platforms/zephyr/samples/zephyr-sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm" \
+            -u "$build/zephyr.elf" | grep .; then
+            echo "Unresolved firmware symbols remain"
+            exit 1
+          fi
