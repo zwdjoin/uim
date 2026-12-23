@@ -1,3 +1,15 @@
+# 当前交接（2026-12-23，UIM WP1–WP3 阶段性收尾）
+
+- 实时 GitHub `main` 基线：`c2839672d5c09f5c20f45e88cd443e9102504862`（PR #119 merge）。该 SHA 的四个 push workflow 成功；macOS skipped 不计通过。
+- WP3-B B1–B4 已合入（#114–#117，产品预算 4/4），文档 #118/#119 已合入。B4 为 Renode 单节点真实 C11 Core 生命周期软件验证，不是实体板/RF/功耗验收。
+- WP3-A 仍 PARTIAL：默认 MAC ACK NO_ACK；完整 ACK 闭环和受控 CCA/CSMA-CA busy 证据未完成；PR #112 OPEN，Head `e3b022213e959b30ee03d5efd01e87e4f8754f34`，未见 GitHub formal reviewDecision。
+- WP3-C.0 本地分支最终 SHA `a3494c35707102fbd98d2bb2ee1a8b8f1dface44`（ahead 2，未推送/未合并），状态 PARTIAL。默认 ACK FAIL；no-ACK/ALOHA 结果仅诊断。精确 SHA 的独立只读 review PASS，但不表示产品验收。C1–C3 未授权。
+- MAEF lock 0.5.2、host NOT_CONFIGURED；本环境 `maef` CLI 不可用；Progress revision 35 未更新。不得宣称正式 recover/Runner/Lease/Fencing 已验证。
+- 本次新增的细节、PR/Issue 清单、开放问题和证据入口见 `engineering/reports/project-closeout/` 五份报告。正式 REQ/TC/DAG/Gate/M0/M1 未变。
+- 下一步先由维护者决定 ACK/CCA 专项授权及 C0 后续；无关 Core/Studio 任务只有在另有明确有效授权时继续。
+
+---
+
 # 当前交接（2026-12-23，WP3-B 最终集成完成）
 
 - WP3-B 收尾文档 PR [#118](https://github.com/zwdjoin/uim/pull/118) 精确 Head `88bed59830faf939a3f47610304e10a458c7631d` 经独立 Review PASS、精确 Head 必需 PR CI 成功后，以普通 merge commit `ed479275e7d91ac8e18b28a85597495d56972317` 合入 main。PR merge 后的 main push CI：Studio `51346615644`、Studio UI `51346615611`、Bootstrap structural checks `51346615563`、WP3-B Zephyr Core-only `51346615698`；Bootstrap macOS skipped，不计通过。

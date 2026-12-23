@@ -1,3 +1,14 @@
+# 当前状态（2026-12-23，UIM 阶段性全面收尾）
+
+- GitHub main：`c2839672d5c09f5c20f45e88cd443e9102504862`；PR #119 已普通合并。该精确 main push 上 Studio、Studio UI、Bootstrap structural checks、WP3-B Zephyr Core-only 均 SUCCESS；macOS skipped 不计通过。
+- WP1 是只读技术评估基线；WP2-A 已交付；WP3-B B1–B4 已合入并完成 Renode 单节点软件验收；WP3-A 和 WP3-C.0 均保持 PARTIAL。
+- WP3-A/C 的主要缺口为默认 IEEE 802.15.4 ACK NO_ACK；CCA/CSMA-CA 受控 busy/release 验证不完整。WP3-C.0 no-ACK 诊断成功不等于默认验收。C1–C3 未授权。
+- WP3-B 产品授权 PR 预算 4/4 用尽；不自动续期。Issue #120 仅授权 C0，期限 7 天自 2026-12-23 14:35:05Z 起算；C0 PARTIAL 需维护者决定后续。
+- MAEF 0.5.2 锁定，host NOT_CONFIGURED；当前 CLI 不可用，Progress revision 35 保留，正式 Runner/Lease/Fencing 未验证。
+- 本轮未改产品代码或正式 REQ/TC/DAG/Gate/M0/M1。完整基线、未解决问题、交付矩阵与证据索引见 `engineering/reports/project-closeout/`。
+
+---
+
 # 当前项目状态（2026-12-23，WP3-B 最终集成完成）
 
 - WP3-B 收尾文档 PR [#118](https://github.com/zwdjoin/uim/pull/118) 精确 Head `88bed59830faf939a3f47610304e10a458c7631d` 独立 Review PASS、必需 PR CI 成功，已普通合并，merge SHA `ed479275e7d91ac8e18b28a85597495d56972317`。合并后 main push CI：Studio `51346615644`、Studio UI `51346615611`、Bootstrap structural checks `51346615563`、WP3-B Zephyr Core-only `51346615698`；macOS Bootstrap skipped，不计通过。
