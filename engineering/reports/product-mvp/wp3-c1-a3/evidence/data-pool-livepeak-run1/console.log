@@ -1,0 +1,45 @@
+Preparing suites
+Will run the following 1 test files:
+  - tests/platforms/zephyr/wp3_c1_a2_ipv6.robot
+
+Starting suites
+Running suite on Renode pid 485121 using port 49152: tests/platforms/zephyr/wp3_c1_a2_ipv6.robot
++++++ Starting test 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP'
+!!!!! Emulation's state saved to "/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run1//snapshots/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.save"
+!!!!! Log saved to "/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run1//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log"
++++++ Finished test 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP' in 76.67 seconds with status [91mfailed[0m
+      ╔═
+      ║ InvalidOperationException: Terminal tester failed!
+      ║ 
+      ║ Full report:
+      ║ ([host: 12/24/2026 15:29:44, virt:       0] Attached to UART event: success)
+      ║ [host: 12/24/2026 15:29:45, virt:       2] *** Booting Zephyr OS build v3.7.0 ***
+      ║ [host: 12/24/2026 15:29:45, virt:       2] UIM_RESOURCE_NET phase=boot rx_pkt_current=0 rx_pkt_peak=64 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=64 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_peak_used=3 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_peak_used=3
+      ║ [host: 12/24/2026 15:29:45, virt:       2] UIM_ZEPHYR_FAULT_TEST_BEGIN
+      ║ ([host: 12/24/2026 15:29:45, virt:     2.9] Line containing >>UIM_ZEPHYR_FAULT_TEST_BEGIN<< event: success)
+      ║ [host: 12/24/2026 15:29:45, virt:       2] UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0
+      ║ ([host: 12/24/2026 15:29:45, virt:       3] Line containing >>UIM_ZEPHYR_FAULT memory_exhaustion<< event: success)
+      ║ [host: 12/24/2026 15:29:45, virt:       3] UIM_ZEPHYR_CLOSE_TEST begin
+      ║ [host: 12/24/2026 15:29:45, virt:       3] UIM_ZEPHYR_CLOSE_TEST create=0
+      ║     [ Message content over the limit has been removed. ]
+      ║ ...URCE logical_peers=2 peer0_frames=3 peer1_frames=2 peer_responder_threads=2
+      ║ ([host: 12/24/2026 15:30:48, virt: 63744.9] Line containing >>UIM_IPV6_PEER_RESOURCE logical_peers=2 peer0_frames=3 peer1_frames=2 peer_responder_threads=2<< event: success)
+      ║ [host: 12/24/2026 15:30:48, virt:   63744] UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1
+      ║ ([host: 12/24/2026 15:30:48, virt: 63750.9] Line containing >>UIM_RESOURCE_QUEUES<< event: success)
+      ║ [host: 12/24/2026 15:30:48, virt:   63745] UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_peak_used=147 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_peak_used=147
+      ║  [[no newline]]
+      ║ ([host: 12/24/2026 15:30:56, virt: 71773.3] Line containing >>UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_peak_used=16<< event: failure)
+      ╚═
+Suite tests/platforms/zephyr/wp3_c1_a2_ipv6.robot failed in 76.92 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 485121
+Renode pid 485121 closed
+Aggregating all robot results
+Output:  /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run1/robot_output.xml
+Log:     /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run1/log.html
+Report:  /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run1/report.html
+Some tests failed :( See the list of failed tests below and logs for details!
+Failed robot critical tests:
+	1. wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP
+------

@@ -1,10 +1,10 @@
-# 当前交接（2026-12-24，WP3-C1-A.3 软件资源测量完成；实体板测量延期）
+# 当前交接（2026-12-24，WP3-C1-A.3 软件资源测量完成；硬件测量延期）
 
-- 当前分支 `test/wp3-c1-a3-data-pool-peaks`，从 `origin/main` `3a1e4a0875d02e14dd4b5b15a48d727939b97166` 建立；仅含测试观测、证据和恢复记录，不改 Core API/ABI、Wire Format 或生产 UDP 行为。
-- 维护者已明确批准因无实体 nRF52840 开发板而延期硬件测量。实体板 RAM、Stack、网络 Buffer 均标为 DEFERRED，不再阻塞 A.3 软件阶段完成；总运行时 RAM 峰值仍 UNKNOWN。Renode 结果保持仿真软件证据标签，真实板测量保留在 UIM WP3 Backlog，待有板后执行。
-- 已为 Zephyr v3.7.0 精确 SHA `36940db938a8f4a1e919496793ed439850a221c2` 增加测试专用 RX/TX 固定数据池历史峰值 hook。nRF52840 measurement clean build 成功；三次最终 Robot E2E 均 PASS，RX peak 9/16 (1,152/2,048 B)、TX peak 16/16 (2,048/2,048 B)，shutdown 后均为 16/16 available。ELF SHA-256 `f2dbe0c3fee1541b4e905e1e313793e152b861e0e13160d9693d0feb6ee8d537`。Host CTest 73/73 PASS；完整命令、逐次原始日志和 SHA-256 见 `engineering/reports/product-mvp/wp3-c1-a3/evidence/`。
-- A.3 软件测量结论 COMPLETE；硬件 gap 明确保留。未启动 C1-B/C2/C3，未改变正式 REQ/TC/DAG/Gate/M0/M1。后续需独立评审、精确 Head CI 和普通 PR 集成。
-- UIM 锁定 MAEF 0.5.2，项目 host 为 NOT_CONFIGURED；本环境 CLI 未配置，正式 Runner/Lease/Fencing 未验证，不得声称 MAEF 原生调度证据。
+- 当前分支 `test/wp3-c1-a3-data-pool-peaks` 基于 `origin/main` `3a1e4a0875d02e14dd4b5b15a48d727939b97166`。改动只涉及测量补丁、测试辅助输出、报告/证据和恢复记录，不改 Core API/ABI、Wire Format 或生产 UDP 行为。
+- 维护者批准因没有实体 nRF52840 开发板而延期真实板 RAM、Stack、网络 Buffer 测量；状态为 DEFERRED，不是 A.3 软件阶段的完成门槛。全系统运行时 RAM 峰值仍 UNKNOWN。真实硬件测量留在 UIM WP3 Backlog；Renode 结果只算仿真软件证据。
+- 最终 Zephyr v3.7.0 测量 ELF SHA-256 `f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac`，clean build Flash 216,520 B、静态 RAM 150,368 B。独立 live-entry 计数在三次最终 Robot E2E 一致：RX peak 9/16 (1,152/2,048 B)，TX 16/16 (2,048/2,048 B)，shutdown live=0、available=16/16。Host CTest 73/73。前期计数器错误尝试全部保留为诊断证据且不作为 PASS；原始日志和 SHA-256 见 `engineering/reports/product-mvp/wp3-c1-a3/evidence/`。
+- 独立 Review、PR #135 精确 Head CI 和普通合并仍待完成。A.3 软件测量目标可在真实硬件明确 DEFERRED 的前提下完成；未启动 C1-B/C2/C3，未改变正式 REQ/TC/DAG/Gate/M0/M1。
+- MAEF lock 0.5.2；host NOT_CONFIGURED，当前 `maef` CLI 不可用，正式 Runner/Lease/Fencing 未验证。
 
 ---
 

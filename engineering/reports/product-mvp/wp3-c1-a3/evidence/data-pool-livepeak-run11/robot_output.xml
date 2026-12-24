@@ -1,0 +1,990 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Rebot 6.1 (Python 3.12.14 on linux)" generated="20261224 15:59:46.778" rpa="false" schemaversion="4">
+<suite id="s1" name="Test Suite" source="/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a2_ipv6.robot">
+<kw name="Renode Suite Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261224 15:58:39.939" level="TRACE">Arguments: [  ]</msg>
+<kw name="Evaluate" library="BuiltIn">
+<var>${SYSTEM}</var>
+<arg>platform.system()</arg>
+<arg>modules=platform</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<msg timestamp="20261224 15:58:39.940" level="TRACE">Arguments: [ 'platform.system()' | modules='platform' ]</msg>
+<msg timestamp="20261224 15:58:39.940" level="TRACE">Return: 'Linux'</msg>
+<msg timestamp="20261224 15:58:39.940" level="INFO">${SYSTEM} = Linux</msg>
+<status status="PASS" starttime="20261224 15:58:39.940" endtime="20261224 15:58:39.940"/>
+</kw>
+<kw name="Set Variable If" library="BuiltIn">
+<var>${CONFIGURATION}</var>
+<arg>not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG}</arg>
+<arg>Debug</arg>
+<arg>${CONFIGURATION}</arg>
+<doc>Sets variable based on the given condition.</doc>
+<msg timestamp="20261224 15:58:39.941" level="TRACE">Arguments: [ 'not True and False' | 'Debug' | '${CONFIGURATION}' ]</msg>
+<msg timestamp="20261224 15:58:39.941" level="TRACE">Return: 'Release'</msg>
+<msg timestamp="20261224 15:58:39.941" level="INFO">${CONFIGURATION} = Release</msg>
+<status status="PASS" starttime="20261224 15:58:39.940" endtime="20261224 15:58:39.941"/>
+</kw>
+<kw name="Create List" library="BuiltIn">
+<var>@{PARAMS}</var>
+<arg>--robot-server-port</arg>
+<arg>${PORT_NUMBER}</arg>
+<arg>--hide-log</arg>
+<doc>Returns a list containing given items.</doc>
+<msg timestamp="20261224 15:58:39.941" level="TRACE">Arguments: [ '--robot-server-port' | '49152' | '--hide-log' ]</msg>
+<msg timestamp="20261224 15:58:39.941" level="TRACE">Return: ['--robot-server-port', '49152', '--hide-log']</msg>
+<msg timestamp="20261224 15:58:39.941" level="INFO">@{PARAMS} = [ --robot-server-port | 49152 | --hide-log ]</msg>
+<status status="PASS" starttime="20261224 15:58:39.941" endtime="20261224 15:58:39.941"/>
+</kw>
+<if>
+<branch type="IF" condition="${DISABLE_GUI}">
+<kw name="Insert Into List" library="Collections">
+<arg>${PARAMS}</arg>
+<arg>0</arg>
+<arg>--disable-gui</arg>
+<doc>Inserts ``value`` into ``list`` to the position specified with ``index``.</doc>
+<status status="NOT RUN" starttime="20261224 15:58:39.941" endtime="20261224 15:58:39.941"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:58:39.941" endtime="20261224 15:58:39.941"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:39.941" endtime="20261224 15:58:39.945"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="File Should Exist" library="OperatingSystem">
+<arg>${DIRECTORY}/${BINARY_NAME}</arg>
+<arg>msg=Robot Framework remote server binary not found (${DIRECTORY}/${BINARY_NAME}). Did you forget to build it in ${CONFIGURATION} configuration?</arg>
+<doc>Fails unless the given ``path`` points to an existing file.</doc>
+<status status="NOT RUN" starttime="20261224 15:58:39.945" endtime="20261224 15:58:39.945"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:58:39.945" endtime="20261224 15:58:39.945"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:39.945" endtime="20261224 15:58:39.946"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG} and '${SYSTEM}' == 'Windows'">
+<kw name="Fatal Error" library="BuiltIn">
+<arg>Windows doesn't support server remote debug option.</arg>
+<doc>Stops the whole test execution.</doc>
+<status status="NOT RUN" starttime="20261224 15:58:39.946" endtime="20261224 15:58:39.946"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:58:39.946" endtime="20261224 15:58:39.946"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:39.946" endtime="20261224 15:58:39.946"/>
+</if>
+<if>
+<branch type="IF" condition="not '${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<msg timestamp="20261224 15:58:39.946" level="TRACE">Arguments: [ '60s' | '1s' | 'Import Library' | 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}' | 'AS' | 'Renode' ]</msg>
+<kw name="Import Library" library="BuiltIn">
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Imports a library with the given name and optional arguments.</doc>
+<msg timestamp="20261224 15:58:39.947" level="TRACE">Arguments: [ 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}' | 'AS' | 'Renode' ]</msg>
+<msg timestamp="20261224 15:58:40.014" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:58:39.946" endtime="20261224 15:58:40.014"/>
+</kw>
+<msg timestamp="20261224 15:58:40.014" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:58:39.946" endtime="20261224 15:58:40.014"/>
+</kw>
+<status status="PASS" starttime="20261224 15:58:39.946" endtime="20261224 15:58:40.014"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:39.946" endtime="20261224 15:58:40.014"/>
+</if>
+<if>
+<branch type="IF" condition="'${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://localhost:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<status status="NOT RUN" starttime="20261224 15:58:40.014" endtime="20261224 15:58:40.014"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:58:40.014" endtime="20261224 15:58:40.014"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:40.014" endtime="20261224 15:58:40.014"/>
+</if>
+<kw name="Setup Renode" library="renode-keywords">
+<msg timestamp="20261224 15:58:40.014" level="TRACE">Arguments: [  ]</msg>
+<kw name="Set Default Uart Timeout" library="Renode">
+<arg>${DEFAULT_UART_TIMEOUT}</arg>
+<msg timestamp="20261224 15:58:40.015" level="TRACE">Arguments: [ '8' ]</msg>
+<msg timestamp="20261224 15:58:40.031" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:40.014" endtime="20261224 15:58:40.031"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${allowed_chars}</var>
+<arg>abcdefghijklmnopqrstuvwxyz01234567890_-</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 15:58:40.032" level="TRACE">Arguments: [ 'abcdefghijklmnopqrstuvwxyz01234567890_-' ]</msg>
+<msg timestamp="20261224 15:58:40.032" level="TRACE">Return: 'abcdefghijklmnopqrstuvwxyz01234567890_-'</msg>
+<msg timestamp="20261224 15:58:40.032" level="INFO">${allowed_chars} = abcdefghijklmnopqrstuvwxyz01234567890_-</msg>
+<status status="PASS" starttime="20261224 15:58:40.032" endtime="20261224 15:58:40.032"/>
+</kw>
+<kw name="Convert To Lower Case" library="String">
+<var>${metrics_fname}</var>
+<arg>${SUITE_NAME}</arg>
+<doc>Converts string to lower case.</doc>
+<msg timestamp="20261224 15:58:40.032" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6' ]</msg>
+<msg timestamp="20261224 15:58:40.032" level="TRACE">Return: 'wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 15:58:40.033" level="INFO">${metrics_fname} = wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 15:58:40.032" endtime="20261224 15:58:40.033"/>
+</kw>
+<kw name="Replace String" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 15:58:40.033" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6' | ' ' | '_' ]</msg>
+<msg timestamp="20261224 15:58:40.033" level="TRACE">Return: 'wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 15:58:40.033" level="INFO">${metrics_fname} = wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 15:58:40.033" endtime="20261224 15:58:40.033"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>[^${allowed_chars}]+</arg>
+<arg>${EMPTY}</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 15:58:40.034" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6' | '[^abcdefghijklmnopqrstuvwxyz01234567890_-]+' | '' ]</msg>
+<msg timestamp="20261224 15:58:40.034" level="TRACE">Return: 'wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 15:58:40.034" level="INFO">${metrics_fname} = wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 15:58:40.033" endtime="20261224 15:58:40.034"/>
+</kw>
+<kw name="Join Path" library="OperatingSystem">
+<var>${metrics_path}</var>
+<arg>${RESULTS_DIRECTORY}</arg>
+<arg>profiler-${metrics_fname}</arg>
+<doc>Joins the given path part(s) to the given base path.</doc>
+<msg timestamp="20261224 15:58:40.035" level="TRACE">Arguments: [ '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/' | 'profiler-wp3_c1_a2_ipv6' ]</msg>
+<msg timestamp="20261224 15:58:40.035" level="TRACE">Return: '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/profiler-wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 15:58:40.035" level="INFO">${metrics_path} = /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/profiler-wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 15:58:40.035" endtime="20261224 15:58:40.035"/>
+</kw>
+<if>
+<branch type="IF" condition="${CREATE_EXECUTION_METRICS}">
+<kw name="Execute Command" library="Renode">
+<arg>EnableProfilerGlobally "${metrics_path}"</arg>
+<status status="NOT RUN" starttime="20261224 15:58:40.035" endtime="20261224 15:58:40.035"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:58:40.035" endtime="20261224 15:58:40.035"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:40.035" endtime="20261224 15:58:40.035"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261224 15:58:40.036" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 15:58:40.058" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:40.035" endtime="20261224 15:58:40.058"/>
+</kw>
+<msg timestamp="20261224 15:58:40.058" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:58:40.014" endtime="20261224 15:58:40.058"/>
+</kw>
+<msg timestamp="20261224 15:58:40.058" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:58:39.939" endtime="20261224 15:58:40.058"/>
+</kw>
+<test id="s1-t1" name="Core Runtime Lifecycle Fault Injection And IPv6 UDP" line="11">
+<kw name="Renode Test Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261224 15:58:40.059" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="'profiling' in @{TEST TAGS}">
+<kw name="Start Profiler" library="renode-keywords">
+<status status="NOT RUN" starttime="20261224 15:58:40.059" endtime="20261224 15:58:40.059"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:58:40.059" endtime="20261224 15:58:40.059"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:40.059" endtime="20261224 15:58:40.059"/>
+</if>
+<if>
+<branch type="IF" condition="${SAVE_LOGS}">
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261224 15:58:40.060" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261224 15:58:40.060" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261224 15:58:40.060" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261224 15:58:40.061" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261224 15:58:40.061" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261224 15:58:40.060" endtime="20261224 15:58:40.061"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 15:58:40.061" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<msg timestamp="20261224 15:58:40.062" level="DEBUG">Test timeout 5 minutes active. 299.997 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.062" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0'</msg>
+<msg timestamp="20261224 15:58:40.062" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:58:40.061" endtime="20261224 15:58:40.062"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261224 15:58:40.062" level="TRACE">Arguments: [ ${test_name}='wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 15:58:40.062" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261224 15:58:40.062" level="DEBUG">Test timeout 5 minutes active. 299.997 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.062" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:58:40.062" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:58:40.062" endtime="20261224 15:58:40.062"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 15:58:40.062" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261224 15:58:40.062" level="DEBUG">Test timeout 5 minutes active. 299.996 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.062" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:58:40.062" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:58:40.062" endtime="20261224 15:58:40.062"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 15:58:40.062" endtime="20261224 15:58:40.062"/>
+</return>
+<msg timestamp="20261224 15:58:40.062" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:58:40.063" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:58:40.062" endtime="20261224 15:58:40.063"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 15:58:40.063" endtime="20261224 15:58:40.063"/>
+</return>
+<msg timestamp="20261224 15:58:40.063" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:58:40.063" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:58:40.060" endtime="20261224 15:58:40.063"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 15:58:40.063" level="TRACE">Arguments: [ '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs' ]</msg>
+<msg timestamp="20261224 15:58:40.063" level="DEBUG">Test timeout 5 minutes active. 299.996 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.063" level="TRACE">Return: '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs'</msg>
+<msg timestamp="20261224 15:58:40.063" level="INFO">${logs_dir} = /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs</msg>
+<status status="PASS" starttime="20261224 15:58:40.063" endtime="20261224 15:58:40.063"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261224 15:58:40.063" level="TRACE">Arguments: [ '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs' ]</msg>
+<msg timestamp="20261224 15:58:40.063" level="DEBUG">Test timeout 5 minutes active. 299.995 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.064" level="INFO" html="true">Created directory '&lt;a href="file:///workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/logs"&gt;/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/logs&lt;/a&gt;'.</msg>
+<msg timestamp="20261224 15:58:40.064" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:58:40.063" endtime="20261224 15:58:40.064"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261224 15:58:40.064" endtime="20261224 15:58:40.064"/>
+</return>
+<msg timestamp="20261224 15:58:40.064" level="TRACE">Return: '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log'</msg>
+<msg timestamp="20261224 15:58:40.064" level="INFO">${log_path} = /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log</msg>
+<status status="PASS" starttime="20261224 15:58:40.060" endtime="20261224 15:58:40.064"/>
+</kw>
+<kw name="Open Log File" library="Renode">
+<arg>${log_path}</arg>
+<msg timestamp="20261224 15:58:40.064" level="TRACE">Arguments: [ '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log' ]</msg>
+<msg timestamp="20261224 15:58:40.064" level="DEBUG">Test timeout 5 minutes active. 299.995 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.071" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:40.064" endtime="20261224 15:58:40.071"/>
+</kw>
+<status status="PASS" starttime="20261224 15:58:40.060" endtime="20261224 15:58:40.071"/>
+</branch>
+<status status="PASS" starttime="20261224 15:58:40.060" endtime="20261224 15:58:40.071"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261224 15:58:40.071" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 15:58:40.071" level="DEBUG">Test timeout 5 minutes active. 299.987 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.075" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:40.071" endtime="20261224 15:58:40.075"/>
+</kw>
+<kw name="Set Crash On Abort" library="Renode">
+<arg>True</arg>
+<msg timestamp="20261224 15:58:40.075" level="TRACE">Arguments: [ 'True' ]</msg>
+<msg timestamp="20261224 15:58:40.075" level="DEBUG">Test timeout 5 minutes active. 299.983 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.079" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:40.075" endtime="20261224 15:58:40.079"/>
+</kw>
+<msg timestamp="20261224 15:58:40.079" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:58:40.059" endtime="20261224 15:58:40.079"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>mach create "uim"</arg>
+<msg timestamp="20261224 15:58:40.080" level="TRACE">Arguments: [ 'mach create "uim"' ]</msg>
+<msg timestamp="20261224 15:58:40.080" level="DEBUG">Test timeout 5 minutes active. 299.979 seconds left.</msg>
+<msg timestamp="20261224 15:58:40.147" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:40.079" endtime="20261224 15:58:40.147"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl</arg>
+<msg timestamp="20261224 15:58:40.147" level="TRACE">Arguments: [ 'machine LoadPlatformDescription @/workspace/renode-wp3-a1/platforms/cpus/nrf52840.repl' ]</msg>
+<msg timestamp="20261224 15:58:40.147" level="DEBUG">Test timeout 5 minutes active. 299.911 seconds left.</msg>
+<msg timestamp="20261224 15:58:42.694" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:40.147" endtime="20261224 15:58:42.694"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>sysbus LoadELF @${ELF}</arg>
+<msg timestamp="20261224 15:58:42.695" level="TRACE">Arguments: [ 'sysbus LoadELF @/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-livepeak.elf' ]</msg>
+<msg timestamp="20261224 15:58:42.695" level="DEBUG">Test timeout 5 minutes active. 297.364 seconds left.</msg>
+<msg timestamp="20261224 15:58:42.814" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:42.694" endtime="20261224 15:58:42.814"/>
+</kw>
+<kw name="Create Terminal Tester" library="Renode">
+<arg>sysbus.uart0</arg>
+<msg timestamp="20261224 15:58:42.814" level="TRACE">Arguments: [ 'sysbus.uart0' ]</msg>
+<msg timestamp="20261224 15:58:42.814" level="DEBUG">Test timeout 5 minutes active. 297.244 seconds left.</msg>
+<msg timestamp="20261224 15:58:42.825" level="TRACE">Return: 0</msg>
+<status status="PASS" starttime="20261224 15:58:42.814" endtime="20261224 15:58:42.825"/>
+</kw>
+<kw name="Start Emulation" library="Renode">
+<msg timestamp="20261224 15:58:42.825" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 15:58:42.826" level="DEBUG">Test timeout 5 minutes active. 297.233 seconds left.</msg>
+<msg timestamp="20261224 15:58:42.957" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:58:42.825" endtime="20261224 15:58:42.958"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT_TEST_BEGIN</arg>
+<msg timestamp="20261224 15:58:42.958" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT_TEST_BEGIN' ]</msg>
+<msg timestamp="20261224 15:58:42.958" level="DEBUG">Test timeout 5 minutes active. 297.1 seconds left.</msg>
+<msg timestamp="20261224 15:58:43.180" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT_TEST_BEGIN',
+ 'Timestamp': 3.0}</msg>
+<status status="PASS" starttime="20261224 15:58:42.958" endtime="20261224 15:58:43.180"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT memory_exhaustion</arg>
+<msg timestamp="20261224 15:58:43.180" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT memory_exhaustion' ]</msg>
+<msg timestamp="20261224 15:58:43.180" level="DEBUG">Test timeout 5 minutes active. 296.878 seconds left.</msg>
+<msg timestamp="20261224 15:58:43.185" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0',
+ 'Timestamp': 3.1}</msg>
+<status status="PASS" starttime="20261224 15:58:43.180" endtime="20261224 15:58:43.185"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT close_busy_recovery</arg>
+<msg timestamp="20261224 15:58:43.186" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT close_busy_recovery' ]</msg>
+<msg timestamp="20261224 15:58:43.186" level="DEBUG">Test timeout 5 minutes active. 296.873 seconds left.</msg>
+<msg timestamp="20261224 15:58:43.239" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT close_busy_recovery status=6 pool_live=0',
+ 'Timestamp': 4.5}</msg>
+<status status="PASS" starttime="20261224 15:58:43.186" endtime="20261224 15:58:43.239"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=1</arg>
+<msg timestamp="20261224 15:58:43.239" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=1' ]</msg>
+<msg timestamp="20261224 15:58:43.239" level="DEBUG">Test timeout 5 minutes active. 296.819 seconds left.</msg>
+<msg timestamp="20261224 15:58:43.598" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=1 generation=1 pool_live=0',
+ 'Timestamp': 11.7}</msg>
+<status status="PASS" starttime="20261224 15:58:43.239" endtime="20261224 15:58:43.601"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1</arg>
+<msg timestamp="20261224 15:58:43.602" level="TRACE">Arguments: [ 'UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1' ]</msg>
+<msg timestamp="20261224 15:58:43.602" level="DEBUG">Test timeout 5 minutes active. 296.456 seconds left.</msg>
+<msg timestamp="20261224 15:58:43.834" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1 processed=16 rejected=2 immediate=11 followup_polls=11 dispatches=20 wakes=9 stale=1',
+ 'Timestamp': 21.8}</msg>
+<status status="PASS" starttime="20261224 15:58:43.601" endtime="20261224 15:58:43.834"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=2</arg>
+<msg timestamp="20261224 15:58:43.834" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=2' ]</msg>
+<msg timestamp="20261224 15:58:43.834" level="DEBUG">Test timeout 5 minutes active. 296.224 seconds left.</msg>
+<msg timestamp="20261224 15:58:43.840" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=2 generation=2 pool_live=0',
+ 'Timestamp': 21.8}</msg>
+<status status="PASS" starttime="20261224 15:58:43.834" endtime="20261224 15:58:43.840"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=3</arg>
+<msg timestamp="20261224 15:58:43.841" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=3' ]</msg>
+<msg timestamp="20261224 15:58:43.841" level="DEBUG">Test timeout 5 minutes active. 296.218 seconds left.</msg>
+<msg timestamp="20261224 15:58:44.015" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=3 generation=3 pool_live=0',
+ 'Timestamp': 32.0}</msg>
+<status status="PASS" starttime="20261224 15:58:43.840" endtime="20261224 15:58:44.015"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=4</arg>
+<msg timestamp="20261224 15:58:44.016" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=4' ]</msg>
+<msg timestamp="20261224 15:58:44.016" level="DEBUG">Test timeout 5 minutes active. 296.043 seconds left.</msg>
+<msg timestamp="20261224 15:58:44.149" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=4 generation=4 pool_live=0',
+ 'Timestamp': 42.1}</msg>
+<status status="PASS" starttime="20261224 15:58:44.016" endtime="20261224 15:58:44.150"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30</arg>
+<msg timestamp="20261224 15:58:44.151" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30' ]</msg>
+<msg timestamp="20261224 15:58:44.151" level="DEBUG">Test timeout 5 minutes active. 295.907 seconds left.</msg>
+<msg timestamp="20261224 15:58:46.078" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30 max_stop_join_ms=2',
+ 'Timestamp': 3208.0}</msg>
+<status status="PASS" starttime="20261224 15:58:44.151" endtime="20261224 15:58:46.078"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30</arg>
+<msg timestamp="20261224 15:58:46.078" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30' ]</msg>
+<msg timestamp="20261224 15:58:46.078" level="DEBUG">Test timeout 5 minutes active. 293.98 seconds left.</msg>
+<msg timestamp="20261224 15:58:46.656" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30 max_close_ms=1',
+ 'Timestamp': 3271.6}</msg>
+<status status="PASS" starttime="20261224 15:58:46.078" endtime="20261224 15:58:46.656"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30</arg>
+<arg>timeout=90</arg>
+<msg timestamp="20261224 15:58:46.657" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30' | 'timeout=90' ]</msg>
+<msg timestamp="20261224 15:58:46.657" level="DEBUG">Test timeout 5 minutes active. 293.402 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.199" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30 max_close_ms=1',
+ 'Timestamp': 63338.5}</msg>
+<status status="PASS" starttime="20261224 15:58:46.657" endtime="20261224 15:59:46.200"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK</arg>
+<msg timestamp="20261224 15:59:46.201" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK' ]</msg>
+<msg timestamp="20261224 15:59:46.201" level="DEBUG">Test timeout 5 minutes active. 233.858 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.221" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK old=35 new=36',
+ 'Timestamp': 63350.61069}</msg>
+<status status="PASS" starttime="20261224 15:59:46.200" endtime="20261224 15:59:46.221"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=owner</arg>
+<msg timestamp="20261224 15:59:46.222" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=owner' ]</msg>
+<msg timestamp="20261224 15:59:46.222" level="DEBUG">Test timeout 5 minutes active. 233.837 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.250" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=owner stack_bytes=8192 used_bytes=4368 unused_bytes=3824',
+ 'Timestamp': 63361.1}</msg>
+<status status="PASS" starttime="20261224 15:59:46.222" endtime="20261224 15:59:46.250"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 15:59:46.251" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 15:59:46.251" level="DEBUG">Test timeout 5 minutes active. 233.808 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.253" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=uim_peer stack_bytes=8192 used_bytes=6320 unused_bytes=1872',
+ 'Timestamp': 63361.3}</msg>
+<status status="PASS" starttime="20261224 15:59:46.250" endtime="20261224 15:59:46.253"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=udp_rx</arg>
+<msg timestamp="20261224 15:59:46.253" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=udp_rx' ]</msg>
+<msg timestamp="20261224 15:59:46.253" level="DEBUG">Test timeout 5 minutes active. 233.805 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.260" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=udp_rx name=uim_udp_rx stack_bytes=6144 used_bytes=4032 unused_bytes=2112',
+ 'Timestamp': 63361.6}</msg>
+<status status="PASS" starttime="20261224 15:59:46.253" endtime="20261224 15:59:46.260"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 15:59:46.260" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 15:59:46.261" level="DEBUG">Test timeout 5 minutes active. 233.797 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.264" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=rx_q[0] stack_bytes=1536 used_bytes=320 unused_bytes=1216',
+ 'Timestamp': 63361.8}</msg>
+<status status="PASS" starttime="20261224 15:59:46.260" endtime="20261224 15:59:46.264"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 15:59:46.264" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 15:59:46.264" level="DEBUG">Test timeout 5 minutes active. 233.794 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.266" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=sysworkq stack_bytes=1024 used_bytes=576 unused_bytes=448',
+ 'Timestamp': 63361.9}</msg>
+<status status="PASS" starttime="20261224 15:59:46.264" endtime="20261224 15:59:46.266"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 15:59:46.266" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 15:59:46.266" level="DEBUG">Test timeout 5 minutes active. 233.792 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.269" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=idle stack_bytes=320 used_bytes=48 unused_bytes=272',
+ 'Timestamp': 63362.0}</msg>
+<status status="PASS" starttime="20261224 15:59:46.266" endtime="20261224 15:59:46.269"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 15:59:46.269" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 15:59:46.269" level="DEBUG">Test timeout 5 minutes active. 233.789 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.271" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=main stack_bytes=4096 used_bytes=1792 unused_bytes=2304',
+ 'Timestamp': 63362.3}</msg>
+<status status="PASS" starttime="20261224 15:59:46.269" endtime="20261224 15:59:46.271"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS</arg>
+<msg timestamp="20261224 15:59:46.271" level="TRACE">Arguments: [ 'UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS' ]</msg>
+<msg timestamp="20261224 15:59:46.271" level="DEBUG">Test timeout 5 minutes active. 233.787 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.273" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS',
+ 'Timestamp': 63362.6}</msg>
+<status status="PASS" starttime="20261224 15:59:46.271" endtime="20261224 15:59:46.273"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_CORE_POOL</arg>
+<msg timestamp="20261224 15:59:46.273" level="TRACE">Arguments: [ 'UIM_RESOURCE_CORE_POOL' ]</msg>
+<msg timestamp="20261224 15:59:46.273" level="DEBUG">Test timeout 5 minutes active. 233.785 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.275" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_CORE_POOL capacity_bytes=16384 peak_bytes=7488 live_bytes=0 allocations_peak=9',
+ 'Timestamp': 63362.7}</msg>
+<status status="PASS" starttime="20261224 15:59:46.273" endtime="20261224 15:59:46.275"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_CAPTURE_DONE</arg>
+<msg timestamp="20261224 15:59:46.275" level="TRACE">Arguments: [ 'UIM_RESOURCE_CAPTURE_DONE' ]</msg>
+<msg timestamp="20261224 15:59:46.275" level="DEBUG">Test timeout 5 minutes active. 233.783 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.277" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_CAPTURE_DONE',
+ 'Timestamp': 63362.7}</msg>
+<status status="PASS" starttime="20261224 15:59:46.275" endtime="20261224 15:59:46.277"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK</arg>
+<arg>timeout=20</arg>
+<msg timestamp="20261224 15:59:46.277" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK' | 'timeout=20' ]</msg>
+<msg timestamp="20261224 15:59:46.277" level="DEBUG">Test timeout 5 minutes active. 233.782 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.318" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK tx=1 peer_rx=1 peer_tx=1 rx=1 delivered=1 core_rx=1',
+ 'Timestamp': 63462.9}</msg>
+<status status="PASS" starttime="20261224 15:59:46.277" endtime="20261224 15:59:46.318"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_QUEUE_BOUND_OK</arg>
+<msg timestamp="20261224 15:59:46.318" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_QUEUE_BOUND_OK' ]</msg>
+<msg timestamp="20261224 15:59:46.318" level="DEBUG">Test timeout 5 minutes active. 233.74 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.384" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_QUEUE_BOUND_OK queued=4 full=3 received=7',
+ 'Timestamp': 63468.8}</msg>
+<status status="PASS" starttime="20261224 15:59:46.318" endtime="20261224 15:59:46.385"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_ENDPOINT_REJECT_OK</arg>
+<msg timestamp="20261224 15:59:46.385" level="TRACE">Arguments: [ 'UIM_IPV6_ENDPOINT_REJECT_OK' ]</msg>
+<msg timestamp="20261224 15:59:46.385" level="DEBUG">Test timeout 5 minutes active. 233.674 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.400" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_IPV6_ENDPOINT_REJECT_OK mismatch=1 queued=0',
+ 'Timestamp': 63470.7}</msg>
+<status status="PASS" starttime="20261224 15:59:46.385" endtime="20261224 15:59:46.400"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD_SUMMARY</arg>
+<msg timestamp="20261224 15:59:46.400" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD_SUMMARY' ]</msg>
+<msg timestamp="20261224 15:59:46.400" level="DEBUG">Test timeout 5 minutes active. 233.658 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.595" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD_SUMMARY owner=8192/5336 udp_rx=6144/4032 net_rx=1536/352 peer0=8192/6328 peer1=8192/6328 net_matches=2 peer0_matches=1 peer1_matches=1',
+ 'Timestamp': 63647.1}</msg>
+<status status="PASS" starttime="20261224 15:59:46.400" endtime="20261224 15:59:46.595"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD_MATCH_STATUS PASS</arg>
+<msg timestamp="20261224 15:59:46.595" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD_MATCH_STATUS PASS' ]</msg>
+<msg timestamp="20261224 15:59:46.595" level="DEBUG">Test timeout 5 minutes active. 233.463 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.597" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD_MATCH_STATUS PASS',
+ 'Timestamp': 63647.1}</msg>
+<status status="PASS" starttime="20261224 15:59:46.595" endtime="20261224 15:59:46.598"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080</arg>
+<arg>timeout=30</arg>
+<msg timestamp="20261224 15:59:46.598" level="TRACE">Arguments: [ 'UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080' | 'timeout=30' ]</msg>
+<msg timestamp="20261224 15:59:46.598" level="DEBUG">Test timeout 5 minutes active. 233.461 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.609" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080 local_socket_accepts=5 peer_core_rx_tx=5 local_core_deliver=5 endpoint_mismatch_rejected=1 peer_pool_capacity=32768 peer_pool_peak=23248 peer_pool_live=0',
+ 'Timestamp': 63747.4}</msg>
+<status status="PASS" starttime="20261224 15:59:46.598" endtime="20261224 15:59:46.609"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_PEER_RESOURCE logical_peers=2 peer0_frames=3 peer1_frames=2 peer_responder_threads=2</arg>
+<msg timestamp="20261224 15:59:46.610" level="TRACE">Arguments: [ 'UIM_IPV6_PEER_RESOURCE logical_peers=2 peer0_frames=3 peer1_frames=2 peer_responder_threads=2' ]</msg>
+<msg timestamp="20261224 15:59:46.610" level="DEBUG">Test timeout 5 minutes active. 233.448 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.615" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_IPV6_PEER_RESOURCE logical_peers=2 peer0_frames=3 peer1_frames=2 peer_responder_threads=2',
+ 'Timestamp': 63747.5}</msg>
+<status status="PASS" starttime="20261224 15:59:46.610" endtime="20261224 15:59:46.615"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_QUEUES</arg>
+<msg timestamp="20261224 15:59:46.616" level="TRACE">Arguments: [ 'UIM_RESOURCE_QUEUES' ]</msg>
+<msg timestamp="20261224 15:59:46.616" level="DEBUG">Test timeout 5 minutes active. 233.443 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.618" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1',
+ 'Timestamp': 63747.6}</msg>
+<status status="PASS" starttime="20261224 15:59:46.616" endtime="20261224 15:59:46.619"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_live=0 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_live=0 tx_data_peak_used=16</arg>
+<msg timestamp="20261224 15:59:46.619" level="TRACE">Arguments: [ 'UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_live=0 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_live=0 tx_data_peak_used=16' ]</msg>
+<msg timestamp="20261224 15:59:46.619" level="DEBUG">Test timeout 5 minutes active. 233.439 seconds left.</msg>
+<msg timestamp="20261224 15:59:46.625" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_live=0 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_live=0 tx_data_peak_used=16',
+ 'Timestamp': 63748.0}</msg>
+<status status="PASS" starttime="20261224 15:59:46.619" endtime="20261224 15:59:46.625"/>
+</kw>
+<kw name="Renode Test Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261224 15:59:46.628" level="TRACE">Arguments: [  ]</msg>
+<kw name="Stop Profiler" library="renode-keywords">
+<msg timestamp="20261224 15:59:46.628" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="${PROFILER_PROCESS}">
+<kw name="Terminate Process" library="Process">
+<arg>${PROFILER_PROCESS}</arg>
+<doc>Stops the process gracefully or forcefully.</doc>
+<status status="NOT RUN" starttime="20261224 15:59:46.629" endtime="20261224 15:59:46.629"/>
+</kw>
+<kw name="Set Test Variable" library="BuiltIn">
+<arg>${PROFILER_PROCESS}</arg>
+<arg>None</arg>
+<doc>Makes a variable available everywhere within the scope of the current test.</doc>
+<status status="NOT RUN" starttime="20261224 15:59:46.629" endtime="20261224 15:59:46.629"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:59:46.629" endtime="20261224 15:59:46.629"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.628" endtime="20261224 15:59:46.629"/>
+</if>
+<msg timestamp="20261224 15:59:46.629" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.628" endtime="20261224 15:59:46.629"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${failed}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261224 15:59:46.630" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261224 15:59:46.630" level="TRACE">Return: None</msg>
+<msg timestamp="20261224 15:59:46.630" level="INFO">${failed} = None</msg>
+<status status="PASS" starttime="20261224 15:59:46.629" endtime="20261224 15:59:46.630"/>
+</kw>
+<if>
+<branch type="IF" condition="${failed}">
+<kw name="Strip String" library="String">
+<var>${message}</var>
+<arg>${TEST_MESSAGE}</arg>
+<arg>mode=right</arg>
+<doc>Remove leading and/or trailing whitespaces from the given string.</doc>
+<status status="NOT RUN" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.630"/>
+</kw>
+<kw name="Set Test Message" library="BuiltIn">
+<arg>${message}</arg>
+<doc>Sets message for the current test case.</doc>
+<status status="NOT RUN" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.630"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.630"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.630"/>
+</if>
+<kw name="Run Keyword If Timeout Occurred" library="BuiltIn">
+<var>${timed_out}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword if either a test or a keyword timeout has occurred.</doc>
+<msg timestamp="20261224 15:59:46.630" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261224 15:59:46.630" level="TRACE">Return: None</msg>
+<msg timestamp="20261224 15:59:46.630" level="INFO">${timed_out} = None</msg>
+<status status="PASS" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.630"/>
+</kw>
+<if>
+<branch type="IF" condition="${timed_out}">
+<return>
+<status status="NOT RUN" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.631"/>
+</return>
+<status status="NOT RUN" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.631"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.630" endtime="20261224 15:59:46.631"/>
+</if>
+<if>
+<branch type="IF" condition="${CREATE_SNAPSHOT_ON_FAIL}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Create Snapshot Of Failed Test</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261224 15:59:46.631" level="TRACE">Arguments: [ 'Create Snapshot Of Failed Test' ]</msg>
+<msg timestamp="20261224 15:59:46.631" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.631" endtime="20261224 15:59:46.631"/>
+</kw>
+<status status="PASS" starttime="20261224 15:59:46.631" endtime="20261224 15:59:46.631"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.631" endtime="20261224 15:59:46.631"/>
+</if>
+<kw name="Close Log File" library="Renode">
+<msg timestamp="20261224 15:59:46.631" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 15:59:46.647" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:59:46.631" endtime="20261224 15:59:46.647"/>
+</kw>
+<if>
+<branch type="IF" condition="&quot;${SAVE_LOGS_WHEN}&quot; == &quot;Always&quot; or ${failed}">
+<kw name="Print Log Saved Message" library="renode-keywords">
+<msg timestamp="20261224 15:59:46.648" level="TRACE">Arguments: [  ]</msg>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>'skipped' in @{TEST TAGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261224 15:59:46.648" level="TRACE">Arguments: [ "'skipped' in []" ]</msg>
+<msg timestamp="20261224 15:59:46.648" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.648" endtime="20261224 15:59:46.648"/>
+</kw>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>not ${SAVE_LOGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261224 15:59:46.649" level="TRACE">Arguments: [ 'not True' ]</msg>
+<msg timestamp="20261224 15:59:46.649" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.648" endtime="20261224 15:59:46.649"/>
+</kw>
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261224 15:59:46.649" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261224 15:59:46.649" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261224 15:59:46.650" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261224 15:59:46.650" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261224 15:59:46.651" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261224 15:59:46.649" endtime="20261224 15:59:46.651"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 15:59:46.651" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<msg timestamp="20261224 15:59:46.651" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0'</msg>
+<msg timestamp="20261224 15:59:46.651" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:59:46.651" endtime="20261224 15:59:46.651"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261224 15:59:46.651" level="TRACE">Arguments: [ ${test_name}='wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 15:59:46.651" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261224 15:59:46.651" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:59:46.651" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:59:46.651" endtime="20261224 15:59:46.651"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 15:59:46.651" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261224 15:59:46.652" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:59:46.652" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:59:46.651" endtime="20261224 15:59:46.652"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 15:59:46.652" endtime="20261224 15:59:46.652"/>
+</return>
+<msg timestamp="20261224 15:59:46.652" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:59:46.652" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:59:46.651" endtime="20261224 15:59:46.652"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 15:59:46.652" endtime="20261224 15:59:46.652"/>
+</return>
+<msg timestamp="20261224 15:59:46.652" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 15:59:46.652" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 15:59:46.649" endtime="20261224 15:59:46.652"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 15:59:46.652" level="TRACE">Arguments: [ '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs' ]</msg>
+<msg timestamp="20261224 15:59:46.652" level="TRACE">Return: '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs'</msg>
+<msg timestamp="20261224 15:59:46.652" level="INFO">${logs_dir} = /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs</msg>
+<status status="PASS" starttime="20261224 15:59:46.652" endtime="20261224 15:59:46.652"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261224 15:59:46.652" level="TRACE">Arguments: [ '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs' ]</msg>
+<msg timestamp="20261224 15:59:46.654" level="INFO" html="true">Directory '&lt;a href="file:///workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/logs"&gt;/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/logs&lt;/a&gt;' already exists.</msg>
+<msg timestamp="20261224 15:59:46.654" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.652" endtime="20261224 15:59:46.654"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261224 15:59:46.655" endtime="20261224 15:59:46.655"/>
+</return>
+<msg timestamp="20261224 15:59:46.655" level="TRACE">Return: '/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log'</msg>
+<msg timestamp="20261224 15:59:46.655" level="INFO">${log_path} = /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log</msg>
+<status status="PASS" starttime="20261224 15:59:46.649" endtime="20261224 15:59:46.655"/>
+</kw>
+<kw name="Log To Console" library="BuiltIn">
+<arg>!!!!! Log saved to "${log_path}"</arg>
+<doc>Logs the given message to the console.</doc>
+<msg timestamp="20261224 15:59:46.655" level="TRACE">Arguments: [ '!!!!! Log saved to "/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log"' ]</msg>
+<msg timestamp="20261224 15:59:46.655" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.655" endtime="20261224 15:59:46.655"/>
+</kw>
+<msg timestamp="20261224 15:59:46.655" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.648" endtime="20261224 15:59:46.655"/>
+</kw>
+<status status="PASS" starttime="20261224 15:59:46.647" endtime="20261224 15:59:46.655"/>
+</branch>
+<branch type="ELSE">
+<kw name="Remove Log" library="renode-keywords">
+<status status="NOT RUN" starttime="20261224 15:59:46.655" endtime="20261224 15:59:46.655"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:59:46.655" endtime="20261224 15:59:46.655"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.647" endtime="20261224 15:59:46.655"/>
+</if>
+<if>
+<branch type="IF" condition="${HOLD_ON_ERROR}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${res}</var>
+<arg>Run Keyword And Ignore Error</arg>
+<arg>Import Library</arg>
+<arg>Dialogs</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261224 15:59:46.656" endtime="20261224 15:59:46.656"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Run Keywords</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' == 'FAIL'</arg>
+<arg>Log</arg>
+<arg>Couldn't load the Dialogs library - interactive debugging is not possible</arg>
+<arg>console=True</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Open GUI</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Pause Execution</arg>
+<arg>Test failed. Press OK once done debugging.</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Close GUI</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261224 15:59:46.656" endtime="20261224 15:59:46.656"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:59:46.656" endtime="20261224 15:59:46.656"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.656" endtime="20261224 15:59:46.656"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261224 15:59:46.656" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 15:59:46.698" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 15:59:46.656" endtime="20261224 15:59:46.699"/>
+</kw>
+<msg timestamp="20261224 15:59:46.699" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.628" endtime="20261224 15:59:46.699"/>
+</kw>
+<timeout value="5 minutes"/>
+<status status="PASS" starttime="20261224 15:58:40.058" endtime="20261224 15:59:46.699"/>
+</test>
+<kw name="Renode Suite Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261224 15:59:46.700" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Stop Remote Server" library="Renode">
+<status status="NOT RUN" starttime="20261224 15:59:46.701" endtime="20261224 15:59:46.701"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:59:46.700" endtime="20261224 15:59:46.701"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.700" endtime="20261224 15:59:46.701"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Wait For Process" library="Process">
+<doc>Waits for the process to complete or to reach the given timeout.</doc>
+<status status="NOT RUN" starttime="20261224 15:59:46.701" endtime="20261224 15:59:46.701"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 15:59:46.701" endtime="20261224 15:59:46.701"/>
+</branch>
+<status status="PASS" starttime="20261224 15:59:46.701" endtime="20261224 15:59:46.701"/>
+</if>
+<msg timestamp="20261224 15:59:46.701" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 15:59:46.700" endtime="20261224 15:59:46.701"/>
+</kw>
+<meta name="HotSpot_Action">-</meta>
+<status status="PASS" starttime="20261224 15:58:39.867" endtime="20261224 15:59:46.701"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat pass="1" fail="0" skip="0" id="s1" name="Test Suite">Test Suite</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

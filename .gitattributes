@@ -1,0 +1,3 @@
+# Raw build and emulator evidence can contain intentional trailing spaces in
+# fixed-width Intel HEX records, linker map padding, and terminal-rendered logs.
+engineering/reports/product-mvp/wp3-c1-a3/evidence/** whitespace=-blank-at-eol
