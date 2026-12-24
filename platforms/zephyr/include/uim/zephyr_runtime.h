@@ -14,6 +14,10 @@ typedef struct uim_zephyr_runtime_config {
   uim_core_runtime_config_v1_t runtime;
   uint32_t provider_timeout_ms;
   uint32_t transport_work_budget;
+  /* Runs on the owner after Runtime open but before Core start. Use this for
+   * owner-serialized, pre-start Core Runtime configuration such as messaging. */
+  uim_status_t (*prepare)(uim_core_t *, uim_core_runtime_t *, uint64_t,
+                          void *);
   /* Provider request/cancel/completion callbacks run on the owner thread and
    * must return promptly; asynchronous work reports via provider_complete. */
   void (*started)(uim_core_t *, uim_core_runtime_t *, uint64_t, void *);

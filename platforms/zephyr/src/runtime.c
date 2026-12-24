@@ -262,6 +262,9 @@ static void owner_entry(void *a, void *b, void *c) {
   if (status == UIM_OK) status = uim_core_init(uim_core);
   if (status == UIM_OK)
     status = uim_core_runtime_open(uim_core, &uim_config.runtime, &uim_runtime);
+  if (status == UIM_OK && uim_config.prepare != NULL)
+    status = uim_config.prepare(uim_core, uim_runtime, uim_generation,
+                                uim_config.context);
   if (status == UIM_OK) status = uim_core_start(uim_core);
   if (status == UIM_OK) {
     uint64_t first_now_ns;
@@ -497,9 +500,11 @@ int uim_zephyr_runtime_wake(uint64_t generation) {
   }
   if (rc == 0) {
     atomic_inc(&uim_transport_wakes);
-    k_sem_give(&uim_owner_wake);
   }
   k_spin_unlock(&uim_owner_gate, key);
+  /* Giving the semaphore may reschedule a higher-priority owner immediately.
+   * Do not let that happen while holding the gate the owner acquires on exit. */
+  if (rc == 0) k_sem_give(&uim_owner_wake);
   return rc;
 }
 
@@ -510,8 +515,8 @@ int uim_zephyr_runtime_request_stop(void) {
     return -EINVAL;
   }
   atomic_set(&uim_stop_requested, 1);
-  k_sem_give(&uim_owner_wake);
   k_spin_unlock(&uim_owner_gate, key);
+  k_sem_give(&uim_owner_wake);
   return 0;
 }
 
