@@ -13,6 +13,7 @@ typedef struct uim_zephyr_runtime_config {
   uim_core_config_v1_t core;
   uim_core_runtime_config_v1_t runtime;
   uint32_t provider_timeout_ms;
+  uint32_t transport_work_budget;
   /* Provider request/cancel/completion callbacks run on the owner thread and
    * must return promptly; asynchronous work reports via provider_complete. */
   void (*started)(uim_core_t *, uim_core_runtime_t *, uint64_t, void *);
@@ -27,6 +28,14 @@ typedef struct uim_zephyr_runtime_config {
   void (*provider_timeout)(uim_core_runtime_t *,
                            const uim_operation_id_v1_t *, void *);
   void (*completion)(const uim_completion_view_v1_t *, const void *, void *);
+  /* Called only by the Core owner thread after Core Poll. It must not block,
+   * process at most work_budget queued transport items, and return the number
+   * actually accepted/consumed. A nonzero return causes another immediate
+   * owner iteration so delivered frames reach Core Poll without sleeping.
+   * Network threads may enqueue bounded work and call runtime_wake(); they
+   * must not call Core. */
+  uint32_t (*transport_service)(uim_core_runtime_t *, uint64_t generation,
+                                uint32_t work_budget, void *);
   void (*stopped)(uim_status_t, void *);
   void *context;
 } uim_zephyr_runtime_config_t;
@@ -38,6 +47,10 @@ typedef struct uim_zephyr_runtime_stats {
   uint32_t queue_full;
   uint32_t poll_count;
   uint32_t immediate_work_polls;
+  uint32_t transport_dispatches;
+  uint32_t transport_wakes;
+  uint32_t stale_transport_wakes;
+  uint32_t rejected_transport_wakes;
 } uim_zephyr_runtime_stats_t;
 
 /* Singleton adapter: all Core and Core Runtime calls run on its owner thread. */
@@ -47,6 +60,11 @@ int uim_zephyr_runtime_provider_complete(
     uint64_t generation, const uim_operation_id_v1_t *operation,
     uint32_t outcome, uint32_t result_code, const void *result,
     size_t result_size);
+/* Thread/ISR-safe wake notification for bounded transport work already queued
+ * by the caller. A wake is advisory/coalesced; the queue remains authoritative.
+ * Invalid/stale generations return -EINVAL; inactive/stopping runtime returns
+ * -ESHUTDOWN. Stale attempts are also counted in Runtime stats. */
+int uim_zephyr_runtime_wake(uint64_t generation);
 int uim_zephyr_runtime_request_stop(void);
 int uim_zephyr_runtime_join(k_timeout_t timeout, uim_status_t *out_status);
 void uim_zephyr_runtime_get_stats(uim_zephyr_runtime_stats_t *out_stats);

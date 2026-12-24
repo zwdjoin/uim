@@ -15,6 +15,7 @@ Core Runtime Three Generation Lifecycle And Fault Injection
     Start Emulation
     Wait For Line On Uart    UIM_ZEPHYR_FAULT memory_exhaustion
     Wait For Line On Uart    UIM_ZEPHYR_FAULT close_busy_recovery
+    Wait For Line On Uart    UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=1 budget=3 owner_only=1 wake=1 stale=1
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=1
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=2
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=3

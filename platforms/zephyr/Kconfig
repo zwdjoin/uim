@@ -45,4 +45,9 @@ config UIM_ZEPHYR_POLL_WORK_BUDGET
 	default 8
 	range 1 32
 
+config UIM_ZEPHYR_TRANSPORT_WORK_BUDGET
+	int "Maximum queued transport items dispatched per owner iteration"
+	default 8
+	range 1 32
+
 endif

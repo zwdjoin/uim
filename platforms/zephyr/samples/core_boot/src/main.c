@@ -24,6 +24,11 @@ static uim_periodic_source_id_v1_t wake_sources[2];
 static uim_zephyr_runtime_stats_t last_runtime_stats;
 static uim_zephyr_runtime_stats_t total_runtime_stats;
 static uim_core_runtime_t *owner_runtime;
+static k_tid_t transport_owner_thread;
+static atomic_t transport_dispatch_count;
+static atomic_t transport_wrong_thread;
+static atomic_t transport_wrong_runtime;
+static atomic_t transport_wrong_budget;
 
 static void *core_allocate(void *context, size_t size, size_t alignment) {
   return uim_zephyr_pool_alloc((uim_zephyr_pool_t *)context, size, alignment);
@@ -44,6 +49,7 @@ static void owner_started(uim_core_t *core, uim_core_runtime_t *runtime,
   (void)context;
   owner_generation = generation;
   owner_runtime = runtime;
+  transport_owner_thread = k_current_get();
   memset(&sample_clock, 0, sizeof(sample_clock));
   if (!uim_zephyr_clock_observe(&sample_clock, k_uptime_get_32(), generation,
                                 &owner_now_ns)) {
@@ -95,6 +101,19 @@ static void owner_started(uim_core_t *core, uim_core_runtime_t *runtime,
     printk("UIM_ZEPHYR_START generation=%llu core=%p\n",
            (unsigned long long)generation, (void *)core);
   }
+}
+
+static uint32_t transport_service(uim_core_runtime_t *runtime,
+                                  uint64_t generation,
+                                  uint32_t work_budget, void *context) {
+  (void)context;
+  if (k_current_get() != transport_owner_thread)
+    atomic_set(&transport_wrong_thread, 1);
+  if (runtime != owner_runtime || generation != owner_generation)
+    atomic_set(&transport_wrong_runtime, 1);
+  if (work_budget != 3U) atomic_set(&transport_wrong_budget, 1);
+  atomic_inc(&transport_dispatch_count);
+  return 0U;
 }
 
 static void provider_request(uim_core_runtime_t *runtime,
@@ -439,13 +458,38 @@ int main(void) {
   config.provider_timeout = provider_timeout;
   config.stopped = owner_stopped;
   config.provider_timeout_ms = 1U;
+  config.transport_work_budget = 3U;
+  config.transport_service = transport_service;
   for (unsigned int run = 0U; run < 3U; ++run) {
     uim_zephyr_pool_stats_t stats;
+    uim_zephyr_runtime_stats_t runtime_stats;
+    atomic_clear(&transport_dispatch_count);
+    atomic_clear(&transport_wrong_thread);
+    atomic_clear(&transport_wrong_runtime);
+    atomic_clear(&transport_wrong_budget);
     if (uim_zephyr_runtime_start(&config, &generation) != 0) return 1;
+    if (uim_zephyr_runtime_wake(generation) != 0 ||
+        uim_zephyr_runtime_wake(generation + 1U) != -EINVAL) return 1;
     printk("UIM_ZEPHYR_OWNER_STARTED generation=%llu\n",
            (unsigned long long)generation);
     if (uim_zephyr_runtime_join(K_SECONDS(5), &status) != 0 || status != UIM_OK)
       return 2;
+    uim_zephyr_runtime_get_stats(&runtime_stats);
+    if (atomic_get(&transport_dispatch_count) < 2 ||
+        atomic_get(&transport_wrong_thread) != 0 ||
+        atomic_get(&transport_wrong_runtime) != 0 ||
+        atomic_get(&transport_wrong_budget) != 0 ||
+        runtime_stats.transport_wakes != 1U ||
+        runtime_stats.stale_transport_wakes != 1U ||
+        runtime_stats.transport_dispatches == 0U) return 4;
+    {
+      const uint32_t dispatches_after_join = runtime_stats.transport_dispatches;
+      k_sleep(K_MSEC(2));
+      uim_zephyr_runtime_get_stats(&runtime_stats);
+      if (runtime_stats.transport_dispatches != dispatches_after_join) return 4;
+    }
+    printk("UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=%u budget=3 owner_only=1 wake=1 stale=1 dispatches=%u\n",
+           run + 1U, runtime_stats.transport_dispatches);
     uim_zephyr_pool_get_stats(&uim_core_pool, &stats);
     if (stats.allocation_count != 0U || stats.committed_bytes != 0U) return 3;
     if (run == 0U) {
