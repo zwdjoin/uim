@@ -1,0 +1,18 @@
+Preparing suites
+Will run the following 1 test files:
+  - /workspace/uim-wp3-c1-a/tests/platforms/zephyr/wp3_b4_lifecycle.robot
+
+Starting suites
+Running suite on Renode pid 312694 using port 49152: /workspace/uim-wp3-c1-a/tests/platforms/zephyr/wp3_b4_lifecycle.robot
++++++ Starting test 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection'
++++++ Finished test 'wp3_b4_lifecycle.Core Runtime Three Generation Lifecycle And Fault Injection' in 2.99 seconds with status [92mOK[0m
+Suite /workspace/uim-wp3-c1-a/tests/platforms/zephyr/wp3_b4_lifecycle.robot finished successfully in 3.16 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 312694
+Renode pid 312694 closed
+Aggregating all robot results
+Output:  /tmp/uim-wp3-c1-a-dispatch-run-1/robot_output.xml
+Log:     /tmp/uim-wp3-c1-a-dispatch-run-1/log.html
+Report:  /tmp/uim-wp3-c1-a-dispatch-run-1/report.html
+Tests finished successfully :)

@@ -28,6 +28,7 @@ K_MSGQ_DEFINE(uim_completion_queue, sizeof(completion_message_t),
 K_SEM_DEFINE(uim_owner_wake, 0, 1);
 K_SEM_DEFINE(uim_owner_done, 0, 1);
 K_MUTEX_DEFINE(uim_owner_lock);
+static struct k_spinlock uim_owner_gate;
 K_THREAD_STACK_DEFINE(uim_owner_stack, CONFIG_UIM_ZEPHYR_OWNER_STACK_SIZE);
 
 static struct k_thread uim_owner_thread;
@@ -42,6 +43,12 @@ static atomic_t uim_rejected_completions;
 static atomic_t uim_queue_full;
 static atomic_t uim_poll_count;
 static atomic_t uim_immediate_work_polls;
+static atomic_t uim_transport_dispatches;
+static atomic_t uim_transport_wakes;
+static atomic_t uim_stale_transport_wakes;
+static atomic_t uim_rejected_transport_wakes;
+static atomic_t uim_transport_immediate_iterations;
+static atomic_t uim_transport_followup_polls;
 static atomic_t uim_owner_state;
 static uim_status_t uim_exit_status;
 static inflight_operation_t uim_inflight[CONFIG_UIM_ZEPHYR_MAX_INFLIGHT];
@@ -284,8 +291,10 @@ static void owner_entry(void *a, void *b, void *c) {
   if (status != UIM_OK) uim_exit_status = status;
   if (status == UIM_OK && uim_config.started != NULL)
     uim_config.started(uim_core, uim_runtime, uim_generation, uim_config.context);
+  bool transport_followup_pending = false;
   while (status == UIM_OK && atomic_get(&uim_stop_requested) == 0) {
     uint64_t next_ns;
+    uint32_t transport_work = 0U;
     k_timeout_t timeout = K_FOREVER;
     memset(&now, 0, sizeof(now));
     now.struct_size = (uint32_t)sizeof(now);
@@ -328,7 +337,32 @@ static void owner_entry(void *a, void *b, void *c) {
                                    CONFIG_UIM_ZEPHYR_POLL_WORK_BUDGET, &poll);
     atomic_inc(&uim_poll_count);
     if (status != UIM_OK) { uim_exit_status = status; break; }
-    if ((poll.flags & UIM_CORE_POLL_IMMEDIATE_WORK) != 0U) {
+    if (transport_followup_pending) {
+      atomic_inc(&uim_transport_followup_polls);
+      transport_followup_pending = false;
+    }
+    if (uim_config.transport_service != NULL) {
+      const uint32_t transport_budget =
+          uim_config.transport_work_budget != 0U
+              ? uim_config.transport_work_budget
+              : CONFIG_UIM_ZEPHYR_TRANSPORT_WORK_BUDGET;
+      if (atomic_get(&uim_stop_requested) != 0) break;
+      transport_work = uim_config.transport_service(
+          uim_runtime, uim_generation, transport_budget, uim_config.context);
+      atomic_inc(&uim_transport_dispatches);
+      if (transport_work > transport_budget) {
+        uim_exit_status = UIM_ERR_INVALID_ARGUMENT;
+        break;
+      }
+      if (atomic_get(&uim_stop_requested) != 0) break;
+    }
+    if (transport_work != 0U) {
+      /* A delivered frame was accepted after this Poll; immediately loop so
+       * Core observes it without waiting for an unrelated timer or wake. */
+      atomic_inc(&uim_transport_immediate_iterations);
+      transport_followup_pending = true;
+      timeout = K_NO_WAIT;
+    } else if ((poll.flags & UIM_CORE_POLL_IMMEDIATE_WORK) != 0U) {
       atomic_inc(&uim_immediate_work_polls);
       timeout = K_MSEC(1);
     } else {
@@ -348,11 +382,20 @@ static void owner_entry(void *a, void *b, void *c) {
     }
     (void)k_sem_take(&uim_owner_wake, timeout);
   }
+  {
+    k_spinlock_key_t key = k_spin_lock(&uim_owner_gate);
+    atomic_set(&uim_stop_requested, 1);
+    k_spin_unlock(&uim_owner_gate, key);
+  }
   cleanup_owner();
   if (uim_config.stopped != NULL)
     uim_config.stopped(uim_exit_status, uim_config.context);
   k_mutex_lock(&uim_owner_lock, K_FOREVER);
-  atomic_set(&uim_owner_state, 2);
+  {
+    k_spinlock_key_t key = k_spin_lock(&uim_owner_gate);
+    atomic_set(&uim_owner_state, 2);
+    k_spin_unlock(&uim_owner_gate, key);
+  }
   k_mutex_unlock(&uim_owner_lock);
   k_sem_give(&uim_owner_done);
 }
@@ -360,30 +403,53 @@ static void owner_entry(void *a, void *b, void *c) {
 int uim_zephyr_runtime_start(const uim_zephyr_runtime_config_t *config,
                              uint64_t *out_generation) {
   int rc = 0;
+  k_spinlock_key_t key;
   if (config == NULL || out_generation == NULL ||
       config->runtime.max_request_bytes > CONFIG_UIM_ZEPHYR_MAX_REQUEST_BYTES ||
-      config->runtime.max_result_bytes > CONFIG_UIM_ZEPHYR_MAX_RESULT_BYTES)
+      config->runtime.max_result_bytes > CONFIG_UIM_ZEPHYR_MAX_RESULT_BYTES ||
+      config->transport_work_budget >
+          CONFIG_UIM_ZEPHYR_TRANSPORT_WORK_BUDGET)
     return -EINVAL;
   k_mutex_lock(&uim_owner_lock, K_FOREVER);
-  if (atomic_get(&uim_owner_state) != 0) { rc = -EBUSY; goto done; }
-  if (uim_generation == UINT64_MAX) { rc = -EOVERFLOW; goto done; }
+  key = k_spin_lock(&uim_owner_gate);
+  if (atomic_get(&uim_owner_state) != 0) {
+    k_spin_unlock(&uim_owner_gate, key);
+    rc = -EBUSY;
+    goto done;
+  }
+  if (uim_generation == UINT64_MAX) {
+    k_spin_unlock(&uim_owner_gate, key);
+    rc = -EOVERFLOW;
+    goto done;
+  }
   uim_generation++;
   if (uim_generation == 0U) uim_generation = 1U;
+  k_spin_unlock(&uim_owner_gate, key);
   uim_config = *config;
   if (uim_config.provider_timeout_ms == 0U) uim_config.provider_timeout_ms = 5000U;
   if (uim_config.runtime.time_domain_id == 0U)
     uim_config.runtime.time_domain_id = 1U;
   uim_config.runtime.epoch_id = uim_generation;
   atomic_clear(&uim_stop_requested);
+  atomic_clear(&uim_transport_dispatches);
+  atomic_clear(&uim_transport_wakes);
+  atomic_clear(&uim_stale_transport_wakes);
+  atomic_clear(&uim_rejected_transport_wakes);
+  atomic_clear(&uim_transport_immediate_iterations);
+  atomic_clear(&uim_transport_followup_polls);
   k_msgq_purge(&uim_completion_queue);
   k_sem_reset(&uim_owner_wake);
   k_sem_reset(&uim_owner_done);
+  key = k_spin_lock(&uim_owner_gate);
   atomic_set(&uim_owner_state, 1);
+  k_spin_unlock(&uim_owner_gate, key);
   if (k_thread_create(&uim_owner_thread, uim_owner_stack,
                       K_THREAD_STACK_SIZEOF(uim_owner_stack), owner_entry,
                       NULL, NULL, NULL, K_PRIO_PREEMPT(8), 0,
                       K_NO_WAIT) == NULL) {
+    key = k_spin_lock(&uim_owner_gate);
     atomic_set(&uim_owner_state, 0);
+    k_spin_unlock(&uim_owner_gate, key);
     rc = -EAGAIN;
     goto done;
   }
@@ -415,23 +481,55 @@ int uim_zephyr_runtime_provider_complete(
   return 0;
 }
 
+int uim_zephyr_runtime_wake(uint64_t generation) {
+  k_spinlock_key_t key;
+  int rc = 0;
+  if (generation == 0U) return -EINVAL;
+  key = k_spin_lock(&uim_owner_gate);
+  if (atomic_get(&uim_owner_state) != 1) {
+    rc = -ESHUTDOWN;
+  } else if (generation != uim_generation) {
+    atomic_inc(&uim_stale_transport_wakes);
+    rc = -EINVAL;
+  } else if (atomic_get(&uim_stop_requested) != 0) {
+    atomic_inc(&uim_rejected_transport_wakes);
+    rc = -ESHUTDOWN;
+  }
+  if (rc == 0) {
+    atomic_inc(&uim_transport_wakes);
+    k_sem_give(&uim_owner_wake);
+  }
+  k_spin_unlock(&uim_owner_gate, key);
+  return rc;
+}
+
 int uim_zephyr_runtime_request_stop(void) {
-  if (atomic_get(&uim_owner_state) != 1) return -EINVAL;
+  k_spinlock_key_t key = k_spin_lock(&uim_owner_gate);
+  if (atomic_get(&uim_owner_state) != 1) {
+    k_spin_unlock(&uim_owner_gate, key);
+    return -EINVAL;
+  }
   atomic_set(&uim_stop_requested, 1);
   k_sem_give(&uim_owner_wake);
+  k_spin_unlock(&uim_owner_gate, key);
   return 0;
 }
 
 int uim_zephyr_runtime_join(k_timeout_t timeout, uim_status_t *out_status) {
   int rc;
+  k_spinlock_key_t key;
   if (out_status == NULL) return -EINVAL;
   rc = k_sem_take(&uim_owner_done, timeout);
   if (rc != 0) return rc;
   rc = k_thread_join(&uim_owner_thread, K_SECONDS(1));
   k_mutex_lock(&uim_owner_lock, K_FOREVER);
   *out_status = uim_exit_status;
-  if (rc == 0) atomic_set(&uim_owner_state,
-                          (uim_runtime == NULL && uim_core == NULL) ? 0 : 3);
+  if (rc == 0) {
+    key = k_spin_lock(&uim_owner_gate);
+    atomic_set(&uim_owner_state,
+               (uim_runtime == NULL && uim_core == NULL) ? 0 : 3);
+    k_spin_unlock(&uim_owner_gate, key);
+  }
   k_mutex_unlock(&uim_owner_lock);
   return rc;
 }
@@ -445,4 +543,15 @@ void uim_zephyr_runtime_get_stats(uim_zephyr_runtime_stats_t *out_stats) {
   out_stats->poll_count = (uint32_t)atomic_get(&uim_poll_count);
   out_stats->immediate_work_polls =
       (uint32_t)atomic_get(&uim_immediate_work_polls);
+  out_stats->transport_dispatches =
+      (uint32_t)atomic_get(&uim_transport_dispatches);
+  out_stats->transport_wakes = (uint32_t)atomic_get(&uim_transport_wakes);
+  out_stats->stale_transport_wakes =
+      (uint32_t)atomic_get(&uim_stale_transport_wakes);
+  out_stats->rejected_transport_wakes =
+      (uint32_t)atomic_get(&uim_rejected_transport_wakes);
+  out_stats->transport_immediate_iterations =
+      (uint32_t)atomic_get(&uim_transport_immediate_iterations);
+  out_stats->transport_followup_polls =
+      (uint32_t)atomic_get(&uim_transport_followup_polls);
 }
