@@ -1,0 +1,33 @@
+[15:56:08.1992]  [INFO] System bus created.
+[15:56:09.5308]  [INFO] Downloading: https://dl.antmicro.com/projects/renode/svd/NRF52840.svd.gz.
+[15:56:09.5312]  [INFO] Downloading https://dl.antmicro.com/projects/renode/svd/NRF52840.svd.gz.
+[15:56:10.6338]  [INFO] Download done.
+[15:56:10.6356]  [INFO] Decompressing file
+[15:56:10.6450]  [INFO] Decompression done
+[15:56:11.1540]  [INFO] sysbus: Loaded SVD: /tmp/renode-493525/a6776147-c15a-4ebf-8872-5a28e3c3b9e8.tmp. Name: nrf52840. Description: nRF52840 reference description for radio MCU with ARM 32-bit Cortex-M4 Microcontroller .
+[15:56:11.2297]  [INFO] sysbus: Loading block of 214116 bytes length at 0x0.
+[15:56:11.2446]  [INFO] sysbus: Loading block of 2400 bytes length at 0x34464.
+[15:56:11.2455]  [INFO] sysbus: Loading block of 4 bytes length at 0x34DC4.
+[15:56:11.2457]  [INFO] sysbus: Loading block of 147968 bytes length at 0x20000960.
+[15:56:11.3489]  [INFO] cpu: Guessing VectorTableOffset value to be 0x0.
+[15:56:11.3661]  [INFO] cpu: Setting initial values: PC = 0x15301, SP = 0x20016DC0.
+[15:56:11.3703]  [INFO] uim: Machine started.
+[15:56:11.4372]  [WARNING] sysbus: [cpu: 0x1B726] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[15:56:11.4376]  [WARNING] sysbus: [cpu: 0x1B6F0] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[15:56:11.4376]  [WARNING] sysbus: [cpu: 0x1B6F0] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000. (3)
+[15:56:11.4379]  [WARNING] sysbus: [cpu: 0x1B820] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[15:56:11.4379]  [WARNING] sysbus: [cpu: 0x1B862] (tag: 'PSELRESET') ReadDoubleWord from non existing peripheral at 0x10001200, returning 0x00000000.
+[15:56:11.4391]  [WARNING] sysbus: [cpu: 0x1B86A] ReadDoubleWord from non existing peripheral at 0x10001204.
+[15:56:11.4955]  [WARNING] nvic: Unhandled write to offset 0xD2C. Unhandled bits: [0, 2-29, 31] when writing value 0xFFFFFFFF. Tags: RESERVED (0x1), RESERVED (0xFFFFFFF), DEBUGEVT (0x1).
+[15:56:11.5004]  [WARNING] sysbus: [cpu: 0x158D4] WriteDoubleWord of value 0x1 to an unimplemented register NVMC:ICACHECNF (0x4001E540) generated from SVD
+[15:56:11.5113]  [WARNING] clock: Unhandled write to offset 0x578 (TraceConfig+0x1c), value 0x1.
+[15:56:11.5117]  [WARNING] sysbus: [cpu: 0x158E4] (tag: 'FICR') ReadDoubleWord from non existing peripheral at 0x10000130, returning 0x00000000.
+[15:56:11.5119]  [WARNING] clock: Unhandled write to offset 0x580 (TraceConfig+0x24), value 0x1.
+[15:56:11.5217]  [WARNING] uart0: Unhandled write to offset 0x50C. Unhandled bits: [0, 3-31] when writing value 0x6. Tags: PIN (0x6), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[15:56:11.5319]  [WARNING] uart0: Unhandled write to offset 0x508. Unhandled bits: [1, 3-31] when writing value 0x5. Tags: PIN (0x5), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[15:56:11.5324]  [WARNING] uart0: Unhandled write to offset 0x514. Unhandled bits: [0-2, 4-31] when writing value 0x8. Tags: PIN (0x8), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[15:56:11.5327]  [WARNING] uart0: Unhandled write to offset 0x510. Unhandled bits: [3-31] when writing value 0x7. Tags: PIN (0x7), PORT (0x0), RESERVED (0x0), CONNECT (0x0).
+[15:56:11.5467]  [WARNING] rtc1: Unhandled write to offset 0x308. Unhandled bits: [1, 19] when writing value 0xF0003. Tags: OVRFLW (0x1).
+[15:56:11.5478]  [WARNING] rtc1: Unhandled write to offset 0x304. Unhandled bits: [1] when writing value 0x2. Tags: OVRFLW (0x1).
+[15:56:11.5545]  [WARNING] clock: Unhandled read from offset 0x414 (LFCLKStartTriggered).
+[15:56:11.5783]  [INFO] Pseudorandom Number Generator was created with seed: 153293435

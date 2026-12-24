@@ -1,0 +1,19 @@
+Preparing suites
+Will run the following 1 test files:
+  - tests/platforms/zephyr/wp3_c1_a2_ipv6.robot
+
+Starting suites
+Running suite on Renode pid 493525 using port 49152: tests/platforms/zephyr/wp3_c1_a2_ipv6.robot
++++++ Starting test 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP'
+!!!!! Log saved to "/workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run9//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log"
++++++ Finished test 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP' in 67.08 seconds with status [92mOK[0m
+Suite tests/platforms/zephyr/wp3_c1_a2_ipv6.robot finished successfully in 67.37 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 493525
+Renode pid 493525 closed
+Aggregating all robot results
+Output:  /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run9/robot_output.xml
+Log:     /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run9/log.html
+Report:  /workspace/uim-wp3-c1-a2/engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run9/report.html
+Tests finished successfully :)

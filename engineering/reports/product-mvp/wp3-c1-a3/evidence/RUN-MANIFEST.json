@@ -5,10 +5,23 @@
   "source_pr_head_sha": "9748eeea5b34131e695f7d5c8ab71c099722fd33",
   "source_pr_merge_sha": "ff003a55c6cad63b400026477e550a54f02ec3b4",
   "main_push_workflows": {
-    "bootstrap_structural_checks": {"run_id": 51602445243, "result": "PASS", "macos": "SKIPPED"},
-    "studio_ui": {"run_id": 51602445267, "result": "PASS"},
-    "studio": {"run_id": 51602445276, "result": "PASS"},
-    "zephyr_core_only": {"run_id": 51602445270, "result": "PASS"}
+    "bootstrap_structural_checks": {
+      "run_id": 51602445243,
+      "result": "PASS",
+      "macos": "SKIPPED"
+    },
+    "studio_ui": {
+      "run_id": 51602445267,
+      "result": "PASS"
+    },
+    "studio": {
+      "run_id": 51602445276,
+      "result": "PASS"
+    },
+    "zephyr_core_only": {
+      "run_id": 51602445270,
+      "result": "PASS"
+    }
   },
   "measurement_test_elf_sha256": "be67acd3ef62d9987c7fcd3faf9f370f677b924e031e46aca5edc9c8aaa571cc",
   "product_elf_sha256": "a85626b88fd6acd95d4ea334861659f42dbdca398c90f8aa09dc91bb11820c4f",
@@ -67,7 +80,100 @@
     }
   ],
   "runtime_total_ram_peak": "UNKNOWN: no trustworthy whole-system high-water across kernel/network allocation domains in Renode",
-  "physical_nrf52840_measurement": "NOT RUN: no physical target available",
+  "physical_nrf52840_measurement": "DEFERRED by maintainer approval: no physical development board; future UIM WP3 backlog item",
   "product_map_artifact": "product-final.map.gz",
-  "measurement_map_artifact": "measurement-final.map.gz"
+  "measurement_map_artifact": "measurement-final.map.gz",
+  "software_followup": {
+    "scope": "A.3 software-only exact fixed RX/TX data-pool peak measurement; physical nRF52840 measurements deferred by maintainer approval",
+    "uim_branch": "test/wp3-c1-a3-data-pool-peaks",
+    "uim_base_sha": "3a1e4a0875d02e14dd4b5b15a48d727939b97166",
+    "zephyr_source_sha": "36940db938a8f4a1e919496793ed439850a221c2",
+    "patch": "tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch",
+    "patch_sha256": "a2efbfbcdc90c3edaf5f00ea7ec4bcbe1c4b0870fc5857a45c02c26628ede73b",
+    "clean_build": {
+      "command": "west build -p always -b nrf52840dk/nrf52840 platforms/zephyr/samples/core_boot -d /tmp/uim-c1-a3-livepeak-verified -- -DCONF_FILE=/workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot/prj.conf -DOVERLAY_CONFIG='/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a1.conf;/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a3_resource.conf' -DUIM_WP3_C1_A1_TEST_HOOKS=ON",
+      "result": "PASS",
+      "flash_bytes": 216520,
+      "static_ram_bytes": 150368,
+      "elf_sha256": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac",
+      "log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/zephyr-data-pool-livepeak-verified-clean-build.log"
+    },
+    "counter_method": "Atomic live entries increment at pool checkout and decrement as a standalone operation in net_buf_destroy before freelist return. Do not put atomic_dec inside __ASSERT_NO_MSG; assertions are disabled in this config and remove their expressions. Probe result before=0 allocated=1 released=0.",
+    "runs": [
+      {
+        "run": 9,
+        "result": "PASS",
+        "robot_output_sha256": "a5ad04d7aeaa581d5065f39ff1adee0c70652c4ff380a1cf0dfce5ab4852746a",
+        "renode_log_sha256": "700bf5d1a8b42e2d89bde9063846523b27e11f963db749827dd10bef197548c6",
+        "shutdown_pool_peak": "RX 9/16; TX 16/16; both live=0 and available=16/16",
+        "elf_sha256": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac"
+      },
+      {
+        "run": 10,
+        "result": "PASS",
+        "robot_output_sha256": "f6a1c3062ec1e94c37ee4a8372fb0fb78c384caae62c6b9a765e8266456e4754",
+        "renode_log_sha256": "18b88be68f5cc6e112bbc8fac98acceeeeae66370c2832a7aecda80fb30428dd",
+        "shutdown_pool_peak": "RX 9/16; TX 16/16; both live=0 and available=16/16",
+        "elf_sha256": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac"
+      },
+      {
+        "run": 11,
+        "result": "PASS",
+        "robot_output_sha256": "7a4dd0b563f01898840523338172dea592cb5c6e5fd48a02936eebcd8130b428",
+        "renode_log_sha256": "8851850beafc663bb41751ac211bdb781525835d59c8a9077a6c2aeabfae7567",
+        "shutdown_pool_peak": "RX 9/16; TX 16/16; both live=0 and available=16/16",
+        "elf_sha256": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac"
+      }
+    ],
+    "diagnostics_preserved": "data-pool-livepeak-run1..8; runs 1..7 expose disabled assertion side-effect and run8 had correct measurements but stale Robot expected-line assertion",
+    "physical_hardware": "DEFERRED: no physical nRF52840 board; kept in UIM WP3 backlog",
+    "whole_system_runtime_ram_peak": "UNKNOWN: no trustworthy whole-system Renode high-water",
+    "host_ctest": {
+      "command": "/workspace/.tooling/cmake-venv/bin/ctest --test-dir /tmp/uim-c1-a3-host --output-on-failure",
+      "result": "PASS 73/73",
+      "log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/host-ctest-livepeak-followup.log"
+    },
+    "renode_runs": [
+      {
+        "run": 9,
+        "result": "PASS",
+        "robot_output": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run9/robot_output.xml",
+        "robot_output_sha256": "a5ad04d7aeaa581d5065f39ff1adee0c70652c4ff380a1cf0dfce5ab4852746a",
+        "renode_log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run9/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log",
+        "renode_log_sha256": "700bf5d1a8b42e2d89bde9063846523b27e11f963db749827dd10bef197548c6",
+        "shutdown_pool_peak": "RX 9/16; TX 16/16; both live=0 and available=16/16",
+        "elf_sha256": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac"
+      },
+      {
+        "run": 10,
+        "result": "PASS",
+        "robot_output": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run10/robot_output.xml",
+        "robot_output_sha256": "f6a1c3062ec1e94c37ee4a8372fb0fb78c384caae62c6b9a765e8266456e4754",
+        "renode_log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run10/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log",
+        "renode_log_sha256": "18b88be68f5cc6e112bbc8fac98acceeeeae66370c2832a7aecda80fb30428dd",
+        "shutdown_pool_peak": "RX 9/16; TX 16/16; both live=0 and available=16/16",
+        "elf_sha256": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac"
+      },
+      {
+        "run": 11,
+        "result": "PASS",
+        "robot_output": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/robot_output.xml",
+        "robot_output_sha256": "7a4dd0b563f01898840523338172dea592cb5c6e5fd48a02936eebcd8130b428",
+        "renode_log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-livepeak-run11/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log",
+        "renode_log_sha256": "8851850beafc663bb41751ac211bdb781525835d59c8a9077a6c2aeabfae7567",
+        "shutdown_pool_peak": "RX 9/16; TX 16/16; both live=0 and available=16/16",
+        "elf_sha256": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac"
+      }
+    ]
+  },
+  "software_followup_sha256": {
+    "tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch": "a2efbfbcdc90c3edaf5f00ea7ec4bcbe1c4b0870fc5857a45c02c26628ede73b",
+    "tests/platforms/zephyr/wp3_c1_a1_test_hooks.c": "8b0042818cdbd945caf0316e67037207ea94de52615c9991261e41cf9f6c0349",
+    "tests/platforms/zephyr/wp3_c1_a2_ipv6.robot": "781370631dc0426cc4592ca48c2212bca81a27c41e738638329541d9856aaf33",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-livepeak.elf": "f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-livepeak.hex": "fc742ed9430193f3070bb29fda88a316c239f30d7549102b581af4f7ac40daa4",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-livepeak.map": "164b8bf66260cbab10e46e88fd8b500fbe2fce000d230c9bda8f2d3004b07fb8",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-livepeak.config": "fd946fa6f6dd316dc0e34d09f199bdea9d5c3304b957841933b4a46836a693e2",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/zephyr-data-pool-livepeak-verified-clean-build.log": "42ffd31fda341f026b1a7436b69bffa4df1448df9c5571c1fd6ccb503d74f037"
+  }
 }

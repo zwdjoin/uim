@@ -1,3 +1,12 @@
+# 当前状态（2026-12-24，WP3-C1-A.3 软件资源测量完成；真实硬件延期）
+
+- A.3 软件资源测量阶段 COMPLETE：维护者批准不等待实体 nRF52840 板。真实板 RAM、Stack、网络 Buffer 统一 DEFERRED，并保留在 UIM WP3 Backlog；总运行时 RAM 峰值 UNKNOWN。Renode 数值只代表模拟器观测。
+- 精确 RX/TX fixed data-pool live-entry 峰值三次一致：RX 9/16 (1,152/2,048 B)，TX 16/16 (2,048/2,048 B)；关闭后两池 live=0、available=16/16。最终测量 ELF SHA-256 `f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac`；clean Zephyr build Flash 216,520 B、静态 RAM 150,368 B；Host CTest 73/73。
+- Review 发现并修正计数器曾将 `atomic_dec()` 放在可编译掉的 `__ASSERT_NO_MSG` 中；修正后独立启动分配/释放探针回到 live=0，最终 Robot 3/3 PASS。早期失败诊断仍保留但不作为最终证据。命令、日志和哈希见 `engineering/reports/product-mvp/wp3-c1-a3/evidence/`。
+- PR #135 仍待最终独立 Review、精确 Head CI 和正常集成。没有启动 WP3-C1-B/C2/C3，也没有改变正式 REQ/TC/DAG/Gate/M0/M1 状态。
+
+---
+
 # 当前状态（2026-12-23，UIM 阶段性全面收尾）
 
 - 最新核验 GitHub main：`77eb42fd1f88c0ff5a5151e7be53003155066261`，由 PR #122 文档同步普通合并；阶段收尾 PR #121 merge 为 `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`。#121/#122 精确 Head 必需 checks 和合并后 main push CI 均 SUCCESS；macOS skipped 不计通过。
@@ -241,9 +250,9 @@ Independent read-only review passed on exact Head `70d4a1261483c499103ad712ee77b
 
 Current working branch `test/wp3-c1-a3-resource-measurement` is based on main `170b2cdadb6e29762e44ab1e334080e9767797a6`. The work adds only test-time resource instrumentation/reporting and two-peer stress coverage. Product build static footprint: Flash 208,212 B, RAM 138,720 B. Final measurement image: Flash 216,196 B, RAM 150,368 B. Both satisfy the 209,715 B linked-RAM budget; product static reservation leaves 123,424 B unused against the approved 52,429 B minimum reserve.
 
-Three consecutive final-ELF Renode runs passed IPv4/IPv6, lifecycle, and two-peer five-exchange 1080-B Core/UDP paths, including exact thread-role match status. Renode stack high-water: Owner 5,368/8,192 B; UDP RX 4,032/6,144 B; network RX 352/1,536 B; ISR 216/2,048 B. Packet slab peaks: RX 256 B, TX 128 B; both returned to zero after shutdown. Data-pool observations are sampled minima only. Total live runtime RAM high-water, data-pool exact high-water, and physical nRF52840 values remain UNKNOWN. Evidence and SHA256 manifest: `engineering/reports/product-mvp/wp3-c1-a3/RESULT.md` and `evidence/`.
+Three consecutive final-ELF Renode runs passed IPv4/IPv6, lifecycle, and two-peer five-exchange 1080-B Core/UDP paths, including exact thread-role match status and exact pool high-water: RX 9/16, TX 16/16, live=0 after shutdown. Renode stack high-water remains emulator-only. Whole-system runtime RAM is UNKNOWN; real-board RAM/Stack/network-buffer measurement is DEFERRED due no physical nRF52840 board. Evidence and SHA-256 manifest: `engineering/reports/product-mvp/wp3-c1-a3/RESULT.md` and `evidence/`.
 
-Status is PARTIAL for remaining resource measurement UNKNOWNs; independent review and required exact-head PR CI passed, and PR #133 merged at `ff003a55c6cad63b400026477e550a54f02ec3b4`. Merge-commit main Push CI passed; macOS bootstrap was skipped. No Core ABI, Wire Format, production UDP semantics, or formal REQ/TC/DAG/Gate/M0/M1 state was changed. WP3-C1-B/C2/C3 not started.
+Software measurement status is COMPLETE subject to PR #135 review/CI/integration. PR #133's earlier integration status is historical; PR #135 carries the corrected exact-counter evidence. No Core ABI, Wire Format, production UDP semantics, or formal REQ/TC/DAG/Gate/M0/M1 state changed. WP3-C1-B/C2/C3 not started.
 
 ### WP3-C1-A.3 integration update
 

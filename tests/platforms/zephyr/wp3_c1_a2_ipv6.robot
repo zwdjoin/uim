@@ -44,4 +44,4 @@ Core Runtime Lifecycle Fault Injection And IPv6 UDP
     Wait For Line On Uart    UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080    timeout=30
     Wait For Line On Uart    UIM_IPV6_PEER_RESOURCE logical_peers=2 peer0_frames=3 peer1_frames=2 peer_responder_threads=2
     Wait For Line On Uart    UIM_RESOURCE_QUEUES
-    Wait For Line On Uart    UIM_RESOURCE_NET phase=shutdown_complete
+    Wait For Line On Uart    UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_live=0 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_live=0 tx_data_peak_used=16
