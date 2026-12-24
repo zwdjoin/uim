@@ -1,0 +1,24 @@
+diff --git a/include/zephyr/net/buf.h b/include/zephyr/net/buf.h
+index 3a472d32121..883e6c93c7a 100644
+--- a/include/zephyr/net/buf.h
++++ b/include/zephyr/net/buf.h
+@@ -1095,0 +1096,3 @@ struct net_buf_pool {
++	/** Exact historical maximum allocated pool entries. Measurement builds only. */
++	atomic_t max_used_count;
++
+diff --git a/subsys/net/buf.c b/subsys/net/buf.c
+index 8267943dc01..9822bb258f8 100644
+--- a/subsys/net/buf.c
++++ b/subsys/net/buf.c
+@@ -344 +344,10 @@ success:
+-	atomic_dec(&pool->avail_count);
++	{
++		atomic_val_t available_before = atomic_dec(&pool->avail_count);
++		atomic_val_t used = pool->buf_count - (available_before - 1);
++		atomic_val_t peak = atomic_get(&pool->max_used_count);
++
++		__ASSERT_NO_MSG(available_before > 0);
++		while (used > peak && !atomic_cas(&pool->max_used_count, peak, used)) {
++			peak = atomic_get(&pool->max_used_count);
++		}
++	}

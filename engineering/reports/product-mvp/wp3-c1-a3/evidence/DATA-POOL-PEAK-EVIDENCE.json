@@ -1,0 +1,97 @@
+{
+  "task": "WP3-C1-A.3 software-only exact fixed data-pool peak follow-up",
+  "uim_base_main_sha": "3a1e4a0875d02e14dd4b5b15a48d727939b97166",
+  "zephyr": {
+    "version": "3.7.0",
+    "source_sha": "36940db938a8f4a1e919496793ed439850a221c2",
+    "local_test_patch": "tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch",
+    "patch_sha256": "0a69914b831353b1b26c140ca8de81c1d49c155402de0edf251399d292da9748",
+    "scope": "measurement-build-only fixed-pool historical max counter; no upstream or UIM product source change"
+  },
+  "board_configuration": "nrf52840dk/nrf52840 (Renode software-emulator run; not a physical nRF52840 measurement)",
+  "toolchain": {
+    "zephyr_sdk": "0.17.4",
+    "arm_gcc": "12.2.0",
+    "west": "1.3.0",
+    "cmake": "3.31.6",
+    "renode": "1.17.1",
+    "robot_framework": "6.1"
+  },
+  "build": {
+    "result": "PASS clean configure/build/link",
+    "elf_sha256": "f2dbe0c3fee1541b4e905e1e313793e152b861e0e13160d9693d0feb6ee8d537",
+    "flash_bytes": 216192,
+    "static_ram_bytes": 150368,
+    "log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/zephyr-data-pool-exact-clean-build.log"
+  },
+  "method": "The Zephyr fixed RX/TX net_buf pools expose avail_count. At each successful allocation decrement, a test-only atomic max is updated from atomic_dec() previous availability, avoiding post-update sampling races. With fixed pools, each pool entry reserves one 128-byte data fragment. Peak counts are exact pool-entry occupancy for this scenario, not whole-system RAM high-water.",
+  "runs": [
+    {
+      "run": 1,
+      "result": "PASS",
+      "scenario": "IPv4/IPv6 lifecycle, IPv6 two-peer five exchanges including 1080-byte frames, shutdown",
+      "shutdown_resource_line": "UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_peak_used=16",
+      "robot_output_sha256": "256e13d81b3f3d8602b7ca12566d2c98c28e48103a3bfdde46f63054eb50390f",
+      "raw_renode_log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run1/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log",
+      "raw_renode_log_sha256": "d99f6c03ebe2a636074337b787d06884a8c19e7732e6cbd3d0128231d3cb56ab"
+    },
+    {
+      "run": 2,
+      "result": "PASS",
+      "scenario": "IPv4/IPv6 lifecycle, IPv6 two-peer five exchanges including 1080-byte frames, shutdown",
+      "shutdown_resource_line": "UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_peak_used=16",
+      "robot_output_sha256": "41aa2a5812d2aaeea59e1d20f3d6533e05d374ce57937a1fca6febe85c01f89b",
+      "raw_renode_log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run2/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log",
+      "raw_renode_log_sha256": "fa0519c1eb1765be870c3ef070b8ceaf2f56516a3c63279e5887fd2c4b3aed23"
+    },
+    {
+      "run": 3,
+      "result": "PASS",
+      "scenario": "IPv4/IPv6 lifecycle, IPv6 two-peer five exchanges including 1080-byte frames, shutdown",
+      "shutdown_resource_line": "UIM_RESOURCE_NET phase=shutdown_complete rx_pkt_current=0 rx_pkt_peak=256 rx_pkt_capacity=4 tx_pkt_current=0 tx_pkt_peak=128 tx_pkt_capacity=4 rx_data_pool=rx_bufs rx_data_capacity=16 rx_data_available=16 rx_data_peak_used=9 tx_data_pool=tx_bufs tx_data_capacity=16 tx_data_available=16 tx_data_peak_used=16",
+      "robot_output_sha256": "647c12cfbb4042cfc89004b259562e6083dff5ac16673b63208183fd1b74129e",
+      "raw_renode_log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run3/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log",
+      "raw_renode_log_sha256": "3b81d6969d4466544840540c2ba838c4c6031755197a95829a5944b7402d7d5a"
+    }
+  ],
+  "observed_peak": {
+    "rx_data_pool": "9/16 entries (1152/2048 B reserved pool payload)",
+    "tx_data_pool": "16/16 entries (2048/2048 B reserved pool payload)",
+    "shutdown": "both pools 16/16 available in each run"
+  },
+  "host_ctest": {
+    "result": "PASS",
+    "tests": "73/73",
+    "log": "engineering/reports/product-mvp/wp3-c1-a3/evidence/host-ctest-followup.log"
+  },
+  "physical_hardware": {
+    "ram_stack_network_buffer": "DEFERRED: no physical nRF52840 development board; maintainer approved deferral"
+  },
+  "total_runtime_ram_peak": "UNKNOWN: Renode does not provide a trustworthy whole-system high-water across all kernel/network allocation domains",
+  "sha256": {
+    "tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch": "0a69914b831353b1b26c140ca8de81c1d49c155402de0edf251399d292da9748",
+    "tests/platforms/zephyr/wp3_c1_a3_apply_pool_peak_patch.sh": "e4881d9a9b6aa03734047e86ddb2f9d3546ca10c4fda592d81c173df8abafec1",
+    "tests/platforms/zephyr/wp3_c1_a1_test_hooks.c": "bfb3c214f3629b544f7b57daf246da604b2da21e2b3c904573eeddd707ebad01",
+    "tests/platforms/zephyr/wp3_c1_a2_ipv6.robot": "3d32234f13cde5f1275e1c1883c1ad7965994e1bba9d6d060160d6568339755d",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/zephyr-data-pool-exact-clean-build.log": "d8911d455225412f81e3652ca84c0a2c6ba990f7a19b08fb424ceafceda38901",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/host-ctest-followup.log": "cce8f59f11c5c6f8a26da46e1f05c51b675c63e303cd52118adb04d9f6b82c68",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-data-pool.config": "fd946fa6f6dd316dc0e34d09f199bdea9d5c3304b957841933b4a46836a693e2",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-data-pool.map.gz": "932ff076a8039888dd674987a96702cb911d7be5cd775cc4b53935370fdfd816",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/measurement-data-pool.elf": "f2dbe0c3fee1541b4e905e1e313793e152b861e0e13160d9693d0feb6ee8d537",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run1/log.html": "be5310e5cf35b7568be4d09423985913def9ff63e61a3cc7382153fce71abf05",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run1/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log": "d99f6c03ebe2a636074337b787d06884a8c19e7732e6cbd3d0128231d3cb56ab",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run1/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log.1": "7d928e8bb705358109fa777dcef51f856674f4fc637b9ba4a83b0b39f6b1fe3b",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run1/report.html": "372da170506ced58391964fca594f0a256bd6af4b17f66bcbc524feb078bace9",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run1/robot_output.xml": "256e13d81b3f3d8602b7ca12566d2c98c28e48103a3bfdde46f63054eb50390f",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run2/log.html": "8d4d312619856390038536b4dc931665f44459a0cba880f223f1e50c7c01a33b",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run2/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log": "fa0519c1eb1765be870c3ef070b8ceaf2f56516a3c63279e5887fd2c4b3aed23",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run2/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log.1": "119f81103d006d238edb0cdb207357646e23d498e0f5a926d1052be6bf6c7bd4",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run2/report.html": "f1e29575c2568da393c37c1fa37df8869f69318cba714250894f5bef2b8d39ec",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run2/robot_output.xml": "41aa2a5812d2aaeea59e1d20f3d6533e05d374ce57937a1fca6febe85c01f89b",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run3/log.html": "7ca44639dc3290b08cae33626b453f0344e3ed2870f8d908d6337bb4eaa08f4b",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run3/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log": "3b81d6969d4466544840540c2ba838c4c6031755197a95829a5944b7402d7d5a",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run3/logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log.1": "91cf45774306f6ad771fb63cba7c7b14a9bd3bdbd70867b1bb7c6d6982e2c5a9",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run3/report.html": "cd22866d844c931eb17e64709768a8667fb8d07fc7d3249f27aa69dfc1195e07",
+    "engineering/reports/product-mvp/wp3-c1-a3/evidence/data-pool-final-run3/robot_output.xml": "647c12cfbb4042cfc89004b259562e6083dff5ac16673b63208183fd1b74129e"
+  }
+}

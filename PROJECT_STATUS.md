@@ -1,3 +1,12 @@
+# 当前状态（2026-12-24，WP3-C1-A.3 软件测量完成；真实硬件延期）
+
+- A.3 软件测量阶段 COMPLETE：nRF52840 目标 measurement image clean build/link 成功；Host CTest 73/73；最终 Renode E2E 三次通过。RX/TX fixed data-pool 精确历史峰值分别为 9/16 和 16/16，shutdown 后均回到 16/16 可用。Renode 不代表真实硬件。
+- 真实 nRF52840 RAM、Stack、网络 Buffer 实测统一为 DEFERRED，原因是当前没有实体开发板；维护者批准不再把实体板作为 A.3 阶段完成前置条件。待有开发板后作为 UIM Backlog 验证。
+- 总运行时 RAM 峰值继续 UNKNOWN；不得用链接静态 RAM 或 Renode 结果替代。现有 clean build、Renode、Host 原始证据保留；新精确池峰值 run 和 SHA 清单位于 `engineering/reports/product-mvp/wp3-c1-a3/evidence/`。
+- 本任务未启动 WP3-C1-B/C2/C3，未修改 Core API/ABI、Wire Format 或正式 REQ/TC/DAG/Gate/M0/M1 状态。完整结论和边界见 `engineering/reports/product-mvp/wp3-c1-a3/RESULT.md`。
+
+---
+
 # 当前状态（2026-12-23，UIM 阶段性全面收尾）
 
 - 最新核验 GitHub main：`77eb42fd1f88c0ff5a5151e7be53003155066261`，由 PR #122 文档同步普通合并；阶段收尾 PR #121 merge 为 `2876466e8f0f9f8f8541e6d19f759a33c8e34e1b`。#121/#122 精确 Head 必需 checks 和合并后 main push CI 均 SUCCESS；macOS skipped 不计通过。
