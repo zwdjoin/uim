@@ -19,13 +19,13 @@ The configured dispatch budget is capped by `CONFIG_UIM_ZEPHYR_TRANSPORT_WORK_BU
 
 | Check | Result | Evidence |
 |---|---|---|
-| Host regression | PASS, 72/72 CTest | `evidence/owner-dispatch/host-ctest.log` |
-| nRF52840 clean configure/build/link | PASS, Zephyr v3.7.0 / SDK 0.17.4 | `evidence/owner-dispatch/nrf52840-clean-build.log` |
-| Renode dispatch + existing lifecycle test | PASS, 3/3 independent runs; each firmware run covers one baseline lifecycle generation plus three dispatch generations | `evidence/owner-dispatch/renode-repeat-{1,2,3}.xml` |
+| Host regression | PASS, 72/72 CTest | `evidence/owner-dispatch/host-ctest-review.log` |
+| nRF52840 clean configure/build/link | PASS, Zephyr v3.7.0 / SDK 0.17.4 | `evidence/owner-dispatch/nrf52840-clean-build-review.log` |
+| Renode dispatch + existing lifecycle test | PASS, 3/3 independent runs on final review-fix ELF; each firmware run covers one baseline lifecycle generation plus three dispatch generations | `evidence/owner-dispatch/review-repeat-{1,2,3}.xml` |
 | Owner-only callback | PASS: test callback checked `k_current_get()` against owner identity on every dispatch | Renode UART assertions in the XML evidence |
 | Wake and generation check | PASS: current generation wake accepted, stale generation rejected and counted; two Zephyr producer threads concurrently enqueue and wake | Renode UART assertions in the XML evidence |
 | Bounded callback contract | PASS: 8-slot queue prefilled with 10 records yields exactly 2 explicit full rejects; service budget 3 drains 16 accepted records including concurrent producers; all accepted records processed | Renode UART assertions in the XML evidence |
-| Re-Poll after delivery | PASS: transport callback returned nonzero and the Runtime's immediate-iteration counter advanced; Core immediate-work lifecycle assertion also passed | Renode UART assertions in the XML evidence |
+| Re-Poll after delivery | PASS: each nonzero transport callback increments an immediate-iteration counter, and the Runtime increments a separate follow-up counter only after the next successful `uim_core_runtime_poll`; the sample waits for and asserts equality before stop | Renode UART assertions in the XML evidence |
 | Post-shutdown dispatch | PASS: dispatch counter remained unchanged after join | Renode firmware assertion |
 
 Clean build command:
@@ -53,11 +53,11 @@ DOTNET_ROOT=/workspace/.tooling/dotnet \
   /workspace/uim-wp3-c1-a/tests/platforms/zephyr/wp3_b4_lifecycle.robot
 ```
 
-The `XDG_CONFIG_HOME` is isolated because Renode rejected the shared config directory's lock state on the first invocation; no shared Renode configuration was changed. The clean test image reported FLASH 138,716 B and RAM 34,080 B, including the test queue and two producer stacks. It does not enable the UDP network stack and is not a network-enabled resource result. ELF SHA-256: `2555815d39a0e13bc503c6f2acba52bd58d68e8d0d8a756421649a9d4918db57`; HEX: `4dcbf62179a228738ce1975c969061c5db929ed8a052278533c3d42f8f1e3547`; map: `84c3e6eda56cfdc60ab792af775c28a2a9d63e1363db4c061b2fe275940e38cf`.
+The `XDG_CONFIG_HOME` is isolated because Renode rejected the shared config directory's lock state on the first invocation; no shared Renode configuration was changed. The clean test image reported FLASH 138,920 B and RAM 34,080 B, including the test queue and two producer stacks. It does not enable the UDP network stack and is not a network-enabled resource result. Final review-fix ELF SHA-256: `aaeaed759c6667bee5f7e91111687248b5a6370bda399ed478917b62ddeed32c`; HEX: `c4aadf41cfe26c1b80856de38d3a0236935eecc834c6357eee8ca803e7ad027a`; map: `df8892c47e1d635ec7272fca470336ceca6eff337577e0f852d4dcbeb9df44f1`.
 
 ## Diagnostics and corrections
 
-Initial evidence attempts and failures are preserved in `evidence/owner-dispatch/diagnostics/`. The first Renode invocation failed before emulation because the shared user config lock was invalid; using the existing isolated `XDG_CONFIG_HOME` resolved the environment issue. An early test callback returning zero never entered the immediate re-Poll path; independent review identified the gap, so the fixture now queues bounded work and asserts the Runtime immediate-iteration counter. A later test shutdown happened before the legacy Core immediate-work assertion; the sample now keeps the original B4 lifecycle generation separate and runs the transport fixture in three subsequent generations. Finally, Robot wait order was corrected so earlier lifecycle UART markers are consumed before later dispatch markers. No failures were suppressed, and the final clean-build image passed three full repeats.
+Initial evidence attempts and failures are preserved in `evidence/owner-dispatch/diagnostics/`. The first Renode invocation failed before emulation because the shared user config lock was invalid; using the existing isolated `XDG_CONFIG_HOME` resolved the environment issue. An early test callback returning zero never entered the immediate re-Poll path; the fixture now queues bounded work and asserts both the immediate iteration and the subsequent successful Core Poll before stop. A later test shutdown happened before the legacy Core immediate-work assertion; the sample keeps the original B4 lifecycle generation separate and runs the transport fixture in three subsequent generations. Finally, Robot wait order was corrected so earlier lifecycle UART markers are consumed before later dispatch markers. No failures were suppressed; current-Head validation is rerun after this review fix.
 
 ## Status boundary
 
@@ -66,9 +66,5 @@ This slice verifies Runtime owner dispatch/wake and lifecycle behavior in Renode
 Evidence file SHA-256 values:
 
 ```text
-72ea0d13b2bef78ab9430229d5242c4f1d7a6a6124a809d1a88a3d45f725dc9e  host-ctest.log
-68f001706674b3a82f155aff011338f8ff00a7e6a4bb48082cb47bffdefd976e  nrf52840-clean-build.log
-b5926e94b4a054f057df04f5a127c9f712198c6ecb9fa87008372ba9a96e200b  renode-repeat-1.xml
-537d528299f98659a35fa5f3fb1c515eee0db9a51a38a5c986f0ad3c3726ef9d  renode-repeat-2.xml
-d15ac2bfc16c9c4d4962a5676ae21501d91c3199a892e60167d0bc9510ac0c57  renode-repeat-3.xml
+Final review-fix test artifact hashes are listed in `evidence/owner-dispatch/SHA256SUMS`.
 ```

@@ -563,6 +563,17 @@ int main(void) {
       k_sleep(K_MSEC(1));
     if (atomic_get(&transport_processed) != atomic_get(&transport_expected) ||
         atomic_get(&provider_completions_done) == 0) return 1;
+    if (dispatch_run) {
+      for (uint32_t wait_ms = 0U; wait_ms < 1000U; ++wait_ms) {
+        uim_zephyr_runtime_get_stats(&runtime_stats);
+        if (runtime_stats.transport_followup_polls ==
+            runtime_stats.transport_immediate_iterations) break;
+        k_sleep(K_MSEC(1));
+      }
+      printk("UIM_ZEPHYR_TRANSPORT_POLL_CHECK immediate=%u followup=%u\n",
+             runtime_stats.transport_immediate_iterations,
+             runtime_stats.transport_followup_polls);
+    }
     if (!dispatch_run) {
       for (uint32_t wait_ms = 0U; wait_ms < 1000U; ++wait_ms) {
         uim_zephyr_runtime_get_stats(&runtime_stats);
@@ -589,17 +600,20 @@ int main(void) {
               (uint32_t)(1 + atomic_get(&transport_producer_wakes)) ||
           runtime_stats.stale_transport_wakes != 1U ||
           runtime_stats.transport_dispatches == 0U ||
-          runtime_stats.transport_immediate_iterations == 0U) return 4;
+          runtime_stats.transport_immediate_iterations == 0U ||
+          runtime_stats.transport_followup_polls !=
+              runtime_stats.transport_immediate_iterations) return 4;
       {
         const uint32_t dispatches_after_join = runtime_stats.transport_dispatches;
         k_sleep(K_MSEC(2));
         uim_zephyr_runtime_get_stats(&runtime_stats);
         if (runtime_stats.transport_dispatches != dispatches_after_join) return 4;
       }
-      printk("UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=%u budget=3 owner_only=1 processed=%u rejected=%u immediate=%u dispatches=%u wakes=%u stale=1\n",
+      printk("UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=%u budget=3 owner_only=1 processed=%u rejected=%u immediate=%u followup_polls=%u dispatches=%u wakes=%u stale=1\n",
              run + 1U, (unsigned int)atomic_get(&transport_processed),
              (unsigned int)atomic_get(&transport_rejected),
              runtime_stats.transport_immediate_iterations,
+             runtime_stats.transport_followup_polls,
              runtime_stats.transport_dispatches, runtime_stats.transport_wakes);
     }
     uim_zephyr_pool_get_stats(&uim_core_pool, &stats);

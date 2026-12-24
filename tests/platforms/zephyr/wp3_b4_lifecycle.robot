@@ -7,7 +7,7 @@ Suite Teardown    Renode Suite Teardown
 ${ELF}    ${UIM_ZEPHYR_ELF}
 
 *** Test Cases ***
-Core Runtime Three Generation Lifecycle And Fault Injection
+Core Runtime Lifecycle And Fault Injection With Three Dispatch Generations
     Execute Command    mach create "uim"
     Execute Command    machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl
     Execute Command    sysbus LoadELF @${ELF}
