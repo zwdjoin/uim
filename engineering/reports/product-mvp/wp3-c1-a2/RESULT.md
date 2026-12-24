@@ -45,7 +45,7 @@ The pre-existing IPv4 Core/UDP loopback also passed. The latest complete test al
 | IPv6 config, locator lookup, endpoint and link-local scope tests | PASS | CTest `zephyr_udp_endpoint` |
 | Diff whitespace check | PASS | `git diff --check` before documentation integration; rerun before commit |
 | Independent source review | PASS | Read-only review of final implementation; see `INDEPENDENT-REVIEW.md` |
-| GitHub PR CI and merge | NOT TESTED at report generation | PR was not yet created |
+| GitHub PR CI and merge | PASS | PR #131 exact Head `70d4a1261483c499103ad712ee77b9d23840346b`; all required checks passed and PR squash-merged as `2f634fd9faf82f7d928aa0a088ea8cdc325e95bc` |
 
 Earlier failed experiments are preserved under `evidence/diagnostics/`: IPv4 peer pool budget regression, IPv6 peer pool capacity exhaustion, `::1` ingress scope mismatch, and a Robot wait-order issue. Each was diagnosed and corrected; none was hidden or counted as passing.
 
