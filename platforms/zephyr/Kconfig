@@ -50,4 +50,23 @@ config UIM_ZEPHYR_TRANSPORT_WORK_BUDGET
 	default 8
 	range 1 32
 
+config UIM_ZEPHYR_UDP
+	bool "UIM bounded IPv4 UDP transport adapter"
+	default n
+	depends on NETWORKING && NET_IPV4 && NET_UDP && NET_SOCKETS
+
+if UIM_ZEPHYR_UDP
+
+config UIM_ZEPHYR_UDP_RX_QUEUE_CAPACITY
+	int "Bounded UDP receive frame queue capacity"
+	default 4
+	range 1 8
+
+config UIM_ZEPHYR_UDP_RX_STACK_SIZE
+	int "UDP receiver thread stack size"
+	default 6144
+	range 2048 8192
+
+endif
+
 endif

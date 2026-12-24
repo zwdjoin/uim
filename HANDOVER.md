@@ -310,3 +310,9 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 100节点 A/C 路由寿命实验在独立工作树 `/workspace/uim-routing-lifetime-experiment`、分支 `feature/s4-routing-lifetime-experiment`，本地提交 `8b5e137`，尚未推送/建 PR。固定环形场景、相同初始条件与消息率下，最短策略首节点耗尽48,503 ns，能量策略65,502 ns（约长35%）；每成功消息能耗7,836与7,754 μJ，能量策略总耗能更多，因为投递消息也更多。该分支的报告在 `engineering/reports/product-mvp/s4-100network/run8/RESULT.md`；独立复核未发现初始条件、负载、控制开销或计算方面的阻断；正在按建议补充发现完成时逐节点能量对照和等量投递比较，以避免过度解读约1%的单位消息能耗差异。它只比较无休眠 A/C，不代表四策略或多拓扑对照。
 
 下一步：按独立复核结果完成网络休眠代码集成；单独复核 A/C 寿命实验后，整合为可审核交付。随后继续100节点网络级休眠及相同负载的 B/D 对照，扩展到网格和固定随机种子拓扑。正式 S4/M0/M1 验收未通过、未变更。
+# 当前交接（2026-12-24，WP3-C1-A Shutdown/Join 修复本地验证）
+
+- WP3-C1-A 基线为 PR #125 merge `00cba6513dac36968347c9e3bfbb7a8731bb5bb3`。维护者已单独批准 Shutdown/Join 修复；产品改动仍在原 worktree，尚未提交/推送。Issue #124 的 14 天或 2 个产品 PR 额度未扩展；#125 已合并，#126 是剩余产品 PR。
+- 确认的根因是示例 UDP RX 线程 3072 B 栈不足：诊断构建中 `zsock_sendto()` 前剩余 1928 B，之后仅 844 B，故障快照为 UsageFault reason 35，当前线程是 UDP RX worker，栈回溯损坏。4096 B 虽完成该次 Peer RX/Owner Join，但只余 104 B，不采用。样例现设 6144 B。Semaphore give 移至释放 Owner gate 后用于避免高优先级 Owner 被立即唤醒时与调用方持锁交错；它不是原始故障的主因。
+- 本地验证：Zephyr 3.7.0/SDK 0.17.4/GCC 12.2.0 nRF52840 clean build/link 成功；Host CTest 72/72；最终固件 Renode Robot 100/100。每轮覆盖 1 次普通 Owner generation、3 次 Transport Dispatch generation、1 次双向 UDP/Core 消息闭环。最终 ELF SHA `fe3b62d1486002c425e911e51dcba082560bb99bf67891b4f876ea8ea2cc2352`；Flash 205116 B，静态 RAM 104544 B；最终栈高水位和运行时峰值 RAM UNKNOWN。
+- 独立本地源代码 Review PASS，针对基线及当时源差异；不是 GitHub formal Review。尚无 #126，故 PR 精确 Head CI 未运行，不能报告 COMPLETE。详细证据见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。正式 REQ/TC/DAG/Gate/M0/M1 未改变；未改 Core API/ABI、wire format、无线驱动或 Renode 模型。

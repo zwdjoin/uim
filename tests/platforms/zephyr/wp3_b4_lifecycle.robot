@@ -20,3 +20,5 @@ Core Runtime Lifecycle And Fault Injection With Three Dispatch Generations
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=2
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=3
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=4
+    Wait For Line On Uart    UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK    timeout=20
+    Wait For Line On Uart    UIM_ZEPHYR_UDP_QUEUE_BOUND_OK

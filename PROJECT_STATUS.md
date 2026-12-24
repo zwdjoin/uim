@@ -210,3 +210,8 @@ PR #16（基础能耗）和 PR #17（日常/正式 CI 分层及 S1 CLI 覆盖）
 边界：路由广告和完整路径目前由实验场景夹具预置；本轮验证的是设备基于本地收到的广告选择端到端路径、虚拟 Mesh 实际逐跳转发，不是完整自主分布式路由发现或每个中继独立重选。只验证4节点菱形与100节点环的短负载，不代表长时间、多拓扑网络寿命结果。网络级休眠协调仍未实现。Debug/ASan/UBSan 本轮 S3 各2/2、S4 各6/6；详细日志和结构化输出见 `engineering/reports/product-mvp/s4-100network/run4/`。
 
 正式 S4、M0/M1 状态不变。下一步完成 PR #18 的 macOS 检查及仓库合并要求核对，然后在本实验分支基础上继续分布式路由发现、网络休眠协调和多拓扑长期实验。
+# 当前状态（2026-12-24，WP3-C1-A Shutdown/Join 修复待 PR 门禁）
+
+- Issue #124 的 WP3-C1-A 授权仍限 14 天或 2 个产品 PR；PR #125 已合并（merge `00cba6513dac36968347c9e3bfbb7a8731bb5bb3`），#126 为最后一个可用产品 PR。Shutdown/Join 产品修复已获维护者单独授权，当前在原 UDP Adapter worktree，尚未提交/推送。
+- 已核实 3072 B UDP RX 栈不足导致 Zephyr UsageFault，扩大为 6144 B；并在 Owner wake/stop 释放 gate 后 give semaphore。Host CTest 72/72、Zephyr nRF52840 clean build、Renode 100/100（100 基础生命周期、300 Dispatch 生命周期、100 双向真实 Core UDP 交换）通过。静态 RAM 104544 B、Flash 205116 B；最终运行时峰值 RAM/线程栈高水位 UNKNOWN。
+- 独立本地源 Review PASS；GitHub formal Review 和精确 PR Head CI 尚未运行，WP3-C1-A 仍 PARTIAL，不能标记验收完成。完整证据和 SHA 见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。
