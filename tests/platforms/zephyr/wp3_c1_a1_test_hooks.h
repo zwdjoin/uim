@@ -17,5 +17,6 @@ void wp3_c1_a1_test_note_rx_join(void);
 void wp3_c1_a1_test_get_queue_peaks(uint32_t *rx_peak, uint32_t *tx_peak);
 void wp3_c1_a1_test_observe_rx_queue(uim_zephyr_udp_t *adapter);
 void wp3_c1_a1_test_observe_tx_queue(uim_zephyr_udp_t *adapter);
+void wp3_c1_a3_test_network_snapshot(const char *phase);
 
 #endif

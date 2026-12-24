@@ -1,0 +1,97 @@
+# WP3-C1-A.3 Resource Measurement and Budget Check
+
+Status: **PARTIAL**. Static nRF52840 link usage and Renode thread/pool observations are reproducible. Total runtime RAM high-water and physical-board measurements remain unknown; no physical nRF52840 was available in this environment.
+
+## Scope and implementation
+
+This work adds test-only resource instrumentation and a repeatable build-report script. It does not change Core headers/API/ABI, Wire Format, the production UDP adapter, or network behavior. `wp3_c1_a3_resource.conf` enables Zephyr slab maximum-utilization tracking only for the resource test image. The test image runs the existing lifecycle suite and five 0/456/1024/1024/1024-byte Core payload round trips across two configured IPv6 peer endpoints. Product/default configuration retains one peer. No wireless, 6LoWPAN, or physical-radio claim is made.
+
+## Baseline and reproducibility
+
+- UIM base: `170b2cdadb6e29762e44ab1e334080e9767797a6` (PR #132 merge and main at start).
+- Zephyr: v3.7.0, source SHA `36940db938a8f4a1e919496793ed439850a221c2`.
+- Board: `nrf52840dk/nrf52840`.
+- Zephyr SDK 0.17.4; `arm-zephyr-eabi-gcc` 12.2.0; west 1.3.0; CMake 3.31.6.
+- Renode v1.17.1 source SHA `e91f8232b77f0b73d8f0804da6d2b231be4af046`; final measurement firmware ELF SHA `be67acd3ef62d9987c7fcd3faf9f370f677b924e031e46aca5edc9c8aaa571cc` (manifest and individual run checksums in `evidence/`).
+- The product image and measurement image are separate clean build directories. The latter enables only test hooks and measurement Kconfig. Commands, full build output, `.config`, link map, test output, and SHA-256 entries are included under `evidence/`.
+- MAEF project lock remains v0.5.2 (`host_status=NOT_CONFIGURED`, `profile=project-sidecar`). `maef --version` was attempted and the CLI is not installed; formal Runner/Lease/Fencing are not validated. No MAEF config or project authorization state was changed.
+
+Reproduction commands (from the repository root; tool paths are from the pinned environment above):
+
+```sh
+west build -p always -b nrf52840dk/nrf52840 platforms/zephyr/samples/core_boot \
+  -d /tmp/uim-c1-a3-product-final -- \
+  -DCONF_FILE=/workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot/prj.conf
+west build -p always -b nrf52840dk/nrf52840 platforms/zephyr/samples/core_boot \
+  -d /tmp/uim-c1-a3-test-final3 -- \
+  -DCONF_FILE=/workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot/prj.conf \
+  -DOVERLAY_CONFIG='/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a1.conf;/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a3_resource.conf' \
+  -DUIM_WP3_C1_A1_TEST_HOOKS=ON
+ctest --test-dir /tmp/uim-c1-a3-host --output-on-failure
+```
+
+The final test-image relink log is retained separately because the final thread-summary instrumentation was added after the clean test configuration build. The exact Robot command and environment are recorded in `evidence/RUN-MANIFEST.json` and the run artifacts.
+
+## Resource accounting method
+
+The linker's RAM-region usage is the non-overlapping static reservation: `.data`, `.bss`, `.noinit`, static thread stacks, Core pools, adapter objects, Zephyr packet slabs, and network buffer storage. Those components must not be added again to the linker total. `CONFIG_HEAP_MEM_POOL_SIZE=0`; the Core allocator and packet/data pools are statically backed. Runtime allocation requests from the disabled global heap do not provide a separate positive heap peak.
+
+ThreadAnalyzer measures stack high-water using Zephyr stack initialization/usage data. Owner and UDP RX stacks are sampled after the real lifecycle workload; the network traffic-class RX thread and two test peer threads are sampled after the 1080-byte exchanges. `CONFIG_NET_TC_RX_COUNT=1` produces `rx_q[0]`; `CONFIG_NET_TC_TX_COUNT=0` means there is no network TX traffic-class thread in this configuration. ISR stack high-water is emitted by Zephyr's analyzer.
+
+`k_mem_slab_runtime_stats_get` provides exact current and historical maximum allocated bytes for Zephyr RX/TX packet slabs because the measurement overlay enables `CONFIG_MEM_SLAB_TRACE_MAX_UTILIZATION`. `NET_BUF_POOL_USAGE` exposes current availability/capacity, but not historical peak. The test hooks sample availability at adapter send/receive boundaries; the minimum is explicitly a sampled lower bound and is not reported as an exact buffer high-water. These hooks also add measurement overhead to the test image; the product ELF is measured separately.
+
+## Measurements
+
+| Metric | Result | Environment / method | Status |
+|---|---:|---|---|
+| Product Flash | 208,212 B / 1 MiB | clean Zephyr product link, `west build` | PASS |
+| Product static RAM | 138,720 B / 256 KiB | clean Zephyr product link; includes static pools/stacks | PASS |
+| Test-hook Flash | 216,196 B / 1 MiB | final clean Zephyr measurement image with test hooks | PASS |
+| Test-hook static RAM | 150,368 B / 256 KiB | measurement image; includes extra test peer and instrumentation | PASS |
+| Total runtime RAM high-water | UNKNOWN | Renode does not provide a trustworthy whole-system live-RAM high-water across all kernel/network allocation domains | UNKNOWN |
+| Global heap peak | 0 B capacity | `CONFIG_HEAP_MEM_POOL_SIZE=0`; no global heap arena | PASS (not a measured positive heap) |
+| Owner stack | 8,192 B configured / 5,368 B high-water / 2,824 B free | Owner callback stack-space measurement | PASS in Renode |
+| UDP RX stack | 6,144 B configured / 4,032 B high-water / 2,112 B free | ThreadAnalyzer after traffic | PASS in Renode |
+| Network RX thread | 1,536 B configured / 352 B high-water / 1,184 B free | `rx_q[0]`, Zephyr ThreadAnalyzer after traffic | PASS in Renode |
+| Test peer responder stacks | 8,192 B each / 6,328 B high-water / 1,864 B free each | Two test-only responders; not product threads | PASS in Renode |
+| Network TX traffic-class thread | none | `CONFIG_NET_TC_TX_COUNT=0` | N/A |
+| ISR stack | 2,048 B configured / 216 B high-water / 1,832 B free | Zephyr ThreadAnalyzer | PASS in Renode |
+| RX packet slab | 4 blocks / peak 256 B / shutdown current 0 B | Zephyr slab runtime stats | PASS in Renode |
+| TX packet slab | 4 blocks / peak 128 B / shutdown current 0 B | Zephyr slab runtime stats | PASS in Renode |
+| RX data pool | 16 × 128-B data fragments; sampled minimum in log | current count is available, historical max is not | PARTIAL |
+| TX data pool | 16 × 128-B data fragments; sampled minimum in log | current count is available, historical max is not | PARTIAL |
+| Owner Core pool | 16,384 B cap / 7,488 B peak / 0 B live after shutdown | existing bounded allocator stats | PASS in Renode |
+| Peer Core pool | 32,768 B cap / 23,248 B peak / 0 B live after shutdown | real peer Core response path | PASS in Renode |
+| RX/TX adapter queue | cap 4/4; observed peak 4/1 frames | test hook queue high-water | PASS in Renode |
+| Minimum RAM margin against approved cap | 70,995 B beyond required reserve | 262,144 - 138,720 = 123,424 B static room; reserve requirement 52,429 B | PASS by static upper bound |
+
+The static build is below the approved 209,715-B RAM budget by 70,995 B and leaves 123,424 B of physical RAM unreserved in the link image. Because the global heap is disabled and the relevant pools/stacks are statically included, this is a conservative linked-capacity comparison, not a measured dynamic-runtime peak. The test image also stays below the budget, but its extra test-only memory is not substituted for product configuration.
+
+## Scenario coverage
+
+The existing test image exercises startup; one IPv4 peer; IPv6 traffic using two configured peer endpoints; five round trips including three 1080-B frames; RX/TX activity in the loopback path; adapter/peer shutdown; and the existing send-failure, active-RX-close, timeout/retry, generation-isolation, and repeated lifecycle tests. The owner and Core pool return-to-zero values are checked. Network pool state is printed at boot and after shutdown; exact slab peaks and sampled data-pool minima are retained in the final UART evidence.
+
+This does not provide a reliable physical nRF52840 runtime RAM peak or physical network-thread high-water. Renode's stack results are emulator evidence only. A physical-board run should use the same Zephyr config/firmware, ThreadAnalyzer, pool instrumentation, and workload, capture all thread records and allocator counters over the complete scenario, and compare the product build's static reservation plus measured dynamic maxima without double-counting.
+
+## Validation summary
+
+| Check | Result | Evidence |
+|---|---|---|
+| Host Debug CTest | PASS, 73/73 | `evidence/host-ctest.log` |
+| nRF52840 product clean build/link | PASS | `evidence/zephyr-product-clean-build.log` |
+| nRF52840 measurement image clean build/link | PASS | `evidence/zephyr-test-clean-build.log` |
+| Measurement image final relink | PASS | `evidence/zephyr-test-final-incremental.log` |
+| IPv4/IPv6 + two-peer 1080-B Core/UDP loopback | PASS, three consecutive runs of final test ELF and exact thread-match status assertion; five exchanges/run (three to peer 0, two to peer 1), local Core delivery 5/5 | `evidence/renode-final{9,10,11}/` UART/Renode logs, XML and SHA256SUMS |
+| Existing lifecycle repeat suite | PASS, existing 30 repeats per failure/close/timeout case in each run | same final Robot outputs |
+| Independent review | pending | exact commit review record to follow |
+| Exact Head GitHub CI and integration | pending | PR record to follow |
+
+Initial runs failed because the Robot test waited for peer stack lines in fixed order; Zephyr ThreadAnalyzer enumeration is not stable. A first attempt to assert multiple summary fields directly also failed due Robot keyword argument parsing; that raw failure is retained under `evidence/renode-final8/`. The final firmware emits a PASS/FAIL marker for exact thread matches, and Robot asserts the PASS marker. The final three runs use the same test ELF SHA and each logs two distinct peer endpoints, five Core frame exchanges, the thread-match assertion, and shutdown network slab state.
+
+## Remaining backlog and boundary
+
+- Obtain a physical nRF52840 run to validate actual runtime RAM high-water and hardware stack/network behavior; Renode cannot replace it.
+- Keep data-pool historical peak marked UNKNOWN until exact accounting is available; retain the sampled minimum only as a lower bound.
+- WP3-C1-A.3 remains PARTIAL: total system runtime RAM high-water is UNKNOWN, as are physical board and physical network-thread measurements. The Renode evidence is useful for repeatable software-path stack/slab observations only.
+- Complete independent review, exact Head CI, and normal PR integration before considering this measurement task closed.
+- No C1-B, C2, C3, Core API/ABI, Wire Format, formal REQ/TC/DAG/Gate/M0/M1, or MAEF configuration changes.

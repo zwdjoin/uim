@@ -39,5 +39,9 @@ Core Runtime Lifecycle Fault Injection And IPv6 UDP
     Wait For Line On Uart    UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK    timeout=20
     Wait For Line On Uart    UIM_ZEPHYR_UDP_QUEUE_BOUND_OK
     Wait For Line On Uart    UIM_IPV6_ENDPOINT_REJECT_OK
+    Wait For Line On Uart    UIM_RESOURCE_THREAD_SUMMARY
+    Wait For Line On Uart    UIM_RESOURCE_THREAD_MATCH_STATUS PASS
     Wait For Line On Uart    UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080    timeout=30
+    Wait For Line On Uart    UIM_IPV6_PEER_RESOURCE logical_peers=2 peer0_frames=3 peer1_frames=2 peer_responder_threads=2
     Wait For Line On Uart    UIM_RESOURCE_QUEUES
+    Wait For Line On Uart    UIM_RESOURCE_NET phase=shutdown_complete
