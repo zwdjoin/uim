@@ -67,3 +67,10 @@ The Robot test asserts final Core frame contents, peer Core processing, local Co
 ## Review and integration boundary
 
 The independent review is tied to the source worktree as it existed before this report was added. The report itself is a factual record of the captured commands and outputs. Before PR integration, rerun the required build and tests on the final commit, obtain independent review bound to the exact PR Head, and verify all required PR CI for that Head. Until then WP3-C1-A remains PARTIAL.
+
+## Post-merge update (2026-12-24)
+
+- PR #126 Head `d3b175f331452a814ca6647a470be7d871040a54` was merged normally with merge SHA `5d60bf87f715bb4942876913bc40a4e9687d134e`; the merge SHA is current `origin/main` and contains the reviewed Head.
+- All required PR Head checks passed. Bootstrap macOS was skipped and is not counted as passed. Main push workflows for the merge SHA all succeeded: Bootstrap structural checks `51517437207` (macOS skipped), Studio UI `51517437217`, WP3-B Zephyr Core-only `51517437238`, and Studio `51517437295`.
+- Independent technical review PASS was recorded against exact PR Head in [comment 8021803141](https://github.com/zwdjoin/uim/pull/126#issuecomment-8021803141). No GitHub formal review account approval was recorded; the independent review is distinct from that status.
+- WP3-C1-A remains **PARTIAL** because separate controlled failure injection for UDP send-failure shutdown and the race between socket close and an active RX callback has not been run. The #124 product PR allowance is 2/2 (#125 and #126); further product-path testing requires new maintainer authorization. No C1-B/C2/C3 work is authorized by this closeout.

@@ -316,3 +316,11 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 - 确认的根因是示例 UDP RX 线程 3072 B 栈不足：诊断构建中 `zsock_sendto()` 前剩余 1928 B，之后仅 844 B，故障快照为 UsageFault reason 35，当前线程是 UDP RX worker，栈回溯损坏。4096 B 虽完成该次 Peer RX/Owner Join，但只余 104 B，不采用。样例现设 6144 B。Semaphore give 移至释放 Owner gate 后用于避免高优先级 Owner 被立即唤醒时与调用方持锁交错；它不是原始故障的主因。
 - 本地验证：Zephyr 3.7.0/SDK 0.17.4/GCC 12.2.0 nRF52840 clean build/link 成功；Host CTest 72/72；最终固件 Renode Robot 100/100。每轮覆盖 1 次普通 Owner generation、3 次 Transport Dispatch generation、1 次双向 UDP/Core 消息闭环。最终 ELF SHA `fe3b62d1486002c425e911e51dcba082560bb99bf67891b4f876ea8ea2cc2352`；Flash 205116 B，静态 RAM 104544 B；最终栈高水位和运行时峰值 RAM UNKNOWN。
 - 独立本地源代码 Review PASS，针对基线及当时源差异；不是 GitHub formal Review。尚无 #126，故 PR 精确 Head CI 未运行，不能报告 COMPLETE。详细证据见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。正式 REQ/TC/DAG/Gate/M0/M1 未改变；未改 Core API/ABI、wire format、无线驱动或 Renode 模型。
+# 当前交接（2026-12-24，WP3-C1-A UDP/Shutdown 修复已集成，剩余边界测试待授权）
+
+- PR [#126](https://github.com/zwdjoin/uim/pull/126) Head `d3b175f331452a814ca6647a470be7d871040a54` 已普通合并，merge SHA `5d60bf87f715bb4942876913bc40a4e9687d134e`，为当前 main。PR 精确 Head 所有必需 CI 均 PASS；macOS Bootstrap SKIPPED。merge SHA 的 main push workflow 全部成功：Bootstrap `51517437207`（macOS skipped）、Studio UI `51517437217`、Zephyr Core-only `51517437238`、Studio `51517437295`。
+- PR #126 独立技术评审 PASS，绑定精确 Head，记录于 [PR 评审评论](https://github.com/zwdjoin/uim/pull/126#issuecomment-8021803141)。该结果是独立源 Review，不是 GitHub 正式账户 Review；PR 已满足当前门禁并普通合并。
+- 根因是示例 UDP RX worker 3072 B 栈不足，在 `zsock_sendto()` 后只剩 844 B 并出现 Zephyr UsageFault；4096 B 留余量 104 B，采用 6144 B。Owner cleanup-before-completion / Join 语义保持。UDP Adapter 现通过真实 Core 消息完成 loopback request/reply。
+- 本地验证：Host CTest 72/72；Zephyr 3.7.0 / SDK 0.17.4 / GCC 12.2.0 nRF52840 clean build/link；Renode Robot 100/100。每轮含 1 个非 Dispatch Owner 生命周期、3 个 Dispatch Owner 生命周期及 1 次双向 UDP/Core 交换。ELF SHA `fe3b62d1486002c425e911e51dcba082560bb99bf67891b4f876ea8ea2cc2352`；Flash 205116 B，静态 RAM 104544 B；运行时峰值 RAM 和最终栈高水位 UNKNOWN。
+- WP3-C1-A 保持 PARTIAL：已覆盖重复生命周期、Dispatch、队列满、真实双向 UDP/Core 消息、关闭及 Join；但没有独立注入验证 UDP 发送失败时的关闭，也没有受控地制造 socket close 与活跃 RX callback 的竞态。WP3-C1-A 产品 PR 额度 2/2（#125、#126）已用完。完成上述边界测试需维护者批准新的测试/产品 PR 预算；不启动 C1-B/C2/C3。正式 REQ/TC/DAG/Gate/M0/M1 未变。
+- 详细结果见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。该报告本次增量补入 merge/main CI 和剩余验证边界。
