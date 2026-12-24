@@ -1,9 +1,20 @@
+# 当前交接（2026-12-24，WP3-C1-B 技术方案设计）
+
+- 当前 GitHub main 与本地 origin/main：4eb155d90988a3a5187c0b7c5ee1df8946e104eb。PR #135 已 squash merge；精确 Head 必需 checks 成功，macOS Bootstrap skipped 不计通过；merge SHA 的 Studio、Studio UI、Bootstrap structural、WP3-B Zephyr push CI 均成功。PR #135 的 GitHub reviewDecision 为空；此前独立本地评审 PASS 不是 formal GitHub Review。
+- WP3-C1-A.3 软件资源测量已完成；PR #135 修正后的 RX/TX data-pool 历史峰值为 Renode 9/16 和 16/16，关闭后 live=0。真实板 RAM/Stack/network buffer 依维护者决定 DEFERRED；总运行时 RAM peak UNKNOWN。证据见 engineering/reports/product-mvp/wp3-c1-a3/RESULT.md。
+- WP3-A 仍 PARTIAL：默认 MAC ACK 结果为 NO_ACK，完整 ACK 闭环和受控 CCA busy/release 未完成。UIM PR #112 OPEN，Head e3b022213e959b30ee03d5efd01e87e4f8754f34，GitHub reviewDecision 为空。
+- WP3-C.0 诊断报告位于未合入实验 worktree；默认 ACK 仍失败。no-ACK/ALOHA 的 1080 B opaque UDP echo 不证明 UIM Core frame 或默认无线验收。Renode Infrastructure Fork PR #3 OPEN，Head 63fd8bfafbb1fdaba33d0b1d4086ccd246b44fc4；模型级测试不证明 Zephyr ACK 闭环。
+- 本会话维护者批准仅完成 WP3-C1-B 技术设计、对账和实施授权草案。产品实现、Core/API/Wire、UDP 语义、IEEE driver、Renode model、真实射频、C2/C3 均未获批准；不得开始产品修改。设计材料见 engineering/reports/product-mvp/wp3-c1-b/。
+- MAEF 锁 v0.5.2；project-sidecar host 为 NOT_CONFIGURED，当前 CLI 不可用，正式 Runner/Lease/Fencing 未验证。未声称 MAEF 原生 recover 或执行器证据。
+
+---
+
 # 当前交接（2026-12-24，WP3-C1-A.3 软件资源测量完成；硬件测量延期）
 
 - 当前分支 `test/wp3-c1-a3-data-pool-peaks` 基于 `origin/main` `3a1e4a0875d02e14dd4b5b15a48d727939b97166`。改动只涉及测量补丁、测试辅助输出、报告/证据和恢复记录，不改 Core API/ABI、Wire Format 或生产 UDP 行为。
 - 维护者批准因没有实体 nRF52840 开发板而延期真实板 RAM、Stack、网络 Buffer 测量；状态为 DEFERRED，不是 A.3 软件阶段的完成门槛。全系统运行时 RAM 峰值仍 UNKNOWN。真实硬件测量留在 UIM WP3 Backlog；Renode 结果只算仿真软件证据。
 - 最终 Zephyr v3.7.0 测量 ELF SHA-256 `f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac`，clean build Flash 216,520 B、静态 RAM 150,368 B。独立 live-entry 计数在三次最终 Robot E2E 一致：RX peak 9/16 (1,152/2,048 B)，TX 16/16 (2,048/2,048 B)，shutdown live=0、available=16/16。Host CTest 73/73。前期计数器错误尝试全部保留为诊断证据且不作为 PASS；原始日志和 SHA-256 见 `engineering/reports/product-mvp/wp3-c1-a3/evidence/`。
-- 独立 Review、PR #135 精确 Head CI 和普通合并仍待完成。A.3 软件测量目标可在真实硬件明确 DEFERRED 的前提下完成；未启动 C1-B/C2/C3，未改变正式 REQ/TC/DAG/Gate/M0/M1。
+- 当时的 Review/CI/合并状态为历史快照；PR #135 后续已在上方记录中核验并合并。未启动 C1-B/C2/C3，未改变正式 REQ/TC/DAG/Gate/M0/M1。
 - MAEF lock 0.5.2；host NOT_CONFIGURED，当前 `maef` CLI 不可用，正式 Runner/Lease/Fencing 未验证。
 
 ---

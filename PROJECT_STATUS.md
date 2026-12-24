@@ -1,9 +1,20 @@
+# 当前状态（2026-12-24，WP3-C1-B 技术设计中；未授权产品实施）
+
+- 当前 main/origin/main 为 4eb155d90988a3a5187c0b7c5ee1df8946e104eb。PR #135 已合并；required PR Head checks 与 merge-commit main push workflows 均成功，macOS Bootstrap skipped 不计通过。PR #135 的 GitHub reviewDecision 为空；本地独立 review PASS 不等于 formal GitHub Review。
+- WP3-C1-A.3 软件资源测量已完成：精确 Renode RX/TX fixed-pool peaks 为 9/16 与 16/16 entries，shutdown live=0。真实 nRF52840 RAM/Stack/network buffer 由维护者批准 DEFERRED；whole-system runtime RAM peak UNKNOWN。详见 engineering/reports/product-mvp/wp3-c1-a3/RESULT.md。
+- WP3-A 仍 PARTIAL（default MAC ACK NO_ACK；受控 CCA busy/release 和完整 ACK 闭环未证明）。PR #112 仍 OPEN；Renode Infrastructure fork PR #3 仍 OPEN。C0 no-ACK/ALOHA opaque UDP 结果只作诊断，不能证明默认 ACK 或 UIM Core frame 无线验收。
+- 当前会话授权仅为 WP3-C1-B 设计、技术调研、Backlog 和实施授权申请。本阶段没有产品实施授权；未改 Core、Wire Format、UDP 产品行为、IEEE driver、Renode model 或正式 REQ/TC/DAG/Gate/M0/M1。
+- MAEF lock 0.5.2；host NOT_CONFIGURED，CLI 不可用；正式 Runner/Lease/Fencing 未验证。
+- 方案、B01–B15 矩阵、风险和待批准授权草案见 engineering/reports/product-mvp/wp3-c1-b/。
+
+---
+
 # 当前状态（2026-12-24，WP3-C1-A.3 软件资源测量完成；真实硬件延期）
 
 - A.3 软件资源测量阶段 COMPLETE：维护者批准不等待实体 nRF52840 板。真实板 RAM、Stack、网络 Buffer 统一 DEFERRED，并保留在 UIM WP3 Backlog；总运行时 RAM 峰值 UNKNOWN。Renode 数值只代表模拟器观测。
 - 精确 RX/TX fixed data-pool live-entry 峰值三次一致：RX 9/16 (1,152/2,048 B)，TX 16/16 (2,048/2,048 B)；关闭后两池 live=0、available=16/16。最终测量 ELF SHA-256 `f557392109f0e7f3b985f6868b9f9db8669b4870374c4ad5051e4a525bfb96ac`；clean Zephyr build Flash 216,520 B、静态 RAM 150,368 B；Host CTest 73/73。
 - Review 发现并修正计数器曾将 `atomic_dec()` 放在可编译掉的 `__ASSERT_NO_MSG` 中；修正后独立启动分配/释放探针回到 live=0，最终 Robot 3/3 PASS。早期失败诊断仍保留但不作为最终证据。命令、日志和哈希见 `engineering/reports/product-mvp/wp3-c1-a3/evidence/`。
-- PR #135 仍待最终独立 Review、精确 Head CI 和正常集成。没有启动 WP3-C1-B/C2/C3，也没有改变正式 REQ/TC/DAG/Gate/M0/M1 状态。
+- 当时 PR #135 的 Review/CI/集成状态为历史快照；后续结果见上方当前状态及 A.3 RESULT.md。没有改变正式 REQ/TC/DAG/Gate/M0/M1 状态。
 
 ---
 
