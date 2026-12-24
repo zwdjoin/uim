@@ -1,0 +1,22 @@
+# WP3-C1-B proposed backlog
+
+These are design candidates only. They are not formal READY tasks and have no product implementation authorization.
+
+| Order | Candidate | Dependency | Scope | Acceptance gate | Current state |
+|---:|---|---|---|---|---|
+| 0 | C1B-PRE: qualify ACK/CCA model and exact Renode provenance | WP3-A/Renode work under separate authorization | No C1-B product code. Resolve default unicast ACK NO_ACK; show matching ACK and successful Zephyr TX completion; controlled CCA busy/clear; pin loaded assemblies | Positive end-to-end ACK and CCA evidence on reproducible exact model | BLOCKED/EXTERNAL; not authorized in C1-B scope |
+| 1 | C1B-1: native Zephyr 802.15.4 + 6LoWPAN profile and small real Core frames | C1B-PRE for wireless PASS | platforms/zephyr sample config, narrow test config/harness | Clean target build; two actual Core nodes; static IPv6 peers; 56/512 B bidirectional DeliverAt; ACK required, CSMA-CA enabled, ALOHA disabled | PROPOSED; not READY |
+| 2 | C1B-2: 1080 B Core frame fragmentation/reassembly | C1B-1 | Same platform/test paths; no Core/Wire/API change | Captured FRAG1/FRAGN; exact 1,080 B UDP/Core frame reassembly; byte-identical delivery; success and timeout release; bounded pool test | PROPOSED; not READY |
+| 3 | C1B-3: multi-peer, lifecycle, resource and long-run closure | C1B-2 | Static peers, fault harness, resource evidence | B10–B15 matrix; 3 exact-profile E2E repeats; no unexplained leaks; link RAM profile within historical planning cap; hardware gaps labelled DEFERRED | PROPOSED; not READY |
+
+## Integration recommendation
+
+Use a maximum of three product PRs only if implementation produces three independently reviewable slices. Prefer two if C1B-1 can include small-frame E2E and C1B-2 combines full-frame plus resource/lifecycle closure. One PR is also valid if changes are inseparable. Do not modify PR #112 or count Renode Infrastructure changes as UIM product PRs without separate authorization.
+
+Suggested future write set:
+
+- platforms/zephyr/** limited to target sample/network configuration and adapter setup needed for native IPv6/UDP over IEEE 802.15.4.
+- tests/platforms/zephyr/** plus narrow C1-B experiment/test harness/config.
+- engineering/reports/product-mvp/wp3-c1-b/**, HANDOVER.md and PROJECT_STATUS.md for evidence/recovery.
+
+Excluded: core/**, include/uim/**, Core public API/ABI, Core Wire Format, Nordic driver, Renode model/Infrastructure, C2, C3, physical-radio operations, production key provisioning, mesh and multi-hop.
