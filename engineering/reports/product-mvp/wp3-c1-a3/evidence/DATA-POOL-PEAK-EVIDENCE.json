@@ -5,7 +5,7 @@
     "version": "3.7.0",
     "source_sha": "36940db938a8f4a1e919496793ed439850a221c2",
     "local_test_patch": "tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch",
-    "patch_sha256": "0a69914b831353b1b26c140ca8de81c1d49c155402de0edf251399d292da9748",
+    "patch_sha256": "eecbdec202efe878d0af889b73db21c8fdda29f6a9297361069ae9fa8e48a931",
     "scope": "measurement-build-only fixed-pool historical max counter; no upstream or UIM product source change"
   },
   "board_configuration": "nrf52840dk/nrf52840 (Renode software-emulator run; not a physical nRF52840 measurement)",
@@ -69,7 +69,7 @@
   },
   "total_runtime_ram_peak": "UNKNOWN: Renode does not provide a trustworthy whole-system high-water across all kernel/network allocation domains",
   "sha256": {
-    "tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch": "0a69914b831353b1b26c140ca8de81c1d49c155402de0edf251399d292da9748",
+    "tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch": "eecbdec202efe878d0af889b73db21c8fdda29f6a9297361069ae9fa8e48a931",
     "tests/platforms/zephyr/wp3_c1_a3_apply_pool_peak_patch.sh": "e4881d9a9b6aa03734047e86ddb2f9d3546ca10c4fda592d81c173df8abafec1",
     "tests/platforms/zephyr/wp3_c1_a1_test_hooks.c": "bfb3c214f3629b544f7b57daf246da604b2da21e2b3c904573eeddd707ebad01",
     "tests/platforms/zephyr/wp3_c1_a2_ipv6.robot": "3d32234f13cde5f1275e1c1883c1ad7965994e1bba9d6d060160d6568339755d",
