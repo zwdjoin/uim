@@ -215,3 +215,9 @@ PR #16（基础能耗）和 PR #17（日常/正式 CI 分层及 S1 CLI 覆盖）
 - Issue #124 的 WP3-C1-A 授权仍限 14 天或 2 个产品 PR；PR #125 已合并（merge `00cba6513dac36968347c9e3bfbb7a8731bb5bb3`），#126 为最后一个可用产品 PR。Shutdown/Join 产品修复已获维护者单独授权，当前在原 UDP Adapter worktree，尚未提交/推送。
 - 已核实 3072 B UDP RX 栈不足导致 Zephyr UsageFault，扩大为 6144 B；并在 Owner wake/stop 释放 gate 后 give semaphore。Host CTest 72/72、Zephyr nRF52840 clean build、Renode 100/100（100 基础生命周期、300 Dispatch 生命周期、100 双向真实 Core UDP 交换）通过。静态 RAM 104544 B、Flash 205116 B；最终运行时峰值 RAM/线程栈高水位 UNKNOWN。
 - 独立本地源 Review PASS；GitHub formal Review 和精确 PR Head CI 尚未运行，WP3-C1-A 仍 PARTIAL，不能标记验收完成。完整证据和 SHA 见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。
+# 当前状态（2026-12-24，WP3-C1-A 集成完成但验收仍 PARTIAL）
+
+- WP3-C1-A PR #126 已普通合并：Head `d3b175f331452a814ca6647a470be7d871040a54`，merge/current main `5d60bf87f715bb4942876913bc40a4e9687d134e`。所有 PR 必需 CI PASS；macOS Bootstrap skipped。merge 后 main push CI Bootstrap `51517437207`、Studio UI `51517437217`、Zephyr Core-only `51517437238`、Studio `51517437295` 均成功。
+- 本地验证包括 Host CTest 72/72、Zephyr nRF52840 clean build/link、Renode 100/100 完整固件运行（100 基础 Owner 生命周期、300 Dispatch 生命周期、100 双向 Core/UDP 闭环）；独立 source Review PASS，精确 Head 评审评论见 PR #126。Flash 205116 B、静态 RAM 104544 B；运行时峰值 RAM/栈高水位 UNKNOWN。
+- 仍为 PARTIAL：UDP 发送失败关机及 socket close 与活跃 RX callback 竞态未独立故障注入验证。#124 产品 PR 预算 2/2 已用完；进一步产品测试需要维护者新增授权。真实 MCU、RF、功耗、MAC ACK、6LoWPAN 和多跳均未验证/未实施。
+- 详见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。正式 REQ/TC/DAG/Gate/M0/M1 未变。
