@@ -1,9 +1,14 @@
 #include "wp3_c1_a1_test_hooks.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <zephyr/kernel.h>
 #include <zephyr/net/socket.h>
+#include <zephyr/net/net_pkt.h>
+#include <zephyr/net/buf.h>
+#include <zephyr/sys/mem_stats.h>
 #include <zephyr/sys/atomic.h>
+#include <zephyr/sys/printk.h>
 
 static uim_zephyr_udp_t *watched_adapter;
 static atomic_t fail_sends_remaining;
@@ -11,6 +16,48 @@ static atomic_t pause_receive_pending;
 static atomic_t rx_queue_peak;
 static atomic_t tx_queue_peak;
 static int injected_errno;
+static atomic_t net_rx_data_min = ATOMIC_INIT(INT_MAX);
+static atomic_t net_tx_data_min = ATOMIC_INIT(INT_MAX);
+
+static void record_min(atomic_t *minimum, uint32_t current) {
+  atomic_val_t previous = atomic_get(minimum);
+  while ((uint32_t)previous > current &&
+         !atomic_cas(minimum, previous, (atomic_val_t)current))
+    previous = atomic_get(minimum);
+}
+
+void wp3_c1_a3_test_network_snapshot(const char *phase) {
+  struct k_mem_slab *rx_pkt = NULL;
+  struct k_mem_slab *tx_pkt = NULL;
+  struct net_buf_pool *rx_data = NULL;
+  struct net_buf_pool *tx_data = NULL;
+  struct sys_memory_stats rx = {0};
+  struct sys_memory_stats tx = {0};
+  if (phase == NULL) phase = "unknown";
+  net_pkt_get_info(&rx_pkt, &tx_pkt, &rx_data, &tx_data);
+  if (rx_pkt != NULL && k_mem_slab_runtime_stats_get(rx_pkt, &rx) != 0)
+    rx_pkt = NULL;
+  if (tx_pkt != NULL && k_mem_slab_runtime_stats_get(tx_pkt, &tx) != 0)
+    tx_pkt = NULL;
+  if (rx_data != NULL && tx_data != NULL) {
+    const uint32_t rx_available = (uint32_t)atomic_get(&rx_data->avail_count);
+    const uint32_t tx_available = (uint32_t)atomic_get(&tx_data->avail_count);
+    record_min(&net_rx_data_min, rx_available);
+    record_min(&net_tx_data_min, tx_available);
+    printk("UIM_RESOURCE_NET phase=%s rx_pkt_current=%zu rx_pkt_peak=%zu rx_pkt_capacity=%u tx_pkt_current=%zu tx_pkt_peak=%zu tx_pkt_capacity=%u rx_data_pool=%s rx_data_capacity=%u rx_data_available=%u rx_data_min_sampled=%u tx_data_pool=%s tx_data_capacity=%u tx_data_available=%u tx_data_min_sampled=%u\n",
+           phase, rx.allocated_bytes, rx.max_allocated_bytes,
+           rx_pkt != NULL ? rx_pkt->info.num_blocks : 0U,
+           tx.allocated_bytes, tx.max_allocated_bytes,
+           tx_pkt != NULL ? tx_pkt->info.num_blocks : 0U, rx_data->name,
+           rx_data->buf_count, rx_available,
+           (unsigned int)atomic_get(&net_rx_data_min), tx_data->name,
+           tx_data->buf_count, tx_available,
+           (unsigned int)atomic_get(&net_tx_data_min));
+  } else {
+    printk("UIM_RESOURCE_NET phase=%s status=UNKNOWN reason=network_pool_usage_unavailable\n",
+           phase);
+  }
+}
 
 K_SEM_DEFINE(send_failure_seen, 0, 1);
 K_SEM_DEFINE(receive_paused, 0, 1);
@@ -91,7 +138,10 @@ ssize_t wp3_c1_a1_test_sendto(uim_zephyr_udp_t *adapter, const void *buf,
       return -1;
     }
   }
-  return zsock_sendto(adapter->socket_fd, buf, size, flags, remote, addrlen);
+  const ssize_t result =
+      zsock_sendto(adapter->socket_fd, buf, size, flags, remote, addrlen);
+  wp3_c1_a3_test_network_snapshot("adapter_sendto");
+  return result;
 }
 
 ssize_t wp3_c1_a1_test_recvfrom(uim_zephyr_udp_t *adapter, void *buf,
@@ -100,6 +150,7 @@ ssize_t wp3_c1_a1_test_recvfrom(uim_zephyr_udp_t *adapter, void *buf,
                                  socklen_t *addrlen) {
   const ssize_t received = zsock_recvfrom(adapter->socket_fd, buf, size, flags,
                                           remote, addrlen);
+  wp3_c1_a3_test_network_snapshot("adapter_recvfrom");
   if (received > 0 && watched_adapter == adapter &&
       atomic_cas(&pause_receive_pending, 1, 0)) {
     k_sem_give(&receive_paused);

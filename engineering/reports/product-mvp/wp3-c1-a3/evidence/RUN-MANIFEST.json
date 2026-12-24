@@ -1,0 +1,64 @@
+{
+  "task": "UIM WP3-C1-A.3 resource measurement",
+  "baseline_sha": "170b2cdadb6e29762e44ab1e334080e9767797a6",
+  "measurement_test_elf_sha256": "be67acd3ef62d9987c7fcd3faf9f370f677b924e031e46aca5edc9c8aaa571cc",
+  "product_elf_sha256": "a85626b88fd6acd95d4ea334861659f42dbdca398c90f8aa09dc91bb11820c4f",
+  "product_hex_sha256": "e1e398bf3492c04c9bdf29124f7b9e904bf143e54c6719570fdd0c6b440bb8d8",
+  "product_map_sha256": "4810f323a26c451f0b6bb824385e1a06acd4328788f0b507c7bc55514ba49a5c",
+  "measurement_hex_sha256": "5b157dd21d10f357da9b31becc7604e9e4aaced2c3e120945512bd61bd505beb",
+  "measurement_map_sha256": "9c0251870974cdf4ae21ae76d6c91461f0191a84acc19be16d630dc273b8c2f2",
+  "board": "nrf52840dk/nrf52840",
+  "zephyr": {
+    "version": "3.7.0",
+    "source_sha": "36940db938a8f4a1e919496793ed439850a221c2"
+  },
+  "sdk": "Zephyr SDK 0.17.4",
+  "arm_gcc": "12.2.0",
+  "west": "1.3.0",
+  "cmake": "3.31.6",
+  "renode": {
+    "version": "1.17.1",
+    "source_sha": "e91f8232b77f0b73d8f0804da6d2b231be4af046"
+  },
+  "robot_framework": "6.1",
+  "commands": {
+    "product_clean_build": "west build -p always -b nrf52840dk/nrf52840 platforms/zephyr/samples/core_boot -d /tmp/uim-c1-a3-product-final -- -DCONF_FILE=/workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot/prj.conf",
+    "measurement_clean_build": "west build -p always -b nrf52840dk/nrf52840 platforms/zephyr/samples/core_boot -d /tmp/uim-c1-a3-test-final3 -- -DCONF_FILE=/workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot/prj.conf -DOVERLAY_CONFIG='/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a1.conf;/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a3_resource.conf' -DUIM_WP3_C1_A1_TEST_HOOKS=ON",
+    "host_tests": "ctest --test-dir /tmp/uim-c1-a3-host --output-on-failure",
+    "robot": "RENODE_CI_MODE=YES DOTNET_ROOT=/tmp/uim-dotnet /workspace/renode-wp3-a1/renode-test --skip-building --save-logs always --keep-temporary-files --test-timeout 300 --renode-config /workspace/uim-wp3-c1-a1-evidence/renode-config.json --variable RENODE_ROOT:/workspace/renode-wp3-a1 --variable UIM_ZEPHYR_ELF:/tmp/uim-c1-a3-test-final3/zephyr/zephyr.elf tests/platforms/zephyr/wp3_c1_a2_ipv6.robot"
+  },
+  "measurement_config_sha256": "fd946fa6f6dd316dc0e34d09f199bdea9d5c3304b957841933b4a46836a693e2",
+  "renode_runs": [
+    {
+      "id": "final9",
+      "result": "PASS",
+      "exchanges": 5,
+      "core_deliveries": 5,
+      "max_frame_bytes": 1080,
+      "robot_xml_sha256": "2c56e933b64d4933538c7b966c876839cb6632ee52dfe82e51b479ed8d56bd5d",
+      "renode_log_sha256": "71ce0d49cce933490c7e472a91ecde120995d0ea831e7fbb64fb92a51efddbe8"
+    },
+    {
+      "id": "final10",
+      "result": "PASS",
+      "exchanges": 5,
+      "core_deliveries": 5,
+      "max_frame_bytes": 1080,
+      "robot_xml_sha256": "9167748f39d4bcd6df545b5f895c83e45c68ca6452ea6ecf55669c00cd487ad8",
+      "renode_log_sha256": "e542b31ed8cd1b9ec8a1732afa333261d1bad3ac4ec2b434cd255dc9aa36cf28"
+    },
+    {
+      "id": "final11",
+      "result": "PASS",
+      "exchanges": 5,
+      "core_deliveries": 5,
+      "max_frame_bytes": 1080,
+      "robot_xml_sha256": "6a9e5be2a6df9ed1bfd8acf0125862ad6e3f7a710a548e800930bff97c2ca36d",
+      "renode_log_sha256": "2b8fb8003216113d1703c2451626f4fa9d08f29acbe45cb8706e165156906d53"
+    }
+  ],
+  "runtime_total_ram_peak": "UNKNOWN: no trustworthy whole-system high-water across kernel/network allocation domains in Renode",
+  "physical_nrf52840_measurement": "NOT RUN: no physical target available",
+  "product_map_artifact": "product-final.map.gz",
+  "measurement_map_artifact": "measurement-final.map.gz"
+}

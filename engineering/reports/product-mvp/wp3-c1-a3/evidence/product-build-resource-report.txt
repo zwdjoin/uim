@@ -1,0 +1,72 @@
+build_dir=/tmp/uim-c1-a3-product-final
+elf_sha256=a85626b88fd6acd95d4ea334861659f42dbdca398c90f8aa09dc91bb11820c4f
+toolchain=arm-zephyr-eabi-gcc (Zephyr SDK 0.17.4) 12.2.0
+elf_section_summary:
+   text	   data	    bss	    dec	    hex	filename
+ 205684	   2524	 136541	 344749	  542ad	/tmp/uim-c1-a3-product-final/zephyr/zephyr.elf
+elf_sections:
+/tmp/uim-c1-a3-product-final/zephyr/zephyr.elf  :
+section                       size        addr
+rom_start                      256           0
+text                        197068         256
+.ARM.exidx                       8      197324
+initlevel                      112      197332
+device_area                    120      197444
+sw_isr_table                   384      197564
+net_socket_register_area        16      197948
+rodata                        8084      197968
+.ramfunc                         0   536870912
+datas                         1624   536870912
+device_states                   12   536872536
+k_mem_slab_area                 56   536872548
+k_mutex_area                   120   536872604
+k_msgq_area                     96   536872724
+k_sem_area                      48   536872820
+net_buf_pool_area               88   536872868
+net_if_area                     68   536872956
+net_if_dev_area                 28   536873024
+net_l2_area                     16   536873052
+bss                          38461   536873072
+noinit                       98080   536911552
+.comment                        32           0
+.debug_aranges               16928           0
+.debug_info                1077218           0
+.debug_abbrev               122326           0
+.debug_line                 442326           0
+.debug_frame                 52644           0
+.debug_str                  118220           0
+.debug_loc                  594994           0
+.debug_ranges                80792           0
+.ARM.attributes                 48           0
+.last_section                    4      208208
+Total                      2850277
+
+
+resource_config:
+CONFIG_HEAP_MEM_POOL_SIZE=0
+CONFIG_ISR_STACK_SIZE=2048
+CONFIG_UIM_ZEPHYR_OWNER_STACK_SIZE=8192
+CONFIG_UIM_ZEPHYR_UDP_RX_STACK_SIZE=6144
+CONFIG_NET_TX_STACK_SIZE=1200
+CONFIG_NET_RX_STACK_SIZE=1500
+CONFIG_THREAD_STACK_INFO=y
+# CONFIG_MEM_SLAB_TRACE_MAX_UTILIZATION is not set
+CONFIG_NET_TC_TX_COUNT=0
+CONFIG_NET_TC_RX_COUNT=1
+# CONFIG_NET_CONTEXT_NET_PKT_POOL is not set
+CONFIG_NET_PKT_RX_COUNT=4
+CONFIG_NET_PKT_TX_COUNT=4
+CONFIG_NET_BUF_RX_COUNT=16
+CONFIG_NET_BUF_TX_COUNT=16
+CONFIG_NET_BUF_DATA_SIZE=128
+zephyr_memory_regions:
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x0000000000000000 0x0000000000100000 xr
+RAM              0x0000000020000000 0x0000000000040000 xw
+IDT_LIST         0x00000000ffff7fff 0x0000000000008000 xw
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+linked_map_sha256=4810f323a26c451f0b6bb824385e1a06acd4328788f0b507c7bc55514ba49a5c
