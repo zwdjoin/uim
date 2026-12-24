@@ -1,0 +1,49 @@
+{
+  "date_utc": "2026-12-24",
+  "uim_base_sha": "21680e70fe8c43efff1f285bb1944f427aac45e6",
+  "worktree_branch": "fix/wp3-c1-a1-udp-failure-lifecycle",
+  "zephyr": {
+    "version": "v3.7.0",
+    "git_sha": "36940db938a8f4a1e919496793ed439850a221c2",
+    "sdk": "0.17.4",
+    "compiler": "arm-zephyr-eabi-gcc 12.2.0",
+    "product_elf_sha256": "cbe9a2c0eeeb9ac253cb949b61944219f73d3c97b09a12b2c70176d572cedefc",
+    "test_elf_sha256": "95f008b0adecb0175de6773a14a6474ae8576742ea9d3509dce7bb8ef6cb4e53"
+  },
+  "renode": {
+    "version": "v1.17.1",
+    "git_sha": "e91f8232b77f0b73d8f0804da6d2b231be4af046",
+    "robot_framework": "6.1"
+  },
+  "host_ctest": "72/72 PASS",
+  "renode_e2e": {
+    "result": "PASS",
+    "iterations": {
+      "send_failure_stop_join_close_reopen": 30,
+      "rx_active_close_join_reopen": 30,
+      "join_timeout_resource_retention_retry_close": 30
+    },
+    "generation_isolation": "PASS",
+    "bidirectional_core_udp": "PASS"
+  },
+  "resource_measurement": {
+    "product_flash_bytes": 205240,
+    "product_static_ram_bytes": 104544,
+    "owner_stack_config_bytes": 8192,
+    "owner_stack_used_bytes": 4368,
+    "udp_rx_stack_config_bytes": 6144,
+    "udp_rx_stack_used_bytes": 3968,
+    "core_pool_capacity_bytes": 16384,
+    "core_pool_peak_bytes": 7488,
+    "rx_queue_capacity_and_peak": [4, 4],
+    "tx_queue_capacity_and_peak": [4, 1],
+    "total_runtime_peak_ram": "UNKNOWN"
+  },
+  "evidence_files": {
+    "robot_output.xml": "4936c038ddcd4facaead839e9bd5269a0e869d0680d60220e594205d6e74d8db",
+    "renode.log": "d8e3073535766697c6443b23745f36706f42cec12156153111a1046bc6838db0",
+    "host-ctest.log": "0778ef723b790a7ca2f719416f4b4815561dcbd05f76d45e2b5a90fde8b4a3be",
+    "zephyr-production-build.log": "950942cfdf1b300dd64d2fe5f1cd30639c4cb48b8f85c79ac5af457241074bd9",
+    "zephyr-test-build.log": "308c9ac2650b973ed307e2a31c1f2e3c81881d3e41fc1b1f82cc569105de329b"
+  }
+}

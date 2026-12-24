@@ -324,3 +324,11 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 - 本地验证：Host CTest 72/72；Zephyr 3.7.0 / SDK 0.17.4 / GCC 12.2.0 nRF52840 clean build/link；Renode Robot 100/100。每轮含 1 个非 Dispatch Owner 生命周期、3 个 Dispatch Owner 生命周期及 1 次双向 UDP/Core 交换。ELF SHA `fe3b62d1486002c425e911e51dcba082560bb99bf67891b4f876ea8ea2cc2352`；Flash 205116 B，静态 RAM 104544 B；运行时峰值 RAM 和最终栈高水位 UNKNOWN。
 - WP3-C1-A 保持 PARTIAL：已覆盖重复生命周期、Dispatch、队列满、真实双向 UDP/Core 消息、关闭及 Join；但没有独立注入验证 UDP 发送失败时的关闭，也没有受控地制造 socket close 与活跃 RX callback 的竞态。WP3-C1-A 产品 PR 额度 2/2（#125、#126）已用完。完成上述边界测试需维护者批准新的测试/产品 PR 预算；不启动 C1-B/C2/C3。正式 REQ/TC/DAG/Gate/M0/M1 未变。
 - 详细结果见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。该报告本次增量补入 merge/main CI 和剩余验证边界。
+
+## WP3-C1-A.1 UDP 故障注入补充验收（2026-12-24）
+
+基于当前 main `21680e70fe8c43efff1f285bb1944f427aac45e6` 的独立 worktree `fix/wp3-c1-a1-udp-failure-lifecycle` 完成 Issue #128 限定的本地补充测试。UDP `sendto` 确定性失败 + Runtime Stop/Join/Close 30/30、RX 活跃屏障 + Close/Join 30/30、Join timeout 资源保留并重试关闭 30/30 均 PASS；generation 隔离和真实 Core/UDP loopback PASS。Host CTest 72/72、Zephyr 产品和测试配置 clean build/link 均 PASS。Renode Robot 原始输出、构建记录和 SHA 清单见 [WP3-C1-A.1 验收报告](engineering/reports/product-mvp/wp3-c1-a/UDP-FAILURE-LIFECYCLE-ACCEPTANCE.md)。
+
+Owner stack 8192/4368 B，UDP RX stack 6144/3968 B；其他可见 Zephyr 线程逐项记录但地址未命名，未猜测其网络角色。Core pool 峰值 7488/16384 B、退出 live 0 B；queue 峰值 RX 4/4、TX 1/4。总运行时 RAM 峰值、net buffer 历史峰值标 UNKNOWN。生产行为没有改动（test hook 宏默认关闭）。
+
+待完成：对最终 PR Head 的独立 Review、必需精确 Head CI 和普通集成。WP3-C1-A 保持 PARTIAL；不将本地 E2E 当作 GitHub 门禁或最终产品验收。正式 REQ/TC/DAG/Gate/M0/M1 未改。

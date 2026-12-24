@@ -221,3 +221,9 @@ PR #16（基础能耗）和 PR #17（日常/正式 CI 分层及 S1 CLI 覆盖）
 - 本地验证包括 Host CTest 72/72、Zephyr nRF52840 clean build/link、Renode 100/100 完整固件运行（100 基础 Owner 生命周期、300 Dispatch 生命周期、100 双向 Core/UDP 闭环）；独立 source Review PASS，精确 Head 评审评论见 PR #126。Flash 205116 B、静态 RAM 104544 B；运行时峰值 RAM/栈高水位 UNKNOWN。
 - 仍为 PARTIAL：UDP 发送失败关机及 socket close 与活跃 RX callback 竞态未独立故障注入验证。#124 产品 PR 预算 2/2 已用完；进一步产品测试需要维护者新增授权。真实 MCU、RF、功耗、MAC ACK、6LoWPAN 和多跳均未验证/未实施。
 - 详见 `engineering/reports/product-mvp/wp3-c1-a/UDP-SHUTDOWN-JOIN.md`。正式 REQ/TC/DAG/Gate/M0/M1 未变。
+
+## 当前状态（2026-12-24，WP3-C1-A.1 本地故障注入验收完成，PR 门禁待完成）
+
+- Issue #128 授权范围内，sendto failure、RX-active Close/Join、Join timeout 保留资源后重试各完成 30 次真实 Renode 固件循环并 PASS；随后代际隔离、双向 UDP/Core loopback PASS。Host CTest 72/72；Zephyr 产品配置与测试配置均 clean build/link PASS。
+- 资源实测：产品 ELF Flash 205240 B、静态 RAM 104544 B；Owner stack 8192/4368 B、RX stack 6144/3968 B；Core pool peak 7488 B / capacity 16384 B；queue peak RX 4/4、TX 1/4。总体运行时 RAM peak、net buffer 历史峰值 UNKNOWN；未命名线程不作网络角色推断。
+- 详细验收、复现命令和证据 SHA 在 `engineering/reports/product-mvp/wp3-c1-a/UDP-FAILURE-LIFECYCLE-ACCEPTANCE.md`。还需最终独立 Review、精确 Head CI 和正常合并；WP3-C1-A 仍 PARTIAL。正式 REQ/TC/DAG/Gate/M0/M1 状态不变。

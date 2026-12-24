@@ -12,6 +12,10 @@
 #include <zephyr/net/socket.h>
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/printk.h>
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+#include "wp3_c1_a1_test_hooks.h"
+#include <zephyr/debug/thread_analyzer.h>
+#endif
 
 static uint8_t uim_core_region[CONFIG_UIM_CORE_HEAP_SIZE]
     __aligned(16) __attribute__((section(".noinit.uim_core_pool")));
@@ -51,6 +55,24 @@ static atomic_t udp_peer_reply_sent;
 static uim_zephyr_udp_t udp_adapter;
 static uim_zephyr_udp_t udp_queue_probe;
 static uim_core_message_id_v1_t udp_message_id;
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+static atomic_t udp_failure_outbox_empty;
+static atomic_t udp_resource_capture;
+static size_t resource_owner_stack_size;
+static size_t resource_owner_stack_used;
+static int resource_owner_stack_status;
+static char resource_owner_name[24];
+static char resource_udp_rx_name[24];
+static void resource_stack_callback(struct thread_analyzer_info *info);
+static struct k_thread udp_test_close_thread;
+K_THREAD_STACK_DEFINE(udp_test_close_stack, 1536U);
+static int udp_test_close_result;
+K_SEM_DEFINE(udp_failure_outbox_seen, 0, 1);
+K_SEM_DEFINE(udp_test_close_done, 0, 1);
+K_SEM_DEFINE(udp_generation_started, 0, 1);
+K_SEM_DEFINE(udp_generation_checked, 0, 1);
+static atomic_t udp_generation_check_failed;
+#endif
 static uint8_t udp_peer_core_region[CONFIG_UIM_CORE_HEAP_SIZE]
     __aligned(16) __attribute__((section(".noinit.uim_peer_core_pool")));
 static uim_zephyr_pool_t udp_peer_core_pool;
@@ -619,7 +641,387 @@ static void owner_stopped(uim_status_t status, void *context) {
   printk("UIM_ZEPHYR_POLL immediate=%u polls=%u\n",
          total_runtime_stats.immediate_work_polls,
          total_runtime_stats.poll_count);
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+  if (atomic_get(&udp_resource_capture) != 0) {
+    size_t unused = 0U;
+    resource_owner_stack_status =
+        k_thread_stack_space_get(k_current_get(), &unused);
+    resource_owner_stack_size = CONFIG_UIM_ZEPHYR_OWNER_STACK_SIZE;
+    if (resource_owner_stack_status == 0)
+      resource_owner_stack_used = resource_owner_stack_size - unused;
+  }
+#endif
 }
+
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+static uint32_t udp_send_failure_service(uim_core_runtime_t *runtime,
+                                         uint64_t generation,
+                                         uint32_t work_budget,
+                                         void *context) {
+  uim_core_message_view_v1_t view;
+  uint8_t frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
+  uint64_t required = 0U;
+  const uint32_t handled = uim_zephyr_udp_service(
+      runtime, generation, work_budget, context);
+  if (handled == 0U) return 0U;
+  memset(&view, 0, sizeof(view));
+  view.struct_size = (uint32_t)sizeof(view);
+  view.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
+  if (uim_core_runtime_message_outbound_peek(runtime, &view, frame,
+                                             sizeof(frame), &required) !=
+      UIM_CORE_RUNTIME_ERR_EMPTY) {
+    atomic_set(&udp_loopback_failed, 1);
+    return handled;
+  }
+  atomic_set(&udp_failure_outbox_empty, 1);
+  k_sem_give(&udp_failure_outbox_seen);
+  return handled;
+}
+
+static void udp_generation_started_cb(uim_core_t *core,
+                                      uim_core_runtime_t *runtime,
+                                      uint64_t generation, void *context) {
+  (void)core;
+  (void)runtime;
+  (void)generation;
+  (void)context;
+  k_sem_give(&udp_generation_started);
+}
+
+static uint32_t udp_generation_service_cb(uim_core_runtime_t *runtime,
+                                          uint64_t generation,
+                                          uint32_t work_budget,
+                                          void *context) {
+  uim_core_message_view_v1_t view;
+  uint8_t payload[64];
+  uint64_t required = 0U;
+  const uint32_t handled = uim_zephyr_udp_service(
+      runtime, generation, work_budget, context);
+  memset(&view, 0, sizeof(view));
+  view.struct_size = (uint32_t)sizeof(view);
+  view.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
+  if (uim_core_runtime_message_receive(runtime, &view, payload, sizeof(payload),
+                                       &required) !=
+      UIM_CORE_RUNTIME_ERR_EMPTY)
+    atomic_set(&udp_generation_check_failed, 1);
+  k_sem_give(&udp_generation_checked);
+  return handled;
+}
+
+static void resource_stack_callback(struct thread_analyzer_info *info) {
+  const char *role = "other";
+  if (strcmp(info->name, resource_owner_name) == 0)
+    role = "owner";
+  else if (strcmp(info->name, resource_udp_rx_name) == 0)
+    role = "udp_rx";
+  printk("UIM_RESOURCE_THREAD role=%s name=%s stack_bytes=%zu used_bytes=%zu unused_bytes=%zu\n",
+         role, info->name, info->stack_size, info->stack_used,
+         info->stack_size - info->stack_used);
+}
+
+static void udp_test_close_entry(void *arg, void *unused_b, void *unused_c) {
+  (void)unused_b;
+  (void)unused_c;
+  udp_test_close_result = uim_zephyr_udp_close((uim_zephyr_udp_t *)arg);
+  k_sem_give(&udp_test_close_done);
+}
+
+static int send_udp_probe(uint16_t port) {
+  struct sockaddr_in remote;
+  const uint8_t byte = 0xA5U;
+  const int sender = zsock_socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+  int rc;
+  if (sender < 0) return -errno;
+  memset(&remote, 0, sizeof(remote));
+  remote.sin_family = AF_INET;
+  remote.sin_port = sys_cpu_to_be16(port);
+  remote.sin_addr.s_addr = sys_cpu_to_be32(UINT32_C(0x7f000001));
+  rc = zsock_sendto(sender, &byte, sizeof(byte), 0,
+                    (const struct sockaddr *)&remote, sizeof(remote));
+  if (rc != (int)sizeof(byte)) rc = -EIO;
+  else rc = 0;
+  (void)zsock_close(sender);
+  return rc;
+}
+
+static int run_rx_close_probe(uim_zephyr_udp_t *adapter, uint16_t port,
+                              uint64_t generation, int expect_timeout,
+                              uint32_t *max_close_ms) {
+  uim_zephyr_udp_stats_t stats;
+  uint32_t close_elapsed = 0U;
+  uint32_t close_start;
+  int socket_fd;
+  int rc = 0;
+  int stage = 0;
+  int close_thread_started = 0;
+  wp3_c1_a1_test_watch_adapter(adapter);
+  if (uim_zephyr_udp_open(adapter, UINT32_C(0x7f000001), port) != 0 ||
+      uim_zephyr_udp_set_time_domain(adapter, 1U) != 0 ||
+      uim_zephyr_udp_bind_generation(adapter, generation) != 0) {
+    printk("UIM_ZEPHYR_DIAG rx_close stage=0 active=%d fd=%d\n",
+           (int)atomic_get(&adapter->active), adapter->socket_fd);
+    return 0;
+  }
+  stage = 1;
+  socket_fd = adapter->socket_fd;
+  wp3_c1_a1_test_pause_next_receive();
+  if (send_udp_probe(port) != 0 ||
+      wp3_c1_a1_test_wait_receive_paused(K_SECONDS(2)) != 0)
+    goto fail;
+
+  stage = 2;
+  udp_test_close_result = -9999;
+  k_sem_reset(&udp_test_close_done);
+  if (k_thread_create(&udp_test_close_thread, udp_test_close_stack,
+                      K_THREAD_STACK_SIZEOF(udp_test_close_stack),
+                      udp_test_close_entry, adapter, NULL, NULL,
+                      K_PRIO_PREEMPT(8), 0, K_NO_WAIT) == NULL)
+    goto fail_release;
+  close_thread_started = 1;
+  stage = 3;
+  if (wp3_c1_a1_test_wait_rx_join(K_SECONDS(1)) != 0 ||
+      adapter->socket_fd != socket_fd || atomic_get(&adapter->active) == 0 ||
+      adapter->generation != 0U)
+    goto fail_release;
+
+  stage = 4;
+  if (expect_timeout) {
+    close_start = k_uptime_get_32();
+    const int done_wait = k_sem_take(&udp_test_close_done, K_SECONDS(3));
+    printk("UIM_ZEPHYR_DIAG close_timeout wait=%d result=%d fd=%d active=%d gen=%llu\n",
+           done_wait, udp_test_close_result, adapter->socket_fd,
+           (int)atomic_get(&adapter->active),
+           (unsigned long long)adapter->generation);
+    if (done_wait != 0 ||
+        udp_test_close_result != -EAGAIN || adapter->socket_fd != socket_fd ||
+        atomic_get(&adapter->active) == 0 ||
+        uim_zephyr_udp_open(&udp_adapter, UINT32_C(0x7f000001), 42431U) !=
+            -EBUSY)
+      goto fail_release;
+    close_elapsed = k_uptime_get_32() - close_start;
+    stage = 5;
+    wp3_c1_a1_test_release_receive();
+    if (k_thread_join(&udp_test_close_thread, K_SECONDS(1)) != 0)
+      goto fail;
+    close_thread_started = 0;
+    close_start = k_uptime_get_32();
+    rc = uim_zephyr_udp_close(adapter);
+    close_elapsed = k_uptime_get_32() - close_start;
+  } else {
+    close_start = k_uptime_get_32();
+    wp3_c1_a1_test_release_receive();
+    if (k_sem_take(&udp_test_close_done, K_SECONDS(3)) != 0 ||
+        udp_test_close_result != 0)
+      goto fail_release;
+    close_elapsed = k_uptime_get_32() - close_start;
+    if (k_thread_join(&udp_test_close_thread, K_SECONDS(1)) != 0)
+      goto fail;
+    close_thread_started = 0;
+  }
+  stage = 6;
+  if (rc != 0 || adapter->socket_fd != -1 ||
+      atomic_get(&adapter->active) != 0 || adapter->generation != 0U) {
+    printk("UIM_ZEPHYR_DIAG rx_close stage=%d rc=%d active=%d fd=%d gen=%llu\n",
+           stage, rc, (int)atomic_get(&adapter->active), adapter->socket_fd,
+           (unsigned long long)adapter->generation);
+    return 0;
+  }
+  uim_zephyr_udp_get_stats(adapter, &stats);
+  if (stats.received_datagrams != 1U || stats.queued_frames != 1U ||
+      stats.wake_errors != 0U ||
+      k_msgq_num_used_get(&adapter->receive_queue) != 0U)
+    return 0;
+  if (close_elapsed > *max_close_ms) *max_close_ms = close_elapsed;
+  if (uim_zephyr_udp_open(adapter, UINT32_C(0x7f000001), port) != 0 ||
+      uim_zephyr_udp_close(adapter) != 0)
+    return 0;
+  return 1;
+
+fail_release:
+  printk("UIM_ZEPHYR_DIAG rx_close stage=%d rc=%d result=%d active=%d fd=%d\n",
+         stage, rc, udp_test_close_result, (int)atomic_get(&adapter->active),
+         adapter->socket_fd);
+  wp3_c1_a1_test_release_receive();
+  if (close_thread_started)
+    (void)k_thread_join(&udp_test_close_thread, K_SECONDS(4));
+fail:
+  wp3_c1_a1_test_release_receive();
+  if (atomic_get(&adapter->active) != 0)
+    (void)uim_zephyr_udp_close(adapter);
+  return 0;
+}
+
+static int exercise_udp_send_failure_repeat(
+    uim_zephyr_runtime_config_t *config, uint32_t repeat) {
+  uint32_t max_stop_join_ms = 0U;
+  for (uint32_t i = 0U; i < repeat; ++i) {
+    uim_zephyr_udp_stats_t stats;
+    uim_status_t status = UIM_ERR_INVALID_STATE;
+    uint64_t generation = 0U;
+    uint32_t started_at;
+    uint32_t elapsed;
+    wp3_c1_a1_test_watch_adapter(&udp_adapter);
+    if (uim_zephyr_udp_open(&udp_adapter, UINT32_C(0x7f000001), 42424U) != 0 ||
+        uim_zephyr_udp_set_time_domain(&udp_adapter,
+                                       config->runtime.time_domain_id) != 0)
+      return 0;
+    atomic_clear(&udp_failure_outbox_empty);
+    atomic_clear(&udp_loopback_failed);
+    k_sem_reset(&udp_failure_outbox_seen);
+    wp3_c1_a1_test_fail_sends(1, EIO);
+    config->prepare = uim_zephyr_udp_prepare;
+    config->started = udp_loopback_started;
+    config->provider_request = NULL;
+    config->provider_cancel = NULL;
+    config->provider_timeout = NULL;
+    config->completion = NULL;
+    config->stopped = owner_stopped;
+    config->transport_service = udp_send_failure_service;
+    config->context = &udp_adapter;
+    if (uim_zephyr_runtime_start(config, &generation) != 0 ||
+        wp3_c1_a1_test_wait_send_failure(K_SECONDS(2)) != 0 ||
+        k_sem_take(&udp_failure_outbox_seen, K_SECONDS(2)) != 0)
+      goto fail;
+    started_at = k_uptime_get_32();
+    for (uint32_t wait_ms = 0U; wait_ms < 1000U; ++wait_ms) {
+      uim_zephyr_udp_get_stats(&udp_adapter, &stats);
+      if (stats.send_errors == 1U) break;
+      k_sleep(K_MSEC(1));
+    }
+    uim_zephyr_udp_get_stats(&udp_adapter, &stats);
+    if (stats.send_errors != 1U || stats.sent_to_socket != 0U ||
+        atomic_get(&udp_failure_outbox_empty) == 0 ||
+        atomic_get(&udp_loopback_failed) != 0 ||
+        k_msgq_num_used_get(&udp_adapter.transmit_queue) != 0U)
+      goto fail;
+    if (uim_zephyr_runtime_request_stop() != 0 ||
+        uim_zephyr_runtime_join(K_SECONDS(5), &status) != 0 || status != UIM_OK)
+      goto fail;
+    elapsed = k_uptime_get_32() - started_at;
+    if (elapsed > max_stop_join_ms) max_stop_join_ms = elapsed;
+    if (uim_zephyr_udp_close(&udp_adapter) != 0) return 0;
+    continue;
+fail:
+    (void)uim_zephyr_runtime_request_stop();
+    (void)uim_zephyr_runtime_join(K_SECONDS(5), &status);
+    if (atomic_get(&udp_adapter.active) != 0)
+      (void)uim_zephyr_udp_close(&udp_adapter);
+    return 0;
+  }
+  printk("UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=%u max_stop_join_ms=%u\n",
+         repeat, max_stop_join_ms);
+  return 1;
+}
+
+static int exercise_udp_rx_close_repeats(uint32_t repeat) {
+  uint32_t max_close_ms = 0U;
+  for (uint32_t i = 0U; i < repeat; ++i) {
+    if (!run_rx_close_probe(&udp_queue_probe, 42430U, 100U + i, 0,
+                            &max_close_ms))
+      return 0;
+  }
+  printk("UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=%u max_close_ms=%u\n", repeat,
+         max_close_ms);
+  return 1;
+}
+
+static int exercise_udp_rx_timeout_retries(uint32_t repeat) {
+  uint32_t max_close_ms = 0U;
+  for (uint32_t i = 0U; i < repeat; ++i) {
+    if (!run_rx_close_probe(&udp_queue_probe, 42430U, 1000U + i, 1,
+                            &max_close_ms)) {
+      printk("UIM_ZEPHYR_DIAG timeout_repeat failed_run=%u\n", i + 1U);
+      return 0;
+    }
+  }
+  printk("UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=%u timeouts=%u max_close_ms=%u\n",
+         repeat, repeat, max_close_ms);
+  return 1;
+}
+
+static int exercise_udp_generation_isolation(
+    uim_zephyr_runtime_config_t *config) {
+  uim_zephyr_udp_stats_t stats;
+  uim_status_t status = UIM_ERR_INVALID_STATE;
+  uint64_t old_generation = 0U;
+  uint64_t new_generation = 0U;
+  wp3_c1_a1_test_watch_adapter(&udp_queue_probe);
+  if (uim_zephyr_udp_open(&udp_queue_probe, UINT32_C(0x7f000001), 42430U) != 0 ||
+      uim_zephyr_udp_set_time_domain(&udp_queue_probe,
+                                     config->runtime.time_domain_id) != 0)
+    return 0;
+  k_sem_reset(&udp_generation_started);
+  k_sem_reset(&udp_generation_checked);
+  atomic_clear(&udp_generation_check_failed);
+  config->prepare = uim_zephyr_udp_prepare;
+  config->started = udp_generation_started_cb;
+  config->transport_service = udp_generation_service_cb;
+  config->stopped = owner_stopped;
+  config->context = &udp_queue_probe;
+  if (uim_zephyr_runtime_start(config, &old_generation) != 0 ||
+      k_sem_take(&udp_generation_started, K_SECONDS(2)) != 0)
+    goto fail;
+  wp3_c1_a1_test_pause_next_receive();
+  if (send_udp_probe(42430U) != 0 ||
+      wp3_c1_a1_test_wait_receive_paused(K_SECONDS(2)) != 0 ||
+      uim_zephyr_runtime_request_stop() != 0 ||
+      uim_zephyr_runtime_join(K_SECONDS(5), &status) != 0 || status != UIM_OK)
+    goto fail_release;
+  udp_test_close_result = -9999;
+  k_sem_reset(&udp_test_close_done);
+  if (k_thread_create(&udp_test_close_thread, udp_test_close_stack,
+                      K_THREAD_STACK_SIZEOF(udp_test_close_stack),
+                      udp_test_close_entry, &udp_queue_probe, NULL, NULL,
+                      K_PRIO_PREEMPT(8), 0, K_NO_WAIT) == NULL)
+    goto fail_release;
+  if (wp3_c1_a1_test_wait_rx_join(K_SECONDS(1)) != 0 ||
+      udp_queue_probe.generation != 0U ||
+      atomic_get(&udp_queue_probe.active) == 0)
+    goto fail_release;
+  wp3_c1_a1_test_release_receive();
+  if (k_sem_take(&udp_test_close_done, K_SECONDS(3)) != 0 ||
+      udp_test_close_result != 0 ||
+      k_thread_join(&udp_test_close_thread, K_SECONDS(1)) != 0 ||
+      atomic_get(&udp_queue_probe.active) != 0 ||
+      udp_queue_probe.generation != 0U ||
+      k_msgq_num_used_get(&udp_queue_probe.receive_queue) != 0U)
+    return 0;
+  uim_zephyr_udp_get_stats(&udp_queue_probe, &stats);
+  if (stats.received_datagrams != 1U || stats.queued_frames != 1U ||
+      stats.wake_errors != 0U || stats.delivered_frames != 0U)
+    return 0;
+  if (uim_zephyr_udp_open(&udp_queue_probe, UINT32_C(0x7f000001), 42430U) != 0 ||
+      uim_zephyr_udp_set_time_domain(&udp_queue_probe,
+                                     config->runtime.time_domain_id) != 0)
+    return 0;
+  k_sem_reset(&udp_generation_started);
+  k_sem_reset(&udp_generation_checked);
+  atomic_clear(&udp_generation_check_failed);
+  if (uim_zephyr_runtime_start(config, &new_generation) != 0 ||
+      k_sem_take(&udp_generation_started, K_SECONDS(2)) != 0 ||
+      k_sem_take(&udp_generation_checked, K_SECONDS(2)) != 0 ||
+      new_generation == old_generation ||
+      atomic_get(&udp_generation_check_failed) != 0)
+    goto fail;
+  if (uim_zephyr_runtime_request_stop() != 0 ||
+      uim_zephyr_runtime_join(K_SECONDS(5), &status) != 0 || status != UIM_OK ||
+      uim_zephyr_udp_close(&udp_queue_probe) != 0)
+    return 0;
+  printk("UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK old=%llu new=%llu\n",
+         (unsigned long long)old_generation,
+         (unsigned long long)new_generation);
+  return 1;
+fail_release:
+  wp3_c1_a1_test_release_receive();
+  (void)k_thread_join(&udp_test_close_thread, K_SECONDS(4));
+fail:
+  (void)uim_zephyr_runtime_request_stop();
+  (void)uim_zephyr_runtime_join(K_SECONDS(5), &status);
+  if (atomic_get(&udp_queue_probe.active) != 0)
+    (void)uim_zephyr_udp_close(&udp_queue_probe);
+  return 0;
+}
+#endif
 
 static int exercise_close_busy_recovery(void) {
   uim_allocator_v1_t allocator;
@@ -770,6 +1172,7 @@ int main(void) {
   uint64_t generation;
   /* Exercise the real Core creation failure path with a deliberately
    * undersized bounded allocator before the normal lifecycle runs. */
+  printk("UIM_ZEPHYR_FAULT_TEST_BEGIN\n");
   uint8_t exhausted_region[8] __aligned(16);
   uim_zephyr_pool_t exhausted_pool;
   uim_zephyr_pool_record_t exhausted_records[2];
@@ -796,7 +1199,13 @@ int main(void) {
   uim_zephyr_pool_get_stats(&exhausted_pool, &exhausted_stats);
   if (status == UIM_OK || failed_core != NULL ||
       exhausted_stats.allocation_count != 0U ||
-      exhausted_stats.committed_bytes != 0U) return 5;
+      exhausted_stats.committed_bytes != 0U) {
+    printk("UIM_ZEPHYR_DIAG memory_exhaustion status=%d core=%p allocations=%u committed=%u\n",
+           (int)status, (void *)failed_core,
+           (unsigned int)exhausted_stats.allocation_count,
+           (unsigned int)exhausted_stats.committed_bytes);
+    return 5;
+  }
   printk("UIM_ZEPHYR_FAULT memory_exhaustion status=%d pool_live=%u\n",
          (int)status, (unsigned int)exhausted_stats.allocation_count);
   if (!exercise_close_busy_recovery()) return 6;
@@ -956,6 +1365,13 @@ int main(void) {
            run + 1U, (unsigned long long)generation,
            (unsigned int)stats.allocation_count);
   }
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+  if (!exercise_udp_send_failure_repeat(&config, 30U)) return 12;
+  if (!exercise_udp_rx_close_repeats(30U)) return 13;
+  if (!exercise_udp_rx_timeout_retries(30U)) return 14;
+  if (!exercise_udp_generation_isolation(&config)) return 15;
+  atomic_set(&udp_resource_capture, 1);
+#endif
   if (uim_zephyr_udp_locator_ipv4(UINT32_C(0x7f000001), 42422U) == 0U ||
       uim_zephyr_udp_locator_ipv4(UINT32_C(0x7f000001), 0U) != 0U ||
       uim_zephyr_udp_open(&udp_adapter, UINT32_C(0x7f000001), 0U) != -EINVAL) {
@@ -1019,6 +1435,26 @@ int main(void) {
     (void)uim_zephyr_udp_close(&udp_adapter);
     return 9;
   }
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+  if (resource_owner_stack_status == 0) {
+    uim_zephyr_pool_stats_t resource_pool_stats;
+    printk("UIM_RESOURCE_THREAD role=owner stack_bytes=%zu used_bytes=%zu unused_bytes=%zu\n",
+           resource_owner_stack_size, resource_owner_stack_used,
+           resource_owner_stack_size - resource_owner_stack_used);
+    snprintk(resource_udp_rx_name, sizeof(resource_udp_rx_name), "%p",
+             (void *)&udp_adapter.receive_thread);
+    snprintk(resource_udp_rx_name, sizeof(resource_udp_rx_name), "%p",
+             (void *)&udp_adapter.receive_thread);
+    thread_analyzer_run(resource_stack_callback);
+    uim_zephyr_pool_get_stats(&uim_core_pool, &resource_pool_stats);
+    printk("UIM_RESOURCE_CORE_POOL capacity_bytes=%u peak_bytes=%u live_bytes=%u allocations_peak=%u\n",
+           (unsigned int)CONFIG_UIM_CORE_HEAP_SIZE,
+           (unsigned int)resource_pool_stats.peak_bytes,
+           (unsigned int)resource_pool_stats.committed_bytes,
+           (unsigned int)resource_pool_stats.peak_allocation_count);
+    printk("UIM_RESOURCE_CAPTURE_DONE\n");
+  }
+#endif
   {
     uim_zephyr_udp_stats_t stats;
     const int peer_stop_status = udp_peer_stop();
@@ -1047,5 +1483,15 @@ int main(void) {
            stats.received_datagrams, stats.delivered_frames);
   }
   if (!exercise_udp_queue_full()) return 11;
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+  {
+    uint32_t rx_peak = 0U;
+    uint32_t tx_peak = 0U;
+    wp3_c1_a1_test_get_queue_peaks(&rx_peak, &tx_peak);
+    printk("UIM_RESOURCE_QUEUES rx_capacity=%u rx_peak=%u tx_capacity=%u tx_peak=%u\n",
+           (unsigned int)CONFIG_UIM_ZEPHYR_UDP_RX_QUEUE_CAPACITY, rx_peak,
+           (unsigned int)CONFIG_UIM_ZEPHYR_UDP_RX_QUEUE_CAPACITY, tx_peak);
+  }
+#endif
   return 0;
 }
