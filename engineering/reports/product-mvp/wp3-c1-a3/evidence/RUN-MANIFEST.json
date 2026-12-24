@@ -1,6 +1,15 @@
 {
   "task": "UIM WP3-C1-A.3 resource measurement",
   "baseline_sha": "170b2cdadb6e29762e44ab1e334080e9767797a6",
+  "source_pr": 133,
+  "source_pr_head_sha": "9748eeea5b34131e695f7d5c8ab71c099722fd33",
+  "source_pr_merge_sha": "ff003a55c6cad63b400026477e550a54f02ec3b4",
+  "main_push_workflows": {
+    "bootstrap_structural_checks": {"run_id": 51602445243, "result": "PASS", "macos": "SKIPPED"},
+    "studio_ui": {"run_id": 51602445267, "result": "PASS"},
+    "studio": {"run_id": 51602445276, "result": "PASS"},
+    "zephyr_core_only": {"run_id": 51602445270, "result": "PASS"}
+  },
   "measurement_test_elf_sha256": "be67acd3ef62d9987c7fcd3faf9f370f677b924e031e46aca5edc9c8aaa571cc",
   "product_elf_sha256": "a85626b88fd6acd95d4ea334861659f42dbdca398c90f8aa09dc91bb11820c4f",
   "product_hex_sha256": "e1e398bf3492c04c9bdf29124f7b9e904bf143e54c6719570fdd0c6b440bb8d8",
