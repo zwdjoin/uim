@@ -2,6 +2,7 @@
 Resource          ${RENODE_ROOT}/tests/renode-keywords.robot
 Suite Setup       Renode Suite Setup
 Suite Teardown    Renode Suite Teardown
+Test Timeout      5 minutes
 
 *** Variables ***
 ${ELF}    ${UIM_ZEPHYR_ELF}
@@ -13,6 +14,7 @@ Core Runtime Lifecycle And Fault Injection With Three Dispatch Generations
     Execute Command    sysbus LoadELF @${ELF}
     Create Terminal Tester    sysbus.uart0
     Start Emulation
+    Wait For Line On Uart    UIM_ZEPHYR_FAULT_TEST_BEGIN
     Wait For Line On Uart    UIM_ZEPHYR_FAULT memory_exhaustion
     Wait For Line On Uart    UIM_ZEPHYR_FAULT close_busy_recovery
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=1
@@ -20,5 +22,19 @@ Core Runtime Lifecycle And Fault Injection With Three Dispatch Generations
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=2
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=3
     Wait For Line On Uart    UIM_ZEPHYR_LIFECYCLE_OK run=4
+    Wait For Line On Uart    UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30
+    Wait For Line On Uart    UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30
+    Wait For Line On Uart    UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30    timeout=90
+    Wait For Line On Uart    UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK
+    Wait For Line On Uart    UIM_RESOURCE_THREAD role=owner
+    Wait For Line On Uart    UIM_RESOURCE_THREAD role=other
+    Wait For Line On Uart    UIM_RESOURCE_THREAD role=udp_rx
+    Wait For Line On Uart    UIM_RESOURCE_THREAD role=other
+    Wait For Line On Uart    UIM_RESOURCE_THREAD role=other
+    Wait For Line On Uart    UIM_RESOURCE_THREAD role=other
+    Wait For Line On Uart    UIM_RESOURCE_THREAD role=other
+    Wait For Line On Uart    UIM_RESOURCE_CORE_POOL
+    Wait For Line On Uart    UIM_RESOURCE_CAPTURE_DONE
     Wait For Line On Uart    UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK    timeout=20
     Wait For Line On Uart    UIM_ZEPHYR_UDP_QUEUE_BOUND_OK
+    Wait For Line On Uart    UIM_RESOURCE_QUEUES

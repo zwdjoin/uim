@@ -9,6 +9,10 @@
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/printk.h>
 
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+#include "wp3_c1_a1_test_hooks.h"
+#endif
+
 K_THREAD_STACK_DEFINE(uim_zephyr_udp_rx_stack,
                       CONFIG_UIM_ZEPHYR_UDP_RX_STACK_SIZE);
 
@@ -64,10 +68,17 @@ static void udp_receive_entry(void *arg, void *unused_b, void *unused_c) {
         remote.sin_family = AF_INET;
         remote.sin_port = sys_cpu_to_be16(port);
         remote.sin_addr.s_addr = sys_cpu_to_be32(ipv4);
-        if (zsock_sendto(adapter->socket_fd, outgoing.bytes, outgoing.size,
-                         ZSOCK_MSG_DONTWAIT,
-                         (const struct sockaddr *)&remote,
-                         sizeof(remote)) == outgoing.size) {
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+        const ssize_t sent = wp3_c1_a1_test_sendto(
+            adapter, outgoing.bytes, outgoing.size, ZSOCK_MSG_DONTWAIT,
+            (const struct sockaddr *)&remote, sizeof(remote));
+#else
+        const ssize_t sent = zsock_sendto(
+            adapter->socket_fd, outgoing.bytes, outgoing.size,
+            ZSOCK_MSG_DONTWAIT, (const struct sockaddr *)&remote,
+            sizeof(remote));
+#endif
+        if (sent == outgoing.size) {
           atomic_inc(&adapter->sent_to_socket);
         } else
           atomic_inc(&adapter->send_errors);
@@ -86,9 +97,14 @@ static void udp_receive_entry(void *arg, void *unused_b, void *unused_c) {
     if (poll_status == 0) continue;
     atomic_inc(&adapter->receive_poll_ready);
     if ((poll_fd.revents & ZSOCK_POLLIN) == 0) continue;
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+    const ssize_t received = wp3_c1_a1_test_recvfrom(
+        adapter, frame, sizeof(frame), ZSOCK_MSG_DONTWAIT, NULL, NULL);
+#else
     const ssize_t received = zsock_recvfrom(adapter->socket_fd, frame,
                                             sizeof(frame), ZSOCK_MSG_DONTWAIT,
                                             NULL, NULL);
+#endif
     if (received < 0) {
       atomic_inc(&adapter->receive_errors);
       continue;
@@ -106,6 +122,9 @@ static void udp_receive_entry(void *arg, void *unused_b, void *unused_c) {
       atomic_inc(&adapter->receive_queue_full);
       continue;
     }
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+    wp3_c1_a1_test_observe_rx_queue(adapter);
+#endif
     atomic_inc(&adapter->queued_frames);
     const uint64_t generation = read_generation(adapter);
     if (generation != 0U && uim_zephyr_runtime_wake(generation) != 0)
@@ -197,6 +216,9 @@ int uim_zephyr_udp_close(uim_zephyr_udp_t *adapter) {
   adapter->generation = 0U;
   k_spin_unlock(&adapter->generation_lock, key);
   atomic_set(&adapter->stopping, 1);
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+  wp3_c1_a1_test_note_rx_join();
+#endif
   rc = k_thread_join(&adapter->receive_thread, K_SECONDS(2));
   if (rc != 0) return rc;
   rc = zsock_close(adapter->socket_fd);
@@ -307,6 +329,9 @@ uint32_t uim_zephyr_udp_service(uim_core_runtime_t *runtime,
       atomic_inc(&adapter->transmit_queue_full);
       break;
     }
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+    wp3_c1_a1_test_observe_tx_queue(adapter);
+#endif
     id.source_address = view.source_address;
     id.session_generation = view.session_generation;
     id.sequence = view.sequence;
