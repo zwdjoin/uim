@@ -12,6 +12,7 @@ option(UIM_WP3_C1_A1_TEST_HOOKS
 target_sources(app PRIVATE src/main.c
   ${UIM_ROOT}/platforms/zephyr/src/clock.c
   ${UIM_ROOT}/platforms/zephyr/src/runtime.c
+  ${UIM_ROOT}/platforms/zephyr/src/udp_endpoint.c
   ${UIM_ROOT}/platforms/zephyr/src/udp.c)
 target_link_libraries(app PRIVATE uim_core)
 if(UIM_WP3_C1_A1_TEST_HOOKS)

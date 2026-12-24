@@ -1,0 +1,110 @@
+{
+  "date_utc": "2026-12-24",
+  "authorization": "UIM Issue #130, WP3-C1-A.2; one product PR maximum",
+  "uim_base_sha": "7f3eb937449cc0e3ad0996038eb0031d8c0a2168",
+  "worktree": "/workspace/uim-wp3-c1-a2",
+  "branch": "feature/wp3-c1-a2-ipv6-peer-endpoint",
+  "working_tree_commit_before_commit": "7f3eb937449cc0e3ad0996038eb0031d8c0a2168",
+  "toolchain": {
+    "zephyr": "v3.7.0",
+    "zephyr_sha": "36940db938a8f4a1e919496793ed439850a221c2",
+    "zephyr_sdk": "0.17.4",
+    "compiler": "arm-zephyr-eabi-gcc 12.2.0",
+    "west": "1.3.0",
+    "cmake": "3.31.6",
+    "renode": "v1.17.1",
+    "renode_sha": "e91f8232b77f0b73d8f0804da6d2b231be4af046",
+    "robot_framework": "6.1"
+  },
+  "commands": {
+    "host": "/workspace/.tooling/cmake-venv/bin/cmake --build /tmp/uim-c1-a2-host-build -j4 && /workspace/.tooling/cmake-venv/bin/ctest --test-dir /tmp/uim-c1-a2-host-build --output-on-failure",
+    "product_clean": "ZEPHYR_BASE=/workspace/wp3a1-zephyrproject/zephyr ZEPHYR_TOOLCHAIN_VARIANT=zephyr ZEPHYR_SDK_INSTALL_DIR=/workspace/.tooling/zephyr-sdk west build -p always -s platforms/zephyr/samples/core_boot -d /tmp/uim-c1-a2-final-product3 -b nrf52840dk/nrf52840 -- -DUIM_ROOT=/workspace/uim-wp3-c1-a2",
+    "test_clean": "ZEPHYR_BASE=/workspace/wp3a1-zephyrproject/zephyr ZEPHYR_TOOLCHAIN_VARIANT=zephyr ZEPHYR_SDK_INSTALL_DIR=/workspace/.tooling/zephyr-sdk west build -p always -s platforms/zephyr/samples/core_boot -d /tmp/uim-c1-a2-final-test3 -b nrf52840dk/nrf52840 -- -DUIM_ROOT=/workspace/uim-wp3-c1-a2 -DUIM_WP3_C1_A1_TEST_HOOKS=ON -DOVERLAY_CONFIG=/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a1.conf",
+    "ipv4_only_clean": "west build -p always -s platforms/zephyr/samples/core_boot -d /tmp/uim-c1-a2-final-ipv4only -b nrf52840dk/nrf52840 -- -DUIM_ROOT=/workspace/uim-wp3-c1-a2 -DOVERLAY_CONFIG=/tmp/uim-c1-a2-ipv4only.conf; overlay sets CONFIG_NET_IPV6=n and CONFIG_UIM_ZEPHYR_UDP_IPV6=n",
+    "renode": "RENODE_CI_MODE=YES DOTNET_ROOT=/tmp/uim-dotnet /workspace/renode-wp3-a1/renode-test --skip-building --save-logs always --keep-temporary-files --test-timeout 300 --renode-config /workspace/uim-wp3-c1-a1-evidence/renode-config.json -r /tmp/uim-c1-a2-final-e2e2 --variable RENODE_ROOT:/workspace/renode-wp3-a1 --variable UIM_ZEPHYR_ELF:/tmp/uim-c1-a2-final-test3/zephyr/zephyr.elf tests/platforms/zephyr/wp3_c1_a2_ipv6.robot"
+  },
+  "results": {
+    "host_ctest": "PASS 73/73",
+    "nrf52840_ipv6_product_clean_build": "PASS",
+    "nrf52840_ipv6_test_hook_clean_build": "PASS",
+    "nrf52840_ipv4_only_clean_build": "PASS",
+    "renode_full_e2e": "PASS 1/1",
+    "lifecycle_repeats_per_case": 30,
+    "ipv6_frames": [
+      {
+        "payload": 0,
+        "frame": 56
+      },
+      {
+        "payload": 456,
+        "frame": 512
+      },
+      {
+        "payload": 1024,
+        "frame": 1080,
+        "repetitions": 3
+      }
+    ],
+    "udp_counts": {
+      "local_socket_accepts": 5,
+      "peer_core_received_and_replied": 5,
+      "local_core_deliver": 5,
+      "incorrect_source_endpoint_rejected": 1
+    }
+  },
+  "resources": {
+    "product_flash_bytes": 208196,
+    "product_static_ram_bytes": 138720,
+    "test_flash_bytes": 214284,
+    "test_static_ram_bytes": 141792,
+    "owner_stack_bytes": 8192,
+    "owner_stack_high_water_bytes": 4368,
+    "udp_rx_stack_bytes": 6144,
+    "udp_rx_stack_high_water_bytes": 4000,
+    "owner_pool_capacity_bytes": 16384,
+    "owner_pool_peak_bytes": 7488,
+    "peer_pool_capacity_bytes": 32768,
+    "peer_pool_peak_bytes": 23248,
+    "rx_queue_capacity_and_peak": [
+      4,
+      4
+    ],
+    "tx_queue_capacity_and_peak": [
+      4,
+      1
+    ],
+    "runtime_peak_ram": "UNKNOWN",
+    "network_thread_high_water": "UNKNOWN"
+  },
+  "review": {
+    "independent_read_only_review": "PASS; suggestions addressed",
+    "github_formal_review": "NOT YET",
+    "ci": "NOT YET"
+  },
+  "artifacts_sha256": {
+    "product_elf": "6ec887972b477b1e9fbde0d46fad4f839539def11458d7e48aa1e3764e9b83b0",
+    "product_hex": "bcf4dac16a5f6f47d3da2672b490006252c8973123e0c14c1d8a76f714e51d13",
+    "product_map": "f2c3e9cd174a3cce8575235ca3bc78a19987052047b4a002171d1ac889c17ac9",
+    "test_elf": "5a6078269c2c7886f7a5521e303d62454ff325d4289f5b2b28f52a5716579c33",
+    "test_hex": "4709fc2af24d5a43d13223fad312d650bad6058a3f36a1b6b2b3c191f6df9140",
+    "test_map": "a4886d86824c4711e59a412f83f1e0dcba456a6ce9a475315643a21275d8eaaa",
+    "ipv4_only_elf": "cbfa7db4324f1441758a8e7aed3922e0523f3023b21798bb41219186724ced4c",
+    "ipv4_only_hex": "f9da581c59e6ad4b03f8c2939621e2491ec8e318854e936f13911471b4282538",
+    "ipv4_only_map": "a98b1967961994c8c839c76849650ba6810986dccad095851bb69fb69ed52b4c"
+  },
+  "source_file_sha256": {
+    "platforms/zephyr/Kconfig": "9d0cb4559d694e9dbad09e765931b2f33e345b67bb3dbde897396767daea7285",
+    "platforms/zephyr/include/uim/zephyr_udp.h": "7f4bea248279defeb21f13822dd776d90818d82cc68b3d0d2e556a54e54b12c4",
+    "platforms/zephyr/include/uim/zephyr_udp_endpoint.h": "1e825c4e370862029aae2aaca30201f13cdabe4cfd419521a11c97267b7e8bcc",
+    "platforms/zephyr/src/udp.c": "a4966a209ce85bfc90c9d3fdaa39e94fd6323651d4334cb0fca48847eb9f3751",
+    "platforms/zephyr/src/udp_endpoint.c": "11b7a376c5a817c7824cb90bb8662052a40ad436807d997cd97af28489526047",
+    "platforms/zephyr/samples/core_boot/CMakeLists.txt": "4dbf980f69de6ecee4244a58a1383822f3b03ce15f3853ce0234f5fea337e3c7",
+    "platforms/zephyr/samples/core_boot/prj.conf": "b230e6025c0f90437bd2d4028c03dc878b31198d0514c87dcb3ae11f4380e0fc",
+    "platforms/zephyr/samples/core_boot/src/main.c": "6ce95e73d9a114273bdda32dfef60ac2a31c51becffc41fc895560aa309b5a5c",
+    "tests/platforms/CMakeLists.txt": "47d66c8c3de6f8c12f7aae052f97c2d790d9ed11f3ab700eb2881bcb877e6ffe",
+    "tests/platforms/zephyr/wp3_c1_a1.conf": "359aaa7ed4c33307ee873879159f59ad03acd62177aca929d44e675ad5ab369c",
+    "tests/platforms/zephyr/test_udp_endpoint.c": "78126a6e48208222a27a8286990ba0de8b503b582d07fea7d772298024cda836",
+    "tests/platforms/zephyr/wp3_c1_a2_ipv6.robot": "56f04c5ccb1ce6ded9742872ddf963e33ff128bf6aca288f0b0a7f1c2639297d",
+    "engineering/reports/product-mvp/wp3-c1-a2/RESULT.md": "8bd24d68a4027bddec3b6a9f1aa491abe8d3b3bdbe7641bdef89f4369f04d3a1"
+  }
+}

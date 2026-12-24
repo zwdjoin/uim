@@ -3,6 +3,7 @@
 
 #include <uim/core_messaging.h>
 #include <uim/zephyr_clock.h>
+#include <uim/zephyr_udp_endpoint.h>
 #include <zephyr/kernel.h>
 
 #include <stdint.h>
@@ -51,6 +52,8 @@ typedef struct uim_zephyr_udp_stats {
   uint32_t receiver_started;
   uint32_t queued_for_socket;
   uint32_t transmit_queue_full;
+  uint32_t unknown_source_locator;
+  uint32_t source_endpoint_mismatch;
 } uim_zephyr_udp_stats_t;
 
 /* One bounded adapter instance is supported, matching the singleton Zephyr
@@ -63,10 +66,16 @@ typedef struct uim_zephyr_udp {
   struct k_thread receive_thread;
   struct k_spinlock generation_lock;
   int socket_fd;
+  int address_family;
   atomic_t active;
   atomic_t stopping;
   uint64_t generation;
   uint64_t local_locator;
+  uint8_t local_ipv6_address[16];
+  uint16_t local_port_host_order;
+  uint32_t local_scope_id;
+  size_t peer_count;
+  uim_zephyr_udp_ipv6_peer_t peers[CONFIG_UIM_ZEPHYR_UDP_PEER_CAPACITY];
   uint64_t time_domain_id;
   uim_zephyr_clock_t delivery_clock;
   atomic_t received_datagrams;
@@ -86,13 +95,19 @@ typedef struct uim_zephyr_udp {
   atomic_t receiver_started;
   atomic_t queued_for_socket;
   atomic_t transmit_queue_full;
+  atomic_t unknown_source_locator;
+  atomic_t source_endpoint_mismatch;
 } uim_zephyr_udp_t;
 
-/* Bind a nonzero local IPv4 address and UDP port; no public interface or
- * firewall configuration is changed. Receiver processing uses a bounded
- * queue and wakes the Core owner. */
+/* Legacy IPv4 adapter. Its locator continues to encode the IPv4 address and
+ * port as before. Receiver processing uses a bounded queue and wakes Owner. */
 int uim_zephyr_udp_open(uim_zephyr_udp_t *adapter,
                         uint32_t ipv4_host_order, uint16_t port_host_order);
+/* Open IPv6 UDP with an opaque local Core locator and a fixed, validated peer
+ * table. Link-local endpoints use scope_id as their Zephyr interface zone. */
+int uim_zephyr_udp_open_ipv6(
+    uim_zephyr_udp_t *adapter,
+    const uim_zephyr_udp_ipv6_config_t *config);
 int uim_zephyr_udp_set_time_domain(uim_zephyr_udp_t *adapter,
                                    uint64_t time_domain_id);
 int uim_zephyr_udp_bind_generation(uim_zephyr_udp_t *adapter,

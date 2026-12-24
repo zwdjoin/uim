@@ -1,0 +1,1583 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Rebot 6.1 (Python 3.12.14 on linux)" generated="20261224 12:26:39.138" rpa="false" schemaversion="4">
+<suite id="s1" name="Test Suite" source="/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a2_ipv6.robot">
+<kw name="Renode Suite Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261224 12:25:22.003" level="TRACE">Arguments: [  ]</msg>
+<kw name="Evaluate" library="BuiltIn">
+<var>${SYSTEM}</var>
+<arg>platform.system()</arg>
+<arg>modules=platform</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<msg timestamp="20261224 12:25:22.004" level="TRACE">Arguments: [ 'platform.system()' | modules='platform' ]</msg>
+<msg timestamp="20261224 12:25:22.004" level="TRACE">Return: 'Linux'</msg>
+<msg timestamp="20261224 12:25:22.004" level="INFO">${SYSTEM} = Linux</msg>
+<status status="PASS" starttime="20261224 12:25:22.004" endtime="20261224 12:25:22.004"/>
+</kw>
+<kw name="Set Variable If" library="BuiltIn">
+<var>${CONFIGURATION}</var>
+<arg>not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG}</arg>
+<arg>Debug</arg>
+<arg>${CONFIGURATION}</arg>
+<doc>Sets variable based on the given condition.</doc>
+<msg timestamp="20261224 12:25:22.006" level="TRACE">Arguments: [ 'not True and False' | 'Debug' | '${CONFIGURATION}' ]</msg>
+<msg timestamp="20261224 12:25:22.006" level="TRACE">Return: 'Release'</msg>
+<msg timestamp="20261224 12:25:22.006" level="INFO">${CONFIGURATION} = Release</msg>
+<status status="PASS" starttime="20261224 12:25:22.005" endtime="20261224 12:25:22.006"/>
+</kw>
+<kw name="Create List" library="BuiltIn">
+<var>@{PARAMS}</var>
+<arg>--robot-server-port</arg>
+<arg>${PORT_NUMBER}</arg>
+<arg>--hide-log</arg>
+<doc>Returns a list containing given items.</doc>
+<msg timestamp="20261224 12:25:22.006" level="TRACE">Arguments: [ '--robot-server-port' | '49152' | '--hide-log' ]</msg>
+<msg timestamp="20261224 12:25:22.006" level="TRACE">Return: ['--robot-server-port', '49152', '--hide-log']</msg>
+<msg timestamp="20261224 12:25:22.006" level="INFO">@{PARAMS} = [ --robot-server-port | 49152 | --hide-log ]</msg>
+<status status="PASS" starttime="20261224 12:25:22.006" endtime="20261224 12:25:22.006"/>
+</kw>
+<if>
+<branch type="IF" condition="${DISABLE_GUI}">
+<kw name="Insert Into List" library="Collections">
+<arg>${PARAMS}</arg>
+<arg>0</arg>
+<arg>--disable-gui</arg>
+<doc>Inserts ``value`` into ``list`` to the position specified with ``index``.</doc>
+<status status="NOT RUN" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.006" endtime="20261224 12:25:22.007"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="File Should Exist" library="OperatingSystem">
+<arg>${DIRECTORY}/${BINARY_NAME}</arg>
+<arg>msg=Robot Framework remote server binary not found (${DIRECTORY}/${BINARY_NAME}). Did you forget to build it in ${CONFIGURATION} configuration?</arg>
+<doc>Fails unless the given ``path`` points to an existing file.</doc>
+<status status="NOT RUN" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG} and '${SYSTEM}' == 'Windows'">
+<kw name="Fatal Error" library="BuiltIn">
+<arg>Windows doesn't support server remote debug option.</arg>
+<doc>Stops the whole test execution.</doc>
+<status status="NOT RUN" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.007"/>
+</if>
+<if>
+<branch type="IF" condition="not '${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<msg timestamp="20261224 12:25:22.007" level="TRACE">Arguments: [ '60s' | '1s' | 'Import Library' | 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}' | 'AS' | 'Renode' ]</msg>
+<kw name="Import Library" library="BuiltIn">
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Imports a library with the given name and optional arguments.</doc>
+<msg timestamp="20261224 12:25:22.008" level="TRACE">Arguments: [ 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/${ROBOT_SERVER_PATH}' | 'AS' | 'Renode' ]</msg>
+<msg timestamp="20261224 12:25:22.078" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:25:22.008" endtime="20261224 12:25:22.078"/>
+</kw>
+<msg timestamp="20261224 12:25:22.078" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.078"/>
+</kw>
+<status status="PASS" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.078"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.007" endtime="20261224 12:25:22.078"/>
+</if>
+<if>
+<branch type="IF" condition="'${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://localhost:${PORT_NUMBER}/${ROBOT_SERVER_PATH}</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<status status="NOT RUN" starttime="20261224 12:25:22.079" endtime="20261224 12:25:22.079"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:25:22.078" endtime="20261224 12:25:22.079"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.078" endtime="20261224 12:25:22.079"/>
+</if>
+<kw name="Setup Renode" library="renode-keywords">
+<msg timestamp="20261224 12:25:22.079" level="TRACE">Arguments: [  ]</msg>
+<kw name="Set Default Uart Timeout" library="Renode">
+<arg>${DEFAULT_UART_TIMEOUT}</arg>
+<msg timestamp="20261224 12:25:22.079" level="TRACE">Arguments: [ '8' ]</msg>
+<msg timestamp="20261224 12:25:22.096" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:22.079" endtime="20261224 12:25:22.096"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${allowed_chars}</var>
+<arg>abcdefghijklmnopqrstuvwxyz01234567890_-</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:25:22.097" level="TRACE">Arguments: [ 'abcdefghijklmnopqrstuvwxyz01234567890_-' ]</msg>
+<msg timestamp="20261224 12:25:22.097" level="TRACE">Return: 'abcdefghijklmnopqrstuvwxyz01234567890_-'</msg>
+<msg timestamp="20261224 12:25:22.097" level="INFO">${allowed_chars} = abcdefghijklmnopqrstuvwxyz01234567890_-</msg>
+<status status="PASS" starttime="20261224 12:25:22.097" endtime="20261224 12:25:22.097"/>
+</kw>
+<kw name="Convert To Lower Case" library="String">
+<var>${metrics_fname}</var>
+<arg>${SUITE_NAME}</arg>
+<doc>Converts string to lower case.</doc>
+<msg timestamp="20261224 12:25:22.097" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6' ]</msg>
+<msg timestamp="20261224 12:25:22.097" level="TRACE">Return: 'wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 12:25:22.097" level="INFO">${metrics_fname} = wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 12:25:22.097" endtime="20261224 12:25:22.097"/>
+</kw>
+<kw name="Replace String" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:25:22.097" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6' | ' ' | '_' ]</msg>
+<msg timestamp="20261224 12:25:22.097" level="TRACE">Return: 'wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 12:25:22.097" level="INFO">${metrics_fname} = wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 12:25:22.097" endtime="20261224 12:25:22.097"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>[^${allowed_chars}]+</arg>
+<arg>${EMPTY}</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:25:22.098" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6' | '[^abcdefghijklmnopqrstuvwxyz01234567890_-]+' | '' ]</msg>
+<msg timestamp="20261224 12:25:22.098" level="TRACE">Return: 'wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 12:25:22.098" level="INFO">${metrics_fname} = wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 12:25:22.097" endtime="20261224 12:25:22.098"/>
+</kw>
+<kw name="Join Path" library="OperatingSystem">
+<var>${metrics_path}</var>
+<arg>${RESULTS_DIRECTORY}</arg>
+<arg>profiler-${metrics_fname}</arg>
+<doc>Joins the given path part(s) to the given base path.</doc>
+<msg timestamp="20261224 12:25:22.099" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e/' | 'profiler-wp3_c1_a2_ipv6' ]</msg>
+<msg timestamp="20261224 12:25:22.099" level="TRACE">Return: '/tmp/uim-c1-a2-final-e2e/profiler-wp3_c1_a2_ipv6'</msg>
+<msg timestamp="20261224 12:25:22.099" level="INFO">${metrics_path} = /tmp/uim-c1-a2-final-e2e/profiler-wp3_c1_a2_ipv6</msg>
+<status status="PASS" starttime="20261224 12:25:22.099" endtime="20261224 12:25:22.099"/>
+</kw>
+<if>
+<branch type="IF" condition="${CREATE_EXECUTION_METRICS}">
+<kw name="Execute Command" library="Renode">
+<arg>EnableProfilerGlobally "${metrics_path}"</arg>
+<status status="NOT RUN" starttime="20261224 12:25:22.099" endtime="20261224 12:25:22.099"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:25:22.099" endtime="20261224 12:25:22.099"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.099" endtime="20261224 12:25:22.099"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261224 12:25:22.099" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 12:25:22.125" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:22.099" endtime="20261224 12:25:22.125"/>
+</kw>
+<msg timestamp="20261224 12:25:22.125" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:25:22.079" endtime="20261224 12:25:22.125"/>
+</kw>
+<msg timestamp="20261224 12:25:22.125" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:25:22.002" endtime="20261224 12:25:22.125"/>
+</kw>
+<test id="s1-t1" name="Core Runtime Lifecycle Fault Injection And IPv6 UDP" line="11">
+<kw name="Renode Test Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261224 12:25:22.126" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="'profiling' in @{TEST TAGS}">
+<kw name="Start Profiler" library="renode-keywords">
+<status status="NOT RUN" starttime="20261224 12:25:22.127" endtime="20261224 12:25:22.127"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:25:22.127" endtime="20261224 12:25:22.127"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.127" endtime="20261224 12:25:22.127"/>
+</if>
+<if>
+<branch type="IF" condition="${SAVE_LOGS}">
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261224 12:25:22.127" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261224 12:25:22.127" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261224 12:25:22.128" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261224 12:25:22.128" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261224 12:25:22.128" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261224 12:25:22.128" endtime="20261224 12:25:22.129"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:25:22.129" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<msg timestamp="20261224 12:25:22.129" level="DEBUG">Test timeout 5 minutes active. 299.997 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.129" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0'</msg>
+<msg timestamp="20261224 12:25:22.129" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:25:22.129" endtime="20261224 12:25:22.129"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261224 12:25:22.129" level="TRACE">Arguments: [ ${test_name}='wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:25:22.130" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261224 12:25:22.130" level="DEBUG">Test timeout 5 minutes active. 299.996 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.130" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:25:22.130" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:25:22.129" endtime="20261224 12:25:22.130"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:25:22.130" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261224 12:25:22.130" level="DEBUG">Test timeout 5 minutes active. 299.996 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.130" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:25:22.130" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:25:22.130" endtime="20261224 12:25:22.130"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 12:25:22.130" endtime="20261224 12:25:22.130"/>
+</return>
+<msg timestamp="20261224 12:25:22.130" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:25:22.130" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:25:22.129" endtime="20261224 12:25:22.130"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 12:25:22.131" endtime="20261224 12:25:22.131"/>
+</return>
+<msg timestamp="20261224 12:25:22.131" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:25:22.131" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:25:22.127" endtime="20261224 12:25:22.131"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:25:22.131" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e//logs' ]</msg>
+<msg timestamp="20261224 12:25:22.131" level="DEBUG">Test timeout 5 minutes active. 299.995 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.131" level="TRACE">Return: '/tmp/uim-c1-a2-final-e2e//logs'</msg>
+<msg timestamp="20261224 12:25:22.131" level="INFO">${logs_dir} = /tmp/uim-c1-a2-final-e2e//logs</msg>
+<status status="PASS" starttime="20261224 12:25:22.131" endtime="20261224 12:25:22.131"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261224 12:25:22.131" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e//logs' ]</msg>
+<msg timestamp="20261224 12:25:22.131" level="DEBUG">Test timeout 5 minutes active. 299.994 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.132" level="INFO" html="true">Created directory '&lt;a href="file:///tmp/uim-c1-a2-final-e2e/logs"&gt;/tmp/uim-c1-a2-final-e2e/logs&lt;/a&gt;'.</msg>
+<msg timestamp="20261224 12:25:22.132" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:25:22.131" endtime="20261224 12:25:22.132"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261224 12:25:22.132" endtime="20261224 12:25:22.132"/>
+</return>
+<msg timestamp="20261224 12:25:22.132" level="TRACE">Return: '/tmp/uim-c1-a2-final-e2e//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log'</msg>
+<msg timestamp="20261224 12:25:22.132" level="INFO">${log_path} = /tmp/uim-c1-a2-final-e2e//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log</msg>
+<status status="PASS" starttime="20261224 12:25:22.127" endtime="20261224 12:25:22.132"/>
+</kw>
+<kw name="Open Log File" library="Renode">
+<arg>${log_path}</arg>
+<msg timestamp="20261224 12:25:22.132" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log' ]</msg>
+<msg timestamp="20261224 12:25:22.132" level="DEBUG">Test timeout 5 minutes active. 299.993 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.139" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:22.132" endtime="20261224 12:25:22.139"/>
+</kw>
+<status status="PASS" starttime="20261224 12:25:22.127" endtime="20261224 12:25:22.139"/>
+</branch>
+<status status="PASS" starttime="20261224 12:25:22.127" endtime="20261224 12:25:22.139"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261224 12:25:22.139" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 12:25:22.139" level="DEBUG">Test timeout 5 minutes active. 299.986 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.145" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:22.139" endtime="20261224 12:25:22.145"/>
+</kw>
+<kw name="Set Crash On Abort" library="Renode">
+<arg>True</arg>
+<msg timestamp="20261224 12:25:22.145" level="TRACE">Arguments: [ 'True' ]</msg>
+<msg timestamp="20261224 12:25:22.145" level="DEBUG">Test timeout 5 minutes active. 299.981 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.148" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:22.145" endtime="20261224 12:25:22.148"/>
+</kw>
+<msg timestamp="20261224 12:25:22.148" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:25:22.126" endtime="20261224 12:25:22.148"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>mach create "uim"</arg>
+<msg timestamp="20261224 12:25:22.149" level="TRACE">Arguments: [ 'mach create "uim"' ]</msg>
+<msg timestamp="20261224 12:25:22.149" level="DEBUG">Test timeout 5 minutes active. 299.977 seconds left.</msg>
+<msg timestamp="20261224 12:25:22.218" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:22.149" endtime="20261224 12:25:22.218"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl</arg>
+<msg timestamp="20261224 12:25:22.218" level="TRACE">Arguments: [ 'machine LoadPlatformDescription @/workspace/renode-wp3-a1/platforms/cpus/nrf52840.repl' ]</msg>
+<msg timestamp="20261224 12:25:22.218" level="DEBUG">Test timeout 5 minutes active. 299.907 seconds left.</msg>
+<msg timestamp="20261224 12:25:24.776" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:22.218" endtime="20261224 12:25:24.776"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>sysbus LoadELF @${ELF}</arg>
+<msg timestamp="20261224 12:25:24.777" level="TRACE">Arguments: [ 'sysbus LoadELF @/tmp/uim-c1-a2-final-test3/zephyr/zephyr.elf' ]</msg>
+<msg timestamp="20261224 12:25:24.777" level="DEBUG">Test timeout 5 minutes active. 297.349 seconds left.</msg>
+<msg timestamp="20261224 12:25:24.898" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:24.777" endtime="20261224 12:25:24.899"/>
+</kw>
+<kw name="Create Terminal Tester" library="Renode">
+<arg>sysbus.uart0</arg>
+<msg timestamp="20261224 12:25:24.899" level="TRACE">Arguments: [ 'sysbus.uart0' ]</msg>
+<msg timestamp="20261224 12:25:24.899" level="DEBUG">Test timeout 5 minutes active. 297.226 seconds left.</msg>
+<msg timestamp="20261224 12:25:24.910" level="TRACE">Return: 0</msg>
+<status status="PASS" starttime="20261224 12:25:24.899" endtime="20261224 12:25:24.911"/>
+</kw>
+<kw name="Start Emulation" library="Renode">
+<msg timestamp="20261224 12:25:24.911" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 12:25:24.911" level="DEBUG">Test timeout 5 minutes active. 297.215 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.048" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:25:24.911" endtime="20261224 12:25:25.048"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT_TEST_BEGIN</arg>
+<msg timestamp="20261224 12:25:25.049" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT_TEST_BEGIN' ]</msg>
+<msg timestamp="20261224 12:25:25.049" level="DEBUG">Test timeout 5 minutes active. 297.076 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.201" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT_TEST_BEGIN',
+ 'Timestamp': 2.51579}</msg>
+<status status="PASS" starttime="20261224 12:25:25.049" endtime="20261224 12:25:25.201"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT memory_exhaustion</arg>
+<msg timestamp="20261224 12:25:25.202" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT memory_exhaustion' ]</msg>
+<msg timestamp="20261224 12:25:25.202" level="DEBUG">Test timeout 5 minutes active. 296.924 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.206" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0',
+ 'Timestamp': 2.6}</msg>
+<status status="PASS" starttime="20261224 12:25:25.202" endtime="20261224 12:25:25.207"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_FAULT close_busy_recovery</arg>
+<msg timestamp="20261224 12:25:25.207" level="TRACE">Arguments: [ 'UIM_ZEPHYR_FAULT close_busy_recovery' ]</msg>
+<msg timestamp="20261224 12:25:25.207" level="DEBUG">Test timeout 5 minutes active. 296.919 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.267" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_FAULT close_busy_recovery status=6 pool_live=0',
+ 'Timestamp': 4.0}</msg>
+<status status="PASS" starttime="20261224 12:25:25.207" endtime="20261224 12:25:25.267"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=1</arg>
+<msg timestamp="20261224 12:25:25.267" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=1' ]</msg>
+<msg timestamp="20261224 12:25:25.268" level="DEBUG">Test timeout 5 minutes active. 296.858 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.544" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=1 generation=1 pool_live=0',
+ 'Timestamp': 11.2}</msg>
+<status status="PASS" starttime="20261224 12:25:25.267" endtime="20261224 12:25:25.544"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1</arg>
+<msg timestamp="20261224 12:25:25.545" level="TRACE">Arguments: [ 'UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1' ]</msg>
+<msg timestamp="20261224 12:25:25.545" level="DEBUG">Test timeout 5 minutes active. 296.581 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.662" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1 processed=16 rejected=2 immediate=11 followup_polls=11 dispatches=20 wakes=9 stale=1',
+ 'Timestamp': 21.3}</msg>
+<status status="PASS" starttime="20261224 12:25:25.544" endtime="20261224 12:25:25.662"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=2</arg>
+<msg timestamp="20261224 12:25:25.663" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=2' ]</msg>
+<msg timestamp="20261224 12:25:25.663" level="DEBUG">Test timeout 5 minutes active. 296.463 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.664" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=2 generation=2 pool_live=0',
+ 'Timestamp': 21.3}</msg>
+<status status="PASS" starttime="20261224 12:25:25.662" endtime="20261224 12:25:25.664"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=3</arg>
+<msg timestamp="20261224 12:25:25.665" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=3' ]</msg>
+<msg timestamp="20261224 12:25:25.665" level="DEBUG">Test timeout 5 minutes active. 296.461 seconds left.</msg>
+<msg timestamp="20261224 12:25:25.796" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=3 generation=3 pool_live=0',
+ 'Timestamp': 31.5}</msg>
+<status status="PASS" starttime="20261224 12:25:25.665" endtime="20261224 12:25:25.797"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_LIFECYCLE_OK run=4</arg>
+<msg timestamp="20261224 12:25:25.797" level="TRACE">Arguments: [ 'UIM_ZEPHYR_LIFECYCLE_OK run=4' ]</msg>
+<msg timestamp="20261224 12:25:25.797" level="DEBUG">Test timeout 5 minutes active. 296.329 seconds left.</msg>
+<msg timestamp="20261224 12:25:26.027" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_LIFECYCLE_OK run=4 generation=4 pool_live=0',
+ 'Timestamp': 41.6}</msg>
+<status status="PASS" starttime="20261224 12:25:25.797" endtime="20261224 12:25:26.028"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30</arg>
+<msg timestamp="20261224 12:25:26.028" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30' ]</msg>
+<msg timestamp="20261224 12:25:26.028" level="DEBUG">Test timeout 5 minutes active. 296.097 seconds left.</msg>
+<msg timestamp="20261224 12:25:28.161" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30 max_stop_join_ms=2',
+ 'Timestamp': 3207.5}</msg>
+<status status="PASS" starttime="20261224 12:25:26.028" endtime="20261224 12:25:28.161"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30</arg>
+<msg timestamp="20261224 12:25:28.162" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30' ]</msg>
+<msg timestamp="20261224 12:25:28.162" level="DEBUG">Test timeout 5 minutes active. 293.964 seconds left.</msg>
+<msg timestamp="20261224 12:25:28.372" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30 max_close_ms=1',
+ 'Timestamp': 3260.01409}</msg>
+<status status="PASS" starttime="20261224 12:25:28.161" endtime="20261224 12:25:28.372"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30</arg>
+<arg>timeout=90</arg>
+<msg timestamp="20261224 12:25:28.373" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30' | 'timeout=90' ]</msg>
+<msg timestamp="20261224 12:25:28.373" level="DEBUG">Test timeout 5 minutes active. 293.753 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.336" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30 max_close_ms=1',
+ 'Timestamp': 63315.90531}</msg>
+<status status="PASS" starttime="20261224 12:25:28.373" endtime="20261224 12:26:28.338"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK</arg>
+<msg timestamp="20261224 12:26:28.341" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK' ]</msg>
+<msg timestamp="20261224 12:26:28.342" level="DEBUG">Test timeout 5 minutes active. 233.784 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.379" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK old=35 new=36',
+ 'Timestamp': 63327.7}</msg>
+<status status="PASS" starttime="20261224 12:26:28.341" endtime="20261224 12:26:28.379"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=owner</arg>
+<msg timestamp="20261224 12:26:28.380" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=owner' ]</msg>
+<msg timestamp="20261224 12:26:28.380" level="DEBUG">Test timeout 5 minutes active. 233.746 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.416" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=78 fraUIM_RESOURCE_THREAD role=owner stack_bytes=8192 used_bytes=4368 unused_bytes=3824',
+ 'Timestamp': 63337.40159}</msg>
+<status status="PASS" starttime="20261224 12:26:28.380" endtime="20261224 12:26:28.416"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 12:26:28.416" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 12:26:28.417" level="DEBUG">Test timeout 5 minutes active. 233.708 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.421" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=0x20007f10 stack_bytes=8192 used_bytes=6336 unused_bytes=1856',
+ 'Timestamp': 63337.7}</msg>
+<status status="PASS" starttime="20261224 12:26:28.416" endtime="20261224 12:26:28.421"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=udp_rx</arg>
+<msg timestamp="20261224 12:26:28.423" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=udp_rx' ]</msg>
+<msg timestamp="20261224 12:26:28.423" level="DEBUG">Test timeout 5 minutes active. 233.703 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.430" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=udp_rx name=uim_udp_rx stack_bytes=6144 used_bytes=4000 unused_bytes=2144',
+ 'Timestamp': 63338.0}</msg>
+<status status="PASS" starttime="20261224 12:26:28.423" endtime="20261224 12:26:28.430"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 12:26:28.431" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 12:26:28.432" level="DEBUG">Test timeout 5 minutes active. 233.694 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.439" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=rx_q[0] stack_bytes=1536 used_bytes=320 unused_bytes=1216',
+ 'Timestamp': 63338.2}</msg>
+<status status="PASS" starttime="20261224 12:26:28.430" endtime="20261224 12:26:28.439"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 12:26:28.440" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 12:26:28.441" level="DEBUG">Test timeout 5 minutes active. 233.685 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.448" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=sysworkq stack_bytes=1024 used_bytes=576 unused_bytes=448',
+ 'Timestamp': 63338.3}</msg>
+<status status="PASS" starttime="20261224 12:26:28.440" endtime="20261224 12:26:28.448"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 12:26:28.449" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 12:26:28.449" level="DEBUG">Test timeout 5 minutes active. 233.677 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.461" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=idle stack_bytes=320 used_bytes=48 unused_bytes=272',
+ 'Timestamp': 63338.4}</msg>
+<status status="PASS" starttime="20261224 12:26:28.448" endtime="20261224 12:26:28.465"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_THREAD role=other</arg>
+<msg timestamp="20261224 12:26:28.466" level="TRACE">Arguments: [ 'UIM_RESOURCE_THREAD role=other' ]</msg>
+<msg timestamp="20261224 12:26:28.466" level="DEBUG">Test timeout 5 minutes active. 233.66 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.480" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_THREAD role=other name=main stack_bytes=4096 used_bytes=1792 unused_bytes=2304',
+ 'Timestamp': 63338.7}</msg>
+<status status="PASS" starttime="20261224 12:26:28.466" endtime="20261224 12:26:28.482"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS</arg>
+<msg timestamp="20261224 12:26:28.483" level="TRACE">Arguments: [ 'UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS' ]</msg>
+<msg timestamp="20261224 12:26:28.483" level="DEBUG">Test timeout 5 minutes active. 233.643 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.494" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS',
+ 'Timestamp': 63339.0}</msg>
+<status status="PASS" starttime="20261224 12:26:28.483" endtime="20261224 12:26:28.494"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_CORE_POOL</arg>
+<msg timestamp="20261224 12:26:28.495" level="TRACE">Arguments: [ 'UIM_RESOURCE_CORE_POOL' ]</msg>
+<msg timestamp="20261224 12:26:28.495" level="DEBUG">Test timeout 5 minutes active. 233.631 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.510" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_CORE_POOL capacity_bytes=16384 peak_bytes=7488 live_bytes=0 allocations_peak=9',
+ 'Timestamp': 63339.1}</msg>
+<status status="PASS" starttime="20261224 12:26:28.495" endtime="20261224 12:26:28.510"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_CAPTURE_DONE</arg>
+<msg timestamp="20261224 12:26:28.512" level="TRACE">Arguments: [ 'UIM_RESOURCE_CAPTURE_DONE' ]</msg>
+<msg timestamp="20261224 12:26:28.512" level="DEBUG">Test timeout 5 minutes active. 233.613 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.516" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_RESOURCE_CAPTURE_DONE',
+ 'Timestamp': 63339.1}</msg>
+<status status="PASS" starttime="20261224 12:26:28.512" endtime="20261224 12:26:28.516"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK</arg>
+<arg>timeout=20</arg>
+<msg timestamp="20261224 12:26:28.517" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK' | 'timeout=20' ]</msg>
+<msg timestamp="20261224 12:26:28.517" level="DEBUG">Test timeout 5 minutes active. 233.609 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.525" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK tx=1 peer_rx=1 peer_tx=1 rx=1 delivered=1 core_rx=1',
+ 'Timestamp': 63437.4}</msg>
+<status status="PASS" starttime="20261224 12:26:28.517" endtime="20261224 12:26:28.526"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_QUEUE_BOUND_OK</arg>
+<msg timestamp="20261224 12:26:28.526" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_QUEUE_BOUND_OK' ]</msg>
+<msg timestamp="20261224 12:26:28.526" level="DEBUG">Test timeout 5 minutes active. 233.599 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.537" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_QUEUE_BOUND_OK queued=4 full=3 received=7',
+ 'Timestamp': 63440.3}</msg>
+<status status="PASS" starttime="20261224 12:26:28.526" endtime="20261224 12:26:28.539"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_ENDPOINT_REJECT_OK</arg>
+<msg timestamp="20261224 12:26:28.539" level="TRACE">Arguments: [ 'UIM_IPV6_ENDPOINT_REJECT_OK' ]</msg>
+<msg timestamp="20261224 12:26:28.540" level="DEBUG">Test timeout 5 minutes active. 233.586 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.549" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_IPV6_ENDPOINT_REJECT_OK mismatch=1 queued=0',
+ 'Timestamp': 63442.2}</msg>
+<status status="PASS" starttime="20261224 12:26:28.539" endtime="20261224 12:26:28.550"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_LOCAL_CORE_TX index=0 payload_bytes=0 frame_bytes=56</arg>
+<msg timestamp="20261224 12:26:28.551" level="TRACE">Arguments: [ 'UIM_IPV6_E2E_LOCAL_CORE_TX index=0 payload_bytes=0 frame_bytes=56' ]</msg>
+<msg timestamp="20261224 12:26:28.551" level="DEBUG">Test timeout 5 minutes active. 233.575 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.578" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_IPV6_E2E_LOCAL_CORE_TX index=0 payload_bytes=0 frame_bytes=56',
+ 'Timestamp': 63448.4}</msg>
+<status status="PASS" starttime="20261224 12:26:28.550" endtime="20261224 12:26:28.578"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=56 payload_bytes=0</arg>
+<msg timestamp="20261224 12:26:28.582" level="TRACE">Arguments: [ 'UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=56 payload_bytes=0' ]</msg>
+<msg timestamp="20261224 12:26:28.582" level="DEBUG">Test timeout 5 minutes active. 233.544 seconds left.</msg>
+<msg timestamp="20261224 12:26:28.716" level="TRACE">Return: {'Groups': [],
+ 'IsFailingString': False,
+ 'Line': 'UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=56 payload_bytes=0',
+ 'Timestamp': 63553.5}</msg>
+<status status="PASS" starttime="20261224 12:26:28.579" endtime="20261224 12:26:28.716"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56</arg>
+<msg timestamp="20261224 12:26:28.716" level="TRACE">Arguments: [ 'UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56' ]</msg>
+<msg timestamp="20261224 12:26:28.716" level="DEBUG">Test timeout 5 minutes active. 233.409 seconds left.</msg>
+<msg timestamp="20261224 12:26:36.520" level="FAIL">InvalidOperationException: Terminal tester failed!
+
+Full report:
+([host: 12/24/2026 12:25:24, virt:       0] Attached to UART event: success)
+[host: 12/24/2026 12:25:25, virt:       2] *** Booting Zephyr OS build v3.7.0 ***
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT_TEST_BEGIN
+([host: 12/24/2026 12:25:25, virt: 2.51579] Line containing &gt;&gt;UIM_ZEPHYR_FAULT_TEST_BEGIN&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0
+([host: 12/24/2026 12:25:25, virt:     2.7] Line containing &gt;&gt;UIM_ZEPHYR_FAULT memory_exhaustion&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST begin
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST create=0
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST init=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST open=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST start=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST submitted=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST cancel_queued
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST busy_close_recovered
+[host: 12/24/2026 12:25:25, virt:       4] UIM_ZEPHYR_FAULT close_busy_recovery status=6 pool_live=0
+([host: 12/24/2026 12:25:25, virt:       4] Line containing &gt;&gt;UIM_ZEPHYR_FAULT close_busy_recovery&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:       6] UIM_ZEPHYR_START generation=1 core=0x2001d0c0
+[host: 12/24/2026 12:25:25, virt:       6] UIM_PROVIDER_REQUEST generation=1 provider=7 sequence=1 size=4
+[host: 12/24/2026 12:25:25, virt:       6] UIM_PROVIDER_REQUEST generation=1 provider=7 sequence=2 size=6
+[host: 12/24/2026 12:25:25, virt:       7] UIM_PROVIDER_REQUEST generation=1 provider=7 sequence=3 size=7
+[host: 12/24/2026 12:25:25, virt:       7] UIM_PROVIDER_TIMEOUT_ARMED generation=1
+[host: 12/24/2026 12:25:25, virt:       7] UIM_PROVIDER_REQUEST generation=1 provider=7 sequence=4 size=5
+[host: 12/24/2026 12:25:25, virt:       8] UIM_PROVIDER_LATE_QUEUED generation=1
+[host: 12/24/2026 12:25:25, virt:       8] UIM_PROVIDER_CANCEL generation=1 sequence=2
+[host: 12/24/2026 12:25:25, virt:       8] UIM_PROVIDER_DONE generation=1 state=5 size=4 payload=pong
+[host: 12/24/2026 12:25:25, virt:       8] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       8] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       8] UIM_PROVIDER_DONE generation=1 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:       8] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       8] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       8] UIM_PROVIDER_DONE generation=1 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:       8] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       8] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       9] UIM_PROVIDER_TIMEOUT state=4
+[host: 12/24/2026 12:25:25, virt:       9] UIM_PROVIDER_DONE generation=1 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:       9] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       9] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:       9] UIM_PROVIDER_REQUEST generation=1 provider=99 sequence=5 size=1
+[host: 12/24/2026 12:25:25, virt:       9] UIM_PROVIDER_CANCEL generation=1 sequence=5
+[host: 12/24/2026 12:25:25, virt:       9] UIM_PROVIDER_DONE generation=1 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:       9] UIM_SOURCE_STATUS index=0 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:       9] UIM_SOURCE_RELEASE index=0 status=0
+[host: 12/24/2026 12:25:25, virt:       9] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      10] UIM_PROVIDER_REQUEST generation=1 provider=99 sequence=6 size=1
+[host: 12/24/2026 12:25:25, virt:      10] UIM_PROVIDER_CANCEL generation=1 sequence=6
+[host: 12/24/2026 12:25:25, virt:      10] UIM_PROVIDER_DONE generation=1 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      10] UIM_SOURCE_STATUS index=1 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:      10] UIM_SOURCE_RELEASE index=1 status=0
+[host: 12/24/2026 12:25:25, virt:      10] UIM_ZEPHYR_OWNER_STARTED generation=1
+[host: 12/24/2026 12:25:25, virt:      11] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=6112
+[host: 12/24/2026 12:25:25, virt:      11] UIM_ZEPHYR_EVENTS timeout=3 stale_generation=8 rejected=3 full=1 polls=5 immediate=1
+[host: 12/24/2026 12:25:25, virt:      11] UIM_ZEPHYR_POLL immediate=1 polls=5
+[host: 12/24/2026 12:25:25, virt:      11] UIM_ZEPHYR_LIFECYCLE_OK run=1 generation=1 pool_live=0
+([host: 12/24/2026 12:25:25, virt:    11.2] Line containing &gt;&gt;UIM_ZEPHYR_LIFECYCLE_OK run=1&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:      13] UIM_ZEPHYR_START generation=2 core=0x2001d0c0
+[host: 12/24/2026 12:25:25, virt:      13] UIM_PROVIDER_REQUEST generation=2 provider=7 sequence=1 size=4
+[host: 12/24/2026 12:25:25, virt:      14] UIM_PROVIDER_REQUEST generation=2 provider=7 sequence=2 size=6
+[host: 12/24/2026 12:25:25, virt:      14] UIM_PROVIDER_REQUEST generation=2 provider=7 sequence=3 size=7
+[host: 12/24/2026 12:25:25, virt:      14] UIM_PROVIDER_TIMEOUT_ARMED generation=2
+[host: 12/24/2026 12:25:25, virt:      14] UIM_PROVIDER_REQUEST generation=2 provider=7 sequence=4 size=5
+[host: 12/24/2026 12:25:25, virt:      15] UIM_PROVIDER_LATE_QUEUED generation=2
+[host: 12/24/2026 12:25:25, virt:      15] UIM_PROVIDER_CANCEL generation=2 sequence=2
+[host: 12/24/2026 12:25:25, virt:      15] UIM_PROVIDER_DONE generation=2 state=5 size=4 payload=pong
+[host: 12/24/2026 12:25:25, virt:      15] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      15] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      15] UIM_PROVIDER_DONE generation=2 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:      15] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      15] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      15] UIM_PROVIDER_DONE generation=2 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      15] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      16] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      16] UIM_PROVIDER_TIMEOUT state=4
+[host: 12/24/2026 12:25:25, virt:      16] UIM_PROVIDER_DONE generation=2 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:      16] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      16] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      16] UIM_PROVIDER_REQUEST generation=2 provider=99 sequence=5 size=1
+[host: 12/24/2026 12:25:25, virt:      16] UIM_PROVIDER_CANCEL generation=2 sequence=5
+[host: 12/24/2026 12:25:25, virt:      16] UIM_PROVIDER_DONE generation=2 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      16] UIM_SOURCE_STATUS index=0 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:      16] UIM_SOURCE_RELEASE index=0 status=0
+[host: 12/24/2026 12:25:25, virt:      16] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      17] UIM_PROVIDER_REQUEST generation=2 provider=99 sequence=6 size=1
+[host: 12/24/2026 12:25:25, virt:      17] UIM_PROVIDER_CANCEL generation=2 sequence=6
+[host: 12/24/2026 12:25:25, virt:      17] UIM_PROVIDER_DONE generation=2 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      17] UIM_SOURCE_STATUS index=1 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:      17] UIM_SOURCE_RELEASE index=1 status=0
+[host: 12/24/2026 12:25:25, virt:      18] UIM_ZEPHYR_TRANSPORT_POLL_CHECK immediate=11 followup=11
+[host: 12/24/2026 12:25:25, virt:      18] UIM_ZEPHYR_OWNER_STARTED generation=2
+[host: 12/24/2026 12:25:25, virt:      18] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=6112
+[host: 12/24/2026 12:25:25, virt:      19] UIM_ZEPHYR_EVENTS timeout=7 stale_generation=9 rejected=6 full=1 polls=26 immediate=1
+[host: 12/24/2026 12:25:25, virt:      19] UIM_ZEPHYR_POLL immediate=1 polls=26
+[host: 12/24/2026 12:25:25, virt:      21] UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1 processed=16 rejected=2 immediate=11 followup_polls=11 dispatches=20 wakes=9 stale=1
+([host: 12/24/2026 12:25:25, virt:    21.3] Line containing &gt;&gt;UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=2 budget=3 owner_only=1&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:      21] UIM_ZEPHYR_LIFECYCLE_OK run=2 generation=2 pool_live=0
+([host: 12/24/2026 12:25:25, virt: 21.82653] Line containing &gt;&gt;UIM_ZEPHYR_LIFECYCLE_OK run=2&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:      23] UIM_ZEPHYR_START generation=3 core=0x2001d0c0
+[host: 12/24/2026 12:25:25, virt:      24] UIM_PROVIDER_REQUEST generation=3 provider=7 sequence=1 size=4
+[host: 12/24/2026 12:25:25, virt:      24] UIM_PROVIDER_REQUEST generation=3 provider=7 sequence=2 size=6
+[host: 12/24/2026 12:25:25, virt:      24] UIM_PROVIDER_REQUEST generation=3 provider=7 sequence=3 size=7
+[host: 12/24/2026 12:25:25, virt:      24] UIM_PROVIDER_TIMEOUT_ARMED generation=3
+[host: 12/24/2026 12:25:25, virt:      24] UIM_PROVIDER_REQUEST generation=3 provider=7 sequence=4 size=5
+[host: 12/24/2026 12:25:25, virt:      25] UIM_PROVIDER_LATE_QUEUED generation=3
+[host: 12/24/2026 12:25:25, virt:      25] UIM_PROVIDER_CANCEL generation=3 sequence=2
+[host: 12/24/2026 12:25:25, virt:      25] UIM_PROVIDER_DONE generation=3 state=5 size=4 payload=pong
+[host: 12/24/2026 12:25:25, virt:      25] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      25] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      25] UIM_PROVIDER_DONE generation=3 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:      25] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      25] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      26] UIM_PROVIDER_DONE generation=3 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      26] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      26] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      26] UIM_PROVIDER_TIMEOUT state=4
+[host: 12/24/2026 12:25:25, virt:      26] UIM_PROVIDER_DONE generation=3 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:      26] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      26] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      26] UIM_PROVIDER_REQUEST generation=3 provider=99 sequence=5 size=1
+[host: 12/24/2026 12:25:25, virt:      26] UIM_PROVIDER_CANCEL generation=3 sequence=5
+[host: 12/24/2026 12:25:25, virt:      26] UIM_PROVIDER_DONE generation=3 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      26] UIM_SOURCE_STATUS index=0 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:      26] UIM_SOURCE_RELEASE index=0 status=0
+[host: 12/24/2026 12:25:25, virt:      27] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      27] UIM_PROVIDER_REQUEST generation=3 provider=99 sequence=6 size=1
+[host: 12/24/2026 12:25:25, virt:      27] UIM_PROVIDER_CANCEL generation=3 sequence=6
+[host: 12/24/2026 12:25:25, virt:      27] UIM_PROVIDER_DONE generation=3 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      27] UIM_SOURCE_STATUS index=1 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:      27] UIM_SOURCE_RELEASE index=1 status=0
+[host: 12/24/2026 12:25:25, virt:      28] UIM_ZEPHYR_TRANSPORT_POLL_CHECK immediate=11 followup=11
+[host: 12/24/2026 12:25:25, virt:      28] UIM_ZEPHYR_OWNER_STARTED generation=3
+[host: 12/24/2026 12:25:25, virt:      29] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=6112
+[host: 12/24/2026 12:25:25, virt:      29] UIM_ZEPHYR_EVENTS timeout=10 stale_generation=10 rejected=9 full=1 polls=47 immediate=1
+[host: 12/24/2026 12:25:25, virt:      29] UIM_ZEPHYR_POLL immediate=1 polls=47
+[host: 12/24/2026 12:25:25, virt:      31] UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=3 budget=3 owner_only=1 processed=16 rejected=2 immediate=11 followup_polls=11 dispatches=20 wakes=9 stale=1
+[host: 12/24/2026 12:25:25, virt:      31] UIM_ZEPHYR_LIFECYCLE_OK run=3 generation=3 pool_live=0
+([host: 12/24/2026 12:25:25, virt:    31.5] Line containing &gt;&gt;UIM_ZEPHYR_LIFECYCLE_OK run=3&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:      34] UIM_ZEPHYR_START generation=4 core=0x2001d0c0
+[host: 12/24/2026 12:25:25, virt:      34] UIM_PROVIDER_REQUEST generation=4 provider=7 sequence=1 size=4
+[host: 12/24/2026 12:25:25, virt:      34] UIM_PROVIDER_REQUEST generation=4 provider=7 sequence=2 size=6
+[host: 12/24/2026 12:25:25, virt:      34] UIM_PROVIDER_REQUEST generation=4 provider=7 sequence=3 size=7
+[host: 12/24/2026 12:25:25, virt:      34] UIM_PROVIDER_TIMEOUT_ARMED generation=4
+[host: 12/24/2026 12:25:25, virt:      34] UIM_PROVIDER_REQUEST generation=4 provider=7 sequence=4 size=5
+[host: 12/24/2026 12:25:25, virt:      35] UIM_PROVIDER_LATE_QUEUED generation=4
+[host: 12/24/2026 12:25:25, virt:      35] UIM_PROVIDER_CANCEL generation=4 sequence=2
+[host: 12/24/2026 12:25:25, virt:      35] UIM_PROVIDER_DONE generation=4 state=5 size=4 payload=pong
+[host: 12/24/2026 12:25:25, virt:      35] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      35] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      35] UIM_PROVIDER_DONE generation=4 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:      35] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      36] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      36] UIM_PROVIDER_DONE generation=4 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      36] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      36] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      36] UIM_PROVIDER_TIMEOUT state=4
+[host: 12/24/2026 12:25:25, virt:      36] UIM_PROVIDER_DONE generation=4 state=5 size=4 payload=late
+[host: 12/24/2026 12:25:25, virt:      36] UIM_SOURCE_STATUS index=0 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      36] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      36] UIM_PROVIDER_REQUEST generation=4 provider=99 sequence=5 size=1
+[host: 12/24/2026 12:25:25, virt:      36] UIM_PROVIDER_CANCEL generation=4 sequence=5
+[host: 12/24/2026 12:25:25, virt:      36] UIM_PROVIDER_DONE generation=4 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      37] UIM_SOURCE_STATUS index=0 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:      37] UIM_SOURCE_RELEASE index=0 status=0
+[host: 12/24/2026 12:25:25, virt:      37] UIM_SOURCE_STATUS index=1 status=0 state=1
+[host: 12/24/2026 12:25:25, virt:      37] UIM_PROVIDER_REQUEST generation=4 provider=99 sequence=6 size=1
+[host: 12/24/2026 12:25:25, virt:      37] UIM_PROVIDER_CANCEL generation=4 sequence=6
+[host: 12/24/2026 12:25:25, virt:      37] UIM_PROVIDER_DONE generation=4 state=7 size=0 payload=
+[host: 12/24/2026 12:25:25, virt:      37] UIM_SOURCE_STATUS index=1 status=0 state=3
+[host: 12/24/2026 12:25:25, virt:      37] UIM_SOURCE_RELEASE index=1 status=0
+[host: 12/24/2026 12:25:25, virt:      38] UIM_ZEPHYR_TRANSPORT_POLL_CHECK immediate=11 followup=11
+[host: 12/24/2026 12:25:25, virt:      38] UIM_ZEPHYR_OWNER_STARTED generation=4
+[host: 12/24/2026 12:25:25, virt:      39] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=6112
+[host: 12/24/2026 12:25:25, virt:      39] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=68 immediate=1
+[host: 12/24/2026 12:25:25, virt:      39] UIM_ZEPHYR_POLL immediate=1 polls=68
+[host: 12/24/2026 12:25:26, virt:      41] UIM_ZEPHYR_TRANSPORT_DISPATCH_OK run=4 budget=3 owner_only=1 processed=16 rejected=2 immediate=11 followup_polls=11 dispatches=20 wakes=9 stale=1
+[host: 12/24/2026 12:25:26, virt:      41] UIM_ZEPHYR_LIFECYCLE_OK run=4 generation=4 pool_live=0
+([host: 12/24/2026 12:25:26, virt:    41.6] Line containing &gt;&gt;UIM_ZEPHYR_LIFECYCLE_OK run=4&lt;&lt; event: success)
+[host: 12/24/2026 12:25:26, virt:      48] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:      48] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=72 immediate=1
+[host: 12/24/2026 12:25:26, virt:      48] UIM_ZEPHYR_POLL immediate=1 polls=72
+[host: 12/24/2026 12:25:26, virt:     154] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     154] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=76 immediate=1
+[host: 12/24/2026 12:25:26, virt:     154] UIM_ZEPHYR_POLL immediate=1 polls=76
+[host: 12/24/2026 12:25:26, virt:     259] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     259] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=80 immediate=1
+[host: 12/24/2026 12:25:26, virt:     259] UIM_ZEPHYR_POLL immediate=1 polls=80
+[host: 12/24/2026 12:25:26, virt:     365] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     365] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=84 immediate=1
+[host: 12/24/2026 12:25:26, virt:     365] UIM_ZEPHYR_POLL immediate=1 polls=84
+[host: 12/24/2026 12:25:26, virt:     470] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     470] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=88 immediate=1
+[host: 12/24/2026 12:25:26, virt:     470] UIM_ZEPHYR_POLL immediate=1 polls=88
+[host: 12/24/2026 12:25:26, virt:     576] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     576] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=92 immediate=1
+[host: 12/24/2026 12:25:26, virt:     576] UIM_ZEPHYR_POLL immediate=1 polls=92
+[host: 12/24/2026 12:25:26, virt:     681] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     681] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=96 immediate=1
+[host: 12/24/2026 12:25:26, virt:     681] UIM_ZEPHYR_POLL immediate=1 polls=96
+[host: 12/24/2026 12:25:26, virt:     787] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     787] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=100 immediate=1
+[host: 12/24/2026 12:25:26, virt:     787] UIM_ZEPHYR_POLL immediate=1 polls=100
+[host: 12/24/2026 12:25:26, virt:     892] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     892] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=104 immediate=1
+[host: 12/24/2026 12:25:26, virt:     892] UIM_ZEPHYR_POLL immediate=1 polls=104
+[host: 12/24/2026 12:25:26, virt:     998] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:     998] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=108 immediate=1
+[host: 12/24/2026 12:25:26, virt:     998] UIM_ZEPHYR_POLL immediate=1 polls=108
+[host: 12/24/2026 12:25:26, virt:    1103] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1103] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=112 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1103] UIM_ZEPHYR_POLL immediate=1 polls=112
+[host: 12/24/2026 12:25:26, virt:    1209] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1209] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=116 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1209] UIM_ZEPHYR_POLL immediate=1 polls=116
+[host: 12/24/2026 12:25:26, virt:    1314] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1314] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=120 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1314] UIM_ZEPHYR_POLL immediate=1 polls=120
+[host: 12/24/2026 12:25:26, virt:    1420] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1420] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=124 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1420] UIM_ZEPHYR_POLL immediate=1 polls=124
+[host: 12/24/2026 12:25:26, virt:    1525] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1526] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=128 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1526] UIM_ZEPHYR_POLL immediate=1 polls=128
+[host: 12/24/2026 12:25:26, virt:    1631] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1631] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=132 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1631] UIM_ZEPHYR_POLL immediate=1 polls=132
+[host: 12/24/2026 12:25:26, virt:    1736] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1737] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=136 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1737] UIM_ZEPHYR_POLL immediate=1 polls=136
+[host: 12/24/2026 12:25:26, virt:    1842] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1842] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=140 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1842] UIM_ZEPHYR_POLL immediate=1 polls=140
+[host: 12/24/2026 12:25:26, virt:    1948] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:26, virt:    1948] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=144 immediate=1
+[host: 12/24/2026 12:25:26, virt:    1948] UIM_ZEPHYR_POLL immediate=1 polls=144
+[host: 12/24/2026 12:25:27, virt:    2053] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2053] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=148 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2053] UIM_ZEPHYR_POLL immediate=1 polls=148
+[host: 12/24/2026 12:25:27, virt:    2159] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2159] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=152 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2159] UIM_ZEPHYR_POLL immediate=1 polls=152
+[host: 12/24/2026 12:25:27, virt:    2264] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2264] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=156 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2264] UIM_ZEPHYR_POLL immediate=1 polls=156
+[host: 12/24/2026 12:25:27, virt:    2370] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2370] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=160 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2370] UIM_ZEPHYR_POLL immediate=1 polls=160
+[host: 12/24/2026 12:25:27, virt:    2475] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2475] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=164 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2475] UIM_ZEPHYR_POLL immediate=1 polls=164
+[host: 12/24/2026 12:25:27, virt:    2581] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2581] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=168 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2581] UIM_ZEPHYR_POLL immediate=1 polls=168
+[host: 12/24/2026 12:25:27, virt:    2686] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2686] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=172 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2686] UIM_ZEPHYR_POLL immediate=1 polls=172
+[host: 12/24/2026 12:25:27, virt:    2792] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2792] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=176 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2792] UIM_ZEPHYR_POLL immediate=1 polls=176
+[host: 12/24/2026 12:25:27, virt:    2897] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:27, virt:    2897] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=180 immediate=1
+[host: 12/24/2026 12:25:27, virt:    2897] UIM_ZEPHYR_POLL immediate=1 polls=180
+[host: 12/24/2026 12:25:28, virt:    3003] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:28, virt:    3003] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=184 immediate=1
+[host: 12/24/2026 12:25:28, virt:    3003] UIM_ZEPHYR_POLL immediate=1 polls=184
+[host: 12/24/2026 12:25:28, virt:    3108] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:25:28, virt:    3108] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=188 immediate=1
+[host: 12/24/2026 12:25:28, virt:    3109] UIM_ZEPHYR_POLL immediate=1 polls=188
+[host: 12/24/2026 12:25:28, virt:    3207] UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30 max_stop_join_ms=2
+([host: 12/24/2026 12:25:28, virt:  3207.5] Line containing &gt;&gt;UIM_ZEPHYR_UDP_SEND_FAILURE_OK runs=30&lt;&lt; event: success)
+[host: 12/24/2026 12:25:28, virt:    3260] UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30 max_close_ms=1
+([host: 12/24/2026 12:25:28, virt: 3260.01409] Line containing &gt;&gt;UIM_ZEPHYR_UDP_RX_CLOSE_OK runs=30&lt;&lt; event: success)
+[host: 12/24/2026 12:25:30, virt:    5261] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:32, virt:    7262] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:34, virt:    9264] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:36, virt:   11266] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:38, virt:   13268] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:40, virt:   15270] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:42, virt:   17272] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:44, virt:   19274] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:46, virt:   21275] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:48, virt:   23277] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:50, virt:   25279] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:52, virt:   27281] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:54, virt:   29283] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:56, virt:   31285] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:25:58, virt:   33287] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:00, virt:   35289] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:02, virt:   37290] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:04, virt:   39292] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:06, virt:   41294] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:08, virt:   43296] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:10, virt:   45298] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:12, virt:   47300] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:14, virt:   49302] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:16, virt:   51303] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:18, virt:   53305] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:20, virt:   55307] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:22, virt:   57309] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:24, virt:   59311] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:26, virt:   61313] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:28, virt:   63315] UIM_ZEPHYR_DIAG close_timeout wait=0 result=-11 fd=0 active=1 gen=0
+[host: 12/24/2026 12:26:28, virt:   63315] UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30 max_close_ms=1
+([host: 12/24/2026 12:26:28, virt: 63315.90531] Line containing &gt;&gt;UIM_ZEPHYR_UDP_RX_TIMEOUT_RETRY_OK runs=30 timeouts=30&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63321] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:26:28, virt:   63321] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=190 immediate=1
+[host: 12/24/2026 12:26:28, virt:   63321] UIM_ZEPHYR_POLL immediate=1 polls=190
+[host: 12/24/2026 12:26:28, virt:   63327] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:26:28, virt:   63327] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=192 immediate=1
+[host: 12/24/2026 12:26:28, virt:   63327] UIM_ZEPHYR_POLL immediate=1 polls=192
+[host: 12/24/2026 12:26:28, virt:   63327] UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK old=35 new=36
+([host: 12/24/2026 12:26:28, virt: 63327.7] Line containing &gt;&gt;UIM_ZEPHYR_UDP_GENERATION_ISOLATION_OK&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63336] UIM_ZEPHYR_UDP_CORE_RX type=78 bytes=9
+[host: 12/24/2026 12:26:28, virt:   63336] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=7488
+[host: 12/24/2026 12:26:28, virt:   63337] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=197 immediate=1
+[host: 12/24/2026 12:26:28, virt:   63337] UIM_ZEPHYR_POLL immediate=1 polls=197
+[host: 12/24/2026 12:26:28, virt:   63337] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=78 fraUIM_RESOURCE_THREAD role=owner stack_bytes=8192 used_bytes=4368 unused_bytes=3824
+([host: 12/24/2026 12:26:28, virt: 63337.40159] Line containing &gt;&gt;UIM_RESOURCE_THREAD role=owner&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63337] UIM_RESOURCE_THREAD role=other name=0x20007f10 stack_bytes=8192 used_bytes=6336 unused_bytes=1856
+([host: 12/24/2026 12:26:28, virt: 63337.9] Line containing &gt;&gt;UIM_RESOURCE_THREAD role=other&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63338] UIM_RESOURCE_THREAD role=udp_rx name=uim_udp_rx stack_bytes=6144 used_bytes=4000 unused_bytes=2144
+([host: 12/24/2026 12:26:28, virt: 63338.3] Line containing &gt;&gt;UIM_RESOURCE_THREAD role=udp_rx&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63338] UIM_RESOURCE_THREAD role=other name=rx_q[0] stack_bytes=1536 used_bytes=320 unused_bytes=1216
+([host: 12/24/2026 12:26:28, virt: 63338.6] Line containing &gt;&gt;UIM_RESOURCE_THREAD role=other&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63338] UIM_RESOURCE_THREAD role=other name=sysworkq stack_bytes=1024 used_bytes=576 unused_bytes=448
+([host: 12/24/2026 12:26:28, virt: 63338.7] Line containing &gt;&gt;UIM_RESOURCE_THREAD role=other&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63338] UIM_RESOURCE_THREAD role=other name=idle stack_bytes=320 used_bytes=48 unused_bytes=272
+([host: 12/24/2026 12:26:28, virt: 63338.9] Line containing &gt;&gt;UIM_RESOURCE_THREAD role=other&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63338] UIM_RESOURCE_THREAD role=other name=main stack_bytes=4096 used_bytes=1792 unused_bytes=2304
+([host: 12/24/2026 12:26:28, virt: 63339.53184] Line containing &gt;&gt;UIM_RESOURCE_THREAD role=other&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63338]  ISR0                : STACK: unused 1832 usage 216 / 2048 (10 %)
+[host: 12/24/2026 12:26:28, virt:   63339] UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS
+([host: 12/24/2026 12:26:28, virt:   63430] Line containing &gt;&gt;UIM_RESOURCE_RX_ROLE_MAP name=uim_udp_rx matches=1 status=PASS&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63339] UIM_RESOURCE_CORE_POOL capacity_bytes=16384 peak_bytes=7488 live_bytes=0 allocations_peak=9
+([host: 12/24/2026 12:26:28, virt: 63437.4] Line containing &gt;&gt;UIM_RESOURCE_CORE_POOL&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63339] UIM_RESOURCE_CAPTURE_DONE
+([host: 12/24/2026 12:26:28, virt: 63438.59119] Line containing &gt;&gt;UIM_RESOURCE_CAPTURE_DONE&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63339] me_bytes=65 payload_bytes=8
+[host: 12/24/2026 12:26:28, virt:   63339] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=4048 live_bytes=0
+[host: 12/24/2026 12:26:28, virt:   63437] UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK tx=1 peer_rx=1 peer_tx=1 rx=1 delivered=1 core_rx=1
+([host: 12/24/2026 12:26:28, virt: 63439.2] Line containing &gt;&gt;UIM_ZEPHYR_UDP_BIDIRECTIONAL_OK&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63440] UIM_ZEPHYR_UDP_QUEUE_BOUND_OK queued=4 full=3 received=7
+([host: 12/24/2026 12:26:28, virt: 63440.3] Line containing &gt;&gt;UIM_ZEPHYR_UDP_QUEUE_BOUND_OK&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63442] UIM_IPV6_ENDPOINT_REJECT_OK mismatch=1 queued=0
+([host: 12/24/2026 12:26:28, virt: 63442.2] Line containing &gt;&gt;UIM_IPV6_ENDPOINT_REJECT_OK&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63448] UIM_IPV6_E2E_LOCAL_CORE_TX index=0 payload_bytes=0 frame_bytes=56
+([host: 12/24/2026 12:26:28, virt: 63448.4] Line containing &gt;&gt;UIM_IPV6_E2E_LOCAL_CORE_TX index=0 payload_bytes=0 frame_bytes=56&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63552] UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56
+[host: 12/24/2026 12:26:28, virt:   63552] UIM_IPV6_E2E_LOCAL_CORE_TX index=1 payload_bytes=456 frame_bytes=512
+[host: 12/24/2026 12:26:28, virt:   63553] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=56 payload_bytes=0
+([host: 12/24/2026 12:26:28, virt: 63553.5] Line containing &gt;&gt;UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=56 payload_bytes=0&lt;&lt; event: success)
+[host: 12/24/2026 12:26:28, virt:   63554] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0
+[host: 12/24/2026 12:26:28, virt:   63566] UIM_IPV6_E2E_CORE_RX index=1 payload_bytes=456 frame_bytes=512
+[host: 12/24/2026 12:26:28, virt:   63566] UIM_IPV6_E2E_LOCAL_CORE_TX index=2 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63567] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=512 payload_bytes=456
+[host: 12/24/2026 12:26:28, virt:   63569] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0
+[host: 12/24/2026 12:26:28, virt:   63581] UIM_IPV6_E2E_CORE_RX index=2 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63581] UIM_IPV6_E2E_LOCAL_CORE_TX index=3 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63582] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024
+[host: 12/24/2026 12:26:28, virt:   63583] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0
+[host: 12/24/2026 12:26:28, virt:   63596] UIM_IPV6_E2E_CORE_RX index=3 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63597] UIM_IPV6_E2E_LOCAL_CORE_TX index=4 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63597] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024
+[host: 12/24/2026 12:26:28, virt:   63599] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0
+[host: 12/24/2026 12:26:28, virt:   63611] UIM_IPV6_E2E_CORE_RX index=4 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=15168
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=218 immediate=1
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_POLL immediate=1 polls=218
+[host: 12/24/2026 12:26:28, virt:   63613] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024
+[host: 12/24/2026 12:26:28, virt:   63614] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0
+[host: 12/24/2026 12:26:29, virt:   63713] UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080 local_socket_accepts=5 peer_core_rx_tx=5 local_core_deliver=5 endpoint_mismatch_rejected=1
+[host: 12/24/2026 12:26:29, virt:   63713] UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1
+ [[no newline]]
+([host: 12/24/2026 12:26:36, virt: 71556.3] Line containing &gt;&gt;UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56&lt;&lt; event: failure)
+
+</msg>
+<msg timestamp="20261224 12:26:36.521" level="DEBUG">InvalidOperationException:    at Antmicro.Renode.RobotFramework.UartKeywords.OperationFail(TerminalTester tester) in /workspace/renode-wp3-a1/src/Renode/RobotFrameworkEngine/UartKeywords.cs:line 251
+   at Antmicro.Renode.RobotFramework.UartKeywords.DoTest[T](Nullable`1 timeout, Nullable`1 testerId, Func`3 test, Boolean expectBinaryModeTester) in /workspace/renode-wp3-a1/src/Renode/RobotFrameworkEngine/UartKeywords.cs:line 241
+   at Antmicro.Renode.RobotFramework.UartKeywords.WaitForLineOnUart(String content, Nullable`1 timeout, Nullable`1 testerId, Boolean treatAsRegex, Boolean includeUnfinishedLine, Nullable`1 pauseEmulation, Nullable`1 matchNextLine) in /workspace/renode-wp3-a1/src/Renode/RobotFrameworkEngine/UartKeywords.cs:line 96
+   at InvokeStub_UartKeywords.WaitForLineOnUart(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+</msg>
+<status status="FAIL" starttime="20261224 12:26:28.716" endtime="20261224 12:26:36.521"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_LOCAL_CORE_TX index=1 payload_bytes=456 frame_bytes=512</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.521" endtime="20261224 12:26:36.521"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=512 payload_bytes=456</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_CORE_RX index=1 payload_bytes=456 frame_bytes=512</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_LOCAL_CORE_TX index=2 payload_bytes=1024 frame_bytes=1080</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_CORE_RX index=2 payload_bytes=1024 frame_bytes=1080</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_LOCAL_CORE_TX index=3 payload_bytes=1024 frame_bytes=1080</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_CORE_RX index=3 payload_bytes=1024 frame_bytes=1080</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_LOCAL_CORE_TX index=4 payload_bytes=1024 frame_bytes=1080</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_E2E_CORE_RX index=4 payload_bytes=1024 frame_bytes=1080</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080</arg>
+<arg>timeout=30</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_IPV6_PEER_POOL capacity_bytes=32768</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>UIM_RESOURCE_QUEUES</arg>
+<status status="NOT RUN" starttime="20261224 12:26:36.522" endtime="20261224 12:26:36.522"/>
+</kw>
+<kw name="Renode Test Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261224 12:26:36.524" level="TRACE">Arguments: [  ]</msg>
+<kw name="Stop Profiler" library="renode-keywords">
+<msg timestamp="20261224 12:26:36.525" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="${PROFILER_PROCESS}">
+<kw name="Terminate Process" library="Process">
+<arg>${PROFILER_PROCESS}</arg>
+<doc>Stops the process gracefully or forcefully.</doc>
+<status status="NOT RUN" starttime="20261224 12:26:36.526" endtime="20261224 12:26:36.526"/>
+</kw>
+<kw name="Set Test Variable" library="BuiltIn">
+<arg>${PROFILER_PROCESS}</arg>
+<arg>None</arg>
+<doc>Makes a variable available everywhere within the scope of the current test.</doc>
+<status status="NOT RUN" starttime="20261224 12:26:36.526" endtime="20261224 12:26:36.526"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:26:36.526" endtime="20261224 12:26:36.526"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:36.526" endtime="20261224 12:26:36.526"/>
+</if>
+<msg timestamp="20261224 12:26:36.526" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:36.525" endtime="20261224 12:26:36.526"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${failed}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261224 12:26:36.527" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<kw name="Set Variable" library="BuiltIn">
+<arg>True</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:26:36.527" level="TRACE">Arguments: [ 'True' ]</msg>
+<msg timestamp="20261224 12:26:36.527" level="TRACE">Return: 'True'</msg>
+<status status="PASS" starttime="20261224 12:26:36.527" endtime="20261224 12:26:36.527"/>
+</kw>
+<msg timestamp="20261224 12:26:36.527" level="TRACE">Return: 'True'</msg>
+<msg timestamp="20261224 12:26:36.527" level="INFO">${failed} = True</msg>
+<status status="PASS" starttime="20261224 12:26:36.527" endtime="20261224 12:26:36.527"/>
+</kw>
+<if>
+<branch type="IF" condition="${failed}">
+<kw name="Strip String" library="String">
+<var>${message}</var>
+<arg>${TEST_MESSAGE}</arg>
+<arg>mode=right</arg>
+<doc>Remove leading and/or trailing whitespaces from the given string.</doc>
+<msg timestamp="20261224 12:26:36.528" level="TRACE">Arguments: [ 'InvalidOperationException: Terminal tester failed!\n\nFull report:\n([host: 12/24/2026 12:25:24, virt:       0] Attached to UART event: success)\n[host: 12/24/2026 12:25:25, virt:       2] *** Booting Zephyr OS build v3.7.0 ***\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT_TEST_BEGIN\n([host: 12/24/2026 12:25:25, virt: 2.51579] Line containing &gt;&gt;UIM_ZEPHYR_FAULT_TEST_BEGIN&lt;&lt; event: success)\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0\n([host: 12/24/2026 12:25:25, virt:     2.7] Line containing &gt;&gt;UIM_ZEPHYR_FAULT memory_exhaustion&lt;&lt; event: success)\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST begin\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST create=0\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST init=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST open=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST start=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST submitted=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST cancel_que...\n    [ Message content over the limit has been removed. ]\n...:   63611] UIM_IPV6_E2E_CORE_RX index=4 payload_bytes=1024 frame_bytes=1080\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=15168\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=218 immediate=1\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_POLL immediate=1 polls=218\n[host: 12/24/2026 12:26:28, virt:   63613] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024\n[host: 12/24/2026 12:26:28, virt:   63614] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0\n[host: 12/24/2026 12:26:29, virt:   63713] UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080 local_socket_accepts=5 peer_core_rx_tx=5 local_core_deliver=5 endpoint_mismatch_rejected=1\n[host: 12/24/2026 12:26:29, virt:   63713] UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1\n [[no newline]]\n([host: 12/24/2026 12:26:36, virt: 71556.3] Line containing &gt;&gt;UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56&lt;&lt; event: failure)\n' | mode='right' ]</msg>
+<msg timestamp="20261224 12:26:36.529" level="TRACE">Return: 'InvalidOperationException: Terminal tester failed!\n\nFull report:\n([host: 12/24/2026 12:25:24, virt:       0] Attached to UART event: success)\n[host: 12/24/2026 12:25:25, virt:       2] *** Booting Zephyr OS build v3.7.0 ***\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT_TEST_BEGIN\n([host: 12/24/2026 12:25:25, virt: 2.51579] Line containing &gt;&gt;UIM_ZEPHYR_FAULT_TEST_BEGIN&lt;&lt; event: success)\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0\n([host: 12/24/2026 12:25:25, virt:     2.7] Line containing &gt;&gt;UIM_ZEPHYR_FAULT memory_exhaustion&lt;&lt; event: success)\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST begin\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST create=0\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST init=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST open=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST start=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST submitted=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST cancel_que...\n    [ Message content over the limit has been removed. ]\n...:   63611] UIM_IPV6_E2E_CORE_RX index=4 payload_bytes=1024 frame_bytes=1080\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=15168\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=218 immediate=1\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_POLL immediate=1 polls=218\n[host: 12/24/2026 12:26:28, virt:   63613] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024\n[host: 12/24/2026 12:26:28, virt:   63614] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0\n[host: 12/24/2026 12:26:29, virt:   63713] UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080 local_socket_accepts=5 peer_core_rx_tx=5 local_core_deliver=5 endpoint_mismatch_rejected=1\n[host: 12/24/2026 12:26:29, virt:   63713] UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1\n [[no newline]]\n([host: 12/24/2026 12:26:36, virt: 71556.3] Line containing &gt;&gt;UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56&lt;&lt; event: failure)'</msg>
+<msg timestamp="20261224 12:26:36.529" level="INFO">${message} = InvalidOperationException: Terminal tester failed!
+
+Full report:
+([host: 12/24/2026 12:25:24, virt:       0] Attached to UART event: success)
+[host: 12/24/2026 12:25:25, virt:       2] *** Booting Zep...</msg>
+<status status="PASS" starttime="20261224 12:26:36.528" endtime="20261224 12:26:36.529"/>
+</kw>
+<kw name="Set Test Message" library="BuiltIn">
+<arg>${message}</arg>
+<doc>Sets message for the current test case.</doc>
+<msg timestamp="20261224 12:26:36.530" level="TRACE">Arguments: [ 'InvalidOperationException: Terminal tester failed!\n\nFull report:\n([host: 12/24/2026 12:25:24, virt:       0] Attached to UART event: success)\n[host: 12/24/2026 12:25:25, virt:       2] *** Booting Zephyr OS build v3.7.0 ***\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT_TEST_BEGIN\n([host: 12/24/2026 12:25:25, virt: 2.51579] Line containing &gt;&gt;UIM_ZEPHYR_FAULT_TEST_BEGIN&lt;&lt; event: success)\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0\n([host: 12/24/2026 12:25:25, virt:     2.7] Line containing &gt;&gt;UIM_ZEPHYR_FAULT memory_exhaustion&lt;&lt; event: success)\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST begin\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST create=0\n[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST init=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST open=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST start=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST submitted=0\n[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST cancel_que...\n    [ Message content over the limit has been removed. ]\n...:   63611] UIM_IPV6_E2E_CORE_RX index=4 payload_bytes=1024 frame_bytes=1080\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=15168\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=218 immediate=1\n[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_POLL immediate=1 polls=218\n[host: 12/24/2026 12:26:28, virt:   63613] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024\n[host: 12/24/2026 12:26:28, virt:   63614] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0\n[host: 12/24/2026 12:26:29, virt:   63713] UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080 local_socket_accepts=5 peer_core_rx_tx=5 local_core_deliver=5 endpoint_mismatch_rejected=1\n[host: 12/24/2026 12:26:29, virt:   63713] UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1\n [[no newline]]\n([host: 12/24/2026 12:26:36, virt: 71556.3] Line containing &gt;&gt;UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56&lt;&lt; event: failure)' ]</msg>
+<msg timestamp="20261224 12:26:36.530" level="INFO">Set test message to:
+InvalidOperationException: Terminal tester failed!
+
+Full report:
+([host: 12/24/2026 12:25:24, virt:       0] Attached to UART event: success)
+[host: 12/24/2026 12:25:25, virt:       2] *** Booting Zephyr OS build v3.7.0 ***
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT_TEST_BEGIN
+([host: 12/24/2026 12:25:25, virt: 2.51579] Line containing &gt;&gt;UIM_ZEPHYR_FAULT_TEST_BEGIN&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0
+([host: 12/24/2026 12:25:25, virt:     2.7] Line containing &gt;&gt;UIM_ZEPHYR_FAULT memory_exhaustion&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST begin
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST create=0
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST init=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST open=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST start=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST submitted=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST cancel_que...
+    [ Message content over the limit has been removed. ]
+...:   63611] UIM_IPV6_E2E_CORE_RX index=4 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=15168
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=218 immediate=1
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_POLL immediate=1 polls=218
+[host: 12/24/2026 12:26:28, virt:   63613] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024
+[host: 12/24/2026 12:26:28, virt:   63614] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0
+[host: 12/24/2026 12:26:29, virt:   63713] UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080 local_socket_accepts=5 peer_core_rx_tx=5 local_core_deliver=5 endpoint_mismatch_rejected=1
+[host: 12/24/2026 12:26:29, virt:   63713] UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1
+ [[no newline]]
+([host: 12/24/2026 12:26:36, virt: 71556.3] Line containing &gt;&gt;UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56&lt;&lt; event: failure)</msg>
+<msg timestamp="20261224 12:26:36.530" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:36.529" endtime="20261224 12:26:36.530"/>
+</kw>
+<status status="PASS" starttime="20261224 12:26:36.527" endtime="20261224 12:26:36.530"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:36.527" endtime="20261224 12:26:36.530"/>
+</if>
+<kw name="Run Keyword If Timeout Occurred" library="BuiltIn">
+<var>${timed_out}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword if either a test or a keyword timeout has occurred.</doc>
+<msg timestamp="20261224 12:26:36.531" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261224 12:26:36.531" level="TRACE">Return: None</msg>
+<msg timestamp="20261224 12:26:36.531" level="INFO">${timed_out} = None</msg>
+<status status="PASS" starttime="20261224 12:26:36.531" endtime="20261224 12:26:36.531"/>
+</kw>
+<if>
+<branch type="IF" condition="${timed_out}">
+<return>
+<status status="NOT RUN" starttime="20261224 12:26:36.531" endtime="20261224 12:26:36.531"/>
+</return>
+<status status="NOT RUN" starttime="20261224 12:26:36.531" endtime="20261224 12:26:36.531"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:36.531" endtime="20261224 12:26:36.531"/>
+</if>
+<if>
+<branch type="IF" condition="${CREATE_SNAPSHOT_ON_FAIL}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Create Snapshot Of Failed Test</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261224 12:26:36.532" level="TRACE">Arguments: [ 'Create Snapshot Of Failed Test' ]</msg>
+<kw name="Create Snapshot Of Failed Test" library="renode-keywords">
+<msg timestamp="20261224 12:26:36.532" level="TRACE">Arguments: [  ]</msg>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>'skipped' in @{TEST TAGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261224 12:26:36.532" level="TRACE">Arguments: [ "'skipped' in []" ]</msg>
+<msg timestamp="20261224 12:26:36.532" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:36.532" endtime="20261224 12:26:36.533"/>
+</kw>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261224 12:26:36.533" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261224 12:26:36.533" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261224 12:26:36.534" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261224 12:26:36.534" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261224 12:26:36.533" endtime="20261224 12:26:36.534"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:26:36.534" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<msg timestamp="20261224 12:26:36.534" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:36.534" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:36.534" endtime="20261224 12:26:36.534"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261224 12:26:36.534" level="TRACE">Arguments: [ ${test_name}='wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:26:36.535" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261224 12:26:36.535" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:36.535" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:36.534" endtime="20261224 12:26:36.535"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:26:36.535" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261224 12:26:36.535" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:36.535" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:36.535" endtime="20261224 12:26:36.535"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 12:26:36.535" endtime="20261224 12:26:36.535"/>
+</return>
+<msg timestamp="20261224 12:26:36.535" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:36.535" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:36.534" endtime="20261224 12:26:36.535"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 12:26:36.535" endtime="20261224 12:26:36.535"/>
+</return>
+<msg timestamp="20261224 12:26:36.535" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:36.535" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:36.533" endtime="20261224 12:26:36.535"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${snapshots_dir}</var>
+<arg>${RESULTS_DIRECTORY}/snapshots</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:26:36.536" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e//snapshots' ]</msg>
+<msg timestamp="20261224 12:26:36.536" level="TRACE">Return: '/tmp/uim-c1-a2-final-e2e//snapshots'</msg>
+<msg timestamp="20261224 12:26:36.536" level="INFO">${snapshots_dir} = /tmp/uim-c1-a2-final-e2e//snapshots</msg>
+<status status="PASS" starttime="20261224 12:26:36.536" endtime="20261224 12:26:36.536"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${snapshots_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261224 12:26:36.536" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e//snapshots' ]</msg>
+<msg timestamp="20261224 12:26:36.537" level="INFO" html="true">Created directory '&lt;a href="file:///tmp/uim-c1-a2-final-e2e/snapshots"&gt;/tmp/uim-c1-a2-final-e2e/snapshots&lt;/a&gt;'.</msg>
+<msg timestamp="20261224 12:26:36.537" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:36.536" endtime="20261224 12:26:36.537"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${snapshot_path}</var>
+<arg>"${snapshots_dir}/${test_name}.save"</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:26:36.537" level="TRACE">Arguments: [ '"/tmp/uim-c1-a2-final-e2e//snapshots/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.save"' ]</msg>
+<msg timestamp="20261224 12:26:36.537" level="TRACE">Return: '"/tmp/uim-c1-a2-final-e2e//snapshots/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.save"'</msg>
+<msg timestamp="20261224 12:26:36.537" level="INFO">${snapshot_path} = "/tmp/uim-c1-a2-final-e2e//snapshots/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.save"</msg>
+<status status="PASS" starttime="20261224 12:26:36.537" endtime="20261224 12:26:36.537"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>Save ${snapshot_path}</arg>
+<msg timestamp="20261224 12:26:36.537" level="TRACE">Arguments: [ 'Save "/tmp/uim-c1-a2-final-e2e//snapshots/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.save"' ]</msg>
+<msg timestamp="20261224 12:26:38.864" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:26:36.537" endtime="20261224 12:26:38.866"/>
+</kw>
+<kw name="Log To Console" library="BuiltIn">
+<arg>!!!!! Emulation's state saved to ${snapshot_path}</arg>
+<doc>Logs the given message to the console.</doc>
+<msg timestamp="20261224 12:26:38.869" level="TRACE">Arguments: [ '!!!!! Emulation\'s state saved to "/tmp/uim-c1-a2-final-e2e//snapshots/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.save"' ]</msg>
+<msg timestamp="20261224 12:26:38.870" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:38.867" endtime="20261224 12:26:38.870"/>
+</kw>
+<msg timestamp="20261224 12:26:38.870" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:36.532" endtime="20261224 12:26:38.870"/>
+</kw>
+<msg timestamp="20261224 12:26:38.870" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:36.531" endtime="20261224 12:26:38.870"/>
+</kw>
+<status status="PASS" starttime="20261224 12:26:36.531" endtime="20261224 12:26:38.871"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:36.531" endtime="20261224 12:26:38.871"/>
+</if>
+<kw name="Close Log File" library="Renode">
+<msg timestamp="20261224 12:26:38.871" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 12:26:38.904" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:26:38.871" endtime="20261224 12:26:38.904"/>
+</kw>
+<if>
+<branch type="IF" condition="&quot;${SAVE_LOGS_WHEN}&quot; == &quot;Always&quot; or ${failed}">
+<kw name="Print Log Saved Message" library="renode-keywords">
+<msg timestamp="20261224 12:26:38.906" level="TRACE">Arguments: [  ]</msg>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>'skipped' in @{TEST TAGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261224 12:26:38.906" level="TRACE">Arguments: [ "'skipped' in []" ]</msg>
+<msg timestamp="20261224 12:26:38.906" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:38.906" endtime="20261224 12:26:38.906"/>
+</kw>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>not ${SAVE_LOGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261224 12:26:38.907" level="TRACE">Arguments: [ 'not True' ]</msg>
+<msg timestamp="20261224 12:26:38.907" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:38.906" endtime="20261224 12:26:38.907"/>
+</kw>
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261224 12:26:38.907" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261224 12:26:38.907" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261224 12:26:38.907" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261224 12:26:38.908" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261224 12:26:38.908" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261224 12:26:38.907" endtime="20261224 12:26:38.908"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:26:38.909" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<msg timestamp="20261224 12:26:38.909" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:38.909" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:38.908" endtime="20261224 12:26:38.909"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261224 12:26:38.909" level="TRACE">Arguments: [ ${test_name}='wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:26:38.909" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261224 12:26:38.909" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:38.910" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:38.909" endtime="20261224 12:26:38.910"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261224 12:26:38.910" level="TRACE">Arguments: [ 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261224 12:26:38.910" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:38.910" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:38.910" endtime="20261224 12:26:38.910"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 12:26:38.910" endtime="20261224 12:26:38.910"/>
+</return>
+<msg timestamp="20261224 12:26:38.910" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:38.910" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:38.909" endtime="20261224 12:26:38.910"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261224 12:26:38.910" endtime="20261224 12:26:38.910"/>
+</return>
+<msg timestamp="20261224 12:26:38.910" level="TRACE">Return: 'wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0'</msg>
+<msg timestamp="20261224 12:26:38.910" level="INFO">${test_name} = wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0</msg>
+<status status="PASS" starttime="20261224 12:26:38.907" endtime="20261224 12:26:38.910"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261224 12:26:38.910" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e//logs' ]</msg>
+<msg timestamp="20261224 12:26:38.910" level="TRACE">Return: '/tmp/uim-c1-a2-final-e2e//logs'</msg>
+<msg timestamp="20261224 12:26:38.911" level="INFO">${logs_dir} = /tmp/uim-c1-a2-final-e2e//logs</msg>
+<status status="PASS" starttime="20261224 12:26:38.910" endtime="20261224 12:26:38.911"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261224 12:26:38.911" level="TRACE">Arguments: [ '/tmp/uim-c1-a2-final-e2e//logs' ]</msg>
+<msg timestamp="20261224 12:26:38.911" level="INFO" html="true">Directory '&lt;a href="file:///tmp/uim-c1-a2-final-e2e/logs"&gt;/tmp/uim-c1-a2-final-e2e/logs&lt;/a&gt;' already exists.</msg>
+<msg timestamp="20261224 12:26:38.911" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:38.911" endtime="20261224 12:26:38.911"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261224 12:26:38.911" endtime="20261224 12:26:38.911"/>
+</return>
+<msg timestamp="20261224 12:26:38.911" level="TRACE">Return: '/tmp/uim-c1-a2-final-e2e//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log'</msg>
+<msg timestamp="20261224 12:26:38.911" level="INFO">${log_path} = /tmp/uim-c1-a2-final-e2e//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log</msg>
+<status status="PASS" starttime="20261224 12:26:38.907" endtime="20261224 12:26:38.911"/>
+</kw>
+<kw name="Log To Console" library="BuiltIn">
+<arg>!!!!! Log saved to "${log_path}"</arg>
+<doc>Logs the given message to the console.</doc>
+<msg timestamp="20261224 12:26:38.911" level="TRACE">Arguments: [ '!!!!! Log saved to "/tmp/uim-c1-a2-final-e2e//logs/wp3_c1_a2_ipv6.Core_Runtime_Lifecycle_Fault_Injection_And_IPv6_UDP.fail0.log"' ]</msg>
+<msg timestamp="20261224 12:26:38.912" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:38.911" endtime="20261224 12:26:38.912"/>
+</kw>
+<msg timestamp="20261224 12:26:38.912" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:38.905" endtime="20261224 12:26:38.912"/>
+</kw>
+<status status="PASS" starttime="20261224 12:26:38.904" endtime="20261224 12:26:38.912"/>
+</branch>
+<branch type="ELSE">
+<kw name="Remove Log" library="renode-keywords">
+<status status="NOT RUN" starttime="20261224 12:26:38.912" endtime="20261224 12:26:38.912"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:26:38.912" endtime="20261224 12:26:38.912"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:38.904" endtime="20261224 12:26:38.912"/>
+</if>
+<if>
+<branch type="IF" condition="${HOLD_ON_ERROR}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${res}</var>
+<arg>Run Keyword And Ignore Error</arg>
+<arg>Import Library</arg>
+<arg>Dialogs</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261224 12:26:38.912" endtime="20261224 12:26:38.912"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Run Keywords</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' == 'FAIL'</arg>
+<arg>Log</arg>
+<arg>Couldn't load the Dialogs library - interactive debugging is not possible</arg>
+<arg>console=True</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Open GUI</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Pause Execution</arg>
+<arg>Test failed. Press OK once done debugging.</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Close GUI</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261224 12:26:38.912" endtime="20261224 12:26:38.912"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:26:38.912" endtime="20261224 12:26:38.912"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:38.912" endtime="20261224 12:26:38.912"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261224 12:26:38.912" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261224 12:26:38.967" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261224 12:26:38.912" endtime="20261224 12:26:38.967"/>
+</kw>
+<msg timestamp="20261224 12:26:38.967" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:36.524" endtime="20261224 12:26:38.967"/>
+</kw>
+<timeout value="5 minutes"/>
+<status status="FAIL" starttime="20261224 12:25:22.125" endtime="20261224 12:26:38.967">InvalidOperationException: Terminal tester failed!
+
+Full report:
+([host: 12/24/2026 12:25:24, virt:       0] Attached to UART event: success)
+[host: 12/24/2026 12:25:25, virt:       2] *** Booting Zephyr OS build v3.7.0 ***
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT_TEST_BEGIN
+([host: 12/24/2026 12:25:25, virt: 2.51579] Line containing &gt;&gt;UIM_ZEPHYR_FAULT_TEST_BEGIN&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_FAULT memory_exhaustion status=4 pool_live=0
+([host: 12/24/2026 12:25:25, virt:     2.7] Line containing &gt;&gt;UIM_ZEPHYR_FAULT memory_exhaustion&lt;&lt; event: success)
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST begin
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST create=0
+[host: 12/24/2026 12:25:25, virt:       2] UIM_ZEPHYR_CLOSE_TEST init=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST open=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST start=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST submitted=0
+[host: 12/24/2026 12:25:25, virt:       3] UIM_ZEPHYR_CLOSE_TEST cancel_que...
+    [ Message content over the limit has been removed. ]
+...:   63611] UIM_IPV6_E2E_CORE_RX index=4 payload_bytes=1024 frame_bytes=1080
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_STOP status=0 pool_live=0 pool_peak=15168
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_EVENTS timeout=13 stale_generation=11 rejected=12 full=1 polls=218 immediate=1
+[host: 12/24/2026 12:26:28, virt:   63612] UIM_ZEPHYR_POLL immediate=1 polls=218
+[host: 12/24/2026 12:26:28, virt:   63613] UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=91 frame_bytes=1080 payload_bytes=1024
+[host: 12/24/2026 12:26:28, virt:   63614] UIM_IPV6_PEER_POOL capacity_bytes=32768 peak_bytes=23248 live_bytes=0
+[host: 12/24/2026 12:26:29, virt:   63713] UIM_IPV6_CORE_UDP_E2E_OK frames=5 max_frame=1080 local_socket_accepts=5 peer_core_rx_tx=5 local_core_deliver=5 endpoint_mismatch_rejected=1
+[host: 12/24/2026 12:26:29, virt:   63713] UIM_RESOURCE_QUEUES rx_capacity=4 rx_peak=4 tx_capacity=4 tx_peak=1
+ [[no newline]]
+([host: 12/24/2026 12:26:36, virt: 71556.3] Line containing &gt;&gt;UIM_IPV6_E2E_CORE_RX index=0 payload_bytes=0 frame_bytes=56&lt;&lt; event: failure)</status>
+</test>
+<kw name="Renode Suite Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261224 12:26:38.971" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Stop Remote Server" library="Renode">
+<status status="NOT RUN" starttime="20261224 12:26:38.972" endtime="20261224 12:26:38.972"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:26:38.971" endtime="20261224 12:26:38.972"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:38.971" endtime="20261224 12:26:38.972"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Wait For Process" library="Process">
+<doc>Waits for the process to complete or to reach the given timeout.</doc>
+<status status="NOT RUN" starttime="20261224 12:26:38.972" endtime="20261224 12:26:38.972"/>
+</kw>
+<status status="NOT RUN" starttime="20261224 12:26:38.972" endtime="20261224 12:26:38.972"/>
+</branch>
+<status status="PASS" starttime="20261224 12:26:38.972" endtime="20261224 12:26:38.972"/>
+</if>
+<msg timestamp="20261224 12:26:38.972" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261224 12:26:38.971" endtime="20261224 12:26:38.972"/>
+</kw>
+<meta name="HotSpot_Action">-</meta>
+<status status="FAIL" starttime="20261224 12:25:21.919" endtime="20261224 12:26:38.972"/>
+</suite>
+<statistics>
+<total>
+<stat pass="0" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat pass="0" fail="1" skip="0" id="s1" name="Test Suite">Test Suite</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

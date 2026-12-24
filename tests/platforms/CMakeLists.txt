@@ -109,3 +109,15 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_test(NAME simulation_provider_routes COMMAND test_simulation_provider_routes)
+
+add_executable(test_zephyr_udp_endpoint
+  zephyr/test_udp_endpoint.c
+  ${PROJECT_SOURCE_DIR}/platforms/zephyr/src/udp_endpoint.c)
+target_include_directories(test_zephyr_udp_endpoint PRIVATE
+  ${PROJECT_SOURCE_DIR}/platforms/zephyr/include)
+target_compile_features(test_zephyr_udp_endpoint PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_zephyr_udp_endpoint PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME zephyr_udp_endpoint COMMAND test_zephyr_udp_endpoint)
