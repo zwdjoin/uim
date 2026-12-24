@@ -21,10 +21,11 @@ The configured dispatch budget is capped by `CONFIG_UIM_ZEPHYR_TRANSPORT_WORK_BU
 |---|---|---|
 | Host regression | PASS, 72/72 CTest | `evidence/owner-dispatch/host-ctest.log` |
 | nRF52840 clean configure/build/link | PASS, Zephyr v3.7.0 / SDK 0.17.4 | `evidence/owner-dispatch/nrf52840-clean-build.log` |
-| Renode dispatch + existing lifecycle test | PASS, 3/3 independent runs | `evidence/owner-dispatch/renode-repeat-{1,2,3}.xml` |
+| Renode dispatch + existing lifecycle test | PASS, 3/3 independent runs; each firmware run covers one baseline lifecycle generation plus three dispatch generations | `evidence/owner-dispatch/renode-repeat-{1,2,3}.xml` |
 | Owner-only callback | PASS: test callback checked `k_current_get()` against owner identity on every dispatch | Renode UART assertions in the XML evidence |
-| Wake and generation check | PASS: current generation wake accepted; stale generation rejected and counted | Renode UART assertions in the XML evidence |
-| Bounded callback contract | PASS: budget 3 observed by the callback; budget violation is rejected by Runtime | Renode UART assertions in the XML evidence |
+| Wake and generation check | PASS: current generation wake accepted, stale generation rejected and counted; two Zephyr producer threads concurrently enqueue and wake | Renode UART assertions in the XML evidence |
+| Bounded callback contract | PASS: 8-slot queue prefilled with 10 records yields exactly 2 explicit full rejects; service budget 3 drains 16 accepted records including concurrent producers; all accepted records processed | Renode UART assertions in the XML evidence |
+| Re-Poll after delivery | PASS: transport callback returned nonzero and the Runtime's immediate-iteration counter advanced; Core immediate-work lifecycle assertion also passed | Renode UART assertions in the XML evidence |
 | Post-shutdown dispatch | PASS: dispatch counter remained unchanged after join | Renode firmware assertion |
 
 Clean build command:
@@ -46,13 +47,17 @@ XDG_CONFIG_HOME=/workspace/wp3a32-xdg \
 PATH=/workspace/.venv-wp3a3-robot/bin:/workspace/.tooling/dotnet:/workspace/.tooling/west-venv/bin:$PATH \
 DOTNET_ROOT=/workspace/.tooling/dotnet \
 /workspace/renode-wp3-a1/renode-test --skip-building \
-  --results-dir /tmp/uim-wp3-c1-a-dispatch-certified-N \
+  --results-dir /tmp/uim-wp3-c1-a-dispatch-final-N \
   --variable RENODE_ROOT:/workspace/renode-wp3-a1 \
   --variable UIM_ZEPHYR_ELF:/tmp/uim-wp3-c1-a-dispatch/zephyr/zephyr.elf \
   /workspace/uim-wp3-c1-a/tests/platforms/zephyr/wp3_b4_lifecycle.robot
 ```
 
-The `XDG_CONFIG_HOME` is isolated because Renode rejected the shared config directory's lock state on the first invocation; no shared Renode configuration was changed. The clean image reported FLASH 137,916 B and RAM 31,488 B. This is the current Core-only image, not a network-enabled resource result. ELF SHA-256: `84b63764e068e6f4ea4fda6d33ad4ba2fd077d130301f20aff26c96b96cc021e`; HEX: `6fe622f7fe89a5d3ccb6cc5244b7ff129deba5ae8d3213817fa9bd3139cefcb4`; map: `aec8aa702d070bfff8624f6c84d187aaaa53b5d1fe08d1ca06b7594600c7742d`.
+The `XDG_CONFIG_HOME` is isolated because Renode rejected the shared config directory's lock state on the first invocation; no shared Renode configuration was changed. The clean test image reported FLASH 138,716 B and RAM 34,080 B, including the test queue and two producer stacks. It does not enable the UDP network stack and is not a network-enabled resource result. ELF SHA-256: `2555815d39a0e13bc503c6f2acba52bd58d68e8d0d8a756421649a9d4918db57`; HEX: `4dcbf62179a228738ce1975c969061c5db929ed8a052278533c3d42f8f1e3547`; map: `84c3e6eda56cfdc60ab792af775c28a2a9d63e1363db4c061b2fe275940e38cf`.
+
+## Diagnostics and corrections
+
+Initial evidence attempts and failures are preserved in `evidence/owner-dispatch/diagnostics/`. The first Renode invocation failed before emulation because the shared user config lock was invalid; using the existing isolated `XDG_CONFIG_HOME` resolved the environment issue. An early test callback returning zero never entered the immediate re-Poll path; independent review identified the gap, so the fixture now queues bounded work and asserts the Runtime immediate-iteration counter. A later test shutdown happened before the legacy Core immediate-work assertion; the sample now keeps the original B4 lifecycle generation separate and runs the transport fixture in three subsequent generations. Finally, Robot wait order was corrected so earlier lifecycle UART markers are consumed before later dispatch markers. No failures were suppressed, and the final clean-build image passed three full repeats.
 
 ## Status boundary
 
@@ -62,8 +67,8 @@ Evidence file SHA-256 values:
 
 ```text
 72ea0d13b2bef78ab9430229d5242c4f1d7a6a6124a809d1a88a3d45f725dc9e  host-ctest.log
-4a422476f7d1c746e32f09b53e9866295bc8169472d2958ac58fc5c6895ea987  nrf52840-clean-build.log
-d75d50568c8cc27fc9553a08312bf2d1ca72943a62ca9641f9a7395c387d50cd  renode-repeat-1.xml
-21b1c034b7e0eb0b5f8a425760a8d3a4ad1bcb78362300353e44d27818fe6bdb  renode-repeat-2.xml
-decef2c567015292b75f338d2995526164c27f5ec405f57a2e1239e3e9c7e9bd  renode-repeat-3.xml
+68f001706674b3a82f155aff011338f8ff00a7e6a4bb48082cb47bffdefd976e  nrf52840-clean-build.log
+b5926e94b4a054f057df04f5a127c9f712198c6ecb9fa87008372ba9a96e200b  renode-repeat-1.xml
+537d528299f98659a35fa5f3fb1c515eee0db9a51a38a5c986f0ad3c3726ef9d  renode-repeat-2.xml
+d15ac2bfc16c9c4d4962a5676ae21501d91c3199a892e60167d0bc9510ac0c57  renode-repeat-3.xml
 ```

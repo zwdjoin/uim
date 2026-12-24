@@ -47,6 +47,7 @@ static atomic_t uim_transport_dispatches;
 static atomic_t uim_transport_wakes;
 static atomic_t uim_stale_transport_wakes;
 static atomic_t uim_rejected_transport_wakes;
+static atomic_t uim_transport_immediate_iterations;
 static atomic_t uim_owner_state;
 static uim_status_t uim_exit_status;
 static inflight_operation_t uim_inflight[CONFIG_UIM_ZEPHYR_MAX_INFLIGHT];
@@ -352,6 +353,7 @@ static void owner_entry(void *a, void *b, void *c) {
     if (transport_work != 0U) {
       /* A delivered frame was accepted after this Poll; immediately loop so
        * Core observes it without waiting for an unrelated timer or wake. */
+      atomic_inc(&uim_transport_immediate_iterations);
       timeout = K_NO_WAIT;
     } else if ((poll.flags & UIM_CORE_POLL_IMMEDIATE_WORK) != 0U) {
       atomic_inc(&uim_immediate_work_polls);
@@ -426,6 +428,7 @@ int uim_zephyr_runtime_start(const uim_zephyr_runtime_config_t *config,
   atomic_clear(&uim_transport_wakes);
   atomic_clear(&uim_stale_transport_wakes);
   atomic_clear(&uim_rejected_transport_wakes);
+  atomic_clear(&uim_transport_immediate_iterations);
   k_msgq_purge(&uim_completion_queue);
   k_sem_reset(&uim_owner_wake);
   k_sem_reset(&uim_owner_done);
@@ -539,4 +542,6 @@ void uim_zephyr_runtime_get_stats(uim_zephyr_runtime_stats_t *out_stats) {
       (uint32_t)atomic_get(&uim_stale_transport_wakes);
   out_stats->rejected_transport_wakes =
       (uint32_t)atomic_get(&uim_rejected_transport_wakes);
+  out_stats->transport_immediate_iterations =
+      (uint32_t)atomic_get(&uim_transport_immediate_iterations);
 }

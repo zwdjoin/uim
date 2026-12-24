@@ -51,6 +51,7 @@ typedef struct uim_zephyr_runtime_stats {
   uint32_t transport_wakes;
   uint32_t stale_transport_wakes;
   uint32_t rejected_transport_wakes;
+  uint32_t transport_immediate_iterations;
 } uim_zephyr_runtime_stats_t;
 
 /* Singleton adapter: all Core and Core Runtime calls run on its owner thread. */
