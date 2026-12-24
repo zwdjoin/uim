@@ -83,8 +83,10 @@ This does not provide a reliable physical nRF52840 runtime RAM peak or physical 
 | Measurement image final relink | PASS | `evidence/zephyr-test-final-incremental.log` |
 | IPv4/IPv6 + two-peer 1080-B Core/UDP loopback | PASS, three consecutive runs of final test ELF and exact thread-match status assertion; five exchanges/run (three to peer 0, two to peer 1), local Core delivery 5/5 | `evidence/renode-final{9,10,11}/` UART/Renode logs, XML and SHA256SUMS |
 | Existing lifecycle repeat suite | PASS, existing 30 repeats per failure/close/timeout case in each run | same final Robot outputs |
-| Independent review | pending | exact commit review record to follow |
-| Exact Head GitHub CI and integration | pending | PR record to follow |
+| Independent review | PASS on PR Head `9748eeea5b34131e695f7d5c8ab71c099722fd33` | PR #133; non-blocking thread-match suggestion addressed |
+| Exact Head GitHub CI | PASS (required checks); macOS bootstrap SKIPPED | PR #133 check rollup |
+| PR integration | MERGED; merge `ff003a55c6cad63b400026477e550a54f02ec3b4` | PR #133 |
+| Merge-commit main Push CI | PASS; macOS bootstrap SKIPPED | run IDs in `evidence/RUN-MANIFEST.json` |
 
 Initial runs failed because the Robot test waited for peer stack lines in fixed order; Zephyr ThreadAnalyzer enumeration is not stable. A first attempt to assert multiple summary fields directly also failed due Robot keyword argument parsing; that raw failure is retained under `evidence/renode-final8/`. The final firmware emits a PASS/FAIL marker for exact thread matches, and Robot asserts the PASS marker. The final three runs use the same test ELF SHA and each logs two distinct peer endpoints, five Core frame exchanges, the thread-match assertion, and shutdown network slab state.
 
@@ -93,5 +95,11 @@ Initial runs failed because the Robot test waited for peer stack lines in fixed 
 - Obtain a physical nRF52840 run to validate actual runtime RAM high-water and hardware stack/network behavior; Renode cannot replace it.
 - Keep data-pool historical peak marked UNKNOWN until exact accounting is available; retain the sampled minimum only as a lower bound.
 - WP3-C1-A.3 remains PARTIAL: total system runtime RAM high-water is UNKNOWN, as are physical board and physical network-thread measurements. The Renode evidence is useful for repeatable software-path stack/slab observations only.
-- Complete independent review, exact Head CI, and normal PR integration before considering this measurement task closed.
+- Physical total-runtime RAM, exact network data-pool high-water and board measurements remain open backlog items.
 - No C1-B, C2, C3, Core API/ABI, Wire Format, formal REQ/TC/DAG/Gate/M0/M1, or MAEF configuration changes.
+
+## Integration update (2026-12-24)
+
+PR [#133](https://github.com/zwdjoin/uim/pull/133) was squash-merged from exact Head `9748eeea5b34131e695f7d5c8ab71c099722fd33`; merge SHA `ff003a55c6cad63b400026477e550a54f02ec3b4` is the verified current `main`. Independent read-only review PASS is bound to the PR Head above. All required PR checks and merge-commit main Push checks passed: Bootstrap Ubuntu, Studio, Studio Browser, Zephyr Core-only (nRF52840), MCU crypto, product-batch, Worker ASan/UBSan and Mesh ASan/UBSan. Bootstrap macOS was SKIPPED and is not counted as passed. No new review comments were present at merge time.
+
+Integration closes the PR/CI gate only. WP3-C1-A.3 remains **PARTIAL** because total runtime RAM high-water, exact network data-pool high-water and physical nRF52840 measurements remain UNKNOWN; no physical target was available. The next permitted work is a reproducible physical-board measurement plan/run, with no C1-B/C2/C3 implementation started.
