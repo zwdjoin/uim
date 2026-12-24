@@ -49,12 +49,41 @@ static atomic_t udp_loopback_failed;
 static int udp_peer_socket = -1;
 static struct k_thread udp_peer_thread;
 K_THREAD_STACK_DEFINE(udp_peer_stack, 8192U);
+#if defined(CONFIG_UIM_ZEPHYR_UDP_IPV6) && CONFIG_UIM_ZEPHYR_UDP_IPV6
+static uim_zephyr_udp_t udp_adapter_ipv6;
+static int udp_peer_socket_ipv6 = -1;
+static struct k_thread udp_peer_thread_ipv6;
+K_THREAD_STACK_DEFINE(udp_peer_stack_ipv6, 8192U);
+static atomic_t udp_peer_ipv6_stopping;
+static atomic_t udp_peer_ipv6_frames;
+static atomic_t udp_ipv6_e2e_index;
+static atomic_t udp_ipv6_e2e_done;
+static atomic_t udp_ipv6_e2e_failed;
+#define UIM_IPV6_LOCAL_LOCATOR UINT64_C(0x55494d0000000001)
+#define UIM_IPV6_PEER_LOCATOR UINT64_C(0x55494d0000000002)
+#define UIM_IPV6_LOCAL_PORT UINT16_C(42422)
+#define UIM_IPV6_PEER_PORT UINT16_C(42423)
+#define UIM_IPV6_ROGUE_PORT UINT16_C(42424)
+static const uint16_t udp_ipv6_payload_sizes[] = {0U, 456U, 1024U, 1024U,
+                                                  1024U};
+static const uim_zephyr_udp_ipv6_peer_t udp_ipv6_peer = {
+    .locator = UIM_IPV6_PEER_LOCATOR,
+    .address = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U,
+                0U, 1U},
+    .port_host_order = UIM_IPV6_PEER_PORT,
+    .scope_id = 0U};
+#endif
 static atomic_t udp_peer_stopping;
 static atomic_t udp_peer_received;
 static atomic_t udp_peer_reply_sent;
 static uim_zephyr_udp_t udp_adapter;
 static uim_zephyr_udp_t udp_queue_probe;
 static uim_core_message_id_v1_t udp_message_id;
+static void owner_stopped(uim_status_t status, void *context);
+static uim_status_t udp_peer_core_reply(
+    const uint8_t *frame, size_t frame_size, int socket_fd,
+    const struct sockaddr_storage *remote, socklen_t remote_size,
+    uint64_t local_locator, uint16_t reply_type, int echo_payload);
 #if defined(UIM_WP3_C1_A1_TEST_HOOKS)
 static atomic_t udp_failure_outbox_empty;
 static atomic_t udp_resource_capture;
@@ -63,6 +92,7 @@ static size_t resource_owner_stack_used;
 static int resource_owner_stack_status;
 static char resource_owner_name[24];
 static char resource_udp_rx_name[24];
+static uint32_t resource_udp_rx_matches;
 static void resource_stack_callback(struct thread_analyzer_info *info);
 static struct k_thread udp_test_close_thread;
 K_THREAD_STACK_DEFINE(udp_test_close_stack, 1536U);
@@ -73,7 +103,8 @@ K_SEM_DEFINE(udp_generation_started, 0, 1);
 K_SEM_DEFINE(udp_generation_checked, 0, 1);
 static atomic_t udp_generation_check_failed;
 #endif
-static uint8_t udp_peer_core_region[CONFIG_UIM_CORE_HEAP_SIZE]
+#define UIM_IPV6_PEER_CORE_HEAP_SIZE (CONFIG_UIM_CORE_HEAP_SIZE * 2U)
+static uint8_t udp_peer_core_region[UIM_IPV6_PEER_CORE_HEAP_SIZE]
     __aligned(16) __attribute__((section(".noinit.uim_peer_core_pool")));
 static uim_zephyr_pool_t udp_peer_core_pool;
 static uim_zephyr_pool_record_t
@@ -236,8 +267,286 @@ static uint32_t udp_loopback_service(uim_core_runtime_t *runtime,
   return handled;
 }
 
+#if defined(CONFIG_UIM_ZEPHYR_UDP_IPV6) && CONFIG_UIM_ZEPHYR_UDP_IPV6
+static void udp_ipv6_send_next(uim_core_runtime_t *runtime,
+                               uim_zephyr_udp_t *adapter, uint32_t index) {
+  uint8_t payload[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+  const uint16_t size = udp_ipv6_payload_sizes[index];
+  for (uint16_t i = 0U; i < size; ++i)
+    payload[i] = (uint8_t)((i * 31U + index * 17U) & 0xffU);
+  if (uim_core_runtime_message_send(runtime, UIM_IPV6_PEER_LOCATOR, 90U,
+                                    payload, size, &udp_message_id) != UIM_OK) {
+    atomic_set(&udp_ipv6_e2e_failed, 1);
+    (void)uim_zephyr_runtime_request_stop();
+    return;
+  }
+  printk("UIM_IPV6_E2E_LOCAL_CORE_TX index=%u payload_bytes=%u frame_bytes=%u\n",
+         index, size,
+         (unsigned int)(size + UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1));
+}
+
+static void udp_ipv6_started(uim_core_t *core, uim_core_runtime_t *runtime,
+                             uint64_t generation, void *context) {
+  (void)core;
+  owner_generation = generation;
+  owner_runtime = runtime;
+  atomic_set(&udp_ipv6_e2e_index, 0);
+  if (uim_zephyr_udp_local_locator(context) != UIM_IPV6_LOCAL_LOCATOR) {
+    atomic_set(&udp_ipv6_e2e_failed, 1);
+    (void)uim_zephyr_runtime_request_stop();
+    return;
+  }
+  udp_ipv6_send_next(runtime, context, 0U);
+}
+
+static uint32_t udp_ipv6_service(uim_core_runtime_t *runtime,
+                                 uint64_t generation, uint32_t work_budget,
+                                 void *context) {
+  uim_zephyr_udp_t *adapter = context;
+  const uint32_t handled =
+      uim_zephyr_udp_service(runtime, generation, work_budget, adapter);
+  uim_core_message_view_v1_t view;
+  uint8_t payload[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
+  uint64_t required = 0U;
+  memset(&view, 0, sizeof(view));
+  view.struct_size = (uint32_t)sizeof(view);
+  view.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
+  const uim_status_t receive_status = uim_core_runtime_message_receive(
+      runtime, &view, payload, sizeof(payload), &required);
+  if (receive_status == UIM_OK) {
+    const uint32_t index = (uint32_t)atomic_get(&udp_ipv6_e2e_index);
+    const uint16_t expected_size = udp_ipv6_payload_sizes[index];
+    int valid = view.message_type == 91U &&
+                view.source_address == UIM_IPV6_PEER_LOCATOR &&
+                required == expected_size;
+    for (uint16_t i = 0U; valid && i < expected_size; ++i)
+      valid = payload[i] == (uint8_t)((i * 31U + index * 17U) & 0xffU);
+    if (!valid) {
+      atomic_set(&udp_ipv6_e2e_failed, 1);
+      (void)uim_zephyr_runtime_request_stop();
+    } else {
+      printk("UIM_IPV6_E2E_CORE_RX index=%u payload_bytes=%llu frame_bytes=%llu\n",
+             index, (unsigned long long)required,
+             (unsigned long long)(required +
+                                  UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1));
+      if (index + 1U == ARRAY_SIZE(udp_ipv6_payload_sizes)) {
+        atomic_set(&udp_ipv6_e2e_done, 1);
+        (void)uim_zephyr_runtime_request_stop();
+      } else {
+        atomic_set(&udp_ipv6_e2e_index, (atomic_val_t)(index + 1U));
+        udp_ipv6_send_next(runtime, adapter, index + 1U);
+      }
+    }
+  } else if (receive_status != UIM_CORE_RUNTIME_ERR_EMPTY) {
+    atomic_set(&udp_ipv6_e2e_failed, 1);
+    (void)uim_zephyr_runtime_request_stop();
+  }
+  return handled;
+}
+
+static void udp_ipv6_peer_entry(void *arg, void *unused_b, void *unused_c) {
+  struct zsock_pollfd poll_fd;
+  uint8_t frame[UIM_CORE_MESSAGE_MAX_FRAME_V1 + 1U];
+  (void)arg;
+  (void)unused_b;
+  (void)unused_c;
+  memset(&poll_fd, 0, sizeof(poll_fd));
+  poll_fd.fd = udp_peer_socket_ipv6;
+  poll_fd.events = ZSOCK_POLLIN;
+  while (atomic_get(&udp_peer_ipv6_stopping) == 0) {
+    struct sockaddr_storage source;
+    socklen_t source_size = sizeof(source);
+    const int ready = zsock_poll(&poll_fd, 1, 100);
+    if (atomic_get(&udp_peer_ipv6_stopping) != 0) break;
+    if (ready <= 0 || (poll_fd.revents & ZSOCK_POLLIN) == 0) continue;
+    const ssize_t received = zsock_recvfrom(
+        udp_peer_socket_ipv6, frame, sizeof(frame), ZSOCK_MSG_DONTWAIT,
+        (struct sockaddr *)&source, &source_size);
+    if (received <= 0 || (size_t)received > UIM_CORE_MESSAGE_MAX_FRAME_V1)
+      continue;
+    atomic_inc(&udp_peer_ipv6_frames);
+    const uim_status_t status = udp_peer_core_reply(
+        frame, (size_t)received, udp_peer_socket_ipv6, &source, source_size,
+        UIM_IPV6_PEER_LOCATOR, 91U, 1);
+    if (status != UIM_OK) {
+      printk("UIM_IPV6_E2E_PEER_CORE_FAIL status=%d\n", (int)status);
+      atomic_set(&udp_ipv6_e2e_failed, 1);
+      (void)uim_zephyr_runtime_request_stop();
+    }
+  }
+}
+
+static int udp_ipv6_peer_start(void) {
+  struct sockaddr_in6 local;
+  udp_peer_socket_ipv6 = zsock_socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+  if (udp_peer_socket_ipv6 < 0) return -errno;
+  memset(&local, 0, sizeof(local));
+  local.sin6_family = AF_INET6;
+  local.sin6_port = sys_cpu_to_be16(UIM_IPV6_PEER_PORT);
+  local.sin6_addr.s6_addr[15] = 1U;
+  if (zsock_bind(udp_peer_socket_ipv6, (const struct sockaddr *)&local,
+                 sizeof(local)) < 0) {
+    const int rc = -errno;
+    (void)zsock_close(udp_peer_socket_ipv6);
+    udp_peer_socket_ipv6 = -1;
+    return rc;
+  }
+  atomic_clear(&udp_peer_ipv6_stopping);
+  atomic_clear(&udp_peer_ipv6_frames);
+  if (k_thread_create(&udp_peer_thread_ipv6, udp_peer_stack_ipv6,
+                      K_THREAD_STACK_SIZEOF(udp_peer_stack_ipv6),
+                      udp_ipv6_peer_entry, NULL, NULL, NULL,
+                      K_PRIO_PREEMPT(9), 0, K_NO_WAIT) == NULL) {
+    (void)zsock_close(udp_peer_socket_ipv6);
+    udp_peer_socket_ipv6 = -1;
+    return -EAGAIN;
+  }
+  return 0;
+}
+
+static int udp_ipv6_peer_stop(void) {
+  int rc;
+  if (udp_peer_socket_ipv6 < 0) return -EINVAL;
+  atomic_set(&udp_peer_ipv6_stopping, 1);
+  rc = k_thread_join(&udp_peer_thread_ipv6, K_SECONDS(2));
+  if (rc != 0) return rc;
+  rc = zsock_close(udp_peer_socket_ipv6);
+  if (rc < 0) return -errno;
+  udp_peer_socket_ipv6 = -1;
+  return 0;
+}
+
+static int exercise_ipv6_endpoint_rejection(void) {
+  uint8_t frame[UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1];
+  struct sockaddr_in6 remote;
+  uim_zephyr_udp_stats_t stats;
+  int sender;
+  memset(frame, 0, sizeof(frame));
+  memcpy(frame, "UIM1", 4U);
+  frame[5] = UIM_CORE_MESSAGE_WIRE_VERSION_1;
+  frame[7] = UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1;
+  for (size_t i = 0U; i < 8U; ++i)
+    frame[16U + i] = (uint8_t)(UIM_IPV6_PEER_LOCATOR >> (56U - i * 8U));
+  sender = zsock_socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+  if (sender < 0) return 0;
+  memset(&remote, 0, sizeof(remote));
+  remote.sin6_family = AF_INET6;
+  remote.sin6_port = sys_cpu_to_be16(UIM_IPV6_LOCAL_PORT);
+  remote.sin6_addr.s6_addr[15] = 1U;
+  if (zsock_sendto(sender, frame, sizeof(frame), 0,
+                   (const struct sockaddr *)&remote, sizeof(remote)) !=
+      (ssize_t)sizeof(frame)) {
+    (void)zsock_close(sender);
+    return 0;
+  }
+  (void)zsock_close(sender);
+  for (uint32_t wait_ms = 0U; wait_ms < 1000U; ++wait_ms) {
+    uim_zephyr_udp_get_stats(&udp_adapter_ipv6, &stats);
+    if (stats.source_endpoint_mismatch != 0U) break;
+    k_sleep(K_MSEC(1));
+  }
+  uim_zephyr_udp_get_stats(&udp_adapter_ipv6, &stats);
+  if (stats.source_endpoint_mismatch != 1U ||
+      k_msgq_num_used_get(&udp_adapter_ipv6.receive_queue) != 0U)
+    return 0;
+  printk("UIM_IPV6_ENDPOINT_REJECT_OK mismatch=%u queued=%u\n",
+         stats.source_endpoint_mismatch,
+         (unsigned int)k_msgq_num_used_get(&udp_adapter_ipv6.receive_queue));
+  return 1;
+}
+
+static int exercise_ipv6_core_e2e(uim_zephyr_runtime_config_t *config,
+                                  uint64_t *generation) {
+  const uim_zephyr_udp_ipv6_config_t ipv6_config = {
+      .local_locator = UIM_IPV6_LOCAL_LOCATOR,
+      .local_address = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U,
+                        0U, 0U, 0U, 1U},
+      .local_port_host_order = UIM_IPV6_LOCAL_PORT,
+      .local_scope_id = 0U,
+      .peers = &udp_ipv6_peer,
+      .peer_count = 1U};
+  uim_zephyr_udp_stats_t stats;
+  uim_zephyr_pool_stats_t peer_pool_stats;
+  uim_status_t status;
+  int rc;
+  if (uim_zephyr_udp_open_ipv6(&udp_adapter_ipv6, &ipv6_config) != 0 ||
+      uim_zephyr_udp_set_time_domain(&udp_adapter_ipv6,
+                                     config->runtime.time_domain_id) != 0)
+    return 0;
+  if (!exercise_ipv6_endpoint_rejection()) {
+    (void)uim_zephyr_udp_close(&udp_adapter_ipv6);
+    return 0;
+  }
+  rc = udp_ipv6_peer_start();
+  if (rc != 0) {
+    (void)uim_zephyr_udp_close(&udp_adapter_ipv6);
+    return 0;
+  }
+  atomic_clear(&udp_ipv6_e2e_done);
+  atomic_clear(&udp_ipv6_e2e_failed);
+  config->prepare = uim_zephyr_udp_prepare;
+  config->started = udp_ipv6_started;
+  config->provider_request = NULL;
+  config->provider_cancel = NULL;
+  config->provider_timeout = NULL;
+  config->completion = NULL;
+  config->stopped = owner_stopped;
+  config->transport_service = udp_ipv6_service;
+  config->context = &udp_adapter_ipv6;
+  if (uim_zephyr_runtime_start(config, generation) != 0) {
+    (void)udp_ipv6_peer_stop();
+    (void)uim_zephyr_udp_close(&udp_adapter_ipv6);
+    return 0;
+  }
+  for (uint32_t wait_ms = 0U; wait_ms < 10000U &&
+                               atomic_get(&udp_ipv6_e2e_done) == 0 &&
+                               atomic_get(&udp_ipv6_e2e_failed) == 0;
+       ++wait_ms)
+    k_sleep(K_MSEC(1));
+  if (atomic_get(&udp_ipv6_e2e_done) == 0)
+    (void)uim_zephyr_runtime_request_stop();
+  rc = uim_zephyr_runtime_join(K_SECONDS(5), &status);
+  const int peer_rc = udp_ipv6_peer_stop();
+  const int close_rc = uim_zephyr_udp_close(&udp_adapter_ipv6);
+  uim_zephyr_udp_get_stats(&udp_adapter_ipv6, &stats);
+  uim_zephyr_pool_get_stats(&udp_peer_core_pool, &peer_pool_stats);
+  if (rc != 0 || status != UIM_OK || peer_rc != 0 || close_rc != 0 ||
+      atomic_get(&udp_ipv6_e2e_done) == 0 ||
+      atomic_get(&udp_ipv6_e2e_failed) != 0 ||
+      stats.sent_to_socket != ARRAY_SIZE(udp_ipv6_payload_sizes) ||
+      stats.received_datagrams != ARRAY_SIZE(udp_ipv6_payload_sizes) + 1U ||
+      stats.delivered_frames != ARRAY_SIZE(udp_ipv6_payload_sizes) ||
+      stats.source_endpoint_mismatch != 1U || stats.send_errors != 0U ||
+      atomic_get(&udp_peer_ipv6_frames) != ARRAY_SIZE(udp_ipv6_payload_sizes)) {
+    printk("UIM_IPV6_E2E_FAIL join=%d status=%d peer_close=%d adapter_close=%d done=%d failed=%d tx=%u rx=%u delivered=%u mismatch=%u peer_rx=%d errors=%u\n",
+           rc, (int)status, peer_rc, close_rc,
+           (int)atomic_get(&udp_ipv6_e2e_done),
+           (int)atomic_get(&udp_ipv6_e2e_failed), stats.sent_to_socket,
+           stats.received_datagrams, stats.delivered_frames,
+           stats.source_endpoint_mismatch,
+           (int)atomic_get(&udp_peer_ipv6_frames), stats.send_errors);
+    return 0;
+  }
+  printk("UIM_IPV6_CORE_UDP_E2E_OK frames=%u max_frame=%u local_socket_accepts=%u peer_core_rx_tx=%u local_core_deliver=%u endpoint_mismatch_rejected=%u peer_pool_capacity=%u peer_pool_peak=%u peer_pool_live=%u\n",
+         (unsigned int)ARRAY_SIZE(udp_ipv6_payload_sizes),
+         (unsigned int)UIM_CORE_MESSAGE_MAX_FRAME_V1,
+         stats.sent_to_socket, (unsigned int)atomic_get(&udp_peer_ipv6_frames),
+         stats.delivered_frames, stats.source_endpoint_mismatch,
+         (unsigned int)sizeof(udp_peer_core_region),
+         (unsigned int)peer_pool_stats.peak_bytes,
+         (unsigned int)peer_pool_stats.committed_bytes);
+  return 1;
+}
+#endif
+
 static uim_status_t udp_peer_core_reply(const uint8_t *frame,
-                                        size_t frame_size) {
+                                        size_t frame_size,
+                                        int socket_fd,
+                                        const struct sockaddr_storage *remote,
+                                        socklen_t remote_size,
+                                        uint64_t local_locator,
+                                        uint16_t reply_type,
+                                        int echo_payload) {
   uim_allocator_v1_t allocator;
   uim_core_config_v1_t core_config;
   uim_core_runtime_config_v1_t runtime_config;
@@ -249,11 +558,11 @@ static uim_status_t udp_peer_core_reply(const uint8_t *frame,
   uim_core_message_view_v1_t received;
   uim_core_message_view_v1_t outgoing;
   uim_core_message_id_v1_t outgoing_id;
-  uint8_t payload[64];
+  uint8_t payload[UIM_CORE_MESSAGE_MAX_PAYLOAD_V1];
   uint8_t reply_frame[UIM_CORE_MESSAGE_MAX_FRAME_V1];
   uint64_t required = 0U;
-  uint32_t ipv4 = 0U;
-  uint16_t port = 0U;
+  const uint32_t max_payload =
+      echo_payload ? UIM_CORE_MESSAGE_MAX_PAYLOAD_V1 : 64U;
   uim_status_t status;
   ssize_t sent;
 
@@ -274,12 +583,12 @@ static uim_status_t udp_peer_core_reply(const uint8_t *frame,
   runtime_config.struct_size = (uint32_t)sizeof(runtime_config);
   runtime_config.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
   runtime_config.event_capacity = 4U;
-  runtime_config.max_event_payload_bytes = 64U;
+  runtime_config.max_event_payload_bytes = max_payload;
   runtime_config.timer_capacity = 2U;
   runtime_config.operation_capacity = 2U;
   runtime_config.completion_capacity = 2U;
-  runtime_config.max_request_bytes = 64U;
-  runtime_config.max_result_bytes = 64U;
+  runtime_config.max_request_bytes = max_payload;
+  runtime_config.max_result_bytes = max_payload;
   runtime_config.time_domain_id = 1U;
   runtime_config.epoch_id = 1U;
 
@@ -290,12 +599,11 @@ static uim_status_t udp_peer_core_reply(const uint8_t *frame,
   memset(&messaging, 0, sizeof(messaging));
   messaging.struct_size = (uint32_t)sizeof(messaging);
   messaging.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
-  messaging.local_address =
-      uim_zephyr_udp_locator_ipv4(UINT32_C(0x7f000001), 42423U);
+  messaging.local_address = local_locator;
   messaging.session_generation = 1U;
   messaging.outbound_capacity = 4U;
   messaging.inbound_capacity = 4U;
-  messaging.max_payload_bytes = 64U;
+  messaging.max_payload_bytes = max_payload;
   if (status == UIM_OK)
     status = uim_core_runtime_messaging_configure(runtime, &messaging);
   if (status == UIM_OK) status = uim_core_start(core);
@@ -322,14 +630,15 @@ static uim_status_t udp_peer_core_reply(const uint8_t *frame,
   if (status == UIM_OK)
     status = uim_core_runtime_message_receive(runtime, &received, payload,
                                               sizeof(payload), &required);
-  if (status == UIM_OK &&
+  if (status == UIM_OK && !echo_payload &&
       (received.message_type != 77U || required != 8U ||
        memcmp(payload, "loopback", 8U) != 0))
     status = UIM_ERR_INVALID_ARGUMENT;
   if (status == UIM_OK)
-    status = uim_core_runtime_message_send(runtime, received.source_address,
-                                           78U, "udp-reply", 9U,
-                                           &outgoing_id);
+    status = uim_core_runtime_message_send(
+        runtime, received.source_address, reply_type,
+        echo_payload ? payload : (const uint8_t *)"udp-reply",
+        echo_payload ? (size_t)required : 9U, &outgoing_id);
   memset(&outgoing, 0, sizeof(outgoing));
   outgoing.struct_size = (uint32_t)sizeof(outgoing);
   outgoing.abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1;
@@ -337,27 +646,23 @@ static uim_status_t udp_peer_core_reply(const uint8_t *frame,
     status = uim_core_runtime_message_outbound_peek(
         runtime, &outgoing, reply_frame, sizeof(reply_frame), &required);
   if (status == UIM_OK &&
-      (required > sizeof(reply_frame) ||
-       uim_zephyr_udp_locator_decode(outgoing.destination_address, &ipv4,
-                                     &port) != 0))
+      (required > sizeof(reply_frame) || remote == NULL || remote_size == 0U))
     status = UIM_ERR_INVALID_ARGUMENT;
   if (status == UIM_OK) {
-    struct sockaddr_in remote;
-    memset(&remote, 0, sizeof(remote));
-    remote.sin_family = AF_INET;
-    remote.sin_port = sys_cpu_to_be16(port);
-    remote.sin_addr.s_addr = sys_cpu_to_be32(ipv4);
-    sent = zsock_sendto(udp_peer_socket, reply_frame, (size_t)required,
+    sent = zsock_sendto(socket_fd, reply_frame, (size_t)required,
                         ZSOCK_MSG_DONTWAIT,
-                        (const struct sockaddr *)&remote, sizeof(remote));
+                        (const struct sockaddr *)remote, remote_size);
     if (sent != (ssize_t)required)
       status = UIM_ERR_INTERNAL;
     else
       status = uim_core_runtime_message_outbound_consume(runtime, &outgoing_id);
   }
   if (status == UIM_OK)
-    printk("UIM_ZEPHYR_UDP_PEER_CORE_REPLY tx_bytes=%llu rx_payload=8\n",
-           (unsigned long long)required);
+    printk("UIM_ZEPHYR_UDP_PEER_CORE_REPLY type=%u frame_bytes=%llu payload_bytes=%llu\n",
+           (unsigned int)reply_type, (unsigned long long)required,
+           (unsigned long long)(echo_payload ? required -
+                                                   UIM_CORE_MESSAGE_WIRE_HEADER_SIZE_V1
+                                             : 8U));
 
   if (runtime != NULL) (void)uim_core_runtime_quiesce(runtime);
   if (core != NULL) {
@@ -387,13 +692,17 @@ static void udp_peer_entry(void *arg, void *unused_b, void *unused_c) {
     const int ready = zsock_poll(&poll_fd, 1, 100);
     if (atomic_get(&udp_peer_stopping) != 0) break;
     if (ready <= 0 || (poll_fd.revents & ZSOCK_POLLIN) == 0) continue;
+    struct sockaddr_storage source;
+    socklen_t source_size = sizeof(source);
     const ssize_t received = zsock_recvfrom(
-        udp_peer_socket, frame, sizeof(frame), ZSOCK_MSG_DONTWAIT, NULL, NULL);
+        udp_peer_socket, frame, sizeof(frame), ZSOCK_MSG_DONTWAIT,
+        (struct sockaddr *)&source, &source_size);
     if (received <= 0) continue;
     if ((size_t)received > UIM_CORE_MESSAGE_MAX_FRAME_V1) continue;
     atomic_set(&udp_peer_received, 1);
-    const uim_status_t reply_status =
-        udp_peer_core_reply(frame, (size_t)received);
+    const uim_status_t reply_status = udp_peer_core_reply(
+        frame, (size_t)received, udp_peer_socket, &source, source_size,
+        uim_zephyr_udp_locator_ipv4(UINT32_C(0x7f000001), 42423U), 78U, 0);
     if (reply_status != UIM_OK) {
       printk("UIM_ZEPHYR_UDP_PEER_CORE_FAIL status=%d\n",
              (int)reply_status);
@@ -712,8 +1021,10 @@ static void resource_stack_callback(struct thread_analyzer_info *info) {
   const char *role = "other";
   if (strcmp(info->name, resource_owner_name) == 0)
     role = "owner";
-  else if (strcmp(info->name, resource_udp_rx_name) == 0)
+  else if (strcmp(info->name, resource_udp_rx_name) == 0) {
     role = "udp_rx";
+    resource_udp_rx_matches++;
+  }
   printk("UIM_RESOURCE_THREAD role=%s name=%s stack_bytes=%zu used_bytes=%zu unused_bytes=%zu\n",
          role, info->name, info->stack_size, info->stack_used,
          info->stack_size - info->stack_used);
@@ -1441,11 +1752,12 @@ int main(void) {
     printk("UIM_RESOURCE_THREAD role=owner stack_bytes=%zu used_bytes=%zu unused_bytes=%zu\n",
            resource_owner_stack_size, resource_owner_stack_used,
            resource_owner_stack_size - resource_owner_stack_used);
-    snprintk(resource_udp_rx_name, sizeof(resource_udp_rx_name), "%p",
-             (void *)&udp_adapter.receive_thread);
-    snprintk(resource_udp_rx_name, sizeof(resource_udp_rx_name), "%p",
-             (void *)&udp_adapter.receive_thread);
+    snprintk(resource_udp_rx_name, sizeof(resource_udp_rx_name), "uim_udp_rx");
+    resource_udp_rx_matches = 0U;
     thread_analyzer_run(resource_stack_callback);
+    printk("UIM_RESOURCE_RX_ROLE_MAP name=%s matches=%u status=%s\n",
+           resource_udp_rx_name, (unsigned int)resource_udp_rx_matches,
+           resource_udp_rx_matches == 1U ? "PASS" : "FAIL");
     uim_zephyr_pool_get_stats(&uim_core_pool, &resource_pool_stats);
     printk("UIM_RESOURCE_CORE_POOL capacity_bytes=%u peak_bytes=%u live_bytes=%u allocations_peak=%u\n",
            (unsigned int)CONFIG_UIM_CORE_HEAP_SIZE,
@@ -1463,6 +1775,9 @@ int main(void) {
      * in-flight send has returned and updated them. */
     uim_zephyr_udp_get_stats(&udp_adapter, &stats);
     if (peer_stop_status != 0 || adapter_close_status != 0 ||
+#if defined(UIM_WP3_C1_A1_TEST_HOOKS)
+        resource_udp_rx_matches != 1U ||
+#endif
         atomic_get(&udp_loopback_done) == 0 ||
         atomic_get(&udp_loopback_failed) != 0 || stats.sent_to_socket != 1U ||
         atomic_get(&udp_peer_received) == 0 ||
@@ -1483,6 +1798,11 @@ int main(void) {
            stats.received_datagrams, stats.delivered_frames);
   }
   if (!exercise_udp_queue_full()) return 11;
+#if defined(CONFIG_UIM_ZEPHYR_UDP_IPV6) && CONFIG_UIM_ZEPHYR_UDP_IPV6
+  if (!exercise_ipv6_core_e2e(&config, &generation)) return 16;
+#else
+  printk("UIM_IPV6_E2E_NOT_CONFIGURED\n");
+#endif
 #if defined(UIM_WP3_C1_A1_TEST_HOOKS)
   {
     uint32_t rx_peak = 0U;

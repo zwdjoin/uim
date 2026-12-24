@@ -332,3 +332,12 @@ Codex CLI 0.166.0 已发现 Skill 接口元数据，但模型请求连续超时�
 Owner stack 8192/4368 B，UDP RX stack 6144/3968 B；其他可见 Zephyr 线程逐项记录但地址未命名，未猜测其网络角色。Core pool 峰值 7488/16384 B、退出 live 0 B；queue 峰值 RX 4/4、TX 1/4。总运行时 RAM 峰值、net buffer 历史峰值标 UNKNOWN。生产行为没有改动（test hook 宏默认关闭）。
 
 待完成：对最终 PR Head 的独立 Review、必需精确 Head CI 和普通集成。WP3-C1-A 保持 PARTIAL；不将本地 E2E 当作 GitHub 门禁或最终产品验收。正式 REQ/TC/DAG/Gate/M0/M1 未改。
+
+
+## 2026-12-24 WP3-C1-A.2 IPv6 UDP adapter handoff (Issue #130)
+
+Working branch `feature/wp3-c1-a2-ipv6-peer-endpoint`, based on current main/PR #129 merge `7f3eb937449cc0e3ad0996038eb0031d8c0a2168`, in `/workspace/uim-wp3-c1-a2`. The change adds an optional Zephyr IPv6 UDP adapter with static opaque-locator-to-endpoint mapping, exact frame source locator/address/port checks, link-local scope validation, and Core payload support through 1024 B (1080 B complete frame). IPv4-only configurations remain buildable and keep the previous 64 B Core message cap. Core public API/ABI and Wire Format are unchanged.
+
+Validation on the exact implementation: Host Debug CTest 73/73; nRF52840 IPv6 product and test-hook clean builds; IPv4-only nRF52840 clean build; final Renode Robot PASS. E2E used real Zephyr and UIM Core instances over IPv6 loopback: 56 B, 512 B and three 1080 B frames, five peer Core replies and five local `DeliverAt` successes; an incorrect source endpoint was rejected. Existing IPv4 E2E and Issue #128 lifecycle injection (30 repeats per lifecycle case) passed. F1 RX-thread mapping is now based on the named `uim_udp_rx` thread and matched exactly once. Runtime total RAM peak and network-thread high-water remain UNKNOWN; this is not physical nRF52840, wireless, or 6LoWPAN verification.
+
+Independent read-only review passed after addressing IPv4-only Kconfig compatibility and restoring the IPv4 payload cap. Product integration PR and GitHub CI are pending. Issue #130 remains the only scope; no C1-B/C2/C3 work and no formal REQ/TC/DAG/Gate/M0/M1 state change. Details, commands, artifacts and hashes: `engineering/reports/product-mvp/wp3-c1-a2/RESULT.md` and `evidence/`.

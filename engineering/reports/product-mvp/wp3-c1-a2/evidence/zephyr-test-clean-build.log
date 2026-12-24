@@ -1,0 +1,400 @@
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot
+-- CMake version: 3.31.6
+-- Found Python3: /workspace/.tooling/west-venv/bin/python3 (found suitable version "3.12.14", minimum required is "3.8") found components: Interpreter
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found Dtc: /workspace/.tooling/zephyr-sdk/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.7.0", minimum required is "1.4.6")
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /tmp/uim-c1-a2-final-test3/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /tmp/uim-c1-a2-final-test3/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /tmp/uim-c1-a2-final-test3/zephyr/dts.cmake
+Parsing /workspace/wp3a1-zephyrproject/zephyr/Kconfig
+Loaded configuration '/workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig'
+Merged configuration '/workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot/prj.conf'
+Merged configuration '/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a1.conf'
+Configuration saved to '/tmp/uim-c1-a2-final-test3/zephyr/.config'
+Kconfig header saved to '/tmp/uim-c1-a2-final-test3/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /workspace/.tooling/zephyr-sdk/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.38")
+-- The C compiler identification is GNU 12.2.0
+-- The CXX compiler identification is GNU 12.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /workspace/.tooling/zephyr-sdk/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+CMake Deprecation Warning at /tmp/uim-c1-a2-final-test3/_deps/uim_tf_psa_crypto-src/CMakeLists.txt:21 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at /workspace/.tooling/cmake-venv/lib/python3.12/site-packages/cmake/data/share/cmake-3.31/Modules/GNUInstallDirs.cmake:253 (message):
+  Unable to determine default CMAKE_INSTALL_LIBDIR directory because no
+  target architecture is known.  Please enable at least one language before
+  including GNUInstallDirs.
+Call Stack (most recent call first):
+  /tmp/uim-c1-a2-final-test3/_deps/uim_tf_psa_crypto-src/CMakeLists.txt:55 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Found Python3: /workspace/.tooling/west-venv/bin/python3 (found version "3.12.14") found components: Interpreter
+-- Performing Test C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS
+-- Performing Test C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS - Success
+-- Configuring done (38.1s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/uim-c1-a2-final-test3
+-- west build: building application
+[1/308] Preparing syscall dependency handling
+
+[2/308] Generating include/generated/zephyr/version.h
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr), build: v3.7.0
+[3/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/lmots.c.obj
+[4/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/lms.c.obj
+[5/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/md.c.obj
+[6/308] Generating tf_psa_crypto_config_check_before.h, tf_psa_crypto_config_check_user.h, tf_psa_crypto_config_check_final.h
+[7/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/nist_kw.c.obj
+[8/308] Generating misc/generated/syscalls_subdirs.trigger
+[9/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/pk.c.obj
+[10/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/pk_rsa.c.obj
+[11/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/pk_wrap.c.obj
+[12/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/pk_ecc.c.obj
+[13/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/pkparse.c.obj
+[14/308] Building C object _deps/uim_tf_psa_crypto-build/platform/CMakeFiles/platform.dir/memory_buffer_alloc.c.obj
+[15/308] Building C object _deps/uim_tf_psa_crypto-build/extras/CMakeFiles/extras.dir/pkwrite.c.obj
+[16/308] Building C object _deps/uim_tf_psa_crypto-build/platform/CMakeFiles/platform.dir/platform.c.obj
+[17/308] Building C object _deps/uim_tf_psa_crypto-build/platform/CMakeFiles/platform.dir/platform_util.c.obj
+[18/308] Building C object _deps/uim_tf_psa_crypto-build/platform/CMakeFiles/platform.dir/threading.c.obj
+[19/308] Building C object _deps/uim_tf_psa_crypto-build/utilities/CMakeFiles/utilities.dir/asn1write.c.obj
+[20/308] Building C object _deps/uim_tf_psa_crypto-build/utilities/CMakeFiles/utilities.dir/asn1parse.c.obj
+[21/308] Building C object _deps/uim_tf_psa_crypto-build/utilities/CMakeFiles/utilities.dir/base64.c.obj
+[22/308] Building C object _deps/uim_tf_psa_crypto-build/utilities/CMakeFiles/utilities.dir/oid.c.obj
+[23/308] Building C object _deps/uim_tf_psa_crypto-build/utilities/CMakeFiles/utilities.dir/pem.c.obj
+[24/308] Generating psa_crypto_driver_wrappers.h, psa_crypto_driver_wrappers_no_static.c
+[25/308] Building C object _deps/uim_tf_psa_crypto-build/utilities/CMakeFiles/utilities.dir/constant_time.c.obj
+[26/308] Building C object _deps/uim_tf_psa_crypto-build/utilities/CMakeFiles/utilities.dir/pkcs5.c.obj
+[27/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/everest/CMakeFiles/everest.dir/library/Hacl_Curve25519_joined.c.obj
+[28/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/everest/CMakeFiles/everest.dir/library/x25519.c.obj
+[29/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/p256-m/CMakeFiles/p256-m.dir/p256-m/p256-m.c.obj
+[30/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/p256-m/CMakeFiles/p256-m.dir/p256-m_driver_entrypoints.c.obj
+[31/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/aes.c.obj
+[32/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/aesce.c.obj
+[33/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/aesni.c.obj
+[34/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/bignum.c.obj
+[35/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/aria.c.obj
+[36/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/bignum_core.c.obj
+[37/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/bignum_mod.c.obj
+[38/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/bignum_mod_raw.c.obj
+[39/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/camellia.c.obj
+[40/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/block_cipher.c.obj
+[41/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/chacha20.c.obj
+[42/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ccm.c.obj
+[43/308] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[44/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/chacha20_neon.c.obj
+[45/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/cipher_wrap.c.obj
+[46/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/cipher.c.obj
+[47/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/chachapoly.c.obj
+[48/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/cmac.c.obj
+[49/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ctr_drbg.c.obj
+[50/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ecdsa.c.obj
+[51/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ecp.c.obj
+[52/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ecp_curves.c.obj
+[53/308] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_list.h
+[54/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ecjpake.c.obj
+[55/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ecp_curves_new.c.obj
+[56/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/entropy.c.obj
+[57/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/entropy_poll.c.obj
+[58/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/md5.c.obj
+[59/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/poly1305.c.obj
+[60/308] Generating include/generated/zephyr/driver-validation.h
+[61/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/gcm.c.obj
+[62/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/hmac_drbg.c.obj
+[63/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_aead.c.obj
+[64/308] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[65/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_mac.c.obj
+[66/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_ecp.c.obj
+[67/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_hash.c.obj
+[68/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_cipher.c.obj
+[69/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_ffdh.c.obj
+[70/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_xof.c.obj
+[71/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_pake.c.obj
+[72/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_crypto_rsa.c.obj
+[73/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/rsa_alt_helpers.c.obj
+[74/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/rsa.c.obj
+[75/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/ripemd160.c.obj
+[76/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/sha1.c.obj
+[77/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/psa_util_internal.c.obj
+[78/308] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[79/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/sha3.c.obj
+[80/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/sha512.c.obj
+[81/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_crypto_random.c.obj
+[82/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_crypto_client.c.obj
+[83/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_crypto_storage.c.obj
+[84/308] Building C object _deps/uim_tf_psa_crypto-build/drivers/builtin/CMakeFiles/builtin.dir/src/sha256.c.obj
+[85/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_crypto_slot_management.c.obj
+[86/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_its_file.c.obj
+[87/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/tf_psa_crypto_version.c.obj
+[88/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_util.c.obj
+[89/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_crypto_driver_wrappers_no_static.c.obj
+[90/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/tf_psa_crypto_config.c.obj
+[91/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/device.c.obj
+[92/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/event_queue.c.obj
+[93/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/handle.c.obj
+[94/308] Generating include/generated/zephyr/offsets.h
+[95/308] Building C object _deps/uim_tf_psa_crypto-build/core/CMakeFiles/tfpsacrypto.dir/psa_crypto.c.obj
+[96/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/memory.c.obj
+[97/308] Generating ../../../include/generated/libc/minimal/strerror_table.h
+[98/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/timer.c.obj
+[99/308] Building C object zephyr/arch/common/CMakeFiles/isr_tables.dir/isr_tables.c.obj
+[100/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/provider_registry.c.obj
+/workspace/uim-wp3-c1-a2/core/runtime/provider_registry.c:75:12: warning: 'no_operations' defined but not used [-Wunused-function]
+   75 | static int no_operations(uim_provider_operation_refs_t refs) {
+      |            ^~~~~~~~~~~~~
+[101/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/provider_source.c.obj
+[102/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/operation.c.obj
+[103/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/messaging.c.obj
+[104/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/resource.c.obj
+/workspace/uim-wp3-c1-a2/core/runtime/resource.c: In function 'uim_resource_close':
+/workspace/uim-wp3-c1-a2/core/runtime/resource.c:504:3: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  504 |   if (s != UIM_OK) return s; *inout = NULL; return map_pool(uim_pool_close(&pool));
+      |   ^~
+/workspace/uim-wp3-c1-a2/core/runtime/resource.c:504:30: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  504 |   if (s != UIM_OK) return s; *inout = NULL; return map_pool(uim_pool_close(&pool));
+      |                              ^
+[105/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/identity.c.obj
+/workspace/uim-wp3-c1-a2/core/runtime/identity.c:91:17: warning: 'read_u64' defined but not used [-Wunused-function]
+   91 | static uint64_t read_u64(const unsigned char *in) {
+      |                 ^~~~~~~~
+[106/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/task_manager.c.obj
+[107/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/poll.c.obj
+[108/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/capability/capability_registry.c.obj
+/workspace/uim-wp3-c1-a2/core/capability/capability_registry.c: In function 'uim_capability_registry_create':
+/workspace/uim-wp3-c1-a2/core/capability/capability_registry.c:143:23: warning: unused variable 'hs' [-Wunused-variable]
+  143 |   uim_handle_status_t hs;
+      |                       ^~
+[109/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/crypto_monocypher.c.obj
+[110/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/remote_capability.c.obj
+[111/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/workspace/uim-wp3-c1-a2/platforms/zephyr/src/pool.c.obj
+[112/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/workspace/uim-wp3-c1-a2/platforms/zephyr/src/atomic_64.c.obj
+[113/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/routing.c.obj
+[114/308] Building C object CMakeFiles/app.dir/workspace/uim-wp3-c1-a2/platforms/zephyr/src/clock.c.obj
+[115/308] Linking C static library _deps/uim_tf_psa_crypto-build/core/libtfpsacrypto.a
+[116/308] Building C object CMakeFiles/app.dir/workspace/uim-wp3-c1-a2/platforms/zephyr/src/udp_endpoint.c.obj
+[117/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/__/__/__/_deps/uim_monocypher-src/src/optional/monocypher-ed25519.c.obj
+[118/308] Building C object CMakeFiles/app.dir/workspace/uim-wp3-c1-a2/platforms/zephyr/src/runtime.c.obj
+[119/308] Building C object CMakeFiles/app.dir/workspace/uim-wp3-c1-a2/tests/platforms/zephyr/wp3_c1_a1_test_hooks.c.obj
+[120/308] Building C object CMakeFiles/app.dir/workspace/uim-wp3-c1-a2/platforms/zephyr/src/udp.c.obj
+[121/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/runtime/core_runtime.c.obj
+/workspace/uim-wp3-c1-a2/core/runtime/core_runtime.c:502:43: warning: argument 2 of type 'const uint8_t *' {aka 'const unsigned char *'} declared as a pointer [-Warray-parameter=]
+  502 |     uim_core_runtime_t *r, const uint8_t *peer, uint32_t cursor,
+      |                            ~~~~~~~~~~~~~~~^~~~
+In file included from /workspace/uim-wp3-c1-a2/core/runtime/remote_capability_internal.h:7,
+                 from /workspace/uim-wp3-c1-a2/core/runtime/core_runtime_internal.h:14,
+                 from /workspace/uim-wp3-c1-a2/core/runtime/core_runtime.c:1:
+/workspace/uim-wp3-c1-a2/include/uim/core_remote_capability.h:157:41: note: previously declared as an array 'const uint8_t[16]' {aka 'const unsigned char[16]'}
+  157 |     uim_core_runtime_t *, const uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+      |                           ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/uim-wp3-c1-a2/core/runtime/core_runtime.c:579:43: warning: argument 2 of type 'const uint8_t *' {aka 'const unsigned char *'} declared as a pointer [-Warray-parameter=]
+  579 |     uim_core_runtime_t *r, const uint8_t *peer,
+      |                            ~~~~~~~~~~~~~~~^~~~
+In file included from /workspace/uim-wp3-c1-a2/core/runtime/resource_internal.h:4,
+                 from /workspace/uim-wp3-c1-a2/core/runtime/core_runtime_internal.h:15:
+/workspace/uim-wp3-c1-a2/include/uim/core_resource.h:109:41: note: previously declared as an array 'const uint8_t[16]' {aka 'const unsigned char[16]'}
+  109 |     uim_core_runtime_t *, const uint8_t peer_device_id[UIM_CORE_IDENTITY_DEVICE_ID_BYTES],
+      |                           ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[122/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[123/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/heap/heap.c.obj
+[124/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[125/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[126/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_packaged.c.obj
+[127/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf.c.obj
+[128/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[129/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[130/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/fdtable.c.obj
+[131/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/cbprintf_complete.c.obj
+[132/308] Building C object CMakeFiles/app.dir/src/main.c.obj
+[133/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[134/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/notify.c.obj
+[135/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/timeutil.c.obj
+[136/308] Building C object zephyr/CMakeFiles/zephyr.dir/misc/generated/configs.c.obj
+[137/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/bitarray.c.obj
+[138/308] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/tracing/tracing_none.c.obj
+[139/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/rb.c.obj
+[140/308] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/onoff.c.obj
+[141/308] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/debug/thread_analyzer.c.obj
+[142/308] Generating linker_zephyr_pre0.cmd
+[143/308] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/mem_mgmt/mem_attr.c.obj
+[144/308] Linking C static library zephyr/arch/common/libisr_tables.a
+[145/308] Building ASM object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi_on_reset.S.obj
+[146/308] Building C object zephyr/CMakeFiles/zephyr.dir/subsys/net/lib/utils/addr_utils.c.obj
+[147/308] Building C object zephyr/arch/common/CMakeFiles/arch__common.dir/sw_isr_common.c.obj
+[148/308] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault_s.S.obj
+[149/308] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/fatal.c.obj
+[150/308] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/reset.S.obj
+[151/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fpu.c.obj
+[152/308] Building C object modules/zephyr/uim_core/CMakeFiles/uim_core.dir/__/__/__/_deps/uim_monocypher-src/src/monocypher.c.obj
+[153/308] Building C object zephyr/arch/arch/arm/core/CMakeFiles/arch__arm__core.dir/nmi.c.obj
+[154/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/scb.c.obj
+[155/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/exc_exit.c.obj
+[156/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/fault.c.obj
+[157/308] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/vector_table.S.obj
+[158/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread_abort.c.obj
+[159/308] Building ASM object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap_helper.S.obj
+[160/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/swap.c.obj
+[161/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/prep_c.c.obj
+[162/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/thread.c.obj
+[163/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_manage.c.obj
+[164/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/isr_wrapper.c.obj
+[165/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/irq_init.c.obj
+[166/308] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_core_mpu.c.obj
+[167/308] Building C object zephyr/arch/arch/arm/core/cortex_m/CMakeFiles/arch__arm__core__cortex_m.dir/cpu_idle.c.obj
+[168/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/atoi.c.obj
+[169/308] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu_regions.c.obj
+[170/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/strtol.c.obj
+[171/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/bsearch.c.obj
+[172/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/strtoull.c.obj
+[173/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/strtoll.c.obj
+[174/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/strtoul.c.obj
+[175/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/string/strncasecmp.c.obj
+[176/308] Building C object zephyr/arch/arch/arm/core/mpu/CMakeFiles/arch__arm__core__mpu.dir/arm_mpu.c.obj
+[177/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/string/strerror.c.obj
+[178/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/string/strstr.c.obj
+[179/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/string/strspn.c.obj
+[180/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/qsort.c.obj
+[181/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdlib/exit.c.obj
+[182/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/string/string.c.obj
+[183/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/math/sqrtf.c.obj
+[184/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdout/stdout_console.c.obj
+[185/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/math/sqrt.c.obj
+[186/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdout/sprintf.c.obj
+[187/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/stdout/fprintf.c.obj
+[188/308] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/string/strnlen.c.obj
+[189/308] Building C object zephyr/lib/libc/minimal/CMakeFiles/lib__libc__minimal.dir/source/time/gmtime.c.obj
+[190/308] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/time/gmtime_r.c.obj
+[191/308] Building C object zephyr/soc/soc/nrf52840/CMakeFiles/soc__nordic.dir/validate_binding_headers.c.obj
+[192/308] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/malloc.c.obj
+[193/308] Building C object zephyr/soc/soc/nrf52840/CMakeFiles/soc__nordic.dir/validate_base_addresses.c.obj
+[194/308] Building C object zephyr/lib/libc/common/CMakeFiles/lib__libc__common.dir/source/stdlib/abort.c.obj
+[195/308] Building C object zephyr/subsys/random/CMakeFiles/subsys__random.dir/random_entropy_device.c.obj
+[196/308] Building C object zephyr/soc/soc/nrf52840/CMakeFiles/soc__nordic.dir/validate_enabled_instances.c.obj
+[197/308] Building C object zephyr/soc/soc/nrf52840/CMakeFiles/soc__nordic.dir/nrf52/soc.c.obj
+[198/308] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/lib/sockets/getaddrinfo.c.obj
+[199/308] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/buf_simple.c.obj
+[200/308] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/buf.c.obj
+[201/308] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/lib/sockets/getnameinfo.c.obj
+[202/308] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/lib/sockets/sockets_misc.c.obj
+[203/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/net_timeout.c.obj
+[204/308] Building C object zephyr/subsys/net/l2/dummy/CMakeFiles/subsys__net__l2__dummy.dir/dummy.c.obj
+[205/308] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/lib/sockets/sockets_select.c.obj
+[206/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/net_core.c.obj
+[207/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/net_tc.c.obj
+[208/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/utils.c.obj
+[209/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/net_pkt.c.obj
+[210/308] Building C object zephyr/subsys/net/CMakeFiles/subsys__net.dir/lib/sockets/sockets.c.obj
+[211/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/icmp.c.obj
+[212/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/icmpv4.c.obj
+[213/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/ipv4.c.obj
+[214/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/net_context.c.obj
+[215/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/icmpv6.c.obj
+[216/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/nbr.c.obj
+[217/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/connection.c.obj
+[218/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/ipv6.c.obj
+[219/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/ipv6_mld.c.obj
+[220/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/net_if.c.obj
+[221/308] Building C object zephyr/drivers/console/CMakeFiles/drivers__console.dir/uart_console.c.obj
+[222/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/route.c.obj
+[223/308] Building C object zephyr/drivers/clock_control/CMakeFiles/drivers__clock_control.dir/clock_control_nrf.c.obj
+[224/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/udp.c.obj
+[225/308] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/common.c.obj
+[226/308] Building C object zephyr/drivers/entropy/CMakeFiles/drivers__entropy.dir/entropy_nrf5.c.obj
+[227/308] Building C object zephyr/drivers/net/CMakeFiles/drivers__net.dir/loopback.c.obj
+[228/308] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/sys_clock_init.c.obj
+[229/308] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_nrf.c.obj
+[230/308] Building C object zephyr/subsys/net/ip/CMakeFiles/subsys__net__ip.dir/ipv6_nbr.c.obj
+[231/308] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj
+[232/308] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/workspace/wp3a1-zephyrproject/modules/hal/nordic/nrfx/mdk/system_nrf52840.c.obj
+[233/308] Building C object zephyr/drivers/timer/CMakeFiles/drivers__timer.dir/nrf_rtc_timer.c.obj
+[234/308] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/workspace/wp3a1-zephyrproject/modules/hal/nordic/nrfx/helpers/nrfx_gppi_ppi.c.obj
+[235/308] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/workspace/wp3a1-zephyrproject/modules/hal/nordic/nrfx/helpers/nrfx_flag32_allocator.c.obj
+[236/308] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/nrfx_glue.c.obj
+[237/308] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/workspace/wp3a1-zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_clock.c.obj
+[238/308] Linking C static library modules/zephyr/uim_core/libuim_core.a
+[239/308] Building C object modules/segger/CMakeFiles/modules__segger.dir/SEGGER_RTT_zephyr.c.obj
+[240/308] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/workspace/wp3a1-zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_ppi.c.obj
+[241/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/main_weak.c.obj
+[242/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/device.c.obj
+[243/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/banner.c.obj
+[244/308] Building C object modules/segger/CMakeFiles/modules__segger.dir/workspace/wp3a1-zephyrproject/modules/debug/segger/SEGGER/SEGGER_RTT.c.obj
+[245/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/busy_wait.c.obj
+[246/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/errno.c.obj
+[247/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init_static.c.obj
+[248/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/init.c.obj
+[249/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/fatal.c.obj
+[250/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/version.c.obj
+[251/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/kheap.c.obj
+[252/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj
+[253/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/float.c.obj
+[254/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/idle.c.obj
+[255/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj
+[256/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj
+[257/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj
+[258/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj
+[259/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj
+[260/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj
+[261/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj
+[262/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj
+[263/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj
+[264/308] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj
+[265/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj
+[266/308] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/workspace/wp3a1-zephyrproject/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj
+[267/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj
+[268/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj
+[269/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread_monitor.c.obj
+[270/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj
+[271/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj
+[272/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj
+[273/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/usage.c.obj
+[274/308] Linking C static library zephyr/libzephyr.a
+[275/308] Linking C static library app/libapp.a
+[276/308] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[277/308] Linking C static library zephyr/arch/common/libarch__common.a
+[278/308] Linking C static library zephyr/arch/arch/arm/core/libarch__arm__core.a
+[279/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj
+[280/308] Linking C static library zephyr/arch/arch/arm/core/mpu/libarch__arm__core__mpu.a
+[281/308] Linking C static library zephyr/arch/arch/arm/core/cortex_m/libarch__arm__core__cortex_m.a
+[282/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/poll.c.obj
+[283/308] Linking C static library zephyr/lib/libc/minimal/liblib__libc__minimal.a
+[284/308] Linking C static library zephyr/soc/soc/nrf52840/libsoc__nordic.a
+[285/308] Linking C static library zephyr/lib/libc/common/liblib__libc__common.a
+[286/308] Linking C static library zephyr/subsys/net/l2/dummy/libsubsys__net__l2__dummy.a
+[287/308] Linking C static library zephyr/subsys/random/libsubsys__random.a
+[288/308] Linking C static library zephyr/subsys/net/libsubsys__net.a
+[289/308] Linking C static library zephyr/subsys/net/ip/libsubsys__net__ip.a
+[290/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj
+[291/308] Linking C static library zephyr/drivers/net/libdrivers__net.a
+[292/308] Linking C static library zephyr/drivers/console/libdrivers__console.a
+[293/308] Linking C static library zephyr/drivers/entropy/libdrivers__entropy.a
+[294/308] Linking C static library zephyr/drivers/clock_control/libdrivers__clock_control.a
+[295/308] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a
+[296/308] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a
+[297/308] Linking C static library zephyr/drivers/serial/libdrivers__serial.a
+[298/308] Linking C static library zephyr/drivers/timer/libdrivers__timer.a
+[299/308] Linking C static library modules/segger/libmodules__segger.a
+[300/308] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj
+[301/308] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a
+[302/308] Linking C static library zephyr/kernel/libkernel.a
+[303/308] Linking C executable zephyr/zephyr_pre0.elf
+[304/308] Generating linker.cmd
+[305/308] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[306/308] Building C object zephyr/CMakeFiles/zephyr_final.dir/misc/empty_file.c.obj
+[307/308] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[308/308] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      214292 B         1 MB     20.44%
+             RAM:      141792 B       256 KB     54.09%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /tmp/uim-c1-a2-final-test3/zephyr/zephyr.elf for board: nrf52840dk

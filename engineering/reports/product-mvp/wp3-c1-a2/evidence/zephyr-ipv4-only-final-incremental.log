@@ -1,0 +1,47 @@
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base (cached)).
+-- Application: /workspace/uim-wp3-c1-a2/platforms/zephyr/samples/core_boot
+-- CMake version: 3.31.6
+-- Found Python3: /workspace/.tooling/west-venv/bin/python3 (found suitable version "3.12.14", minimum required is "3.8") found components: Interpreter
+-- Cache files will be written to: /workspace/wp3a1-zephyrproject/zephyr/.cache
+-- Zephyr version: 3.7.0 (/workspace/wp3a1-zephyrproject/zephyr)
+-- Found west (found suitable version "1.3.0", minimum required is "0.14.0")
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found toolchain: zephyr 0.17.4 (/workspace/.tooling/zephyr-sdk)
+-- Found BOARD.dts: /workspace/wp3a1-zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /tmp/uim-c1-a2-final-ipv4only/zephyr/zephyr.dts
+-- Generated devicetree_generated.h: /tmp/uim-c1-a2-final-ipv4only/zephyr/include/generated/zephyr/devicetree_generated.h
+-- Including generated dts.cmake file: /tmp/uim-c1-a2-final-ipv4only/zephyr/dts.cmake
+Parsing /workspace/wp3a1-zephyrproject/zephyr/Kconfig
+Loaded configuration '/tmp/uim-c1-a2-final-ipv4only/zephyr/.config'
+No change to configuration in '/tmp/uim-c1-a2-final-ipv4only/zephyr/.config'
+No change to Kconfig header in '/tmp/uim-c1-a2-final-ipv4only/zephyr/include/generated/zephyr/autoconf.h'
+CMake Deprecation Warning at /tmp/uim-c1-a2-final-ipv4only/_deps/uim_tf_psa_crypto-src/CMakeLists.txt:21 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Found Python3: /workspace/.tooling/west-venv/bin/python3 (found version "3.12.14") found components: Interpreter
+-- Configuring done (9.5s)
+-- Generating done (0.3s)
+-- Build files have been written to: /tmp/uim-c1-a2-final-ipv4only
+-- west build: building application
+[1/9] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[2/9] Generating linker_zephyr_pre0.cmd
+[3/9] Building C object CMakeFiles/app.dir/src/main.c.obj
+[4/9] Linking C static library app/libapp.a
+[5/9] Linking C executable zephyr/zephyr_pre0.elf
+[6/9] Generating linker.cmd
+[7/9] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld
+[8/9] Building C object zephyr/CMakeFiles/zephyr_final.dir/isr_tables.c.obj
+[9/9] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      184188 B         1 MB     17.57%
+             RAM:        115 KB       256 KB     44.92%
+        IDT_LIST:          0 GB        32 KB      0.00%
+Generating files from /tmp/uim-c1-a2-final-ipv4only/zephyr/zephyr.elf for board: nrf52840dk

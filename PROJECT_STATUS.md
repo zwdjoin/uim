@@ -227,3 +227,12 @@ PR #16（基础能耗）和 PR #17（日常/正式 CI 分层及 S1 CLI 覆盖）
 - Issue #128 授权范围内，sendto failure、RX-active Close/Join、Join timeout 保留资源后重试各完成 30 次真实 Renode 固件循环并 PASS；随后代际隔离、双向 UDP/Core loopback PASS。Host CTest 72/72；Zephyr 产品配置与测试配置均 clean build/link PASS。
 - 资源实测：产品 ELF Flash 205240 B、静态 RAM 104544 B；Owner stack 8192/4368 B、RX stack 6144/3968 B；Core pool peak 7488 B / capacity 16384 B；queue peak RX 4/4、TX 1/4。总体运行时 RAM peak、net buffer 历史峰值 UNKNOWN；未命名线程不作网络角色推断。
 - 详细验收、复现命令和证据 SHA 在 `engineering/reports/product-mvp/wp3-c1-a/UDP-FAILURE-LIFECYCLE-ACCEPTANCE.md`。还需最终独立 Review、精确 Head CI 和正常合并；WP3-C1-A 仍 PARTIAL。正式 REQ/TC/DAG/Gate/M0/M1 状态不变。
+
+
+## 2026-12-24 WP3-C1-A.2 IPv6 UDP adapter handoff (Issue #130)
+
+Working branch `feature/wp3-c1-a2-ipv6-peer-endpoint`, based on current main/PR #129 merge `7f3eb937449cc0e3ad0996038eb0031d8c0a2168`, in `/workspace/uim-wp3-c1-a2`. The change adds an optional Zephyr IPv6 UDP adapter with static opaque-locator-to-endpoint mapping, exact frame source locator/address/port checks, link-local scope validation, and Core payload support through 1024 B (1080 B complete frame). IPv4-only configurations remain buildable and keep the previous 64 B Core message cap. Core public API/ABI and Wire Format are unchanged.
+
+Validation on the exact implementation: Host Debug CTest 73/73; nRF52840 IPv6 product and test-hook clean builds; IPv4-only nRF52840 clean build; final Renode Robot PASS. E2E used real Zephyr and UIM Core instances over IPv6 loopback: 56 B, 512 B and three 1080 B frames, five peer Core replies and five local `DeliverAt` successes; an incorrect source endpoint was rejected. Existing IPv4 E2E and Issue #128 lifecycle injection (30 repeats per lifecycle case) passed. F1 RX-thread mapping is now based on the named `uim_udp_rx` thread and matched exactly once. Runtime total RAM peak and network-thread high-water remain UNKNOWN; this is not physical nRF52840, wireless, or 6LoWPAN verification.
+
+Independent read-only review passed after addressing IPv4-only Kconfig compatibility and restoring the IPv4 payload cap. Product integration PR and GitHub CI are pending. Issue #130 remains the only scope; no C1-B/C2/C3 work and no formal REQ/TC/DAG/Gate/M0/M1 state change. Details, commands, artifacts and hashes: `engineering/reports/product-mvp/wp3-c1-a2/RESULT.md` and `evidence/`.
