@@ -1,6 +1,7 @@
 import unittest
 
 from normalize_trace import normalize
+from trace_schema import validate
 
 
 def _psdu(node_src=1, node_dst=2, dsn=0x2a, tag=0x1234, dispatch=0xc0):
@@ -89,6 +90,66 @@ class NormalizeTraceTests(unittest.TestCase):
         self.assertEqual(len({x["datagram_id"] for x in rx_frags}), 1)
         self.assertTrue(all(x.get("mac_frame_id") for x in rx_frags))
         self.assertTrue(all(x.get("datagram_id") == tx_frags[0].get("datagram_id") for x in rx_frags))
+
+    def test_retried_identical_frame_keeps_fragment_attempt_ambiguous(self):
+        raw = _psdu()
+        tx = "\n".join([
+            f"C1B_RADIO i=0 cycle=11 attempt=1 channel=1 state=0 kind=11 event=TX_REQUEST result=0 bytes={raw} irq=0 radio_events=0 isr=0",
+            f"C1B_RADIO i=1 cycle=12 attempt=2 channel=1 state=0 kind=11 event=TX_REQUEST result=0 bytes={raw} irq=0 radio_events=0 isr=0",
+        ])
+        rx = f"C1B_RADIO i=0 cycle=13 attempt=0 channel=1 state=0 kind=22 event=MAC_RX_FRAME result=0 bytes={raw} irq=0 radio_events=0 isr=1"
+        frag = "C1B_FRAG i=0 cycle=14 dispatch=192 size=56 tag=4660 offset=0 len=60 verdict=0 outlen=0 src=0001 dst=0002"
+        core = (
+            "C1B_EVENT i=0 cycle=10 stage=2 src=1 dst=2 gen=3 seq=4 len=56 hash=9 "
+            "framehash=101 rc=56 errno=0 localport=42422 peerport=42422 "
+            "local=00000000000000000000000000000001 peer=00000000000000000000000000000002"
+        )
+        rows = normalize("retry", {"A": _node("A", radio_lines=tx, core_lines=core),
+                                    "B": _node("B", radio_lines=rx, frag_lines=frag)})
+        received = next(x for x in rows if x["event"] == "FRAG1_RX")
+        self.assertEqual(received["association_status"], "ambiguous_tx_attempt")
+        self.assertEqual(received["tx_attempt_candidates"], ["retry:A:1", "retry:A:2"])
+        self.assertNotIn("parent_event_id", received)
+        self.assertEqual(received["datagram_id"], "retry:0000000000000001:3:4:101")
+
+    def test_duplicate_or_missing_ring_boundaries_are_invalid_records(self):
+        clean = _node("A")
+        duplicate = clean.replace("C1B_TRACE_BEGIN", "C1B_TRACE_BEGIN", 1)
+        begin = next(line for line in clean.splitlines() if line.startswith("C1B_TRACE_BEGIN"))
+        duplicate = clean.replace(begin, begin + "\n" + begin)
+        missing = "\n".join(line for line in clean.splitlines()
+                             if not line.startswith("C1B_TRACE_END"))
+        for malformed in (duplicate, missing):
+            with self.subTest(malformed=malformed):
+                rows = normalize("ring", {"A": malformed})
+                ring = next(x for x in rows if x["event"] == "RING_STATUS" and x["ring"] == "core")
+                self.assertFalse(ring["valid"])
+                self.assertTrue(ring["issues"])
+
+    def test_normalized_ack_rx_complete_and_dsn_result_are_both_present(self):
+        raw = _psdu()
+        ack = "02002a"
+        sender_rows = [
+            f"C1B_RADIO i=0 cycle=1 attempt=1 channel=1 state=0 kind=11 event=TX_REQUEST result=0 bytes={raw}",
+            f"C1B_RADIO i=1 cycle=2 attempt=1 channel=1 state=0 kind=23 event=TX_ARM_CALL result=0 bytes={raw}",
+            f"C1B_RADIO i=2 cycle=3 attempt=1 channel=1 state=0 kind=24 event=TX_ARM_RETURN result=0 bytes={raw}",
+            f"C1B_RADIO i=3 cycle=4 attempt=1 channel=1 state=0 kind=20 event=TX_START result=0 bytes={raw}",
+            f"C1B_RADIO i=4 cycle=5 attempt=1 channel=1 state=0 kind=13 event=TX_COMPLETE result=0 bytes={raw}",
+            f"C1B_RADIO i=5 cycle=6 attempt=1 channel=1 state=0 kind=14 event=ACK_RX_COMPLETE result=0 bytes={ack}",
+        ]
+        peer_rows = [
+            f"C1B_RADIO i={i} cycle={i+1} attempt=0 channel=1 state=0 kind={kind} event={event} result={result} bytes={ack}"
+            for i, (kind, event, result) in enumerate((
+                (1,"ACK_GENERATED",1),(2,"ACK_SUBMITTED",0),(3,"ACK_ARM_RETURN",1),
+                (4,"ACK_TX_START",0),(5,"ACK_TX_COMPLETE",0)))
+        ]
+        rows = normalize("ack-ok", {"A": _node("A", radio_lines="\n".join(sender_rows)),
+                                     "B": _node("B", radio_lines="\n".join(peer_rows))})
+        names = [x["event"] for x in rows]
+        self.assertIn("ACK_RX_COMPLETE", names)
+        self.assertIn("ACK_DSN_MATCH", names)
+        result = validate(rows)
+        self.assertEqual(result["ack_success_rate"], 1.0, result)
 
 
 if __name__ == "__main__":

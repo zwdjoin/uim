@@ -18,15 +18,15 @@ From UIM worktree root (using the existing tool environment):
 python3 -m unittest discover -s tests/platforms/zephyr/c1b_diagnostics/tools -p 'test_*.py' -v
 python3 -m py_compile tests/platforms/zephyr/c1b_diagnostics/tools/*.py
 git diff --check
-python3 tests/platforms/zephyr/c1b_diagnostics/tools/normalize_trace.py --run-id pre11-final3-56 --a evidence/pre11-56-A-final3.uart.log --b evidence/pre11-56-B-final3.uart.log --output /tmp/pre11-56.jsonl
-python3 tests/platforms/zephyr/c1b_diagnostics/tools/verify_capture.py --run-id pre11-final3-56 evidence/pre11-56-A-final3.uart.log evidence/pre11-56-B-final3.uart.log
+python3 tests/platforms/zephyr/c1b_diagnostics/tools/normalize_trace.py --run-id pre11-56-final3 --a engineering/reports/product-mvp/wp3-c1-b/pre11/evidence/pre11-56-final3-A.uart.log --b engineering/reports/product-mvp/wp3-c1-b/pre11/evidence/pre11-56-final3-B.uart.log --output /tmp/pre11-56.jsonl
+python3 tests/platforms/zephyr/c1b_diagnostics/tools/verify_capture.py --run-id pre11-56-final3 engineering/reports/product-mvp/wp3-c1-b/pre11/evidence/pre11-56-final3-A.uart.log engineering/reports/product-mvp/wp3-c1-b/pre11/evidence/pre11-56-final3-B.uart.log
 ```
 
-Repeat final two commands for `512` and `1080`. `check_wireless.py` may exit nonzero because it reports actual ACK failure; inspect its `trace_complete` separately from semantic errors.
+Repeat these commands for `repeat1`, `repeat2` and `final3` at each size. `check_wireless.py` may exit nonzero because it reports actual ACK failure; inspect its `trace_complete` separately from semantic errors.
 
 ## Evidence files
 
-`evidence/` contains final UART logs for both nodes at all frame sizes, 56 B trace-off logs, normalized JSONL, raw parser outputs, Renode Robot XML, Host CTest, nRF clean build, PRE6 ancillary UART, Renode IPv6 Robot summary and RADIO 18/18 summary. The larger original build trees/ELFs remain in ignored `build/pre11-*` directories in this worktree; ELF SHA-256 values are recorded below and in SHA256SUMS.
+`evidence/` contains UART logs for both nodes and normalized/verified JSONL for three final-firmware runs at each frame size (`repeat1`, `repeat2`, `final3`), plus 56 B trace-off logs, parser outputs, Renode Robot XML, Host CTest, nRF clean build, PRE6 ancillary UART, Renode IPv6 Robot summary and RADIO 18/18 summary. The larger original build trees/ELFs remain in ignored `build/pre11-*` directories in this worktree; ELF SHA-256 values are recorded below and in SHA256SUMS.
 
 ## Firmware and configuration SHA-256
 

@@ -10,12 +10,12 @@
 - 固定容量静态 Ring：Core 64、fragment 64、RADIO 128；输出 count、peak/count 和 dropped。
 - 记录 ACK 生成、提交、HAL arm 调用/返回、TX start/completion、TX timeout、ACK RX/DSN、CCA/CSMA 和 RADIO 上下文。
 - 接收方向保存 6LoWPAN FRAG1/FRAGN dispatch、tag、datagram size、offset、输入长度和 Zephyr dispatch verdict；不写 Zephyr 重组实现。
-- 56/512/1080 B 双节点 Renode 测试各完成 3 次诊断开启运行；56 B 另有诊断关闭对照。
-- 离线完整性、跨层关联及状态分类测试 24/24 PASS（含诊断脚本回归）。
+- 56/512/1080 B 双节点 Renode 测试各完成 3 次使用最终固件的诊断开启运行；56 B 另有诊断关闭对照。
+- 离线完整性、跨层关联及状态分类测试 27/27 PASS（含诊断脚本回归）。
 
 ## 尚未满足的阶段验收
 
-最终三组 Renode 日志均无 Ring 丢失，`verify_capture.py` 的观测 Trace 完整性为 3/3；这不表示通信成功。模拟运行中 ACK arm 返回拒绝，未出现 ACK TX Start/Completion 或匹配 ACK RX。512/1080 B 各只观测到接收侧 FRAG1，没有 FRAGN、完整字节覆盖或重组完成事件。无 nRF52840 实体射频设备可用。故 ACK 成功路径、FRAGN 重组成功路径及真实硬件验证仍 BLOCKED，PRE11 不标记完成。
+最终固件的九组 Renode 日志均无 Ring 丢失，`verify_capture.py` 的观测 Trace 完整性为 9/9；这不表示通信成功。模拟运行中 ACK arm 返回拒绝，未出现 ACK TX Start/Completion 或匹配 ACK RX。512/1080 B 各只观测到接收侧 FRAG1，没有 FRAGN、完整字节覆盖或重组完成事件。无 nRF52840 实体射频设备可用。故 ACK 成功路径、FRAGN 重组成功路径及真实硬件验证仍 BLOCKED，PRE11 不标记完成。
 
 ## 后续最小前置条件
 

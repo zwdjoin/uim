@@ -1,0 +1,66 @@
+*** Booting Zephyr OS build 3098502cf3ee ***
+C1B_NODE role=A node_id=55494d0000000001 source_sha=worktree
+C1B_SIZE payload=1024 core_frame=1080 udp_datagram=1080
+C1B_STACK_BEGIN capacity=24 count=8 dropped=0
+C1B_STACK id=536902944 name= size=8192 unused=2864 rc=0
+C1B_STACK id=536901936 name=uim_udp_rx size=6144 unused=1992 rc=0
+C1B_STACK id=536928200 name=rx_q[0] size=1536 unused=1096 rc=0
+C1B_STACK id=536927960 name=net_mgmt size=768 unused=608 rc=0
+C1B_STACK id=536875904 name=nrf5_rx size=832 unused=512 rc=0
+C1B_STACK id=536929192 name=sysworkq size=2048 unused=1800 rc=0
+C1B_STACK id=536928824 name=idle size=320 unused=272 rc=0
+C1B_STACK id=536929008 name=main size=4096 unused=2912 rc=0
+C1B_STACK_END count=8 dropped=0
+C1B_WIRELESS_RESULT done=0 failed=0 status=0
+C1B_TRACE_BEGIN capacity=256 peak=2 dropped=0 count=2 rc=8
+C1B_EVENT i=0 cycle=66211 stage=1 src=6145527828919091201 dst=6145527828919091202 gen=1 seq=1 len=1024 hash=745344453 framehash=0 rc=0 errno=0 localport=0 peerport=0 local=00000000000000000000000000000000 peer=00000000000000000000000000000000
+C1B_EVENT i=1 cycle=66403 stage=2 src=6145527828919091201 dst=6145527828919091202 gen=1 seq=1 len=1080 hash=745344453 framehash=2080221149 rc=1080 errno=0 localport=42422 peerport=42422 local=fd00000100000000000000000000000a peer=fd00000100000000000000000000000b
+C1B_TRACE_END count=2 dropped=0
+C1B_FRAG_BEGIN capacity=128 peak=0 count=0 dropped=0
+C1B_FRAG_END count=0 dropped=0
+C1B_RADIO_BEGIN capacity=256 count=44 dropped=0 rc=0
+C1B_RADIO i=0 cycle=29 attempt=0 channel=1 state=2 kind=17 event=BACKOFF_START result=0 bytes= irq=13314 radio_events=33 isr=0
+C1B_RADIO i=1 cycle=30 attempt=0 channel=1 state=2 kind=19 event=BACKOFF_WAIT result=320 bytes= irq=13314 radio_events=33 isr=0
+C1B_RADIO i=2 cycle=39 attempt=0 channel=1 state=0 kind=16 event=CCA_RESULT result=1 bytes= irq=13314 radio_events=33 isr=1
+C1B_RADIO i=3 cycle=40 attempt=0 channel=1 state=0 kind=18 event=CCA_END result=0 bytes= irq=13314 radio_events=33 isr=0
+C1B_RADIO i=4 cycle=40 attempt=1 channel=1 state=0 kind=11 event=TX_REQUEST result=0 bytes=41987efecaffff0100794b00163a000502000000008f006e8b0000000104000000ff020000000000000000000000000001 irq=0 radio_events=41 isr=0
+C1B_RADIO i=5 cycle=41 attempt=1 channel=1 state=11 kind=20 event=TX_START result=0 bytes= irq=134217728 radio_events=49 isr=1
+C1B_RADIO i=6 cycle=101 attempt=1 channel=1 state=0 kind=21 event=TX_FRAME_COMPLETE result=0 bytes= irq=0 radio_events=61 isr=1
+C1B_RADIO i=7 cycle=101 attempt=1 channel=1 state=0 kind=13 event=TX_SUCCESS result=0 bytes=41987efecaffff0100794b00163a000502000000008f006e8b0000000104000000ff020000000000000000000000000001 irq=13314 radio_events=53 isr=1
+C1B_RADIO i=8 cycle=104 attempt=1 channel=2 state=2 kind=17 event=BACKOFF_START result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=9 cycle=104 attempt=1 channel=2 state=2 kind=19 event=BACKOFF_WAIT result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=10 cycle=109 attempt=1 channel=2 state=0 kind=16 event=CCA_RESULT result=1 bytes= irq=13314 radio_events=53 isr=1
+C1B_RADIO i=11 cycle=110 attempt=1 channel=2 state=0 kind=18 event=CCA_END result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=12 cycle=110 attempt=2 channel=2 state=0 kind=11 event=TX_REQUEST result=0 bytes=41987ffecaffff0100794b00163a000502000000008f006f890000000104000000ff0200000000000000000001ff000001 irq=0 radio_events=61 isr=0
+C1B_RADIO i=13 cycle=111 attempt=2 channel=2 state=11 kind=20 event=TX_START result=0 bytes= irq=134217728 radio_events=53 isr=1
+C1B_RADIO i=14 cycle=171 attempt=2 channel=2 state=0 kind=21 event=TX_FRAME_COMPLETE result=0 bytes= irq=0 radio_events=61 isr=1
+C1B_RADIO i=15 cycle=171 attempt=2 channel=2 state=0 kind=13 event=TX_SUCCESS result=0 bytes=41987ffecaffff0100794b00163a000502000000008f006f890000000104000000ff0200000000000000000001ff000001 irq=13314 radio_events=53 isr=1
+C1B_RADIO i=16 cycle=173 attempt=2 channel=3 state=2 kind=17 event=BACKOFF_START result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=17 cycle=173 attempt=2 channel=3 state=2 kind=19 event=BACKOFF_WAIT result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=18 cycle=179 attempt=2 channel=3 state=0 kind=16 event=CCA_RESULT result=1 bytes= irq=13314 radio_events=53 isr=1
+C1B_RADIO i=19 cycle=179 attempt=2 channel=3 state=0 kind=18 event=CCA_END result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=20 cycle=179 attempt=3 channel=3 state=0 kind=11 event=TX_REQUEST result=0 bytes=419880fecaffff01007b4b3a0285007bb800000000 irq=0 radio_events=61 isr=0
+C1B_RADIO i=21 cycle=180 attempt=3 channel=3 state=11 kind=20 event=TX_START result=0 bytes= irq=134217728 radio_events=53 isr=1
+C1B_RADIO i=22 cycle=210 attempt=3 channel=3 state=0 kind=21 event=TX_FRAME_COMPLETE result=0 bytes= irq=0 radio_events=61 isr=1
+C1B_RADIO i=23 cycle=211 attempt=3 channel=3 state=0 kind=13 event=TX_SUCCESS result=0 bytes=419880fecaffff01007b4b3a0285007bb800000000 irq=13314 radio_events=53 isr=1
+C1B_RADIO i=24 cycle=214 attempt=3 channel=4 state=2 kind=17 event=BACKOFF_START result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=25 cycle=214 attempt=3 channel=4 state=2 kind=19 event=BACKOFF_WAIT result=2240 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=26 cycle=246 attempt=3 channel=4 state=3 kind=19 event=BACKOFF_WAIT result=320 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=27 cycle=251 attempt=3 channel=4 state=3 kind=19 event=BACKOFF_WAIT result=960 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=28 cycle=265 attempt=3 channel=4 state=3 kind=19 event=BACKOFF_WAIT result=6720 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=29 cycle=290 attempt=3 channel=4 state=0 kind=22 event=MAC_RX_FRAME result=0 bytes=419810fecaffff0200794b00163a000502000000008f006e8b0000000104000000ff020000000000000000000000000001 irq=13314 radio_events=53 isr=1
+C1B_RADIO i=30 cycle=362 attempt=3 channel=4 state=3 kind=19 event=BACKOFF_WAIT result=6080 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=31 cycle=378 attempt=3 channel=4 state=0 kind=22 event=MAC_RX_FRAME result=0 bytes=419811fecaffff0200794b00163a000502000000008f006f890000000104000000ff0200000000000000000001ff000001 irq=13314 radio_events=53 isr=1
+C1B_RADIO i=32 cycle=445 attempt=3 channel=4 state=0 kind=22 event=MAC_RX_FRAME result=0 bytes=419812fecaffff02007b4b3a0285007bb800000000 irq=13314 radio_events=53 isr=1
+C1B_RADIO i=33 cycle=457 attempt=3 channel=4 state=0 kind=16 event=CCA_RESULT result=0 bytes= irq=13314 radio_events=53 isr=1
+C1B_RADIO i=34 cycle=458 attempt=3 channel=4 state=0 kind=18 event=CCA_END result=-16 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=35 cycle=66241 attempt=3 channel=5 state=2 kind=17 event=BACKOFF_START result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=36 cycle=66241 attempt=3 channel=5 state=2 kind=19 event=BACKOFF_WAIT result=320 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=37 cycle=66251 attempt=3 channel=5 state=0 kind=16 event=CCA_RESULT result=1 bytes= irq=13314 radio_events=53 isr=1
+C1B_RADIO i=38 cycle=66251 attempt=3 channel=5 state=0 kind=18 event=CCA_END result=0 bytes= irq=13314 radio_events=53 isr=0
+C1B_RADIO i=39 cycle=66251 attempt=4 channel=5 state=0 kind=11 event=TX_REQUEST result=0 bytes=619882feca02000100c46800017e00fd00000100000000000000000000000afd00000100000000000000000000000bf0a5b6a5b6c74155494d31000100380000005a0000000055494d000000000155494d00000000020000000000000001000000000000000100000400000000000726456483a2c1e0 irq=0 radio_events=61 isr=0
+C1B_RADIO i=40 cycle=66252 attempt=4 channel=5 state=11 kind=20 event=TX_START result=0 bytes= irq=134217728 radio_events=53 isr=1
+C1B_RADIO i=41 cycle=66384 attempt=4 channel=5 state=0 kind=21 event=TX_FRAME_COMPLETE result=0 bytes= irq=0 radio_events=61 isr=1
+C1B_RADIO i=42 cycle=66398 attempt=4 channel=5 state=2 kind=12 event=ACK_TIMEOUT result=0 bytes=619882feca02000100c46800017e00fd00000100000000000000000000000afd00000100000000000000000000000bf0a5b6a5b6c74155494d31000100380000005a0000000055494d000000000155494d00000000020000000000000001000000000000000100000400000000000726456483a2c1e0 irq=12290 radio_events=53 isr=1
+C1B_RADIO i=43 cycle=66398 attempt=4 channel=5 state=0 kind=15 event=TX_ERROR result=5 bytes=619882feca02000100c46800017e00fd00000100000000000000000000000afd00000100000000000000000000000bf0a5b6a5b6c74155494d31000100380000005a0000000055494d000000000155494d00000000020000000000000001000000000000000100000400000000000726456483a2c1e0 irq=13314 radio_events=53 isr=1
+C1B_RADIO_END count=44 dropped=0

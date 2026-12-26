@@ -2,6 +2,7 @@
 """Normalize multi-node C1B UART sidecars into stable JSONL identities."""
 from __future__ import annotations
 import argparse
+from collections import defaultdict
 import hashlib
 import json
 from pathlib import Path
@@ -162,7 +163,7 @@ def normalize(run_id: str, inputs: dict[str, str]) -> list[dict]:
             else:
                 capacity,peak,count,dropped=map(int,starts[0].groups())
                 end_count,end_dropped=map(int,ends[0].groups())
-            if starts and ends:
+            if len(starts)==1 and len(ends)==1:
                 if dropped or end_dropped: issues.append(f"{ring} ring dropped records")
                 if count!=end_count or dropped!=end_dropped: issues.append(f"{ring} ring start/end counts differ")
                 if count!=observed[ring]: issues.append(f"{ring} ring count {count} != parsed {observed[ring]}")
@@ -190,7 +191,9 @@ def normalize(run_id: str, inputs: dict[str, str]) -> list[dict]:
             if deliver: current["parent_event_id"] = deliver["event_id"]
     tx_frames = [(node,e) for (node,_),e in radio_events.items()
                  if e["event"]=="MAC_TX_REQUEST" and e.get("frame_id")]
-    tx_by_frame = {e["frame_id"]: e for _, e in tx_frames}
+    tx_by_frame = defaultdict(list)
+    for _, e in tx_frames:
+        tx_by_frame[e["frame_id"]].append(e)
     for node,tx in tx_frames:
         if tx.get("message_id"):
             core_tx=next((e for e in core_events.values() if e.get("event")=="UDP_TX"
@@ -215,13 +218,28 @@ def normalize(run_id: str, inputs: dict[str, str]) -> list[dict]:
         if len(matches) == 1:
             mac, _ = matches[0]
             frag["mac_frame_id"] = mac["frame_id"]
-            request = tx_by_frame.get(mac["frame_id"])
-            if request:
+            requests = tx_by_frame.get(mac["frame_id"], [])
+            if len(requests) == 1:
+                request = requests[0]
                 frag["datagram_id"] = request.get("datagram_id", frag["datagram_id"])
                 frag["message_id"] = request.get("message_id")
                 frag["sixlowpan_datagram_id"] = request.get("sixlowpan_datagram_id")
                 frag["parent_event_id"] = request["event_id"]
                 frag["parent_node_id"] = request["node_id"]
+                frag["tx_attempt_id"] = request.get("attempt_id")
+                frag["association_status"] = "unique_tx_attempt"
+            elif len(requests) > 1:
+                datagram_ids = {x.get("datagram_id") for x in requests}
+                message_ids = {x.get("message_id") for x in requests}
+                lowpan_ids = {x.get("sixlowpan_datagram_id") for x in requests}
+                if len(datagram_ids) == 1:
+                    frag["datagram_id"] = next(iter(datagram_ids))
+                if len(message_ids) == 1:
+                    frag["message_id"] = next(iter(message_ids))
+                if len(lowpan_ids) == 1:
+                    frag["sixlowpan_datagram_id"] = next(iter(lowpan_ids))
+                frag["tx_attempt_candidates"] = sorted(x.get("attempt_id") for x in requests)
+                frag["association_status"] = "ambiguous_tx_attempt"
             frag["fragment_id"] = f"{frag['datagram_id']}:{frag['fragment_tag']}:{frag['fragment_offset']}"
         elif len(matches) > 1:
             frag["association_candidates"] = len(matches)
@@ -262,7 +280,6 @@ def normalize(run_id: str, inputs: dict[str, str]) -> list[dict]:
                 if e["event"]=="ACK_RX_COMPLETE":
                     ack_dsn = int(e["raw_frame"][4:6],16) if len(e["raw_frame"])>=6 else None
                     e["ack_dsn"] = ack_dsn
-                    e["event"] = "ACK_DSN_MATCH" if ack_dsn==tx.get("dsn") else "ACK_DSN_MISMATCH"
     request_by_attempt={(node,e.get("attempt_id")):e for node,e in tx_frames}
     for (node,_),e in radio_events.items():
         request=request_by_attempt.get((node,e.get("attempt_id"))) if e.get("attempt_id") else None
@@ -295,6 +312,15 @@ def normalize(run_id: str, inputs: dict[str, str]) -> list[dict]:
                     matches[0]["parent_event_id"]=previous["event_id"]
                     matches[0]["parent_node_id"]=previous["node_id"]
                     previous=matches[0]
+    # Keep the observed receive-completion event and emit a separate semantic
+    # DSN result. Consumers can then distinguish missing RX from mismatch.
+    for (node, _), e in list(radio_events.items()):
+        if e["event"] != "ACK_RX_COMPLETE":
+            continue
+        matched = e.get("ack_dsn") == e.get("dsn")
+        rows.append(dict(e, event_id=f"{e['event_id']}:dsn",
+                         event="ACK_DSN_MATCH" if matched else "ACK_DSN_MISMATCH",
+                         parent_event_id=e.get("event_id"), parent_node_id=e.get("node_id")))
     for mac in radio_events.values():
         if mac["event"]=="MAC_RX_FRAME" and mac.get("frame_id"):
             peers=[tx for node,tx in tx_frames if node!=mac["node_id"] and tx.get("frame_id")==mac["frame_id"]]

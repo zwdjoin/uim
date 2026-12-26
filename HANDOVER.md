@@ -2,8 +2,8 @@
 
 - 基线 `7d4e060928fa569fd92861b2fa59b488dd442e76`；独立分支 `feature/wp3-c1-b1-pre11-diagnostics`。
 - 测试专用 Core/UDP、6LoWPAN fragment、Nordic HAL/RADIO hooks 和离线校验器已实现；没有改产品通信逻辑或上游生产实现。
-- Python diagnostics 24/24、Host CTest 73/73、nRF52840 clean build、PRE6 ancillary 20/20、Renode IPv6 Core/UDP、RADIO 18/18 均通过。56/512/1080 B Renode 各重复 3 次；trace ON/OFF 56 B 对照完成。
-- 观测 trace 完整性 3/3，ring dropped=0。56 B Core/UDP 双向交付完成但 ACK 仍失败；512/1080 B 仅观测 FRAG1，FRAGN/重组未验证。真实双节点射频 BLOCKED。PRE11 阶段不标记完成，PRE10 不启动。
+- Python diagnostics 27/27、Host CTest 73/73、nRF52840 clean build、PRE6 ancillary 20/20、Renode IPv6 Core/UDP、RADIO 18/18 均通过。56/512/1080 B Renode 各重复 3 次；trace ON/OFF 56 B 对照完成。
+- 最终固件的观测 trace 完整性 9/9，ring dropped=0。56 B Core/UDP 双向交付完成但 ACK 仍失败；512/1080 B 仅观测 FRAG1，FRAGN/重组未验证。真实双节点射频 BLOCKED。PRE11 阶段不标记完成，PRE10 不启动。
 - 证据与限制见 [PRE11 Evidence Index](engineering/reports/product-mvp/wp3-c1-b/pre11/EVIDENCE_INDEX.md)、[Plan](engineering/reports/product-mvp/wp3-c1-b/pre11/PRE11_PLAN.md)。
 
 ---
