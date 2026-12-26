@@ -1,0 +1,18 @@
+Preparing suites
+Will run the following 1 test files:
+  - /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/udp-ancillary.robot
+
+Starting suites
+Running suite on Renode pid 78448 using port 49152: /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/udp-ancillary.robot
++++++ Starting test 'udp-ancillary.IPv6 Ancillary Packet Information'
++++++ Finished test 'udp-ancillary.IPv6 Ancillary Packet Information' in 5.72 seconds with status [92mOK[0m
+Suite /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/udp-ancillary.robot finished successfully in 5.8 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 78448
+Renode pid 78448 closed
+Aggregating all robot results
+Output:  /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/robot-ancillary/robot_output.xml
+Log:     /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/robot-ancillary/log.html
+Report:  /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/robot-ancillary/report.html
+Tests finished successfully :)

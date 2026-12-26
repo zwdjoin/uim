@@ -1,0 +1,20 @@
+-- The C compiler identification is AppleClang 21.0.0.21000101
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /Library/Developer/CommandLineTools/usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /Library/Developer/CommandLineTools/usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenSSL: /opt/homebrew/Cellar/openssl@4/4.1.1/lib/libcrypto.dylib (found suitable version "4.1.1", minimum required is "1.1.1") found components: Crypto
+-- UIM target system: Darwin/arm64
+-- UIM C compiler: AppleClang 21.0.0.21000101 (target arm64-apple-darwin25.6.0)
+-- UIM C++ compiler: AppleClang 21.0.0.21000101 (target arm64-apple-darwin25.6.0)
+-- UIM pointer width: 8 bytes
+-- Configuring done (1.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/host

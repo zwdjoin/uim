@@ -1,0 +1,4 @@
++zsh:13> cd /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/zephyr-measurement
++zsh:13> patch --batch --forward -p1
+patching file 'include/zephyr/net/buf.h'
+patching file 'subsys/net/buf.c'

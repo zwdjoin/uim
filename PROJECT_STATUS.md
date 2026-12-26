@@ -1,3 +1,9 @@
+# PRE6-FIX 专项修复
+
+PRE6 12/12，扩展 20/20。Host 73/73、nRF52840、Renode IPv6/Ancillary 和 RADIO 18/18 通过。补丁限定 Zephyr socket ancillary，PRE10 仍 BLOCKED。见 [专项报告](engineering/reports/product-mvp/wp3-c1-b/pre6-fix/EVIDENCE_INDEX.md).
+
+---
+
 # 当前状态（2026-12-24，WP3-C1-B 技术设计中；未授权产品实施）
 
 - 当前 main/origin/main 为 4eb155d90988a3a5187c0b7c5ee1df8946e104eb。PR #135 已合并；required PR Head checks 与 merge-commit main push workflows 均成功，macOS Bootstrap skipped 不计通过。PR #135 的 GitHub reviewDecision 为空；本地独立 review PASS 不等于 formal GitHub Review。

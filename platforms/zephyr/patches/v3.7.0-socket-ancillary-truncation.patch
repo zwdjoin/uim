@@ -1,0 +1,52 @@
+--- a/subsys/net/lib/sockets/sockets.c
++++ b/subsys/net/lib/sockets/sockets.c
+@@ -1319,19 +1319,38 @@
+ static int insert_pktinfo(struct msghdr *msg, int level, int type,
+ 			  void *pktinfo, size_t pktinfo_len)
+ {
+-	struct cmsghdr *cmsg;
+-
+-	if (msg->msg_controllen < pktinfo_len) {
+-		return -EINVAL;
+-	}
+-
+-	for (cmsg = CMSG_FIRSTHDR(msg); cmsg != NULL; cmsg = CMSG_NXTHDR(msg, cmsg)) {
+-		if (cmsg->cmsg_len == 0) {
++	struct cmsghdr *cmsg = NULL;
++	size_t offset = 0;
++
++	/* Existing control messages may precede the free header. Validate
++	 * each length before aligning it or advancing to the next header.
++	 */
++	while (offset <= msg->msg_controllen &&
++	       msg->msg_controllen - offset >= sizeof(struct cmsghdr)) {
++		size_t remaining = msg->msg_controllen - offset;
++		size_t len, step;
++
++		cmsg = (struct cmsghdr *)((uint8_t *)msg->msg_control + offset);
++		len = cmsg->cmsg_len;
++		if (len == 0) {
+ 			break;
+ 		}
+-	}
+-
+-	if (cmsg == NULL) {
++		if (len < CMSG_LEN(0) || len > remaining) {
++			return -EINVAL;
++		}
++		step = ALIGN_H(len);
++		if (step < len || step > remaining) {
++			return -EINVAL;
++		}
++		offset += step;
++		cmsg = NULL;
++	}
++
++	/* CMSG_LEN includes the aligned header. Check subtraction first to
++	 * avoid overflow and account for preceding control messages.
++	 */
++	if (cmsg == NULL || msg->msg_controllen - offset < CMSG_LEN(0) ||
++	    pktinfo_len > msg->msg_controllen - offset - CMSG_LEN(0)) {
+ 		return -EINVAL;
+ 	}
+ 
