@@ -1,3 +1,13 @@
+# 当前交接（2026-12-27，PRE11 诊断交付已合入）
+
+- PR [#139](https://github.com/zwdjoin/uim/pull/139) 已 squash merge；PR head `4383ee7fe01fa90ad3aab007d2d62f300800383e`，merge commit `146ca52b8d0cc0b6c059546bcfda9061988604ae`。GitHub 已确认 PR closed/merged，main 包含该 merge commit。
+- 最终 PR head CI：10 SUCCESS、1 SKIPPED（macOS Bootstrap，按 workflow 配置跳过）、0 FAIL、0 PENDING。Run IDs：Studio `51979568707`、Studio UI `51979568711`、Bootstrap structural checks `51979568652`、WP3-B Zephyr Core-only `51979568701`。
+- PRE11 诊断设施和证据归档已进入 main。PRE11 产品无线验收仍 **PARTIAL/BLOCKED**：56 B Core/UDP 双向交付在 Renode 可观察，但 MAC ACK 仍 NO_ACK；512/1080 B 只观察到 FRAG1，FRAGN/重组未通过；没有实体 nRF52840 双节点 RF 证据。Trace 9/9 仅代表观测完整性，不代表通信成功。
+- PRE10 继续 BLOCKED；后续先解决 ACK arm 成功链和 FRAGN 重组证据，不得将本次诊断能力合入误记为无线验收通过。
+- 本次只合入测试诊断设施、证据和文档，没有修改 UIM 产品通信行为、公开 API/Wire Format、Zephyr 生产代码、Nordic HAL 源码或 Renode RADIO 模型行为。
+
+---
+
 # PRE11 诊断能力建设交接（原始实施与交付修订）
 
 - 基线 `7d4e060928fa569fd92861b2fa59b488dd442e76`；独立分支 `feature/wp3-c1-b1-pre11-diagnostics`。
