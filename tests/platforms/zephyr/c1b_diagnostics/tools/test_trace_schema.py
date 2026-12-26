@@ -62,6 +62,16 @@ class TraceSchemaTests(unittest.TestCase):
         self.assertEqual(result["ack_status"], "FAIL", result)
         self.assertEqual(result["ack_success_rate"], 0.0)
 
+    def test_duplicate_peer_ack_phase_fails(self):
+        rows = success()
+        duplicate = dict(next(x for x in rows if x["event"] == "ACK_GENERATED"))
+        duplicate.update(event_id="ack-generated-duplicate", seq=999)
+        rows.append(duplicate)
+        result = validate(rows)
+        self.assertEqual(result["status"], "FAIL", result)
+        self.assertEqual(result["ack_status"], "FAIL", result)
+        self.assertIn("duplicates", " ".join(result["errors"]))
+
     def test_ack_arm_rejected(self):
         rows = success()
         next(x for x in rows if x["event"] == "ACK_ARM_RETURN")["accepted"] = False

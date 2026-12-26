@@ -111,9 +111,15 @@ def validate(events: list[dict]) -> dict:
                 kinds = [x["event"] for x in peer]
                 phases = ["ACK_GENERATED", "ACK_SUBMITTED", "ACK_ARM_RETURN", "ACK_TX_START", "ACK_TX_COMPLETE"]
                 present = [x for x in phases if x in kinds]
+                phase_counts = Counter(kinds)
+                duplicates = [phase for phase in phases if phase_counts[phase] > 1]
                 arm = next((x for x in peer if x["event"] == "ACK_ARM_RETURN"), None)
                 if arm and not arm.get("accepted", False):
                     outcome_failures.append(f"peer ACK submit rejected for {key}")
+                elif duplicates:
+                    detail=f"peer ACK phase chain has duplicates for {key}: {duplicates}"
+                    errors.append(detail)
+                    ack_errors.append(detail)
                 elif present != phases:
                     detail=f"peer ACK phase chain incomplete for {key}: {present}"
                     incomplete.append(detail); trace_incomplete.append(detail)

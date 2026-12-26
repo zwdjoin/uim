@@ -22,6 +22,7 @@ test_ack_status_is_independent_of_fragment_incompleteness (test_trace_schema.Tra
 test_ack_timeout_is_failure (test_trace_schema.TraceSchemaTests) ... ok
 test_complete_cross_layer_ack_and_delivery (test_trace_schema.TraceSchemaTests) ... ok
 test_dsn_mismatch (test_trace_schema.TraceSchemaTests) ... ok
+test_duplicate_peer_ack_phase_fails (test_trace_schema.TraceSchemaTests) ... ok
 test_fragment_gap_duplicate_overlap_and_tag (test_trace_schema.TraceSchemaTests) ... ok
 test_missing_ack_is_incomplete (test_trace_schema.TraceSchemaTests) ... ok
 test_missing_parent_and_duplicate_ids (test_trace_schema.TraceSchemaTests) ... ok
@@ -29,6 +30,6 @@ test_ring_overflow_is_trace_failure (test_trace_schema.TraceSchemaTests) ... ok
 test_unknown_and_failed_trace_are_distinct (test_trace_schema.TraceSchemaTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 0.007s
+Ran 30 tests in 0.007s
 
 OK
