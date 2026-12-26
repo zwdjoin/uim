@@ -1,0 +1,5 @@
+/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/bin/Release/net10.0/PeripheralsTests.dll (.NETCoreApp,Version=v10.0)的测试运行
+总共 1 个测试文件与指定模式相匹配。
+结果文件: /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-radio-test/radio.trx
+
+已通过! - 失败:     0，通过:    18，已跳过:     0，总计:    18，持续时间: 729 ms - PeripheralsTests.dll (net10.0)

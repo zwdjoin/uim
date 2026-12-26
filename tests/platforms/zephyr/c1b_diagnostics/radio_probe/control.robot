@@ -1,0 +1,24 @@
+*** Settings ***
+Resource          ${RENODE_ROOT}/tests/renode-keywords.robot
+Suite Setup       Renode Suite Setup
+Suite Teardown    Renode Suite Teardown
+Test Timeout      120 seconds
+*** Test Cases ***
+Capture Uninstrumented Wireless Control
+    Execute Command    emulation CreateIEEE802_15_4Medium "wireless"
+    Execute Command    mach create "a"
+    Execute Command    machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl
+    Execute Command    connector Connect sysbus.radio wireless
+    Execute Command    uart0 CreateFileBackend @${UART_A}
+    Execute Command    sysbus LoadELF @${ELF_A}
+    ${a}=    Create Terminal Tester    sysbus.uart0    machine=a
+    Execute Command    mach create "b"
+    Execute Command    machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl
+    Execute Command    connector Connect sysbus.radio wireless
+    Execute Command    uart0 CreateFileBackend @${UART_B}
+    Execute Command    sysbus LoadELF @${ELF_B}
+    ${b}=    Create Terminal Tester    sysbus.uart0    machine=b
+    Execute Command    emulation SetGlobalQuantum "0.00001"
+    Start Emulation
+    Wait For Line On Uart    C1B_WIRELESS_RESULT    testerId=${a}    timeout=80
+    Wait For Line On Uart    C1B_WIRELESS_RESULT    testerId=${b}    timeout=80

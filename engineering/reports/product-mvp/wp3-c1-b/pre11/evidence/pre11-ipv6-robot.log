@@ -1,0 +1,18 @@
+Preparing suites
+Will run the following 1 test files:
+  - /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/tests/platforms/zephyr/wp3_c1_a2_ipv6.robot
+
+Starting suites
+Running suite on Renode pid 27695 using port 49152: /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/tests/platforms/zephyr/wp3_c1_a2_ipv6.robot
++++++ Starting test 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP'
++++++ Finished test 'wp3_c1_a2_ipv6.Core Runtime Lifecycle Fault Injection And IPv6 UDP' in 68.77 seconds with status [92mOK[0m
+Suite /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/tests/platforms/zephyr/wp3_c1_a2_ipv6.robot finished successfully in 68.85 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 27695
+Renode pid 27695 closed
+Aggregating all robot results
+Output:  /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-ipv6/robot_output.xml
+Log:     /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-ipv6/log.html
+Report:  /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-ipv6/report.html
+Tests finished successfully :)
