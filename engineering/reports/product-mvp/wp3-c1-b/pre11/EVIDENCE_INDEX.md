@@ -2,7 +2,8 @@
 
 ## Git provenance
 
-- PR #139: https://github.com/zwdjoin/uim/pull/139 (OPEN; no merge performed).
+- PR #139: https://github.com/zwdjoin/uim/pull/139 — **MERGED** by squash on 2026-12-26; PR head `4383ee7fe01fa90ad3aab007d2d62f300800383e`; merge commit `146ca52b8d0cc0b6c059546bcfda9061988604ae`.
+- The exact PR head completed CI: 10 SUCCESS, 1 configured macOS Bootstrap SKIPPED, 0 failure, 0 pending. Run IDs: Studio `51979568707`, Studio UI `51979568711`, Bootstrap structural checks `51979568652`, WP3-B Zephyr Core-only `51979568701`.
 - Head at the start of this delivery audit: `b7aebef04c875b01834b439d6bb88ee0fe8b5ddd`.
 - Base/product baseline: `7d4e060928fa569fd92861b2fa59b488dd442e76`.
 - Branch/worktree: `feature/wp3-c1-b1-pre11-diagnostics`, `.worktrees/pre11-diagnostics`.
