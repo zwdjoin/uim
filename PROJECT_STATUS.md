@@ -1,6 +1,6 @@
 # PRE11 状态（本轮）
 
-PRE11 诊断基础设施已实现并完成 Renode/本地回归，但无线成功路径仍 BLOCKED，不能标记 PRE11 完成。56 B 双向 Core/UDP delivery 成功与 MAC ACK NO_ACK 同时发生；512/1080 B 接收端只看到 FRAG1，无 FRAGN/reassembly completion。最终固件九次运行 trace integrity 9/9 是记录完整性，不代表链路成功。真实 RF 没有硬件证据。独立 Review 对实现提交 `81add2956c45dbd308f1b1e72d03cd4c0c974cb5` PASS；PR CI 待完成。
+PRE11 诊断基础设施已实现并完成 Renode/本地回归，但无线成功路径仍 BLOCKED，不能标记 PRE11 完成。56 B 双向 Core/UDP delivery 成功与 MAC ACK NO_ACK 同时发生；512/1080 B 接收端只看到 FRAG1，无 FRAGN/reassembly completion。最终固件九次运行 trace integrity 9/9 是记录完整性，不代表链路成功。真实 RF 没有硬件证据。独立 Review 对实现提交 `81add2956c45dbd308f1b1e72d03cd4c0c974cb5` PASS；PR [#139](https://github.com/zwdjoin/uim/pull/139) head `898cd7788e91931861ce2332dedee0cba8a525fb` 的必需检查全部 PASS；macOS bootstrap 按 workflow 配置 SKIPPED。
 
 报告入口：[PRE11](engineering/reports/product-mvp/wp3-c1-b/pre11/PRE11_PLAN.md)。
 

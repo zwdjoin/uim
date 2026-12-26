@@ -14,4 +14,4 @@ Reviewer 确认九组最终固件证据均 `observed_trace_complete=true`、`del
 - `8344f7d8049300c7304beffc9a6c1fed18fabf36`：FAIL。错误 frame 已修；发现重复 peer ACK phase 未拒绝。
 - `81add2956c45dbd308f1b1e72d03cd4c0c974cb5`：PASS。重复 phase 现被判为 Trace/ACK FAIL，并有反例测试。
 
-独立 Review 通过不代表 PRE11 无线成功路径验收通过。ACK 成功、FRAGN 重组和真实 RF 仍按报告标记 BLOCKED；PR CI 仍待执行。
+独立 Review 通过不代表 PRE11 无线成功路径验收通过。ACK 成功、FRAGN 重组和真实 RF 仍按报告标记 BLOCKED；PR #139 的必需 CI 在 `898cd7788e91931861ce2332dedee0cba8a525fb` 全部 PASS；macOS bootstrap 按 workflow 配置 SKIPPED。

@@ -28,6 +28,10 @@ Repeat these commands for `repeat1`, `repeat2` and `final3` at each size. `check
 
 `evidence/` contains UART logs for both nodes and normalized/verified JSONL for three final-firmware runs at each frame size (`repeat1`, `repeat2`, `final3`), plus 56 B trace-off logs, parser outputs, Renode Robot XML, Host CTest, nRF clean build, PRE6 ancillary UART, Renode IPv6 Robot summary and RADIO 18/18 summary. The larger original build trees/ELFs remain in ignored `build/pre11-*` directories in this worktree; ELF SHA-256 values are recorded below and in SHA256SUMS.
 
+## PR CI
+
+PR [#139](https://github.com/zwdjoin/uim/pull/139) 的 head `898cd7788e91931861ce2332dedee0cba8a525fb` 上，Bootstrap structural、Studio、Studio UI、WP3-B Zephyr Core-only 的必需 checks 全部成功；macOS bootstrap 两次均 SKIPPED，未计作通过。Push run `51974632060` 与 PR run `51974663187`。PR 未合并。
+
 ## Firmware and configuration SHA-256
 
 Full ELF builds were produced for each node and mode. Configs differ by node role/address and trace flag; all use the branch test fixture.
