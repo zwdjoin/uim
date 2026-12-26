@@ -1,0 +1,149 @@
+/* Test-only two-node Core/UDP experiment. This does not alter the adapter. */
+#include <uim/core_messaging.h>
+#include <uim/zephyr_pool.h>
+#include <uim/zephyr_runtime.h>
+#include <uim/zephyr_udp.h>
+#include <zephyr/kernel.h>
+#include <zephyr/net/net_if.h>
+#include <zephyr/net/net_ip.h>
+#include <zephyr/net/net_mgmt.h>
+#include <zephyr/net/ieee802154_mgmt.h>
+#include <zephyr/sys/printk.h>
+#include "ipv6.h" /* Test-only static neighbor setup, as in Zephyr UDP tests. */
+#include <errno.h>
+#include <string.h>
+
+#define LOC_A UINT64_C(0x55494d0000000001)
+#define LOC_B UINT64_C(0x55494d0000000002)
+#ifdef C1B_ROLE_A
+#define LOCAL LOC_A
+#define PEER LOC_B
+#define LOCAL_TEXT "fd00:1::a"
+#define PEER_TEXT "fd00:1::b"
+#define SHORT_ADDR 1
+#else
+#define LOCAL LOC_B
+#define PEER LOC_A
+#define LOCAL_TEXT "fd00:1::b"
+#define PEER_TEXT "fd00:1::a"
+#define SHORT_ADDR 2
+#endif
+static uint8_t region[CONFIG_UIM_CORE_HEAP_SIZE] __aligned(16);
+static uim_zephyr_pool_record_t records[CONFIG_UIM_CORE_POOL_MAX_ALLOCS];
+static uim_zephyr_pool_t pool;
+static uim_zephyr_udp_t udp;
+extern void c1b_resources_sample(void);
+extern void c1b_resources_dump(void);
+static atomic_t done, failed;
+#ifndef C1B_PAYLOAD_SIZE
+#define C1B_PAYLOAD_SIZE 128
+#endif
+static uint8_t payload[C1B_PAYLOAD_SIZE];
+
+static void *allocate(void *ctx, size_t size, size_t align)
+{ return uim_zephyr_pool_alloc(ctx, size, align); }
+static void deallocate(void *ctx, void *p, size_t size, size_t align)
+{ (void)uim_zephyr_pool_free(ctx, p, size, align); }
+static void started(uim_core_t *core, uim_core_runtime_t *rt, uint64_t gen, void *ctx)
+{
+    ARG_UNUSED(core); ARG_UNUSED(gen); ARG_UNUSED(ctx);
+#ifdef C1B_ROLE_A
+    uim_core_message_id_v1_t id;
+    if (uim_core_runtime_message_send(rt, PEER, 90, payload, sizeof(payload), &id) != UIM_OK)
+        atomic_set(&failed, 1);
+#else
+    ARG_UNUSED(rt);
+#endif
+}
+static uint32_t service(uim_core_runtime_t *rt, uint64_t gen, uint32_t budget, void *ctx)
+{
+    uint32_t n = uim_zephyr_udp_service(rt, gen, budget, ctx);
+    uim_core_message_view_v1_t view = {.struct_size = sizeof(view),
+                                      .abi_version = UIM_CORE_MESSAGING_ABI_VERSION_1};
+    uint8_t buf[C1B_PAYLOAD_SIZE]; uint64_t size = 0;
+    uim_status_t rc = uim_core_runtime_message_receive(rt, &view, buf, sizeof(buf), &size);
+    if (rc == UIM_OK) {
+        if (view.source_address != PEER || size != sizeof(buf) || memcmp(buf, payload, sizeof(buf))) {
+            atomic_set(&failed, 1);
+        } else {
+#ifdef C1B_ROLE_A
+            if (view.message_type != 91) atomic_set(&failed, 1);
+            else atomic_set(&done, 1);
+#else
+            uim_core_message_id_v1_t id;
+            if (view.message_type != 90 ||
+                uim_core_runtime_message_send(rt, PEER, 91, buf, size, &id) != UIM_OK)
+                atomic_set(&failed, 1);
+            else atomic_set(&done, 1);
+#endif
+        }
+        ++n;
+    } else if (rc != UIM_CORE_RUNTIME_ERR_EMPTY) atomic_set(&failed, 1);
+    return n;
+}
+int main(void)
+{
+    printk("C1B_NODE role=%s node_id=%016llx source_sha=worktree\n",
+#ifdef C1B_ROLE_A
+           "A", (unsigned long long)LOCAL
+#else
+           "B", (unsigned long long)LOCAL
+#endif
+    );
+    printk("C1B_SIZE payload=%u core_frame=%u udp_datagram=%u\n",
+           (unsigned int)sizeof(payload), (unsigned int)(sizeof(payload) + 56U),
+           (unsigned int)(sizeof(payload) + 56U));
+    struct net_if *iface = net_if_get_default();
+    struct in6_addr local, peer, prefix;
+    uint16_t pan = 0xcafe, channel = 26, addr = SHORT_ADDR;
+    uim_zephyr_udp_ipv6_peer_t p = {.locator = PEER, .port_host_order = 42422};
+    uim_zephyr_udp_ipv6_config_t u = {.local_locator = LOCAL,
+        .local_port_host_order = 42422, .peers = &p, .peer_count = 1};
+    uim_zephyr_runtime_config_t cfg = {0};
+    uint64_t gen; uim_status_t status;
+    if (!iface || net_addr_pton(AF_INET6, LOCAL_TEXT, &local) ||
+        net_addr_pton(AF_INET6, PEER_TEXT, &peer)) return 1;
+    (void)net_if_down(iface);
+    if (net_mgmt(NET_REQUEST_IEEE802154_SET_PAN_ID, iface, &pan, sizeof(pan)) ||
+        net_mgmt(NET_REQUEST_IEEE802154_SET_CHANNEL, iface, &channel, sizeof(channel)) ||
+        net_mgmt(NET_REQUEST_IEEE802154_SET_SHORT_ADDR, iface, &addr, sizeof(addr)) ||
+        net_mgmt(NET_REQUEST_IEEE802154_SET_ACK, iface, NULL, 0)) return 2;
+    if (net_if_up(iface) || !net_if_ipv6_addr_add(iface, &local, NET_ADDR_MANUAL, 0)) return 3;
+    prefix = local; memset(&prefix.s6_addr[8], 0, 8);
+    if (!net_if_ipv6_prefix_add(iface, &prefix, 64, 0)) return 4;
+    static uint8_t peer_mac[2] = {0, 0};
+    peer_mac[1] = SHORT_ADDR == 1 ? 2 : 1;
+    struct net_linkaddr ll = {.addr = peer_mac, .len = 2, .type = NET_LINK_IEEE802154};
+    if (!net_ipv6_nbr_add(iface, &peer, &ll, false, NET_IPV6_NBR_STATE_STATIC)) return 9;
+    memcpy(u.local_address, &local, 16); memcpy(p.address, &peer, 16);
+    for (unsigned int i = 0; i < sizeof(payload); ++i) payload[i] = (uint8_t)(i * 31U + 7U);
+    if (uim_zephyr_udp_open_ipv6(&udp, &u) || uim_zephyr_udp_set_time_domain(&udp, 1)) return 5;
+    uim_zephyr_pool_init(&pool, region, sizeof(region), records, ARRAY_SIZE(records));
+    cfg.allocator = (uim_allocator_v1_t){.struct_size = sizeof(cfg.allocator),
+        .abi_version = UIM_ABI_VERSION_1, .context = &pool, .allocate = allocate,
+        .deallocate = deallocate, .instance_budget_bytes = sizeof(region)};
+    cfg.core.struct_size = sizeof(cfg.core); cfg.core.abi_version = UIM_ABI_VERSION_1;
+    cfg.runtime.struct_size = sizeof(cfg.runtime);
+    cfg.runtime.abi_version = UIM_CORE_RUNTIME_ABI_VERSION_1;
+    cfg.runtime.event_capacity = CONFIG_UIM_ZEPHYR_EVENT_CAPACITY;
+    cfg.runtime.max_event_payload_bytes = 64; cfg.runtime.timer_capacity = 4;
+    cfg.runtime.operation_capacity = 8; cfg.runtime.completion_capacity = 4;
+    cfg.runtime.max_request_bytes = CONFIG_UIM_ZEPHYR_MAX_REQUEST_BYTES;
+    cfg.runtime.max_result_bytes = CONFIG_UIM_ZEPHYR_MAX_RESULT_BYTES;
+    cfg.runtime.time_domain_id = 1; cfg.prepare = uim_zephyr_udp_prepare;
+    cfg.started = started; cfg.transport_service = service;
+    cfg.transport_work_budget = 3; cfg.context = &udp;
+#ifdef C1B_ROLE_A
+    k_sleep(K_SECONDS(2));
+#endif
+    if (uim_zephyr_runtime_start(&cfg, &gen)) return 6;
+    for (int i = 0; i < 800 && !atomic_get(&failed); ++i) k_sleep(K_MSEC(10));
+    c1b_resources_sample();
+    (void)uim_zephyr_runtime_request_stop();
+    if (uim_zephyr_runtime_join(K_SECONDS(5), &status)) return 7;
+    (void)uim_zephyr_udp_close(&udp);
+    c1b_resources_dump();
+    printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d\n",
+           (int)atomic_get(&done), (int)atomic_get(&failed), (int)status);
+    return atomic_get(&done) && !atomic_get(&failed) && status == UIM_OK ? 0 : 8;
+}

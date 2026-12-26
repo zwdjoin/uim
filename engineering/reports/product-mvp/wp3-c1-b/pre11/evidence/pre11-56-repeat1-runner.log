@@ -1,0 +1,18 @@
+Preparing suites
+Will run the following 1 test files:
+  - /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/tests/platforms/zephyr/c1b_diagnostics/radio_probe/trace.robot
+
+Starting suites
+Running suite on Renode pid 33580 using port 49152: /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/tests/platforms/zephyr/c1b_diagnostics/radio_probe/trace.robot
++++++ Starting test 'trace.Capture Nordic Radio Trace'
++++++ Finished test 'trace.Capture Nordic Radio Trace' in 21.28 seconds with status [92mOK[0m
+Suite /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/tests/platforms/zephyr/c1b_diagnostics/radio_probe/trace.robot finished successfully in 21.37 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 33580
+Renode pid 33580 closed
+Aggregating all robot results
+Output:  /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-56-repeat1/robot/robot_output.xml
+Log:     /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-56-repeat1/robot/log.html
+Report:  /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-56-repeat1/robot/report.html
+Tests finished successfully :)

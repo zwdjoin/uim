@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.20.0)
+if(NOT DEFINED UIM_ROOT)
+  message(FATAL_ERROR "Pass UIM_ROOT")
+endif()
+list(APPEND ZEPHYR_EXTRA_MODULES "${UIM_ROOT}/platforms/zephyr")
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(c1b_wireless)
+set(C1B_ROLE A CACHE STRING "A or B")
+if(NOT C1B_ROLE MATCHES "^[AB]$")
+  message(FATAL_ERROR "C1B_ROLE must be A or B")
+endif()
+set(C1B_PAYLOAD_SIZE 128 CACHE STRING "Diagnostic payload size")
+target_compile_definitions(app PRIVATE C1B_PAYLOAD_SIZE=${C1B_PAYLOAD_SIZE} C1B_ROLE_${C1B_ROLE}=1 C1B_COMBINED=1)
+target_sources(app PRIVATE src/main.c src/resources.c
+  ${UIM_ROOT}/platforms/zephyr/src/clock.c
+  ${UIM_ROOT}/platforms/zephyr/src/runtime.c
+  ${UIM_ROOT}/platforms/zephyr/src/udp_endpoint.c
+  ${UIM_ROOT}/platforms/zephyr/src/udp.c)
+target_link_libraries(app PRIVATE uim_core)
+target_include_directories(app PRIVATE
+  ${ZEPHYR_BASE}/../modules/hal/nordic/drivers/nrf_802154/common/include)
+option(C1B_TRACE "Enable test-only diagnostic wrappers" ON)
+if(C1B_TRACE)
+  target_sources(app PRIVATE ../core_udp/src/trace.c ../radio_probe/src/radio_trace.c src/frag_trace.c)
+foreach(symbol ieee802154_6lo_reassemble main uim_core_runtime_message_send uim_core_runtime_message_deliver_at
+        uim_core_runtime_message_receive z_impl_zsock_sendto z_impl_zsock_recvfrom
+        nrf_802154_ack_generator_create nrf_802154_trx_transmit_ack
+        nrf_802154_trx_transmit_ack_started nrf_802154_trx_transmit_ack_transmitted
+        nrf_802154_trx_transmit_frame nrf_802154_trx_transmit_frame_started
+        nrf_802154_trx_transmit_frame_transmitted nrf_802154_trx_transmit_frame_ccaidle
+        nrf_802154_trx_transmit_frame_ccabusy nrf_802154_trx_receive_ack_started
+        nrf_802154_trx_receive_ack_received nrf_802154_trx_receive_ack_crcerror
+        nrf_802154_core_ack_timeout_handle nrf_802154_notify_cca
+        ieee802154_wait_for_clear_channel z_impl_k_busy_wait
+        nrf_802154_notify_transmitted nrf_802154_notify_transmit_failed nrf_802154_notify_received)
+  zephyr_link_libraries(-Wl,--wrap=${symbol})
+endforeach()
+endif()
+
+target_include_directories(app PRIVATE ${ZEPHYR_BASE}/subsys/net/ip)

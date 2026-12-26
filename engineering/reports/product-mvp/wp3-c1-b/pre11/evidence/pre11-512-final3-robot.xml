@@ -1,0 +1,524 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Rebot 6.1 (Python 3.11.17 on darwin)" generated="20261226 23:49:11.812" rpa="false" schemaversion="4">
+<suite id="s1" name="Test Suite" source="/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/tests/platforms/zephyr/c1b_diagnostics/radio_probe/trace.robot">
+<kw name="Renode Suite Setup" library="renode-keywords" type="SETUP">
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:54.599" endtime="20261226 23:48:54.629"/>
+</kw>
+<test id="s1-t1" name="Capture Nordic Radio Trace" line="7">
+<kw name="Renode Test Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261226 23:48:54.629" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="'profiling' in @{TEST TAGS}">
+<kw name="Start Profiler" library="renode-keywords">
+<status status="NOT RUN" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.629"/>
+</kw>
+<status status="NOT RUN" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.629"/>
+</branch>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.629"/>
+</if>
+<if>
+<branch type="IF" condition="${SAVE_LOGS}">
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261226 23:48:54.629" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261226 23:48:54.629" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261226 23:48:54.629" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261226 23:48:54.629" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261226 23:48:54.629" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.629"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261226 23:48:54.629" level="TRACE">Arguments: [ 'trace.Capture Nordic Radio Trace.fail0' ]</msg>
+<msg timestamp="20261226 23:48:54.629" level="DEBUG">Test timeout 2 minutes active. 119.999 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.629" level="TRACE">Return: 'trace.Capture Nordic Radio Trace.fail0'</msg>
+<msg timestamp="20261226 23:48:54.629" level="INFO">${test_name} = trace.Capture Nordic Radio Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.629"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Arguments: [ ${test_name}='trace.Capture Nordic Radio Trace.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Arguments: [ 'trace.Capture Nordic Radio Trace.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261226 23:48:54.630" level="DEBUG">Test timeout 2 minutes active. 119.999 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:48:54.630" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Arguments: [ 'trace.Capture_Nordic_Radio_Trace.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261226 23:48:54.630" level="DEBUG">Test timeout 2 minutes active. 119.999 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:48:54.630" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</return>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:48:54.630" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</return>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:48:54.630" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.630"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Arguments: [ '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs' ]</msg>
+<msg timestamp="20261226 23:48:54.630" level="DEBUG">Test timeout 2 minutes active. 119.999 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Return: '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs'</msg>
+<msg timestamp="20261226 23:48:54.630" level="INFO">${logs_dir} = /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs</msg>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Arguments: [ '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs' ]</msg>
+<msg timestamp="20261226 23:48:54.630" level="DEBUG">Test timeout 2 minutes active. 119.998 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.630" level="INFO" html="true">Created directory '&lt;a href="file:///Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3/logs"&gt;/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3/logs&lt;/a&gt;'.</msg>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.630"/>
+</return>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Return: '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs/trace.Capture_Nordic_Radio_Trace.fail0.log'</msg>
+<msg timestamp="20261226 23:48:54.630" level="INFO">${log_path} = /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs/trace.Capture_Nordic_Radio_Trace.fail0.log</msg>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.630"/>
+</kw>
+<kw name="Open Log File" library="Renode">
+<arg>${log_path}</arg>
+<msg timestamp="20261226 23:48:54.630" level="TRACE">Arguments: [ '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs/trace.Capture_Nordic_Radio_Trace.fail0.log' ]</msg>
+<msg timestamp="20261226 23:48:54.630" level="DEBUG">Test timeout 2 minutes active. 119.998 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.632" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261226 23:48:54.630" endtime="20261226 23:48:54.632"/>
+</kw>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.632"/>
+</branch>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.632"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261226 23:48:54.632" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261226 23:48:54.632" level="DEBUG">Test timeout 2 minutes active. 119.997 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.632" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261226 23:48:54.632" endtime="20261226 23:48:54.632"/>
+</kw>
+<kw name="Set Crash On Abort" library="Renode">
+<arg>True</arg>
+<msg timestamp="20261226 23:48:54.632" level="TRACE">Arguments: [ 'True' ]</msg>
+<msg timestamp="20261226 23:48:54.633" level="DEBUG">Test timeout 2 minutes active. 119.996 seconds left.</msg>
+<msg timestamp="20261226 23:48:54.633" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261226 23:48:54.632" endtime="20261226 23:48:54.633"/>
+</kw>
+<msg timestamp="20261226 23:48:54.633" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:48:54.633"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>emulation CreateIEEE802_15_4Medium "wireless"</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:54.633" endtime="20261226 23:48:54.690"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>mach create "a"</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:54.690" endtime="20261226 23:48:54.698"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:54.698" endtime="20261226 23:48:58.063"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>connector Connect sysbus.radio wireless</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:58.063" endtime="20261226 23:48:58.066"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>uart0 CreateFileBackend @${UART_A}</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:58.066" endtime="20261226 23:48:58.220"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>sysbus LoadELF @${ELF_A}</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:58.220" endtime="20261226 23:48:58.250"/>
+</kw>
+<kw name="Create Terminal Tester" library="Renode">
+<var>${a}</var>
+<arg>sysbus.uart0</arg>
+<arg>machine=a</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:58.250" endtime="20261226 23:48:58.252"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>mach create "b"</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:58.252" endtime="20261226 23:48:58.253"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>machine LoadPlatformDescription @${RENODE_ROOT}/platforms/cpus/nrf52840.repl</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:48:58.253" endtime="20261226 23:49:01.444"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>connector Connect sysbus.radio wireless</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:01.444" endtime="20261226 23:49:01.445"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>uart0 CreateFileBackend @${UART_B}</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:01.445" endtime="20261226 23:49:01.447"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>sysbus LoadELF @${ELF_B}</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:01.447" endtime="20261226 23:49:01.477"/>
+</kw>
+<kw name="Create Terminal Tester" library="Renode">
+<var>${b}</var>
+<arg>sysbus.uart0</arg>
+<arg>machine=b</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:01.478" endtime="20261226 23:49:01.479"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>emulation SetGlobalQuantum "0.00001"</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:01.479" endtime="20261226 23:49:01.483"/>
+</kw>
+<kw name="Start Emulation" library="Renode">
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:01.483" endtime="20261226 23:49:01.593"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>C1B_RADIO_END</arg>
+<arg>testerId=${a}</arg>
+<arg>timeout=80</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:01.593" endtime="20261226 23:49:11.745"/>
+</kw>
+<kw name="Wait For Line On Uart" library="Renode">
+<arg>C1B_RADIO_END</arg>
+<arg>testerId=${b}</arg>
+<arg>timeout=80</arg>
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:11.745" endtime="20261226 23:49:11.748"/>
+</kw>
+<kw name="Renode Test Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261226 23:49:11.748" level="TRACE">Arguments: [  ]</msg>
+<kw name="Stop Profiler" library="renode-keywords">
+<msg timestamp="20261226 23:49:11.748" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="${PROFILER_PROCESS}">
+<kw name="Terminate Process" library="Process">
+<arg>${PROFILER_PROCESS}</arg>
+<doc>Stops the process gracefully or forcefully.</doc>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</kw>
+<kw name="Set Test Variable" library="BuiltIn">
+<arg>${PROFILER_PROCESS}</arg>
+<arg>None</arg>
+<doc>Makes a variable available everywhere within the scope of the current test.</doc>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</kw>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</branch>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</if>
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.748" endtime="20261226 23:49:11.749"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${failed}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Return: None</msg>
+<msg timestamp="20261226 23:49:11.749" level="INFO">${failed} = None</msg>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</kw>
+<if>
+<branch type="IF" condition="${failed}">
+<kw name="Strip String" library="String">
+<var>${message}</var>
+<arg>${TEST_MESSAGE}</arg>
+<arg>mode=right</arg>
+<doc>Remove leading and/or trailing whitespaces from the given string.</doc>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</kw>
+<kw name="Set Test Message" library="BuiltIn">
+<arg>${message}</arg>
+<doc>Sets message for the current test case.</doc>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</kw>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</branch>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</if>
+<kw name="Run Keyword If Timeout Occurred" library="BuiltIn">
+<var>${timed_out}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword if either a test or a keyword timeout has occurred.</doc>
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Return: None</msg>
+<msg timestamp="20261226 23:49:11.749" level="INFO">${timed_out} = None</msg>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</kw>
+<if>
+<branch type="IF" condition="${timed_out}">
+<return>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</return>
+<status status="NOT RUN" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</branch>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</if>
+<if>
+<branch type="IF" condition="${CREATE_SNAPSHOT_ON_FAIL}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Create Snapshot Of Failed Test</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Arguments: [ 'Create Snapshot Of Failed Test' ]</msg>
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</kw>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</branch>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.749"/>
+</if>
+<kw name="Close Log File" library="Renode">
+<msg timestamp="20261226 23:49:11.749" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261226 23:49:11.752" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261226 23:49:11.749" endtime="20261226 23:49:11.752"/>
+</kw>
+<if>
+<branch type="IF" condition="&quot;${SAVE_LOGS_WHEN}&quot; == &quot;Always&quot; or ${failed}">
+<kw name="Print Log Saved Message" library="renode-keywords">
+<status status="NOT RUN" starttime="20261226 23:49:11.752" endtime="20261226 23:49:11.752"/>
+</kw>
+<status status="NOT RUN" starttime="20261226 23:49:11.752" endtime="20261226 23:49:11.752"/>
+</branch>
+<branch type="ELSE">
+<kw name="Remove Log" library="renode-keywords">
+<msg timestamp="20261226 23:49:11.752" level="TRACE">Arguments: [  ]</msg>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>'skipped' in @{TEST TAGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261226 23:49:11.752" level="TRACE">Arguments: [ "'skipped' in []" ]</msg>
+<msg timestamp="20261226 23:49:11.752" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.752" endtime="20261226 23:49:11.752"/>
+</kw>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>not ${SAVE_LOGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261226 23:49:11.752" level="TRACE">Arguments: [ 'not True' ]</msg>
+<msg timestamp="20261226 23:49:11.752" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.752" endtime="20261226 23:49:11.753"/>
+</kw>
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261226 23:49:11.753" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.753"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Arguments: [ 'trace.Capture Nordic Radio Trace.fail0' ]</msg>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Return: 'trace.Capture Nordic Radio Trace.fail0'</msg>
+<msg timestamp="20261226 23:49:11.753" level="INFO">${test_name} = trace.Capture Nordic Radio Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.753"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Arguments: [ ${test_name}='trace.Capture Nordic Radio Trace.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Arguments: [ 'trace.Capture Nordic Radio Trace.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:49:11.753" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.753"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Arguments: [ 'trace.Capture_Nordic_Radio_Trace.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:49:11.753" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.753"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.753"/>
+</return>
+<msg timestamp="20261226 23:49:11.753" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:49:11.753" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.753"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.754"/>
+</return>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Return: 'trace.Capture_Nordic_Radio_Trace.fail0'</msg>
+<msg timestamp="20261226 23:49:11.754" level="INFO">${test_name} = trace.Capture_Nordic_Radio_Trace.fail0</msg>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.754"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Arguments: [ '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs' ]</msg>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Return: '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs'</msg>
+<msg timestamp="20261226 23:49:11.754" level="INFO">${logs_dir} = /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs</msg>
+<status status="PASS" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.754"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Arguments: [ '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs' ]</msg>
+<msg timestamp="20261226 23:49:11.754" level="INFO" html="true">Directory '&lt;a href="file:///Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3/logs"&gt;/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3/logs&lt;/a&gt;' already exists.</msg>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.754"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.754"/>
+</return>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Return: '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs/trace.Capture_Nordic_Radio_Trace.fail0.log'</msg>
+<msg timestamp="20261226 23:49:11.754" level="INFO">${log_path} = /Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs/trace.Capture_Nordic_Radio_Trace.fail0.log</msg>
+<status status="PASS" starttime="20261226 23:49:11.753" endtime="20261226 23:49:11.754"/>
+</kw>
+<kw name="Remove File" library="OperatingSystem">
+<arg>${log_path}</arg>
+<doc>Removes a file with the given path.</doc>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Arguments: [ '/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3//logs/trace.Capture_Nordic_Radio_Trace.fail0.log' ]</msg>
+<msg timestamp="20261226 23:49:11.754" level="INFO" html="true">Removed file '&lt;a href="file:///Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3/logs/trace.Capture_Nordic_Radio_Trace.fail0.log"&gt;/Users/zwd/work/codex/projects/uim/.worktrees/pre11-diagnostics/build/pre11-run-512-final3/logs/trace.Capture_Nordic_Radio_Trace.fail0.log&lt;/a&gt;'.</msg>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.754"/>
+</kw>
+<msg timestamp="20261226 23:49:11.754" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.752" endtime="20261226 23:49:11.754"/>
+</kw>
+<status status="PASS" starttime="20261226 23:49:11.752" endtime="20261226 23:49:11.754"/>
+</branch>
+<status status="PASS" starttime="20261226 23:49:11.752" endtime="20261226 23:49:11.754"/>
+</if>
+<if>
+<branch type="IF" condition="${HOLD_ON_ERROR}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${res}</var>
+<arg>Run Keyword And Ignore Error</arg>
+<arg>Import Library</arg>
+<arg>Dialogs</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.754"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Run Keywords</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' == 'FAIL'</arg>
+<arg>Log</arg>
+<arg>Couldn't load the Dialogs library - interactive debugging is not possible</arg>
+<arg>console=True</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Open GUI</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Pause Execution</arg>
+<arg>Test failed. Press OK once done debugging.</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Close GUI</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.754"/>
+</kw>
+<status status="NOT RUN" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.755"/>
+</branch>
+<status status="PASS" starttime="20261226 23:49:11.754" endtime="20261226 23:49:11.755"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261226 23:49:11.755" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261226 23:49:11.773" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261226 23:49:11.755" endtime="20261226 23:49:11.773"/>
+</kw>
+<msg timestamp="20261226 23:49:11.773" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261226 23:49:11.748" endtime="20261226 23:49:11.773"/>
+</kw>
+<timeout value="2 minutes"/>
+<status status="PASS" starttime="20261226 23:48:54.629" endtime="20261226 23:49:11.773"/>
+</test>
+<kw name="Renode Suite Teardown" library="renode-keywords" type="TEARDOWN">
+<doc>_Keyword data removed using --RemoveKeywords option._</doc>
+<status status="PASS" starttime="20261226 23:49:11.774" endtime="20261226 23:49:11.774"/>
+</kw>
+<status status="PASS" starttime="20261226 23:48:54.577" endtime="20261226 23:49:11.774"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat pass="1" fail="0" skip="0" id="s1" name="Test Suite">Test Suite</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

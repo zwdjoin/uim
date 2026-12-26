@@ -1,3 +1,9 @@
+# PRE11 当前状态
+
+PRE11 诊断 hook、sidecar 和离线校验已在独立 worktree 建设。诊断完整性 Renode 3/3；ACK 成功链、FRAGN/reassembly、实体板 RF、独立 review 和 CI 仍待完成。产品无线验收维持 BLOCKED。详见 [PRE11 report](pre11/PRE11_PLAN.md)。后续先补充 ACK accepted/start/complete/match 与 FRAGN 重组可观测证据，再重新评估 PRE10；不得据本轮模拟结果启动产品无线修复。
+
+---
+
 # PRE6-FIX 专项修复
 
 PRE6 12/12，扩展 20/20。Host 73/73、nRF52840、Renode IPv6/Ancillary 和 RADIO 18/18 通过。补丁限定 Zephyr socket ancillary，PRE10 仍 BLOCKED。见 [专项报告](pre6-fix/EVIDENCE_INDEX.md).

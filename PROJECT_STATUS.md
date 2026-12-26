@@ -1,3 +1,11 @@
+# PRE11 状态（本轮）
+
+PRE11 诊断基础设施已实现并完成 Renode/本地回归，但无线成功路径仍 BLOCKED，不能标记 PRE11 完成。56 B 双向 Core/UDP delivery 成功与 MAC ACK NO_ACK 同时发生；512/1080 B 接收端只看到 FRAG1，无 FRAGN/reassembly completion。最终固件九次运行 trace integrity 9/9 是记录完整性，不代表链路成功。真实 RF 没有硬件证据。独立 Review 对实现提交 `81add2956c45dbd308f1b1e72d03cd4c0c974cb5` PASS；PR [#139](https://github.com/zwdjoin/uim/pull/139) 的交付修订正在验收；pre-revision head `b7aebef04c875b01834b439d6bb88ee0fe8b5ddd` 的 20 PASS / 2 SKIPPED 是历史 CI，不代表修订后的最终 head。以 PR 当前 checks 为准。
+
+报告入口：[PRE11](engineering/reports/product-mvp/wp3-c1-b/pre11/PRE11_PLAN.md)。
+
+---
+
 # PRE6-FIX 专项修复
 
 PRE6 12/12，扩展 20/20。Host 73/73、nRF52840、Renode IPv6/Ancillary 和 RADIO 18/18 通过。补丁限定 Zephyr socket ancillary，PRE10 仍 BLOCKED。见 [专项报告](engineering/reports/product-mvp/wp3-c1-b/pre6-fix/EVIDENCE_INDEX.md).
