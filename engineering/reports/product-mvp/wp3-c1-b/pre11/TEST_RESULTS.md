@@ -1,6 +1,6 @@
 # Test Results
 
-基线提交 `7d4e060928fa569fd92861b2fa59b488dd442e76`。当前变更仅位于 `tests/platforms/zephyr/c1b_diagnostics/` 与报告文件。
+产品基线为 `7d4e060928fa569fd92861b2fa59b488dd442e76`。本轮交付修订只变更证据清单/报告及重复日志归档，不改测试工具或产品代码。
 
 | 验证 | 结果 | 证据 |
 |---|---|---|
@@ -14,7 +14,10 @@
 | Renode 双节点 512 B，trace ON | 最终固件 3 次；未完成交付，仅 FRAG1 | evidence/pre11-512-{repeat1,repeat2,final3}.* |
 | Renode 双节点 1080 B，trace ON | 最终固件 3 次；未完成交付，仅 FRAG1 | evidence/pre11-1080-{repeat1,repeat2,final3}.* |
 | 56 B trace OFF | 两节点 done=1 | evidence/*off-final3.uart.log |
-| PR #139 GitHub CI | 必需检查全部 PASS；macOS bootstrap SKIPPED | [PR #139](https://github.com/zwdjoin/uim/pull/139)，head `898cd7788e91931861ce2332dedee0cba8a525fb` |
+| PR #139 历史 CI | 在交付修订前 head `b7aebef04c875b01834b439d6bb88ee0fe8b5ddd` 上 20 个 job PASS、2 个 macOS bootstrap SKIPPED；不代表修订后 head 已通过 | runs `51975383160` / `51975389680`；当前 head 见 [PR checks](https://github.com/zwdjoin/uim/pull/139/checks) |
 | 真实双节点 RF | BLOCKED，无硬件 | 本轮设备检查无可用 nRF52840 串口 |
 
-Renode IPv6 regression 使用现存 `zephyr-measurement` test-only pool counter copy；无线/ancillary build 使用现存 Zephyr v3.7.0 环境。未下载依赖。精确产物 SHA 见 EVIDENCE_INDEX。
+Renode IPv6 regression 使用现存 `zephyr-measurement` test-only pool counter copy；无线/ancillary build 使用现存 Zephyr v3.7.0 环境。未下载依赖。本轮交付修订后的 PR checks 必须绑定当前最终 head 单独核验。仓库文件校验与本地 ELF 校验分列于 `SHA256SUMS`、`BUILD_ARTIFACTS.sha256`；精确配置/尺寸/哈希/适用范围见 EVIDENCE_INDEX。
+
+
+Delivery recheck note: this revision changes only evidence manifests, duplicate-name archival, and report provenance. Firmware and diagnostic tool sources are unchanged. Existing Host/nRF/Renode results remain valid for the unchanged sources; Python unittest and py_compile are rerun for this revision.

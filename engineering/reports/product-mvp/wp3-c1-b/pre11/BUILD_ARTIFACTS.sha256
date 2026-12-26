@@ -1,0 +1,8 @@
+2cd6f634145bfab60bf5d76374ed9c2d3d850f2de1065c8f398f30bedb980cfe  build/pre11-1080-A/zephyr/zephyr.elf
+db16a2705dce4053fadab74ca54812969f6f5497e94a5485744a7dd280c7ab44  build/pre11-1080-B/zephyr/zephyr.elf
+3dae204ec8790993bc3351addafc9b563ad502c9d6ad7e81df9f0181758e40b5  build/pre11-512-A/zephyr/zephyr.elf
+c7d58a2b859efea181cd6e560e8fc6529e6ad9f3a2b35a37b7cdd4d339a10f89  build/pre11-512-B/zephyr/zephyr.elf
+647d3d9914dc0ec5d07cbf24f64f1404d06bfbbab85fbf6adacb385d01af5553  build/pre11-56-A-off/zephyr/zephyr.elf
+70f93c2e2a125433b5ff526d67cdbf621f8f63431f5530e467fa20268ad1ee12  build/pre11-56-A/zephyr/zephyr.elf
+900821c5863f55f7e184199da11dce3c0557897a49dfa77389abb8b852786aa1  build/pre11-56-B-off/zephyr/zephyr.elf
+3958dafc840cfaac4315ec21ab8a34e832e1cc0ac3b46f99e4778b47b50dae76  build/pre11-56-B/zephyr/zephyr.elf

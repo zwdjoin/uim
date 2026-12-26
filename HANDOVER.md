@@ -1,9 +1,9 @@
-# PRE11 诊断能力建设交接（本轮）
+# PRE11 诊断能力建设交接（原始实施与交付修订）
 
 - 基线 `7d4e060928fa569fd92861b2fa59b488dd442e76`；独立分支 `feature/wp3-c1-b1-pre11-diagnostics`。
 - 测试专用 Core/UDP、6LoWPAN fragment、Nordic HAL/RADIO hooks 和离线校验器已实现；没有改产品通信逻辑或上游生产实现。
 - Python diagnostics 30/30、Host CTest 73/73、nRF52840 clean build、PRE6 ancillary 20/20、Renode IPv6 Core/UDP、RADIO 18/18 均通过。56/512/1080 B Renode 各重复 3 次；trace ON/OFF 56 B 对照完成。
-- 最终固件的观测 trace 完整性 9/9，ring dropped=0。56 B Core/UDP 双向交付完成但 ACK 仍失败；512/1080 B 仅观测 FRAG1，FRAGN/重组未验证。真实双节点射频 BLOCKED。独立 Review 对实现提交 `81add2956c45dbd308f1b1e72d03cd4c0c974cb5` PASS，GitHub PR #139 的必需检查在 `898cd7788e91931861ce2332dedee0cba8a525fb` 全部 PASS；macOS bootstrap 按 workflow 配置 SKIPPED。PRE11 阶段不标记完成，PRE10 不启动。
+- 最终固件的观测 trace 完整性 9/9，ring dropped=0。56 B Core/UDP 双向交付完成但 ACK 仍失败；512/1080 B 仅观测 FRAG1，FRAGN/重组未验证。真实双节点射频 BLOCKED。独立 Review 对 PRE11 实现提交 `81add2956c45dbd308f1b1e72d03cd4c0c974cb5` PASS。后续 head 的 CI 结果只认 PR #139 当前 Checks 页面；旧 head 的检查不冒充新 head。PRE11 阶段不标记完成，PRE10 不启动。
 - 证据与限制见 [PRE11 Evidence Index](engineering/reports/product-mvp/wp3-c1-b/pre11/EVIDENCE_INDEX.md)、[Plan](engineering/reports/product-mvp/wp3-c1-b/pre11/PRE11_PLAN.md)。
 
 ---
