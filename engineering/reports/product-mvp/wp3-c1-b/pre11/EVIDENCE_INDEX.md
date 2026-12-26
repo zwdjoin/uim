@@ -46,7 +46,13 @@ Other runs (`final`, `final2`, `repeat1`, `repeat2`), trace-off controls, Robot 
 
 ## CI provenance
 
-At the audited pre-revision head `b7aebef04c875b01834b439d6bb88ee0fe8b5ddd`, four GitHub Actions runs were triggered per event. Push runs: `51975383160` (Bootstrap structural checks), `51975383163` (Studio UI), `51975383167` (WP3-B Zephyr Core-only), and `51975383168` (Studio). Pull request runs: `51975389680` (Bootstrap structural checks), `51975389580` (Studio UI), `51975389604` (WP3-B Zephyr Core-only), and `51975389598` (Studio). Each event group had 10 successful jobs and one `bootstrap (macos-latest)` job skipped by workflow configuration; combined, the two event groups had 20 successful jobs and two skipped jobs. The skipped jobs are not counted as passes. These runs are historical for `b7aebef`; they must not be represented as checks on a delivery revision. Current delivery-head runs and per-job conclusions are recorded in the PR description and visible on the live [PR #139 checks page](https://github.com/zwdjoin/uim/pull/139/checks).
+At the audited pre-revision head `b7aebef04c875b01834b439d6bb88ee0fe8b5ddd`, four GitHub Actions runs were triggered per event. Push runs: `51975383160` (Bootstrap structural checks), `51975383163` (Studio UI), `51975383167` (WP3-B Zephyr Core-only), and `51975383168` (Studio). Pull request runs: `51975389680` (Bootstrap structural checks), `51975389580` (Studio UI), `51975389604` (WP3-B Zephyr Core-only), and `51975389598` (Studio). Each event group had 10 successful jobs and one `bootstrap (macos-latest)` job skipped by workflow configuration; combined, the two event groups had 20 successful jobs and two skipped jobs. The skipped jobs are not counted as passes. These runs are historical for `b7aebef`; they must not be represented as checks on a delivery revision. Current delivery revision `19d359956672d0456650df4136f36728208506dd` was checked by the PR-event workflows below; all runs are completed:
+- Studio run [51978314255](https://github.com/zwdjoin/uim/actions/runs/51978314255): runtime, worker-sanitizers (undefined), worker-sanitizers (address) — 3 SUCCESS.
+- Studio UI run [51978314283](https://github.com/zwdjoin/uim/actions/runs/51978314283): studio-browser — 1 SUCCESS.
+- Bootstrap structural checks run [51978314254](https://github.com/zwdjoin/uim/actions/runs/51978314254): mesh-sanitizers (undefined), bootstrap (ubuntu-latest), product-batch, mesh-sanitizers (address), MCU crypto backend (ubuntu-latest) — 5 SUCCESS; bootstrap (macos-latest) — 1 SKIPPED.
+- WP3-B Zephyr Core-only run [51978314290](https://github.com/zwdjoin/uim/actions/runs/51978314290): Zephyr Core-only (nRF52840) — 1 SUCCESS.
+- Total for this exact head: **10 SUCCESS, 1 SKIPPED, 0 failure, 0 pending**. The macOS skip is not counted as a pass.
+- Checks page: [PR #139 checks](https://github.com/zwdjoin/uim/pull/139/checks).
 
 ## Reproduction and evidence files
 
