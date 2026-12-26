@@ -14,3 +14,8 @@ Reviewer 在 `8b34420609f0345dfe432cd417a6695cf72376fa` 上给出 FAIL，发现�
 ## 二次复审记录
 
 Reviewer 对提交 `f9cd835541f10873f6a4ef7f660abb526fc9c7e4` 仍给出 FAIL：前三项已确认修复，但发现 ACK 状态受全局 fragment/Core incompleteness 影响（P2）。在成功 ACK 同时存在重组不完整时，ACK rate=1.0 却返回 `ack_status=INCOMPLETE`。该项已在后续提交修复并补充独立交叉测试；最终提交复审待完成。
+
+
+## 第三次复审记录
+
+Reviewer 对 `adff8a4f1227aefcef0bb49c0fe1397ec442f817` 给出 FAIL：ACK 状态与其他层不完整项解耦已通过，但错误 frame/DSN 关联仍只令整体 status=FAIL，ack_status 错误显示 PASS。此误报已在后续提交纳入 ACK 专属身份/顺序错误判定，并新增 wrong-frame 反例测试。最终精确 SHA 复审待完成。

@@ -17,6 +17,7 @@ test_fragn_joins_to_first_fragment_identity_without_timestamp_matching (test_nor
 test_normalized_ack_rx_complete_and_dsn_result_are_both_present (test_normalize_trace.NormalizeTraceTests) ... ok
 test_retried_identical_frame_keeps_fragment_attempt_ambiguous (test_normalize_trace.NormalizeTraceTests) ... ok
 test_ack_arm_rejected (test_trace_schema.TraceSchemaTests) ... ok
+test_ack_status_fails_on_wrong_frame_identity (test_trace_schema.TraceSchemaTests) ... ok
 test_ack_status_is_independent_of_fragment_incompleteness (test_trace_schema.TraceSchemaTests) ... ok
 test_ack_timeout_is_failure (test_trace_schema.TraceSchemaTests) ... ok
 test_complete_cross_layer_ack_and_delivery (test_trace_schema.TraceSchemaTests) ... ok
@@ -28,6 +29,6 @@ test_ring_overflow_is_trace_failure (test_trace_schema.TraceSchemaTests) ... ok
 test_unknown_and_failed_trace_are_distinct (test_trace_schema.TraceSchemaTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 0.007s
+Ran 29 tests in 0.007s
 
 OK

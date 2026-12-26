@@ -55,6 +55,13 @@ class TraceSchemaTests(unittest.TestCase):
         self.assertEqual(result["ack_success_rate"], 1.0)
         self.assertEqual(result["reassembly_status"], "INCOMPLETE")
 
+    def test_ack_status_fails_on_wrong_frame_identity(self):
+        rows = success()
+        next(x for x in rows if x["event"] == "ACK_DSN_MATCH")["frame_id"] = "wrong-frame"
+        result = validate(rows)
+        self.assertEqual(result["ack_status"], "FAIL", result)
+        self.assertEqual(result["ack_success_rate"], 0.0)
+
     def test_ack_arm_rejected(self):
         rows = success()
         next(x for x in rows if x["event"] == "ACK_ARM_RETURN")["accepted"] = False

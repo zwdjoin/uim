@@ -33,7 +33,7 @@ def load_jsonl(paths: Iterable[str | Path]) -> list[dict]:
 def validate(events: list[dict]) -> dict:
     if not events:
         return _empty("UNKNOWN", "no trace records")
-    errors, outcome_failures, incomplete, trace_incomplete, ack_incomplete = [], [], [], [], []
+    errors, outcome_failures, incomplete, trace_incomplete, ack_incomplete, ack_errors = [], [], [], [], [], []
     by_id, by_attempt, by_datagram = {}, defaultdict(list), defaultdict(list)
     for e in events:
         required = ("run_id", "node_id", "event_id", "event")
@@ -97,7 +97,9 @@ def validate(events: list[dict]) -> dict:
                 ack_incomplete.append(detail)
             for a in ack:
                 if a.get("frame_id") != frame_id or a.get("dsn") != request.get("dsn"):
-                    errors.append(f"ACK belongs to wrong frame/DSN for {key}")
+                    detail=f"ACK belongs to wrong frame/DSN for {key}"
+                    errors.append(detail)
+                    ack_errors.append(detail)
             peer = [x for x in events if x.get("ack_for_frame_id") == frame_id
                     and x.get("dsn") == request.get("dsn")]
             if not peer:
@@ -118,7 +120,9 @@ def validate(events: list[dict]) -> dict:
                     ack_incomplete.append(detail)
                 elif [next(x["seq"] for x in peer if x["event"] == k) for k in phases] != sorted(
                         next(x["seq"] for x in peer if x["event"] == k) for k in phases):
-                    errors.append(f"peer ACK phases out of order for {key}")
+                    detail=f"peer ACK phases out of order for {key}"
+                    errors.append(detail)
+                    ack_errors.append(detail)
             if any(x["event"] == "ACK_DSN_MISMATCH" for x in ack):
                 outcome_failures.append(f"ACK DSN mismatch for {key}")
             if any(x["event"] in ("ACK_TIMEOUT", "ACK_REJECTED") for x in ack):
@@ -199,7 +203,7 @@ def validate(events: list[dict]) -> dict:
         status = "PASS"
     trace_status = "FAIL" if errors else "INCOMPLETE" if trace_incomplete else "PASS"
     ack_status = ("UNKNOWN" if not ack_requests else
-                  "FAIL" if any("ACK" in x for x in outcome_failures) else
+                  "FAIL" if ack_errors or any("ACK" in x for x in outcome_failures) else
                   "INCOMPLETE" if ack_incomplete else
                   "PASS" if sum(x["event"] == "ACK_DSN_MATCH" for x in ack_outcomes) == len(ack_requests) else
                   "INCOMPLETE")
