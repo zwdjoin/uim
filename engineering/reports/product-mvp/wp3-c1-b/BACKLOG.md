@@ -1,3 +1,9 @@
+# PRE6-FIX 专项修复
+
+PRE6 12/12，扩展 20/20。Host 73/73、nRF52840、Renode IPv6/Ancillary 和 RADIO 18/18 通过。补丁限定 Zephyr socket ancillary，PRE10 仍 BLOCKED。见 [专项报告](pre6-fix/EVIDENCE_INDEX.md).
+
+---
+
 # WP3-C1-B proposed backlog
 
 These are design candidates only. They are not formal READY tasks and have no product implementation authorization.

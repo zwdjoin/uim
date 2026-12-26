@@ -1,0 +1,9 @@
+专项执行记录
+使用锁定的 Zephyr 36940db938a8f4a1e919496793ed439850a221c2 的 git archive 源码。
+在隔离副本应用 patch 后，反向还原另一份源码，核对 sockets.c SHA-256 为 2bdd9a80dd5a315d7ee396d27704e53e5b63dd79d38dca0c1542d59a5f000189。
+对 before 和 after 分别运行 west build -b nrf52840dk/nrf52840，显式设置 ZEPHYR_BASE、ZEPHYR_MODULES 和 FETCHCONTENT_FULLY_DISCONNECTED=ON。构建均退出 0。
+分别调用 renode-test --skip-building --test-timeout 60，传入固件 ELF 和 UARTLOG，采集退出 0。固件 before 17/20，after 20/20。
+python3 tests/platforms/zephyr/pre6_socket/verify_uart.py <before.uart.log> --before
+exit 0
+python3 tests/platforms/zephyr/pre6_socket/verify_uart.py <after.uart.log>
+exit 0

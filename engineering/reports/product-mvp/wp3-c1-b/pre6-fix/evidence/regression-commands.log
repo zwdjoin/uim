@@ -1,0 +1,31 @@
+本轮实际执行命令的参数记录。路径变量对应本地运行环境，原始输出见各日志。
+W=/Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation
+T=/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226
+M=$T/zephyr-local/modules
+R=$T/renode-host
+Z=$W/build/pre6/zephyr
+export ZEPHYR_SDK_INSTALL_DIR=$T/sdk/zephyr-sdk-0.17.4 ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+export DOTNET_ROOT=$T/dotnet-10 DOTNET_CLI_HOME=$T/dotnet-home NUGET_PACKAGES=$T/nuget RENODE_CI_MODE=YES
+cmake -S "$W" -B "$W/build/pre6/host" -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-I/opt/homebrew/opt/openssl@3/include -DCMAKE_C_FLAGS=-I/opt/homebrew/opt/openssl@3/include
+exit 0, host-config.log
+cmake --build "$W/build/pre6/host" -j 6
+exit 0, host-build.log
+ctest --test-dir "$W/build/pre6/host" --output-on-failure
+exit 0, host-ctest.log
+west build -b nrf52840dk/nrf52840 -d "$W/build/pre6/nrf" "$W/platforms/zephyr/samples/core_boot" -- -DZEPHYR_BASE="$Z" -DUIM_ROOT="$W" "-DZEPHYR_MODULES=$M/hal/nordic;$M/hal/cmsis;$M/crypto/mbedtls" -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_SOURCE_DIR_UIM_MONOCYPHER="$T/crypto-deps/monocypher" -DFETCHCONTENT_SOURCE_DIR_UIM_TF_PSA_CRYPTO="$T/crypto-deps/tf-psa-crypto"
+exit 0, nrf-build.log
+cp -cR "$Z" "$W/build/pre6/zephyr-measurement"
+patch --batch --forward -p1 < "$W/tests/platforms/zephyr/wp3_c1_a3_pool_peak.patch"
+exit 0, measurement-patch.log, executed in zephyr-measurement
+Z=$W/build/pre6/zephyr-measurement
+west build -b nrf52840dk/nrf52840 -d "$W/build/pre6/ipv6" "$W/platforms/zephyr/samples/core_boot" -- -DZEPHYR_BASE="$Z" -DUIM_ROOT="$W" -DUIM_WP3_C1_A1_TEST_HOOKS=ON "-DOVERLAY_CONFIG=$W/tests/platforms/zephyr/wp3_c1_a1.conf;$W/tests/platforms/zephyr/wp3_c1_a3_resource.conf" "-DZEPHYR_MODULES=$M/hal/nordic;$M/hal/cmsis;$M/crypto/mbedtls" -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_SOURCE_DIR_UIM_MONOCYPHER="$T/crypto-deps/monocypher" -DFETCHCONTENT_SOURCE_DIR_UIM_TF_PSA_CRYPTO="$T/crypto-deps/tf-psa-crypto"
+exit 0, ipv6-build.log
+"$R/renode-test" --skip-building --test-timeout 300 --renode-config "$T/renode-config.ini" --variable "RENODE_ROOT:$R" --variable "UIM_ZEPHYR_ELF:$W/build/pre6/ipv6/zephyr/zephyr.elf" "$W/tests/platforms/zephyr/wp3_c1_a2_ipv6.robot"
+exit 0, ipv6-robot.log
+Z=$W/build/pre6/zephyr
+west build -b nrf52840dk/nrf52840 -d "$W/build/pre6/upstream" "$Z/tests/net/socket/udp" -- -DZEPHYR_BASE="$Z" "-DZEPHYR_MODULES=$M/hal/nordic;$M/hal/cmsis;$M/crypto/mbedtls" -DOVERLAY_CONFIG="$W/tests/platforms/zephyr/pre6_socket/upstream-shell.conf" -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+exit 0, upstream-build.log
+"$R/renode-test" --skip-building --test-timeout 240 --renode-config "$T/renode-config.ini" --variable "RENODE_ROOT:$R" --variable "ELF:$W/build/pre6/upstream/zephyr/zephyr.elf" "$T/udp-ancillary.robot"
+exit 0, ancillary-robot.log
+dotnet test "$R/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/PeripheralsTests.csproj" -c Release --no-build --no-restore --filter 'FullyQualifiedName~NRF52840_RadioTests' --logger 'trx;LogFileName=radio.trx' --results-directory "$W/build/pre6/radio"
+exit 0, radio.log

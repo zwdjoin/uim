@@ -1,0 +1,11 @@
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+arm64
+git version 2.50.1 (Apple Git-155)
+West version: v1.3.0
+arm-zephyr-eabi-gcc (Zephyr SDK 0.17.4) 12.2.0
+36940db938a8f4a1e919496793ed439850a221c2
+ab5cb2e2faeb1edfad7a25286dcb513929ae55da
+cfd6808b2a242d72e7adde457aaf6332ce9190ef
+cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9

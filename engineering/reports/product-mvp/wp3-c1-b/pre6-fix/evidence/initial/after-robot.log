@@ -1,0 +1,18 @@
+Preparing suites
+Will run the following 1 test files:
+  - /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/tests/platforms/zephyr/pre6_socket/capture.robot
+
+Starting suites
+Running suite on Renode pid 74470 using port 49152: /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/tests/platforms/zephyr/pre6_socket/capture.robot
++++++ Starting test 'capture.Capture'
++++++ Finished test 'capture.Capture' in 3.73 seconds with status [92mOK[0m
+Suite /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/tests/platforms/zephyr/pre6_socket/capture.robot finished successfully in 3.78 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 74470
+Renode pid 74470 closed
+Aggregating all robot results
+Output:  /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/robot-after/robot_output.xml
+Log:     /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/robot-after/log.html
+Report:  /Users/zwd/work/codex/projects/uim/.worktrees/pre6-socket-truncation/build/pre6/robot-after/report.html
+Tests finished successfully :)

@@ -1,0 +1,134 @@
+*** Booting Zephyr OS build fc2074f0b279 ***
+Running TESTSUITE ancillary
+===================================================================
+START - disabled
+C1B_ANCILLARY case=disabled enabled=0 sent=14 recv=14 input_control=40 output_control=0 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=disabled result=-1
+ PASS - disabled in 0.001 seconds
+===================================================================
+START - empty_datagram
+C1B_ANCILLARY case=empty_datagram enabled=1 sent=0 recv=0 input_control=40 output_control=40 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=empty_datagram result=0
+ PASS - empty_datagram in 0.001 seconds
+===================================================================
+START - enabled_exact
+C1B_ANCILLARY case=enabled_exact enabled=1 sent=14 recv=14 input_control=40 output_control=40 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=enabled_exact result=0
+ PASS - enabled_exact in 0.001 seconds
+===================================================================
+START - exact_length
+C1B_ANCILLARY case=exact_length enabled=1 sent=14 recv=14 input_control=36 output_control=36 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=exact_length result=0
+ PASS - exact_length in 0.001 seconds
+===================================================================
+START - extra_control
+C1B_ANCILLARY case=extra_control enabled=1 sent=14 recv=14 input_control=72 output_control=72 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=extra_control result=0
+ PASS - extra_control in 0.001 seconds
+===================================================================
+START - header_only
+C1B_ANCILLARY case=header_only enabled=1 sent=14 recv=14 input_control=16 output_control=16 flags=8 ctrunc=1 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=header_only result=-1
+ PASS - header_only in 0.001 seconds
+===================================================================
+START - ipv4_pktinfo
+C1B_ANCILLARY_IPV4 recv=14 flags=0 control=32 short=0 guard=0
+ PASS - ipv4_pktinfo in 0.001 seconds
+===================================================================
+START - ipv4_short_control
+C1B_ANCILLARY_IPV4 recv=14 flags=8 control=27 short=1 guard=0
+ PASS - ipv4_short_control in 0.001 seconds
+===================================================================
+START - no_control
+C1B_ANCILLARY case=no_control enabled=1 sent=14 recv=14 input_control=0 output_control=0 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=no_control result=-1
+ PASS - no_control in 0.001 seconds
+===================================================================
+START - occupied_short_control
+C1B_ANCILLARY case=occupied_short_control enabled=1 sent=14 recv=14 input_control=75 output_control=75 flags=8 ctrunc=1 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=occupied_short_control result=-1
+C1B_ANCILLARY_PREFILL mode=4 pktinfo_headers=1 flags=8
+ PASS - occupied_short_control in 0.001 seconds
+===================================================================
+START - one_byte_control
+C1B_ANCILLARY case=one_byte_control enabled=1 sent=14 recv=14 input_control=1 output_control=1 flags=8 ctrunc=1 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=one_byte_control result=-1
+ PASS - one_byte_control in 0.001 seconds
+===================================================================
+START - oversized_header
+C1B_ANCILLARY case=oversized_header enabled=1 sent=14 recv=14 input_control=40 output_control=40 flags=8 ctrunc=1 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=oversized_header result=-1
+C1B_ANCILLARY_PREFILL mode=2 pktinfo_headers=0 flags=8
+ PASS - oversized_header in 0.001 seconds
+===================================================================
+START - parser_control_lists
+C1B_ANCILLARY_PARSER synthetic=PASS cases=8
+ PASS - parser_control_lists in 0.001 seconds
+===================================================================
+START - peek_then_receive
+C1B_ANCILLARY case=peek_then_receive enabled=1 sent=14 recv=14 input_control=40 output_control=40 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=peek_then_receive result=0
+ PASS - peek_then_receive in 0.001 seconds
+===================================================================
+START - prefilled_pktinfo
+C1B_ANCILLARY case=prefilled_pktinfo enabled=1 sent=14 recv=14 input_control=80 output_control=80 flags=0 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=prefilled_pktinfo result=-1
+C1B_ANCILLARY_PREFILL mode=1 pktinfo_headers=2 flags=0
+ PASS - prefilled_pktinfo in 0.001 seconds
+===================================================================
+START - short_data
+C1B_ANCILLARY case=short_data enabled=1 sent=14 recv=2 input_control=40 output_control=40 flags=32 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=short_data result=0
+ PASS - short_data in 0.001 seconds
+===================================================================
+START - short_header
+C1B_ANCILLARY case=short_header enabled=1 sent=14 recv=14 input_control=15 output_control=15 flags=8 ctrunc=1 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=short_header result=-1
+ PASS - short_header in 0.001 seconds
+===================================================================
+START - short_payload
+C1B_ANCILLARY case=short_payload enabled=1 sent=14 recv=14 input_control=35 output_control=35 flags=8 ctrunc=1 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=short_payload result=-1
+ PASS - short_payload in 0.001 seconds
+===================================================================
+START - undersized_header
+C1B_ANCILLARY case=undersized_header enabled=1 sent=14 recv=14 input_control=40 output_control=40 flags=8 ctrunc=1 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=undersized_header result=-1
+C1B_ANCILLARY_PREFILL mode=3 pktinfo_headers=0 flags=8
+ PASS - undersized_header in 0.001 seconds
+===================================================================
+START - zero_data
+C1B_ANCILLARY case=zero_data enabled=1 sent=14 recv=0 input_control=40 output_control=40 flags=32 ctrunc=0 guard_changed=0 errno=0
+C1B_ANCILLARY_PARSE case=zero_data result=0
+ PASS - zero_data in 0.001 seconds
+===================================================================
+TESTSUITE ancillary succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [ancillary]: pass = 20, fail = 0, skip = 0, total = 20 duration = 0.020 seconds
+ - PASS - [ancillary.disabled] duration = 0.001 seconds
+ - PASS - [ancillary.empty_datagram] duration = 0.001 seconds
+ - PASS - [ancillary.enabled_exact] duration = 0.001 seconds
+ - PASS - [ancillary.exact_length] duration = 0.001 seconds
+ - PASS - [ancillary.extra_control] duration = 0.001 seconds
+ - PASS - [ancillary.header_only] duration = 0.001 seconds
+ - PASS - [ancillary.ipv4_pktinfo] duration = 0.001 seconds
+ - PASS - [ancillary.ipv4_short_control] duration = 0.001 seconds
+ - PASS - [ancillary.no_control] duration = 0.001 seconds
+ - PASS - [ancillary.occupied_short_control] duration = 0.001 seconds
+ - PASS - [ancillary.one_byte_control] duration = 0.001 seconds
+ - PASS - [ancillary.oversized_header] duration = 0.001 seconds
+ - PASS - [ancillary.parser_control_lists] duration = 0.001 seconds
+ - PASS - [ancillary.peek_then_receive] duration = 0.001 seconds
+ - PASS - [ancillary.prefilled_pktinfo] duration = 0.001 seconds
+ - PASS - [ancillary.short_data] duration = 0.001 seconds
+ - PASS - [ancillary.short_header] duration = 0.001 seconds
+ - PASS - [ancillary.short_payload] duration = 0.001 seconds
+ - PASS - [ancillary.undersized_header] duration = 0.001 seconds
+ - PASS - [ancillary.zero_data] duration = 0.001 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL
