@@ -33,7 +33,7 @@ def load_jsonl(paths: Iterable[str | Path]) -> list[dict]:
 def validate(events: list[dict]) -> dict:
     if not events:
         return _empty("UNKNOWN", "no trace records")
-    errors, outcome_failures, incomplete, trace_incomplete = [], [], [], []
+    errors, outcome_failures, incomplete, trace_incomplete, ack_incomplete = [], [], [], [], []
     by_id, by_attempt, by_datagram = {}, defaultdict(list), defaultdict(list)
     for e in events:
         required = ("run_id", "node_id", "event_id", "event")
@@ -94,6 +94,7 @@ def validate(events: list[dict]) -> dict:
             if not ack:
                 detail=f"ACK outcome absent for {key}"
                 incomplete.append(detail); trace_incomplete.append(detail)
+                ack_incomplete.append(detail)
             for a in ack:
                 if a.get("frame_id") != frame_id or a.get("dsn") != request.get("dsn"):
                     errors.append(f"ACK belongs to wrong frame/DSN for {key}")
@@ -102,6 +103,7 @@ def validate(events: list[dict]) -> dict:
             if not peer:
                 detail=f"peer ACK generation absent for {key}"
                 incomplete.append(detail); trace_incomplete.append(detail)
+                ack_incomplete.append(detail)
             else:
                 peer.sort(key=lambda x: x.get("seq", -1))
                 kinds = [x["event"] for x in peer]
@@ -113,6 +115,7 @@ def validate(events: list[dict]) -> dict:
                 elif present != phases:
                     detail=f"peer ACK phase chain incomplete for {key}: {present}"
                     incomplete.append(detail); trace_incomplete.append(detail)
+                    ack_incomplete.append(detail)
                 elif [next(x["seq"] for x in peer if x["event"] == k) for k in phases] != sorted(
                         next(x["seq"] for x in peer if x["event"] == k) for k in phases):
                     errors.append(f"peer ACK phases out of order for {key}")
@@ -126,9 +129,11 @@ def validate(events: list[dict]) -> dict:
                 if any(k not in pos for k in required):
                     detail=f"matched ACK lacks receive completion for {key}"
                     incomplete.append(detail); trace_incomplete.append(detail)
+                    ack_incomplete.append(detail)
                 if not starts or not terminals or terminals[0]["event"] != "MAC_TX_COMPLETE":
                     detail=f"matched ACK lacks successful TX completion for {key}"
                     incomplete.append(detail); trace_incomplete.append(detail)
+                    ack_incomplete.append(detail)
         if terminals:
             tx_outcomes.extend(terminals)
     datagram_results = []
@@ -195,7 +200,7 @@ def validate(events: list[dict]) -> dict:
     trace_status = "FAIL" if errors else "INCOMPLETE" if trace_incomplete else "PASS"
     ack_status = ("UNKNOWN" if not ack_requests else
                   "FAIL" if any("ACK" in x for x in outcome_failures) else
-                  "INCOMPLETE" if incomplete and any(x.get("event") != "ACK_DSN_MATCH" for x in ack_outcomes) else
+                  "INCOMPLETE" if ack_incomplete else
                   "PASS" if sum(x["event"] == "ACK_DSN_MATCH" for x in ack_outcomes) == len(ack_requests) else
                   "INCOMPLETE")
     fragment_status = ("UNKNOWN" if not fragments else

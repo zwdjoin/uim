@@ -9,3 +9,8 @@ Reviewer 在 `8b34420609f0345dfe432cd417a6695cf72376fa` 上给出 FAIL，发现�
 本分支新增了重试关联歧义测试、缺失/重复 ring marker 测试，以及从真实规范化结构验证 `ACK_RX_COMPLETE` + `ACK_DSN_MATCH` 成功链的测试。最终精确提交 SHA 的独立复审：PENDING。
 
 在最终复审 PASS 前，PRE11 不得标记完成或合并。
+
+
+## 二次复审记录
+
+Reviewer 对提交 `f9cd835541f10873f6a4ef7f660abb526fc9c7e4` 仍给出 FAIL：前三项已确认修复，但发现 ACK 状态受全局 fragment/Core incompleteness 影响（P2）。在成功 ACK 同时存在重组不完整时，ACK rate=1.0 却返回 `ack_status=INCOMPLETE`。该项已在后续提交修复并补充独立交叉测试；最终提交复审待完成。

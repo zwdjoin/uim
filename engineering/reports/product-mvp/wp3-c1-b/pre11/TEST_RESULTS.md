@@ -4,7 +4,7 @@
 
 | 验证 | 结果 | 证据 |
 |---|---|---|
-| Trace/normalizer/schema Python 单元测试 | 27/27 PASS | 测试命令见 TRACE_VALIDATION.md |
+| Trace/normalizer/schema Python 单元测试 | 28/28 PASS | 测试命令见 TRACE_VALIDATION.md |
 | Host CTest | 73/73 PASS | evidence/pre11-host-ctest.log |
 | nRF52840 clean build | PASS | evidence/pre11-nrf-clean.log |
 | PRE6 Ancillary | 20/20 PASS | evidence/pre11-ancillary-final.uart.log |

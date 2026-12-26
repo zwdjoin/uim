@@ -11,7 +11,7 @@
 - 记录 ACK 生成、提交、HAL arm 调用/返回、TX start/completion、TX timeout、ACK RX/DSN、CCA/CSMA 和 RADIO 上下文。
 - 接收方向保存 6LoWPAN FRAG1/FRAGN dispatch、tag、datagram size、offset、输入长度和 Zephyr dispatch verdict；不写 Zephyr 重组实现。
 - 56/512/1080 B 双节点 Renode 测试各完成 3 次使用最终固件的诊断开启运行；56 B 另有诊断关闭对照。
-- 离线完整性、跨层关联及状态分类测试 27/27 PASS（含诊断脚本回归）。
+- 离线完整性、跨层关联及状态分类测试 28/28 PASS（含诊断脚本回归）。
 
 ## 尚未满足的阶段验收
 

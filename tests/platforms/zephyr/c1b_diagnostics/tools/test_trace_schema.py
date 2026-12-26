@@ -46,6 +46,15 @@ class TraceSchemaTests(unittest.TestCase):
         self.assertEqual(r["datagram_reassembly_success_rate"], 1.0)
         self.assertEqual(r["core_udp_delivery_success_rate"], 1.0)
 
+    def test_ack_status_is_independent_of_fragment_incompleteness(self):
+        rows = success()
+        rows = [x for x in rows if x["event"] != "REASSEMBLY_COMPLETE"]
+        next(x for x in rows if x["event"] == "FRAGN_RX")["payload_length"] = 20
+        result = validate(rows)
+        self.assertEqual(result["ack_status"], "PASS", result)
+        self.assertEqual(result["ack_success_rate"], 1.0)
+        self.assertEqual(result["reassembly_status"], "INCOMPLETE")
+
     def test_ack_arm_rejected(self):
         rows = success()
         next(x for x in rows if x["event"] == "ACK_ARM_RETURN")["accepted"] = False
