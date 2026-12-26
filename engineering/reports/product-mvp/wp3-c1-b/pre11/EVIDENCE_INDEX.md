@@ -46,7 +46,7 @@ Other runs (`final`, `final2`, `repeat1`, `repeat2`), trace-off controls, Robot 
 
 ## CI provenance
 
-At the audited pre-revision head `b7aebef04c875b01834b439d6bb88ee0fe8b5ddd`, GitHub Actions push run `51975383160` and PR run `51975389680` completed successfully. Each had 20 successful jobs and two `bootstrap (macos-latest)` jobs skipped by workflow configuration. Those runs are historical for `b7aebef`; they must not be represented as checks on the delivery revision. The final delivery revision is checked through the live [PR #139 checks page](https://github.com/zwdjoin/uim/pull/139/checks); its final SHA and run/job conclusions are recorded in the PR description after the new head finishes CI.
+At the audited pre-revision head `b7aebef04c875b01834b439d6bb88ee0fe8b5ddd`, four GitHub Actions runs were triggered per event. Push runs: `51975383160` (Bootstrap structural checks), `51975383163` (Studio UI), `51975383167` (WP3-B Zephyr Core-only), and `51975383168` (Studio). Pull request runs: `51975389680` (Bootstrap structural checks), `51975389580` (Studio UI), `51975389604` (WP3-B Zephyr Core-only), and `51975389598` (Studio). Each event group had 10 successful jobs and one `bootstrap (macos-latest)` job skipped by workflow configuration; combined, the two event groups had 20 successful jobs and two skipped jobs. The skipped jobs are not counted as passes. These runs are historical for `b7aebef`; they must not be represented as checks on a delivery revision. Current delivery-head runs and per-job conclusions are recorded in the PR description and visible on the live [PR #139 checks page](https://github.com/zwdjoin/uim/pull/139/checks).
 
 ## Reproduction and evidence files
 
