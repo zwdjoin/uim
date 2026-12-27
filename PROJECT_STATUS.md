@@ -303,7 +303,7 @@ PR [#133](https://github.com/zwdjoin/uim/pull/133) is merged; merge SHA/current 
 
 ## WP3-C1-B PRE12.1 调查状态
 
-- HAL 基线 ACK-arm false 及 Renode Timer 语义与芯片/HAL 预期差异有直接证据；Timer-only 干预失败，START-only 尚未单独测试，只有组合干预恢复 ACK 生命周期，故 Renode 因果充分性尚未确认。状态 ROOT_CAUSE_PARTIALLY_CONFIRMED；真实 nRF52840 UNKNOWN / BLOCKED_EXTERNAL_DEPENDENCY，PRE10 继续 BLOCKED。
+- HAL 基线 ACK-arm false 及 Renode Timer 语义与芯片/HAL 预期差异有直接证据；完整 2×2×2 矩阵已完成：baseline Timer 四格均失败；Timer stand-in 的 START-only 和 delay-only 均失败，START+delay 两次恢复 ACK 生命周期，故 Renode 因果充分性尚未确认。状态 ROOT_CAUSE_PARTIALLY_CONFIRMED；真实 nRF52840 UNKNOWN / BLOCKED_EXTERNAL_DEPENDENCY，PRE10 继续 BLOCKED。
 - 56 B Core/UDP 应用双向交付不等于 MAC ACK 成功；大包 FRAG1 NO_ACK 后同步发送循环提前退出，未进入 FRAGN 构造。ACK 正常时 FRAGN 生成/重组尚未验证。
 - 诊断 Trace OFF/ON 均可复现；ON 有 Flash/RAM 布局成本，不能声称零时序影响。临时 Timer/Copied-HAL 判别实验不是产品修复或硬件验收。未修改正式 REQ/TC/DAG/Gate/M0/M1，未启动 PRE10。
-- 证据及 SHA：`engineering/reports/product-mvp/wp3-c1-b/pre12-1/`；独立 Review 和最终本地提交待完成。
+- 证据及 SHA：`engineering/reports/product-mvp/wp3-c1-b/pre12-1/`；独立 Review PASS，绑定报告内容 HEAD `5c3b225ba6117bae7835118d246a4b16d125e9f8`；当前提交只记录该 Review 并更新哈希。

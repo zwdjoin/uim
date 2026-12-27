@@ -14,4 +14,4 @@
 | 7 | 完成 2×2×2 因素矩阵 | baseline Timer 的 delay-only、START-only、START+delay 全 false；Timer stand-in 的 no-factor、delay-only、START-only false，START+delay 两次正向。Timer 与 HAL 调度有交互，但临时 stand-in 不是完整规范实现 | `evidence/factor-baseline-timer-delay-only`, `factor-baseline-timer-start-only`, `factor-timer-standin-start-only`, `timer-model-delay-only`, `timer-start-override-success` |
 | 8 | NO_ACK 是否使后续分片继续 | PRE11 记录 FRAG1 NO_ACK；Zephyr 同步循环返回错误，下一分片生成调用未到达。解释没有 FRAGN；其他 ACK 条件下 FRAGN 尚未验证 | PRE11 报告及日志，见 EVIDENCE_INDEX |
 
-未重复无信息增益的测试。独立 Review 尚待绑定最终报告提交。实板验证由于无双节点射频设备和对应授权不可执行；这是剩余阻塞，不以更多 Renode 重复替代。
+未重复无信息增益的测试。独立 Review PASS，绑定结果见 `REVIEW.md`。实板验证由于无双节点射频设备和对应授权不可执行；这是剩余阻塞，不以更多 Renode 重复替代。
