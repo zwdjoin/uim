@@ -11,7 +11,7 @@
 | PPI/EGU | DISABLED 事件可硬件连接 task | PPI 收到事件后调度 endpoint callback | 事件连通存在，但与计时语义组合需谨慎 |
 | RADIO ACK | RADIO 规范定义 TX/RX 状态及事件 | 本轮没有改 RADIO 模型行为 | 未证明 RADIO 模型 ACK 语义相同，也未认定其是此次根因 |
 
-源码对照：Renode `NRF52840_Timer.cs` 只定义部分 task/CC 寄存器；`NRF52840_PPI.EventReceived()` 使用 `ExecuteInNearestSyncedState`；Nordic HAL `rxframe_finish()` 依赖 TIMER 重启，ACK arm 使用 CC1 ramp 时刻和 SHORTS/CC 清理。临时模型 stand-in 加 copied-HAL START/延迟组合干预后恢复了可观察 ACK 生命周期。Timer stand-in/无额外 START 仍失败；现有材料没有一个 baseline Timer + START-only 的单独对照。因此结果只支持多条件交互与故障有关，不能把 Timer mismatch 单独认定为充分根因；下一步需能将 Timer 语义、HAL START 与延迟作为独立因素做 2×2 判别。
+源码对照：Renode `NRF52840_Timer.cs` 只定义部分 task/CC 寄存器；`NRF52840_PPI.EventReceived()` 使用 `ExecuteInNearestSyncedState`；Nordic HAL `rxframe_finish()` 依赖 TIMER 重启，ACK arm 使用 CC1 ramp 时刻和 SHORTS/CC 清理。临时模型 stand-in 加 copied-HAL START/延迟组合干预后恢复了可观察 ACK 生命周期。Timer stand-in/无额外 START 仍失败；baseline Timer + START-only 也已单独实测并失败。因此结果只支持多条件交互与故障有关，不能把 Timer mismatch 单独认定为充分根因；下一步需能将 Timer 语义、HAL START 与延迟作为独立因素做 2×2 判别。
 
 
 ## 因素矩阵

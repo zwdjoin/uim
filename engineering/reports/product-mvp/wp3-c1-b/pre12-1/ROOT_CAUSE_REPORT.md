@@ -18,7 +18,7 @@ Zephyr 6LoWPAN 分片发送同步等待首片发送结果。PRE11 日志中 FRAG
 
 同源码、Zephyr v3.7.0、HAL、配置、工具链和 Renode 下，Trace OFF 与 ON 都稳定复现 ACK-arm false；因此“Trace 才造成故障”被排除为本组 Renode 结果的必要条件。ON 增加约 4.2 KB Flash、30,016 B 静态 RAM，故不能据此声称其没有时序或布局影响。基线原始复现和 ON/OFF 一致性只说明观测到的失败不依赖 Trace 开关。
 
-竞争解释：① ack delay 太短——由 192 us 对比 63 us 阈值排除；②仅缺少 START——START-only 的独立对照未完成，仍是竞争假设；③单纯计数器未清零——STOP+CLEAR 干预仍失败；④ Renode Timer/共享 CC 与 SHORTS 语义不匹配——源码与寄存器观测确认不一致，组合干预与故障有关，但 Timer-only 不成功，因果充分性未确认；⑤ RADIO 交互、模型语义组合或真实硬件同类问题——仍未排除。
+竞争解释：① ack delay 太短——由 192 us 对比 63 us 阈值排除；②仅缺少 START——已完成 baseline Timer + START-only 与 Timer stand-in + START/no-delay 对照，两者都失败；单独 START 不足以恢复；③单纯计数器未清零——STOP+CLEAR 干预仍失败；④ Renode Timer/共享 CC 与 SHORTS 语义不匹配——源码与寄存器观测确认不一致，组合干预与故障有关，但 Timer-only 不成功，因果充分性未确认；⑤ RADIO 交互、模型语义组合或真实硬件同类问题——仍未排除。
 
 ## 根因边界
 
