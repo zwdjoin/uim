@@ -12,7 +12,8 @@
 |---|---|---|---|
 | timer-model-no-start | Timer stand-in 含 SHORTS，未加 HAL START override | counter=1、RADIO disabled、arm false | Timer stand-in 单独不充分 |
 | STOP+CLEAR only | copied HAL 清理生命周期 | timer count 降至约 5K，但 arm 仍 false | 单独计数器清零/停止不充分 |
-| Timer model stand-in + copied HAL START/延迟 | 临时 Timer 语义 stand-in 与 copied HAL，RADIO 模型不改 | 两轮独立 A/B 都有 arm true、ACK TX start/completion、对端 ACK RX complete | 组合条件下结果改变；因 Timer-only 未恢复；START-only 结果未单独测量，不能归因于某一个因素 |
+| baseline Timer + copied HAL START/延迟 | baseline Timer，HAL START 与固定 delay 均启用 | A/B `ACK_ARM_RETURN=false` | 新增基线因子对照，未恢复 |
+| Timer stand-in + copied HAL START/延迟 | 临时 Timer stand-in 与 copied HAL，RADIO 模型不改 | 两轮独立 A/B 都有 arm true、ACK TX start/completion、对端 ACK RX complete | 仅该组合在两轮中正向；其他七个组合均 false，见完整矩阵 |
 
 原始 baseline 的精确末轮日志见 `evidence/baseline-final-exact-traceoff/` 与 `...traceon/`。辅助阶段证据以子目录名标识，不应与基线混为一组。所有原始 run 文件在仓库，不重新生成替代。
 
