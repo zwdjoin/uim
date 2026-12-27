@@ -1,0 +1,62 @@
+From cd47561de1a57e394268e589353d6741544674dc Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:32:14 +0800
+Subject: [PATCH] Test PPI task and fork propagation timing
+
+---
+ .../NRF52840_PPIPropagationTests.cs           | 43 +++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+ create mode 100644 src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs
+
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs
+new file mode 100644
+index 000000000..42b8d523a
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs
+@@ -0,0 +1,43 @@
++// This file is licensed under the MIT License.
++using System.Collections.Generic;
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Bus;
++using Antmicro.Renode.Peripherals.Miscellaneous;
++using Antmicro.Renode.Time;
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_PPIPropagationTests
++    {
++        [Test]
++        public void TaskAndForkPropagateOnSamePeripheralTick()
++        {
++            using(var emulation = new Emulation())
++            {
++                var machine = new Machine();
++                emulation.AddMachine(machine);
++                var source = new NRF52840_EGU(machine);
++                var target = new NRF52840_EGU(machine);
++                var ppi = new NRF52840_PPI(machine);
++                var bus = machine.SystemBus;
++                bus.Register(source, new BusRangeRegistration(0x40017000, 0x1000));
++                bus.Register(target, new BusRangeRegistration(0x40018000, 0x1000));
++                bus.Register(ppi, new BusRangeRegistration(0x4001f000, 0x1000));
++                var ticks = new List<ulong>();
++                target.EventTriggered += _ => ticks.Add(machine.ClockSource.CurrentValue.Ticks);
++                ppi.WriteDoubleWord(0x510, 0x4001713c);
++                ppi.WriteDoubleWord(0x514, 0x40018000);
++                ppi.WriteDoubleWord(0x910, 0x40018004);
++                ppi.WriteDoubleWord(0x504, 1);
++                source.WriteDoubleWord(0x03c, 1);
++                emulation.RunFor(TimeInterval.FromNanoseconds(50));
++                Assert.AreEqual(0, ticks.Count);
++                emulation.RunFor(TimeInterval.FromNanoseconds(50));
++                Assert.AreEqual(2, ticks.Count);
++                Assert.AreEqual(ticks[0], ticks[1]);
++            }
++        }
++    }
++}
+-- 
+2.50.1 (Apple Git-155)
+

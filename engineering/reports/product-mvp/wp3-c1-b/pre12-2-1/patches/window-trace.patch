@@ -1,0 +1,241 @@
+diff --git a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+--- a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
++++ b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+@@ -34,6 +34,7 @@
+                 innerTimers[j] = new ComparingTimer(machine.ClockSource, InitialFrequency, this, $"compare{j}", eventEnabled: true);
+                 innerTimers[j].CompareReached += () =>
+                 {
++                    Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 102, j, innerTimers[j].Value, innerTimers[j].Compare);
+                     this.Log(LogLevel.Noisy, "Compare Reached on CC{0} is {1}", j, innerTimers[j].Compare);
+                     eventCompareEnabled[j].Value = true;
+                     EventTriggered?.Invoke((uint)Register.Compare0EventPending + 0x4u * j);
+@@ -61,6 +62,20 @@
+         public long Size => 0x1000;
+ 
+         public event Action<uint> EventTriggered;
++
++        public override uint ReadDoubleWord(long offset)
++        {
++            var result = base.ReadDoubleWord(offset);
++            if(offset >= 0x540 && offset < 0x558)
++                Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 101, (ulong)offset, result, timerRunning ? 1UL : 0UL);
++            return result;
++        }
++
++        public override void WriteDoubleWord(long offset, uint value)
++        {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 100, (ulong)offset, value, innerTimers[0].Value, timerRunning ? 1UL : 0UL);
++            base.WriteDoubleWord(offset, value);
++        }
+ 
+         private void DefineRegisters()
+         {
+diff --git a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
+--- a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
+@@ -53,6 +53,7 @@
+ 
+         public override void WriteDoubleWord(long offset, uint value)
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 200, (ulong)offset, value);
+             if(!initialized)
+             {
+                 DefinePreprogrammedChannels();
+@@ -228,6 +229,8 @@
+ 
+         private void EventReceived(int id, uint offset)
+         {
++            if((eventEndpoint[id] & EventOffsetMask) == offset)
++                Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 201, (ulong)id, eventEndpoint[id], taskEndpoint[id], channelEnabled[id].Value ? 1UL : 0UL);
+             if((eventEndpoint[id] & EventOffsetMask) != offset)
+             {
+                 // this happens when we are registered for an event in the peripheral, but we receive a different one
+@@ -254,7 +257,11 @@
+             if(taskEndpoint[id] != 0)
+             {
+                 this.Log(LogLevel.Noisy, "Received an event on channel {0} from 0x{1:X}. Triggering task at 0x{2:X}", id, eventEndpoint[id], taskEndpoint[id]);
+-                Machine.LocalTimeSource.ExecuteInNearestSyncedState(_ => BusController.WriteDoubleWord(taskEndpoint[id], 1));
++                Machine.LocalTimeSource.ExecuteInNearestSyncedState(_ =>
++                {
++                    Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 202, (ulong)id, taskEndpoint[id], eventEndpoint[id]);
++                    BusController.WriteDoubleWord(taskEndpoint[id], 1);
++                });
+             }
+             else
+             {
+@@ -263,7 +270,11 @@
+             if(forkEndpoint[id] != 0)
+             {
+                 this.Log(LogLevel.Noisy, "Received an event on channel {0} from 0x{1:X}. Triggering fork task at 0x{2:X}", id, eventEndpoint[id], forkEndpoint[id]);
+-                Machine.LocalTimeSource.ExecuteInNearestSyncedState(_ => BusController.WriteDoubleWord(forkEndpoint[id], 1));
++                Machine.LocalTimeSource.ExecuteInNearestSyncedState(_ =>
++                {
++                    Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 203, (ulong)id, forkEndpoint[id], eventEndpoint[id]);
++                    BusController.WriteDoubleWord(forkEndpoint[id], 1);
++                });
+             }
+         }
+ 
+diff --git a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
+--- a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
+@@ -24,6 +24,12 @@
+             Reset();
+         }
+ 
++        public override void WriteDoubleWord(long offset, uint value)
++        {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 300, (ulong)offset, value);
++            base.WriteDoubleWord(offset, value);
++        }
++
+         public override void Reset()
+         {
+             interruptManager.Reset();
+@@ -44,6 +50,7 @@
+                 {
+                     if(value)
+                     {
++                        Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 301, (ulong)i);
+                         interruptManager.SetInterrupt((Events)i);
+                         events[i].Value = true;
+ 
+diff --git a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+--- a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
++++ b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+@@ -51,6 +51,7 @@
+ 
+         public void ReceiveFrame(byte[] frame, IRadio sender)
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 400, (ulong)frame.Length, (ulong)radioState, Antmicro.Renode.Time.Pre12WindowTrace.Hash(frame));
+             if(radioState != State.RxIdle)
+             {
+                 rxBuffer.Enqueue(new KeyValuePair<byte[], IRadio>(frame, sender));
+@@ -333,6 +334,7 @@
+ 
+         private void SetEvent(Events @event)
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 401, (ulong)@event, (ulong)radioState);
+             interruptManager.SetInterrupt(@event);
+             events[(int)@event].Value = true;
+             EventTriggered?.Invoke((uint)@event * 4 + 0x100);
+@@ -455,6 +457,7 @@
+ 
+         private void Disable()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 0, (ulong)radioState);
+             ++radioOperationGeneration;
+             if(ccaRunning)
+             {
+@@ -498,6 +501,7 @@
+ 
+         private void TxEnable()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 1, (ulong)radioState);
+             radioState = State.TxIdle;
+             // we're skipping rampup, it's instant
+ 
+@@ -513,6 +517,7 @@
+ 
+         private void RxEnable()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 2, (ulong)radioState);
+             radioState = State.RxIdle;
+             // we're skipping rampup, it's instant
+ 
+@@ -528,6 +533,7 @@
+ 
+         private void Start()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 3, (ulong)radioState);
+             // common task for both reception and transmission
+             if(radioState == State.TxIdle)
+             {
+@@ -604,6 +610,7 @@
+             BusController.ReadBytes((ulong)(dataAddress + headerLengthInRAM), payloadLengthInRAM, data, addressLength + headerLengthInAir);
+             this.Log(LogLevel.Noisy, "Data: {0} Maxlen {1} statlen {2}", Misc.PrettyPrintCollectionHex(data), maxPacketLength.Value, staticLength.Value);
+ 
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 403, (ulong)data.Length, (ulong)radioState, Antmicro.Renode.Time.Pre12WindowTrace.Hash(data));
+             FrameSent?.Invoke(this, data);
+ 
+             var packetLength = (uint)(headerLengthInAir + payloadLengthOnAir + (crcIncludedInLength.Value ? 0 : crcLen));
+diff --git a/src/Emulator/Main/Peripherals/Wireless/WirelessMedium.cs b/src/Emulator/Main/Peripherals/Wireless/WirelessMedium.cs
+--- a/src/Emulator/Main/Peripherals/Wireless/WirelessMedium.cs
++++ b/src/Emulator/Main/Peripherals/Wireless/WirelessMedium.cs
+@@ -100,6 +100,7 @@
+ 
+         private void FrameSentHandler(IRadio sender, byte[] packet)
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(sender.GetMachine(), 500, (ulong)packet.Length, Antmicro.Renode.Time.Pre12WindowTrace.Hash(packet));
+             var senderPosition = radios[sender];
+             var currentEmulation = EmulationManager.Instance.CurrentEmulation;
+             currentEmulation.TryGetEmulationElementName(sender, out var senderName);
+@@ -126,6 +127,7 @@
+ 
+                 var vts = TimeDomainsManager.Instance.GetEffectiveVirtualTimeStamp();
+ 
++                Antmicro.Renode.Time.Pre12WindowTrace.Record(receiver.GetMachine(), 501, (ulong)packet.Length, Antmicro.Renode.Time.Pre12WindowTrace.Hash(packet), vts.TimeElapsed.Ticks);
+                 var packetCopy = packet.ToArray();
+                 if(radioHooks.TryGetValue(receiver, out var hook))
+                 {
+diff --git a/src/Emulator/Main/Time/Pre12WindowTrace.cs b/src/Emulator/Main/Time/Pre12WindowTrace.cs
+--- /dev/null
++++ b/src/Emulator/Main/Time/Pre12WindowTrace.cs
+@@ -0,0 +1,57 @@
++// Experimental observation only.
++using System;
++using System.IO;
++using System.Runtime.CompilerServices;
++using Antmicro.Renode.Core;
++namespace Antmicro.Renode.Time
++{
++    public static class Pre12WindowTrace
++    {
++        private struct Entry { public ulong Local, Clock, A, B, C, D; public int Machine, Kind; public long Seq; }
++        private const int Capacity = 16384, Pre = 2048, Post = 12288;
++        private static readonly Entry[] Buffer = new Entry[Capacity];
++        private static readonly object Gate = new object();
++        private static readonly string Path = Environment.GetEnvironmentVariable("UIM_WINDOW_TRACE");
++        private static long total, trigger = -1;
++        private static bool stopped;
++        static Pre12WindowTrace()
++        {
++            if(Path == null) return;
++            AppDomain.CurrentDomain.ProcessExit += (_, __) =>
++            {
++                lock(Gate)
++                {
++                    long start = Math.Max(0, total - Capacity);
++                    if(trigger >= 0) start = Math.Max(start, trigger - Pre);
++                    using(var w = new StreamWriter(new FileStream(Path, FileMode.CreateNew, FileAccess.Write, FileShare.Read)))
++                    {
++                        w.WriteLine("sequence,local_ticks,clock_ticks,machine,kind,a,b,c,d");
++                        for(long i = start; i < total; i++)
++                        {
++                            var e = Buffer[i % Capacity];
++                            w.WriteLine($"{e.Seq},{e.Local},{e.Clock},{e.Machine},{e.Kind},{e.A},{e.B},{e.C},{e.D}");
++                        }
++                    }
++                    File.WriteAllText(Path + ".summary", $"capacity={Capacity} total={total} start={start} trigger={trigger} frozen={stopped} overwritten={Math.Max(0, total-Capacity)}\n");
++                }
++            };
++        }
++        public static void Record(IMachine machine, int kind, ulong a = 0, ulong b = 0, ulong c = 0, ulong d = 0)
++        {
++            if(Path == null || stopped) return;
++            lock(Gate)
++            {
++                if(stopped) return;
++                if(trigger < 0 && (kind == 400 || kind == 403) && a >= 100) trigger = total;
++                Buffer[total % Capacity] = new Entry { Seq=total, Local=machine.LocalTimeSource.ElapsedVirtualTime.Ticks,
++                    Clock=machine.ClockSource.CurrentValue.Ticks, Machine=RuntimeHelpers.GetHashCode(machine), Kind=kind, A=a, B=b, C=c, D=d };
++                total++;
++                if(trigger >= 0 && total >= trigger + Post) stopped = true;
++            }
++        }
++        public static uint Hash(byte[] data)
++        {
++            unchecked { uint h = 2166136261; foreach(var b in data) h = (h ^ b) * 16777619; return h; }
++        }
++    }
++}

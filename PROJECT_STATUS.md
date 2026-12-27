@@ -1,3 +1,9 @@
+## PRE12.2.1 状态
+
+ROOT_CAUSE_PARTIALLY_CONFIRMED。隔离候选与单项测试已完成，正常固件通信尚未稳定，独立技术评审 BLOCKED。原 PRE12.2 状态保留，PRE10 未启动。详见 [调查报告](engineering/reports/product-mvp/wp3-c1-b/pre12-2-1/ROOT_CAUSE_REPORT.md)。
+
+---
+
 ## PRE12.2 当前状态
 
 HAL 源码测试与 TEMP 专项通过，联合无线验收 PARTIAL。原始模型下 512/1080 B ACK 调度失败，真实硬件 BLOCKED_EXTERNAL_DEPENDENCY。PRE10 未启动。详情见 engineering/reports/product-mvp/wp3-c1-b/pre12-2/IMPLEMENTATION_REPORT.md 及该目录的 HANDOVER.md。

@@ -1,0 +1,89 @@
+From 9220f0c3e263153cb6ec1cf3119f8dcb06fdb656 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:25:23 +0800
+Subject: [PATCH] Experiment: dispatch peripheral callbacks after releasing
+ clock lock
+
+---
+ src/Emulator/Main/Time/BaseClockSource.cs | 52 ++++++++++++++++++-----
+ 1 file changed, 41 insertions(+), 11 deletions(-)
+
+diff --git a/src/Emulator/Main/Time/BaseClockSource.cs b/src/Emulator/Main/Time/BaseClockSource.cs
+index bba72d5c1..00aac43a2 100644
+--- a/src/Emulator/Main/Time/BaseClockSource.cs
++++ b/src/Emulator/Main/Time/BaseClockSource.cs
+@@ -207,23 +207,50 @@ public virtual IEnumerable<ClockEntry> EjectClockEntries()
+             return result;
+         }
+ 
+-        public void Advance(TimeInterval time, bool immediately = false)
++        // Opt-in dispatch for clock callbacks that need peripheral bus locks.
++        // The advancing thread drains these actions outside sync, at the current
++        // virtual-time boundary, before advancing to the next one.
++        public void PostAfterAdvance(Action action)
+         {
+             lock(sync)
+             {
+-                if(time > nearestLimitIn && !skipAdvancesHigherThanNearestLimit)
++                postAdvanceActions.Enqueue(action);
++            }
++        }
++
++        public void Advance(TimeInterval time, bool immediately = false)
++        {
++            if(System.Threading.Monitor.IsEntered(sync) || System.Threading.Monitor.IsEntered(advanceGate))
++            {
++                throw new InvalidOperationException("Reentrant clock advancement is not supported.");
++            }
++            lock(advanceGate)
++            {
++                var left = time;
++                var first = true;
++                while(true)
+                 {
+-                    var left = time;
+-                    while(left.Ticks > 0)
++                    Action action = null;
++                    lock(sync)
+                     {
+-                        var thisTurn = TimeInterval.Min(nearestLimitIn, left);
+-                        left -= thisTurn;
+-                        AdvanceInner(thisTurn, immediately);
++                        if(postAdvanceActions.Count != 0)
++                        {
++                            action = postAdvanceActions.Dequeue();
++                        }
++                        else
++                        {
++                            if(!first && left.Ticks == 0) return;
++                            first = false;
++                            var step = left;
++                            if(left > nearestLimitIn && !skipAdvancesHigherThanNearestLimit)
++                            {
++                                step = nearestLimitIn;
++                            }
++                            left -= step;
++                            AdvanceInner(step, immediately);
++                        }
+                     }
+-                }
+-                else
+-                {
+-                    AdvanceInner(time, immediately);
++                    if(action != null) action();
+                 }
+             }
+         }
+@@ -476,6 +503,9 @@ private void UpdateUpdateHandler(int clockEntryIndex)
+         private TimeInterval elapsed;
+         private TimeInterval totalElapsed;
+ 
++        private readonly Queue<Action> postAdvanceActions = new Queue<Action>();
++        private readonly object advanceGate = new object();
++
+         [Constructor]
+         private readonly ThreadLocal<bool> reupdateNeeded;
+         [Constructor]
+-- 
+2.50.1 (Apple Git-155)
+

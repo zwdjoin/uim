@@ -1,0 +1,2 @@
+# Patch context and mail headers retain their original whitespace.
+*.patch -whitespace

@@ -1,0 +1,36 @@
+  正在确定要还原的项目…
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/options-parser/OptionsParser.csproj (用时 114 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/termsharp/xwt/Xwt/Xwt.csproj (用时 110 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/CxxDemangler/CxxDemangler/CxxDemangler.csproj (用时 114 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/Migrant/Migrant/Migrant.csproj (用时 110 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/BigGustave/src/BigGustave/BigGustave.csproj (用时 111 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/Packet.Net/PacketDotNet/PacketDotNet.csproj (用时 114 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/FdtSharp/FdtSharp/FdtSharp.csproj (用时 114 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/bc-csharp/crypto/crypto.csproj (用时 115 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/termsharp/TermSharp.csproj (用时 141 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/ELFSharp/ELFSharp/ELFSharp.csproj (用时 5 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/AntShell/AntShell/AntShell.csproj (用时 3 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/tools/analyzers/Analyzers.csproj (用时 214 毫秒)。
+  已还原 /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/src/Infrastructure/src/Infrastructure.csproj (用时 167 毫秒)。
+  ELFSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/ELFSharp/ELFSharp/bin/Release/net10.0/ELFSharp.dll
+  BigGustave -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/BigGustave/src/BigGustave/bin/Release/net10.0/BigGustave.dll
+  CxxDemangler -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/CxxDemangler/CxxDemangler/bin/Release/net10.0/CxxDemangler.dll
+  FdtSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/FdtSharp/FdtSharp/bin/Release/net10.0/FdtSharp.dll
+  Migrant -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/Migrant/Migrant/bin/Release/net10.0/Migrant.dll
+  PacketDotNet -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/Packet.Net/PacketDotNet/bin/Release/net10.0/PacketDotNet.dll
+  OptionsParser -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/options-parser/bin/Release/net10.0/OptionsParser.dll
+  Xwt -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/termsharp/xwt/Xwt/bin/Release/net10.0/Xwt.dll
+  AntShell -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/AntShell/AntShell/bin/Release/net10.0/AntShell.dll
+  TermSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/termsharp/bin/Release/net10.0/TermSharp.dll
+  crypto -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/lib/bc-csharp/crypto/bin/Release/net10.0/crypto.dll
+  Analyzers -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/tools/analyzers/bin/Release/netstandard2.0/Analyzers.dll
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/src/Infrastructure/src/Emulator/Main/Utilities/BitmapImageExtensions.cs(42,13): warning CS0162: 检测到无法访问的代码 [/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/src/Infrastructure/src/Infrastructure.csproj::TargetFramework=net10.0]
+  Infrastructure -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/src/Infrastructure/src/bin/Release/net10.0/Infrastructure.dll
+
+已成功生成。
+
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/src/Infrastructure/src/Emulator/Main/Utilities/BitmapImageExtensions.cs(42,13): warning CS0162: 检测到无法访问的代码 [/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-root-verified/src/Infrastructure/src/Infrastructure.csproj::TargetFramework=net10.0]
+    1 个警告
+    0 个错误
+
+已用时间 00:00:21.46

@@ -1,0 +1,203 @@
+From f79f928af4f20135fda30ddaec2ebd994f05b2be Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:25:47 +0800
+Subject: [PATCH] Experiment: dispatch posted clock actions at virtual-time
+ boundaries
+
+---
+ .../Main/Tests/UnitTests/TimeTests.cs         | 95 +++++++++++++++++++
+ src/Emulator/Main/Time/BaseClockSource.cs     | 52 +++++++---
+ 2 files changed, 136 insertions(+), 11 deletions(-)
+
+diff --git a/src/Emulator/Main/Tests/UnitTests/TimeTests.cs b/src/Emulator/Main/Tests/UnitTests/TimeTests.cs
+index 8fed2124a..24261f008 100644
+--- a/src/Emulator/Main/Tests/UnitTests/TimeTests.cs
++++ b/src/Emulator/Main/Tests/UnitTests/TimeTests.cs
+@@ -7,6 +7,10 @@
+ //
+ using System;
+ using System.Collections.Generic;
++using System.IO;
++using Antmicro.Migrant;
++using System.Threading;
++using System.Threading.Tasks;
+ 
+ using Antmicro.Renode.Time;
+ 
+@@ -17,6 +21,97 @@ namespace Antmicro.Renode.UnitTests
+     [TestFixture]
+     public class TimeTests
+     {
++        [Test]
++        public void ShouldDispatchPostedActionsOutsideClockLockBeforeNextBoundary()
++        {
++            var clock = new BaseClockSource();
++            var events = new List<string>();
++            Action handler = null;
++            handler = () =>
++            {
++                events.Add("tick");
++                clock.PostAfterAdvance(() =>
++                {
++                    // A different thread must be able to acquire the clock lock.
++                    var read = Task.Run(() => clock.GetClockEntry(handler).Value);
++                    Assert.IsTrue(read.Wait(TimeSpan.FromSeconds(5)));
++                    events.Add("post");
++                });
++            };
++            clock.AddClockEntry(new ClockEntry(1, 1, handler, null, String.Empty));
++            clock.Advance(TimeInterval.FromSeconds(3));
++            CollectionAssert.AreEqual(new[] { "tick", "post", "tick", "post", "tick", "post" }, events);
++        }
++
++        [Test]
++        public void ShouldDrainPostedActionsBeforeAdvancingAndPreserveQueueOnFailure()
++        {
++            var clock = new BaseClockSource();
++            var events = new List<string>();
++            clock.PostAfterAdvance(() => { events.Add("first"); throw new InvalidOperationException(); });
++            clock.PostAfterAdvance(() => events.Add("second"));
++            Assert.Throws<InvalidOperationException>(() => clock.Advance(TimeInterval.FromSeconds(1)));
++            clock.Advance(TimeInterval.FromSeconds(1));
++            CollectionAssert.AreEqual(new[] { "first", "second" }, events);
++        }
++
++        [Test]
++        public void ShouldRejectReentrantAdvanceFromPostedAction()
++        {
++            var clock = new BaseClockSource();
++            clock.PostAfterAdvance(() =>
++                Assert.Throws<InvalidOperationException>(() => clock.Advance(TimeInterval.FromSeconds(1))));
++            clock.Advance(TimeInterval.FromSeconds(1));
++        }
++
++        [Test]
++        public void ShouldSerializeConcurrentAdvanceAcrossPostedActions()
++        {
++            var clock = new BaseClockSource();
++            using(var entered = new ManualResetEventSlim())
++            using(var release = new ManualResetEventSlim())
++            using(var secondStarted = new ManualResetEventSlim())
++            {
++                clock.PostAfterAdvance(() => { entered.Set(); release.Wait(TimeSpan.FromSeconds(5)); });
++                var first = Task.Run(() => clock.Advance(TimeInterval.FromSeconds(1)));
++                Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5)));
++                var second = Task.Run(() => { secondStarted.Set(); clock.Advance(TimeInterval.FromSeconds(1)); });
++                Assert.IsTrue(secondStarted.Wait(TimeSpan.FromSeconds(5)));
++                try { Assert.IsFalse(second.Wait(TimeSpan.FromMilliseconds(50))); }
++                finally { release.Set(); }
++                Assert.IsTrue(Task.WaitAll(new[] { first, second }, TimeSpan.FromSeconds(5)));
++            }
++        }
++
++        [Test]
++        public void ShouldRestorePendingPostedAction()
++        {
++            var state = new PostedState { Clock = new BaseClockSource(), Counter = new PostedCounter() };
++            var counter = state.Counter;
++            state.Clock.PostAfterAdvance(() => counter.Increment());
++            var serializer = new Serializer();
++            using(var stream = new MemoryStream())
++            {
++                serializer.Serialize(state, stream);
++                stream.Position = 0;
++                var restored = serializer.Deserialize<PostedState>(stream);
++                restored.Clock.Advance(TimeInterval.FromSeconds(1));
++                Assert.AreEqual(1, restored.Counter.Value);
++            }
++        }
++
++        private class PostedState
++        {
++            public BaseClockSource Clock;
++            public PostedCounter Counter;
++        }
++
++        private class PostedCounter
++        {
++            public int Value;
++            public void Increment() { Value++; }
++        }
++
+         [Test]
+         public void ShouldTickWithOneHandler()
+         {
+diff --git a/src/Emulator/Main/Time/BaseClockSource.cs b/src/Emulator/Main/Time/BaseClockSource.cs
+index bba72d5c1..00aac43a2 100644
+--- a/src/Emulator/Main/Time/BaseClockSource.cs
++++ b/src/Emulator/Main/Time/BaseClockSource.cs
+@@ -207,23 +207,50 @@ public virtual IEnumerable<ClockEntry> EjectClockEntries()
+             return result;
+         }
+ 
+-        public void Advance(TimeInterval time, bool immediately = false)
++        // Opt-in dispatch for clock callbacks that need peripheral bus locks.
++        // The advancing thread drains these actions outside sync, at the current
++        // virtual-time boundary, before advancing to the next one.
++        public void PostAfterAdvance(Action action)
+         {
+             lock(sync)
+             {
+-                if(time > nearestLimitIn && !skipAdvancesHigherThanNearestLimit)
++                postAdvanceActions.Enqueue(action);
++            }
++        }
++
++        public void Advance(TimeInterval time, bool immediately = false)
++        {
++            if(System.Threading.Monitor.IsEntered(sync) || System.Threading.Monitor.IsEntered(advanceGate))
++            {
++                throw new InvalidOperationException("Reentrant clock advancement is not supported.");
++            }
++            lock(advanceGate)
++            {
++                var left = time;
++                var first = true;
++                while(true)
+                 {
+-                    var left = time;
+-                    while(left.Ticks > 0)
++                    Action action = null;
++                    lock(sync)
+                     {
+-                        var thisTurn = TimeInterval.Min(nearestLimitIn, left);
+-                        left -= thisTurn;
+-                        AdvanceInner(thisTurn, immediately);
++                        if(postAdvanceActions.Count != 0)
++                        {
++                            action = postAdvanceActions.Dequeue();
++                        }
++                        else
++                        {
++                            if(!first && left.Ticks == 0) return;
++                            first = false;
++                            var step = left;
++                            if(left > nearestLimitIn && !skipAdvancesHigherThanNearestLimit)
++                            {
++                                step = nearestLimitIn;
++                            }
++                            left -= step;
++                            AdvanceInner(step, immediately);
++                        }
+                     }
+-                }
+-                else
+-                {
+-                    AdvanceInner(time, immediately);
++                    if(action != null) action();
+                 }
+             }
+         }
+@@ -476,6 +503,9 @@ private void UpdateUpdateHandler(int clockEntryIndex)
+         private TimeInterval elapsed;
+         private TimeInterval totalElapsed;
+ 
++        private readonly Queue<Action> postAdvanceActions = new Queue<Action>();
++        private readonly object advanceGate = new object();
++
+         [Constructor]
+         private readonly ThreadLocal<bool> reupdateNeeded;
+         [Constructor]
+-- 
+2.50.1 (Apple Git-155)
+

@@ -1,0 +1,102 @@
+From be64aff927fccc1aee1f004d44f2d283cdd40e20 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 23:03:37 +0800
+Subject: [PATCH] Test radio, EGU, PPI and timer trigger chains
+
+---
+ .../NRF52840_TriggerChainTests.cs             | 83 +++++++++++++++++++
+ 1 file changed, 83 insertions(+)
+ create mode 100644 src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs
+
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs
+new file mode 100644
+index 000000000..7bac5f469
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs
+@@ -0,0 +1,83 @@
++// This file is licensed under the MIT License.
++// Full license text is available in 'licenses/MIT.txt'.
++using System.Collections.Generic;
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Bus;
++using Antmicro.Renode.Peripherals.Miscellaneous;
++using Antmicro.Renode.Peripherals.Timers;
++using Antmicro.Renode.Peripherals.Wireless;
++using Antmicro.Renode.Time;
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_TriggerChainTests
++    {
++        [Test]
++        public void RadioDisabledShouldTriggerEguAndTimerThroughPpi()
++        {
++            using(var emulation = new Emulation())
++            {
++                var machine = new Machine();
++                emulation.AddMachine(machine);
++                var radio = new NRF52840_Radio(machine);
++                var timer = new NRF52840_Timer(machine, 4);
++                var egu = new NRF52840_EGU(machine);
++                var ppi = new NRF52840_PPI(machine);
++                var bus = machine.SystemBus;
++                bus.Register(radio, new BusRangeRegistration(0x40001000, 0x1000));
++                bus.Register(timer, new BusRangeRegistration(0x40008000, 0x1000));
++                bus.Register(egu, new BusRangeRegistration(0x40017000, 0x1000));
++                bus.Register(ppi, new BusRangeRegistration(0x4001f000, 0x1000));
++                var events = new List<uint>();
++                egu.EventTriggered += events.Add;
++                timer.WriteDoubleWord(0x508, 3); // 32-bit
++                timer.WriteDoubleWord(0x510, 4); // 1 MHz
++                ppi.WriteDoubleWord(0x540, 0x40001110); // ch6 RADIO DISABLED
++                ppi.WriteDoubleWord(0x544, 0x4001703c); // EGU trigger 15
++                ppi.WriteDoubleWord(0x550, 0x4001713c); // ch8 EGU triggered 15
++                ppi.WriteDoubleWord(0x554, 0x40008000); // TIMER START
++                ppi.WriteDoubleWord(0x504, (1u << 6) | (1u << 8));
++                radio.WriteDoubleWord(0x510, 15);
++                radio.WriteDoubleWord(0x004, 1); // RXEN
++                emulation.RunFor(TimeInterval.FromMicroseconds(50));
++                radio.WriteDoubleWord(0x010, 1); // DISABLE
++                emulation.RunFor(TimeInterval.FromMicroseconds(20));
++                timer.WriteDoubleWord(0x048, 1); // CAPTURE2
++                Assert.Contains(0x13cu, events);
++                Assert.AreEqual(1u, egu.ReadDoubleWord(0x13c));
++                Assert.Greater(timer.ReadDoubleWord(0x548), 0u);
++                Assert.LessOrEqual(timer.ReadDoubleWord(0x548), 20u);
++            }
++        }
++
++        [Test]
++        public void TimerCompareShouldTriggerRadioTxEnableThroughPpi()
++        {
++            using(var emulation = new Emulation())
++            {
++                var machine = new Machine();
++                emulation.AddMachine(machine);
++                var radio = new NRF52840_Radio(machine);
++                var timer = new NRF52840_Timer(machine, 4);
++                var ppi = new NRF52840_PPI(machine);
++                var bus = machine.SystemBus;
++                bus.Register(radio, new BusRangeRegistration(0x40001000, 0x1000));
++                bus.Register(timer, new BusRangeRegistration(0x40008000, 0x1000));
++                bus.Register(ppi, new BusRangeRegistration(0x4001f000, 0x1000));
++                radio.WriteDoubleWord(0x510, 15);
++                timer.WriteDoubleWord(0x508, 3);
++                timer.WriteDoubleWord(0x510, 4);
++                timer.WriteDoubleWord(0x540, 20);
++                ppi.WriteDoubleWord(0x558, 0x40008140); // ch9 COMPARE0
++                ppi.WriteDoubleWord(0x55c, 0x40001000); // RADIO TXEN
++                ppi.WriteDoubleWord(0x504, 1u << 9);
++                timer.WriteDoubleWord(0x000, 1);
++                emulation.RunFor(TimeInterval.FromMicroseconds(80));
++                Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
++                Assert.AreEqual(1u, radio.ReadDoubleWord(0x154)); // TXREADY
++            }
++        }
++    }
++}
+-- 
+2.50.1 (Apple Git-155)
+

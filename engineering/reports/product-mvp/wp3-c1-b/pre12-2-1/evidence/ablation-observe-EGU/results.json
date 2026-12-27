@@ -1,0 +1,94 @@
+{
+  "elf_a_sha256": "4ce2850a65880b354a86df55a4c0dbca12a55cb702bab5b35abe6d5c6620cafc",
+  "elf_b_sha256": "f222d2ab3558831df61f9e4b577959988823e9aaa2aed69c1fa74091912a7e43",
+  "infrastructure_sha256": "f8c7d9961f812714562e8dd4fd5b5cdc0bec806561bc66a88a3d3491c5ad885e",
+  "platform_sha256": "4b368678d6f319c6d4e61cd4bda1d6b7e0e5f6be183eb127721e344539c9843e",
+  "robot_sha256": "c67585aafa6b55aad072632451aca2cb6ee96ddac3be4dc0acf27b4ade9d0782",
+  "runs": [
+    {
+      "run": 1,
+      "returncode": 0,
+      "delivered": true,
+      "seconds": 24.612,
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio_events": {},
+          "fragment_dispatch": {
+            "192": 1,
+            "224": 4
+          },
+          "fragment_summary": [],
+          "radio_summary": [],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio_events": {
+            "BACKOFF_START": 8,
+            "BACKOFF_WAIT": 12,
+            "CCA_RESULT": 11,
+            "CCA_END": 7,
+            "MAC_RX_FRAME": 9,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "ACK_GENERATED": 18,
+            "ACK_SUBMIT": 6,
+            "ACK_ARM_RETURN": 6,
+            "ACK_TX_START": 6,
+            "ACK_TX_COMPLETE": 6,
+            "ACK_RX_START": 1,
+            "ACK_RX_CALLBACK": 1,
+            "ACK_RX_COMPLETE": 1
+          },
+          "fragment_dispatch": {
+            "192": 1,
+            "224": 5
+          },
+          "fragment_summary": [
+            "C1B_FRAG_END count=6 dropped=0"
+          ],
+          "radio_summary": [
+            "C1B_RADIO_END count=128 dropped=62"
+          ],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        }
+      },
+      "command": [
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/ablate-EGU/renode-test",
+        "--skip-building",
+        "--save-logs",
+        "always",
+        "--renode-config",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/renode-config.ini",
+        "-r",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/ablation-observe-EGU/run-01/robot",
+        "--variable",
+        "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/ablate-EGU",
+        "--variable",
+        "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/observe-456-A/zephyr/zephyr.elf",
+        "--variable",
+        "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/ablation-observe-EGU/run-01/A.uart.log",
+        "--variable",
+        "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/observe-456-B/zephyr/zephyr.elf",
+        "--variable",
+        "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/ablation-observe-EGU/run-01/B.uart.log",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/control.robot"
+      ]
+    }
+  ]
+}

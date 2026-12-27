@@ -1,0 +1,58 @@
+From ca1a1be4c73547ca07d41adda440690604ce13e8 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:16:30 +0800
+Subject: [PATCH] Experiment: discard IEEE frames arriving outside RX idle
+
+---
+ .../Peripherals/Wireless/NRF52840_Radio.cs      |  6 ++++++
+ .../PeripheralsTests/NRF52840_RadioTests.cs     | 17 +++++++++++++++++
+ 2 files changed, 23 insertions(+)
+
+diff --git a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+index 1b2cc75f3..115292a46 100644
+--- a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
++++ b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+@@ -51,6 +51,12 @@ public void FakePacket()
+ 
+         public void ReceiveFrame(byte[] frame, IRadio sender)
+         {
++            // An IEEE 802.15.4 frame arriving while the receiver is unavailable
++            // cannot be received later by replaying a buffered frame.
++            if(IsIEEE802154Mode && radioState != State.RxIdle)
++            {
++                return;
++            }
+             if(radioState != State.RxIdle)
+             {
+                 rxBuffer.Enqueue(new KeyValuePair<byte[], IRadio>(frame, sender));
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
+index 17ef293f7..b7f7754f3 100644
+--- a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
+@@ -300,6 +300,23 @@ public void ShouldUseIEEE802154LengthIncludingFCSForAirtimeAndRAM()
+             Assert.AreEqual(0xAF, sentFrame[17]);
+         }
+ 
++        [Test]
++        public void ShouldNotReplayIEEEFrameArrivingWhileTransmitting()
++        {
++            ConfigureTx(mode: 15);
++            radio.WriteDoubleWord(0x000, 1); // TXEN
++            radio.WriteDoubleWord(0x008, 1); // START
++            radio.ReceiveFrame(new byte[] { 0, 2, 0xAA, 0xBB }, null);
++            emulation.RunFor(TimeInterval.FromMicroseconds(320));
++            radio.WriteDoubleWord(0x10C, 0); // clear END
++            radio.WriteDoubleWord(0x010, 1); // DISABLE
++            radio.WriteDoubleWord(0x004, 1); // RXEN
++            radio.WriteDoubleWord(0x008, 1); // START
++            emulation.RunFor(TimeInterval.FromMicroseconds(320));
++            Assert.AreEqual(0u, radio.ReadDoubleWord(0x10C));
++            Assert.AreEqual(0u, radio.ReadDoubleWord(0x104));
++        }
++
+         private void ConfigureTx(uint mode)
+         {
+             var memory = new MappedMemory(machine, 0x100);
+-- 
+2.50.1 (Apple Git-155)
+

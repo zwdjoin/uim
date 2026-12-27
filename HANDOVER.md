@@ -1,3 +1,9 @@
+## PRE12.2.1 调查交接
+
+大包 ACK 仿真调查部分确认。候选模型仍有重复运行失败，独立评审 BLOCKED。先检查时钟锁顺序与同周期事件，再完成反转实验及完整回归。PRE10 未启动，真实 RF 未验证。详见 [PRE12.2.1 交接](engineering/reports/product-mvp/wp3-c1-b/pre12-2-1/HANDOVER.md)。
+
+---
+
 ## PRE12.2 修复与验证检查点
 
 HAL 源码测试与 TEMP 专项通过，联合无线验收 PARTIAL。原始模型下 512/1080 B ACK 调度失败，真实硬件 BLOCKED_EXTERNAL_DEPENDENCY。PRE10 未启动。详情见 engineering/reports/product-mvp/wp3-c1-b/pre12-2/IMPLEMENTATION_REPORT.md 及该目录的 HANDOVER.md。

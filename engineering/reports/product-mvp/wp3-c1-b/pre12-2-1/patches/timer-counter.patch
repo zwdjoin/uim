@@ -1,0 +1,593 @@
+From 7178c8448954d8e87e1b0889b78878546745bb7d Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:04:34 +0800
+Subject: [PATCH] Experiment: model shared nRF52840 TIMER counter and compare
+ shortcuts
+
+---
+ .../Peripherals/Timers/NRF52840_Timer.cs      | 423 +++++++-----------
+ .../PeripheralsTests/NRF52840_TimerTests.cs   |  89 ++++
+ 2 files changed, 263 insertions(+), 249 deletions(-)
+ create mode 100644 src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs
+
+diff --git a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+index 6c1a19998..a8ff36d45 100644
+--- a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
++++ b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+@@ -1,16 +1,16 @@
+-﻿//
++//
+ // Copyright (c) 2010-2025 Antmicro
+ //
+ // This file is licensed under the MIT License.
+ // Full license text is available in 'licenses/MIT.txt'.
+ //
+ using System;
+-
+ using Antmicro.Renode.Core;
+ using Antmicro.Renode.Core.Structure.Registers;
+ using Antmicro.Renode.Exceptions;
+ using Antmicro.Renode.Logging;
+ using Antmicro.Renode.Peripherals.Miscellaneous;
++using Antmicro.Renode.Time;
+ 
+ namespace Antmicro.Renode.Peripherals.Timers
+ {
+@@ -18,33 +18,19 @@ public class NRF52840_Timer : BasicDoubleWordPeripheral, IKnownSize, INRFEventPr
+     {
+         public NRF52840_Timer(IMachine machine, int numberOfEvents) : base(machine)
+         {
+-            IRQ = new GPIO();
+-
+-            if(numberOfEvents > MaxNumberOfEvents)
+-            {
+-                throw new ConstructionException($"Cannot create {nameof(NRF52840_Timer)} with {numberOfEvents} events (must be less than {MaxNumberOfEvents})");
+-            }
++            if(numberOfEvents < 1 || numberOfEvents > 6)
++                throw new ConstructionException("Invalid TIMER CC count");
+             this.numberOfEvents = numberOfEvents;
+-
+-            this.eventCompareEnabled = new IFlagRegisterField[numberOfEvents];
+-            innerTimers = new ComparingTimer[numberOfEvents];
+-            for(var i = 0u; i < innerTimers.Length; i++)
+-            {
+-                var j = i;
+-                innerTimers[j] = new ComparingTimer(machine.ClockSource, InitialFrequency, this, $"compare{j}", eventEnabled: true);
+-                innerTimers[j].CompareReached += () =>
+-                {
+-                    this.Log(LogLevel.Noisy, "Compare Reached on CC{0} is {1}", j, innerTimers[j].Compare);
+-                    eventCompareEnabled[j].Value = true;
+-                    EventTriggered?.Invoke((uint)Register.Compare0EventPending + 0x4u * j);
+-                    UpdateInterrupts();
+-                };
+-            }
+-
++            IRQ = new GPIO();
++            events = new IFlagRegisterField[numberOfEvents];
++            compares = new uint[numberOfEvents];
++            clock = new LimitTimer(machine.ClockSource, 16000000, this, "timer",
++                limit: 1UL << 32, direction: Direction.Ascending,
++                workMode: WorkMode.OneShot, eventEnabled: true);
++            clock.LimitReached += CompareReached;
+             DefineRegisters();
+         }
+ 
+-        // Synchronize MMIO with the CPU's virtual time before accessing the timer.
+         public override uint ReadDoubleWord(long offset)
+         {
+             NRF52840TimerCpuSync.Sync(Machine);
+@@ -61,252 +47,191 @@ public override void WriteDoubleWord(long offset, uint value)
+         public override void Reset()
+         {
+             base.Reset();
+-
+-            foreach(var timer in innerTimers)
+-            {
+-                timer.Reset();
+-            }
+-
++            running = false;
++            clock.Reset();
++            baseCount = 0;
++            scheduledTarget = 0;
++            lastStopTick = ulong.MaxValue;
++            Array.Clear(compares, 0, compares.Length);
+             IRQ.Unset();
+         }
+ 
+         public GPIO IRQ { get; }
+-
+         public long Size => 0x1000;
+-
+         public event Action<uint> EventTriggered;
+ 
+-        private void DefineRegisters()
++        private ulong Modulus
+         {
+-            Register.Start.Define(this)
+-                .WithFlag(0, FieldMode.Write, name: "TASKS_START", writeCallback: (_, value) =>
+-                {
+-                    if(value)
+-                    {
+-                        timerRunning = true;
+-                        if(mode.Value == Mode.Timer)
+-                        {
+-                            foreach(var timer in innerTimers)
+-                            {
+-                                timer.Enabled = true;
+-                            }
+-                        }
+-                    }
+-                })
+-                .WithReservedBits(1, 31)
+-            ;
+-
+-            Register.Stop.Define(this)
+-                .WithFlag(0, FieldMode.Write, name: "TASKS_STOP", writeCallback: (_, value) =>
+-                {
+-                    if(value)
+-                    {
+-                        timerRunning = false;
+-                        foreach(var timer in innerTimers)
+-                        {
+-                            timer.Enabled = false;
+-                        }
+-                    }
+-                })
+-                .WithReservedBits(1, 31)
+-            ;
+-
+-            Register.Count.Define(this)
+-                .WithFlag(0, FieldMode.Write, name: "TASK_COUNT", writeCallback: (_, value) =>
+-                {
+-                    if(value)
+-                    {
+-                        if(!timerRunning)
+-                        {
+-                            this.Log(LogLevel.Warning, "Triggered TASK_COUNT before issuing TASK_START, ignoring...");
+-                            return;
+-                        }
+-                        if(mode.Value == Mode.Timer)
+-                        {
+-                            this.Log(LogLevel.Warning, "Triggered TASK_COUNT in TIMER mode, ignoring...");
+-                            return;
+-                        }
+-                        var i = 0;
+-                        foreach(var timer in innerTimers)
+-                        {
+-                            timer.Value++;
+-                            if(timer.Compare == timer.Value)
+-                            {
+-                                eventCompareEnabled[i].Value = true;
+-                                UpdateInterrupts();
+-                            }
+-                            i++;
+-                        }
+-                    }
+-                })
+-                .WithReservedBits(1, 31)
+-            ;
+-
+-            Register.Clear.Define(this)
+-                .WithFlag(0, FieldMode.Write, name: "TASK_CLEAR", writeCallback: (_, value) =>
+-                {
+-                    if(value)
+-                    {
+-                        foreach(var timer in innerTimers)
+-                        {
+-                            timer.Value = 0;
+-                        }
+-                    }
+-                })
+-                .WithReservedBits(1, 31)
+-            ;
+-
+-            Register.Capture0.DefineMany(this, (uint)numberOfEvents, setup: (register, idx) =>
++            get
+             {
+-                register
+-                    .WithFlag(0, FieldMode.Write, name: "TASKS_CAPTURE", writeCallback: (_, __) =>
+-                    {
+-                        SetCompare(idx, innerTimers[idx].Value);
+-                    })
+-                    .WithReservedBits(1, 31);
+-            });
+-
+-            Register.Compare0EventPending.DefineMany(this, (uint)numberOfEvents, setup: (register, idx) =>
+-            {
+-                register
+-                    .WithFlag(0, out eventCompareEnabled[idx], name: $"EVENTS_COMPARE[{idx}]", writeCallback: (_, __) =>
+-                    {
+-                        UpdateInterrupts();
+-                    })
+-                    .WithReservedBits(1, 31);
+-            });
+-
+-            Register.InterruptEnableSet.Define(this)
+-                .WithReservedBits(0, 16)
+-                .WithFlags(16, numberOfEvents, out eventCompareInterruptEnabled, FieldMode.Set | FieldMode.Read, name: "COMPARE")
+-                .WithReservedBits(22 - MaxNumberOfEvents + numberOfEvents, 10 + MaxNumberOfEvents - numberOfEvents)
+-                .WithChangeCallback((_, __) =>
++                switch(bitMode.Value)
+                 {
+-                    UpdateInterrupts();
+-                })
+-            ;
+-
+-            Register.InterruptEnableClear.Define(this)
+-                .WithReservedBits(0, 16)
+-                .WithFlags(16, numberOfEvents, name: "COMPARE", writeCallback: (i, _, value) => { if(value) eventCompareInterruptEnabled[i].Value = false; })
+-                .WithReservedBits(22 - MaxNumberOfEvents + numberOfEvents, 10 + MaxNumberOfEvents - numberOfEvents)
+-                .WithChangeCallback((_, __) =>
+-                {
+-                    UpdateInterrupts();
+-                })
+-            ;
+-
+-            Register.Mode.Define(this)
+-                .WithEnumField(0, 2, out mode, name: "MODE", changeCallback: (_, value) =>
+-                {
+-                    if(value != Mode.Timer && innerTimers[0].Enabled)
+-                    {
+-                        this.Log(LogLevel.Error, "Switching timer to COUNTER mode while the timer is running");
+-                    }
+-                })
+-            ;
+-
+-            Register.Prescaler.Define(this)
+-                .WithValueField(0, 4, out prescaler, name: "PRESCALER", writeCallback: (_, value) =>
+-                {
+-                    foreach(var timer in innerTimers)
+-                    {
+-                        timer.Divider = (uint)(1 << (int)value);
+-                    }
+-                })
+-                .WithReservedBits(12, 20)
+-            ;
++                    case 1: return 1UL << 8;
++                    case 2: return 1UL << 24;
++                    case 3: return 1UL << 32;
++                    default: return 1UL << 16;
++                }
++            }
++        }
++        private ulong Count => (baseCount + clock.Value) & (Modulus - 1);
++        private bool TimerMode => mode.Value == 0;
+ 
+-            Register.Compare0.DefineMany(this, (uint)numberOfEvents, setup: (register, idx) =>
++        private ulong PeripheralTick => Machine.ClockSource.CurrentValue.Ticks * 2 / 125;
++        private void StartTimer()
++        {
++            if(lastStopTick == PeripheralTick) return;
++            if(running) return;
++            // START begins a new prescaler phase.
++            clock.Reset();
++            clock.Divider = 1UL << (int)prescaler.Value;
++            running = true;
++            Schedule();
++        }
++        private void StopTimer()
++        {
++            var current = Count;
++            clock.Enabled = false;
++            clock.Value = 0;
++            baseCount = current;
++            running = false;
++        }
++        private void ClearTimer()
++        {
++            clock.Value = 0;
++            baseCount = 0;
++            Schedule();
++        }
++        private void Schedule()
++        {
++            var current = Count;
++            clock.Value = 0;
++            baseCount = current;
++            if(!running || !TimerMode)
++            {
++                clock.Enabled = false;
++                return;
++            }
++            var modulus = Modulus;
++            var nearest = modulus;
++            var target = current;
++            for(var i = 0; i < numberOfEvents; i++)
+             {
+-                register
+-                    .WithValueField(0, 32, name: "CAPTURE_COMPARE", writeCallback: (_, value) =>
+-                    {
+-                        SetCompare(idx, value);
+-                    },
+-                    valueProviderCallback: _ =>
+-                    {
+-                        return (uint)innerTimers[idx].Compare;
+-                    });
+-            });
++                var cc = (ulong)compares[i] & (modulus - 1);
++                var delay = (cc + modulus - current) % modulus;
++                if(delay == 0) delay = modulus;
++                if(delay <= nearest) { nearest = delay; target = cc; }
++            }
++            scheduledTarget = target;
++            clock.Limit = nearest;
++            clock.Enabled = true;
+         }
+-
+-        private void SetCompare(int idx, ulong value)
++        private void CompareReached()
+         {
+-            eventCompareEnabled[idx].Value = false;
+-            UpdateInterrupts();
+-            innerTimers[idx].Compare = value;
++            if(!running || !TimerMode) return;
++            baseCount = scheduledTarget;
++            var matches = new bool[numberOfEvents];
++            for(var i = 0; i < numberOfEvents; i++)
++                matches[i] = ((ulong)compares[i] & (Modulus - 1)) == scheduledTarget;
++            HandleMatches(matches);
+         }
+-
+-        private void UpdateInterrupts()
++        private void HandleMatches(bool[] matches)
+         {
+-            var flag = false;
+-
++            var clear = false;
++            var stop = false;
+             for(var i = 0; i < numberOfEvents; i++)
+             {
+-                flag |= eventCompareInterruptEnabled[i].Value && eventCompareEnabled[i].Value;
++                if(!matches[i]) continue;
++                events[i].Value = true;
++                clear |= (shortcuts.Value & (1UL << i)) != 0;
++                stop |= (shortcuts.Value & (1UL << (8 + i))) != 0;
+             }
+-
+-            IRQ.Set(flag);
++            if(stop) StopTimer();
++            if(clear) { clock.Value = 0; baseCount = 0; }
++            Schedule();
++            for(var i = 0; i < numberOfEvents; i++)
++                if(matches[i]) EventTriggered?.Invoke(0x140u + 4u * (uint)i);
++            UpdateInterrupts();
+         }
+-
+-        private IFlagRegisterField[] eventCompareInterruptEnabled;
+-        private IValueRegisterField prescaler;
+-        private IEnumRegisterField<Mode> mode;
+-        private bool timerRunning;
+-
+-        private readonly IFlagRegisterField[] eventCompareEnabled;
+-
+-        private readonly ComparingTimer[] innerTimers;
+-
+-        private readonly int numberOfEvents;
+-        private const int InitialFrequency = 16000000;
+-        private const int MaxNumberOfEvents = 6;
+-
+-        private enum Mode
++        private void WriteCompare(int index, uint value)
+         {
+-            Timer,
+-            Counter,
+-            LowPowerCounter
++            compares[index] = value;
++            Schedule();
+         }
+-
+-        private enum Register : long
++        private void DefineRegisters()
+         {
+-            Start = 0x000,
+-            Stop = 0x004,
+-            Count = 0x008,
+-            Clear = 0x00C,
+-            Shutdown = 0x010,
+-
+-            Capture0 = 0x040,
+-            Capture1 = 0x044,
+-            Capture2 = 0x048,
+-            Capture3 = 0x04C,
+-            Capture4 = 0x050,
+-            Capture5 = 0x054,
+-
+-            Compare0EventPending = 0x140,
+-            Compare1EventPending = 0x144,
+-            Compare2EventPending = 0x148,
+-            Compare3EventPending = 0x14C,
+-            Compare4EventPending = 0x150,
+-            Compare5EventPending = 0x154,
+-
+-            Shortcuts = 0x200,
+-
+-            InterruptEnableSet = 0x304,
+-            InterruptEnableClear = 0x308,
+-
+-            Mode = 0x504,
+-            BitMode = 0x508,
+-            Prescaler = 0x510,
+-
+-            Compare0 = 0x540,
+-            Compare1 = 0x544,
+-            Compare2 = 0x548,
+-            Compare3 = 0x54C,
+-            Compare4 = 0x550,
+-            Compare5 = 0x554
++            ((Register)0x000).Define(this).WithFlag(0, FieldMode.Write, name: "TASKS_START",
++                writeCallback: (_, v) => { if(v) StartTimer(); }).WithReservedBits(1, 31);
++            ((Register)0x004).Define(this).WithFlag(0, FieldMode.Write, name: "TASKS_STOP",
++                writeCallback: (_, v) => { if(v) { lastStopTick = PeripheralTick; StopTimer(); } }).WithReservedBits(1, 31);
++            ((Register)0x008).Define(this).WithFlag(0, FieldMode.Write, name: "TASKS_COUNT",
++                writeCallback: (_, v) =>
++                {
++                    if(!v || !running || TimerMode) return;
++                    var next = (Count + 1) % Modulus;
++                    clock.Value = 0;
++                    baseCount = next;
++                    var matches = new bool[numberOfEvents];
++                    for(var i = 0; i < numberOfEvents; i++)
++                        matches[i] = ((ulong)compares[i] & (Modulus - 1)) == next;
++                    HandleMatches(matches);
++                }).WithReservedBits(1, 31);
++            ((Register)0x00C).Define(this).WithFlag(0, FieldMode.Write, name: "TASKS_CLEAR",
++                writeCallback: (_, v) => { if(v) ClearTimer(); }).WithReservedBits(1, 31);
++            ((Register)0x010).Define(this).WithFlag(0, FieldMode.Write, name: "TASKS_SHUTDOWN",
++                writeCallback: (_, v) => { if(v) { StopTimer(); baseCount = 0; } }).WithReservedBits(1, 31);
++            ((Register)0x040).DefineMany(this, (uint)numberOfEvents, setup: (reg, i) =>
++                reg.WithFlag(0, FieldMode.Write, name: "TASKS_CAPTURE", writeCallback: (_, v) =>
++                {
++                    if(v) { WriteCompare(i, (uint)Count); }
++                }).WithReservedBits(1, 31));
++            ((Register)0x140).DefineMany(this, (uint)numberOfEvents, setup: (reg, i) =>
++                reg.WithFlag(0, out events[i], name: $"EVENTS_COMPARE[{i}]",
++                    writeCallback: (_, __) => UpdateInterrupts()).WithReservedBits(1, 31));
++            ((Register)0x200).Define(this).WithValueField(0, 16, out shortcuts, name: "SHORTS")
++                .WithReservedBits(16, 16);
++            ((Register)0x304).Define(this).WithReservedBits(0, 16)
++                .WithFlags(16, numberOfEvents, out interruptEnabled, FieldMode.Set | FieldMode.Read, name: "COMPARE")
++                .WithReservedBits(16 + numberOfEvents, 16 - numberOfEvents)
++                .WithChangeCallback((_, __) => UpdateInterrupts());
++            ((Register)0x308).Define(this).WithReservedBits(0, 16)
++                .WithFlags(16, numberOfEvents, name: "COMPARE", writeCallback: (i, _, v) =>
++                    { if(v) interruptEnabled[i].Value = false; })
++                .WithReservedBits(16 + numberOfEvents, 16 - numberOfEvents)
++                .WithChangeCallback((_, __) => UpdateInterrupts());
++            ((Register)0x504).Define(this).WithValueField(0, 2, out mode, name: "MODE")
++                .WithReservedBits(2, 30);
++            ((Register)0x508).Define(this).WithValueField(0, 2, out bitMode, name: "BITMODE",
++                writeCallback: (_, v) =>
++                {
++                    if(running) return;
++                    baseCount &= Modulus - 1;
++                }).WithReservedBits(2, 30);
++            ((Register)0x510).Define(this).WithValueField(0, 4, out prescaler, name: "PRESCALER",
++                writeCallback: (_, v) =>
++                {
++                    if(running) return;
++                    clock.Divider = 1UL << (int)v;
++                }).WithReservedBits(4, 28);
++            ((Register)0x540).DefineMany(this, (uint)numberOfEvents, setup: (reg, i) =>
++                reg.WithValueField(0, 32, name: "CC", writeCallback: (_, v) => WriteCompare(i, (uint)v),
++                    valueProviderCallback: _ => compares[i]));
++        }
++        private void UpdateInterrupts()
++        {
++            var flag = false;
++            for(var i = 0; i < numberOfEvents; i++) flag |= events[i].Value && interruptEnabled[i].Value;
++            IRQ.Set(flag);
+         }
++
++        private ulong lastStopTick = ulong.MaxValue;
++        private bool running;
++        private IValueRegisterField mode, bitMode, prescaler, shortcuts;
++        private IFlagRegisterField[] interruptEnabled;
++        private readonly IFlagRegisterField[] events;
++        private readonly uint[] compares;
++        private ulong baseCount, scheduledTarget;
++        private readonly LimitTimer clock;
++        private readonly int numberOfEvents;
++        private enum Register : long { }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs
+new file mode 100644
+index 000000000..c8fb1cfa4
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs
+@@ -0,0 +1,89 @@
++// This file is licensed under the MIT License.
++// Full license text is available in 'licenses/MIT.txt'.
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Timers;
++using Antmicro.Renode.Time;
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_TimerTests
++    {
++        [SetUp]
++        public void SetUp()
++        {
++            emulation = new Emulation();
++            var machine = new Machine();
++            emulation.AddMachine(machine);
++            timer = new NRF52840_Timer(machine, 4);
++            timer.WriteDoubleWord(0x508, 3); // 32-bit mode
++        }
++
++        [TearDown]
++        public void TearDown() => emulation.Dispose();
++
++        [Test]
++        public void ShouldShareCounterAcrossCaptureChannelsAfterCompare()
++        {
++            timer.WriteDoubleWord(0x540, 16);
++            timer.WriteDoubleWord(0x544, 48);
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x048, 1);
++            timer.WriteDoubleWord(0x04c, 1);
++            Assert.AreEqual(32u, timer.ReadDoubleWord(0x548));
++            Assert.AreEqual(timer.ReadDoubleWord(0x548), timer.ReadDoubleWord(0x54c));
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
++            emulation.RunFor(TimeInterval.FromMicroseconds(1));
++            timer.WriteDoubleWord(0x04c, 1);
++            Assert.AreEqual(48u, timer.ReadDoubleWord(0x54c));
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x144));
++        }
++
++        [Test]
++        public void ShouldKeepCompareEventLatchedWhenWritingCapture()
++        {
++            timer.WriteDoubleWord(0x540, 16);
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x040, 1);
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
++            Assert.AreEqual(32u, timer.ReadDoubleWord(0x540));
++            timer.WriteDoubleWord(0x140, 0);
++            Assert.AreEqual(0u, timer.ReadDoubleWord(0x140));
++        }
++
++        [Test]
++        public void ShouldApplyCompareStopShortcut()
++        {
++            timer.WriteDoubleWord(0x540, 16);
++            timer.WriteDoubleWord(0x200, 1u << 8);
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(3));
++            timer.WriteDoubleWord(0x048, 1);
++            Assert.AreEqual(16u, timer.ReadDoubleWord(0x548));
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
++        }
++
++        [Test]
++        public void ShouldResumeAndClearSharedCounter()
++        {
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x004, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x048, 1);
++            Assert.AreEqual(32u, timer.ReadDoubleWord(0x548));
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(1));
++            timer.WriteDoubleWord(0x00c, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(1));
++            timer.WriteDoubleWord(0x048, 1);
++            Assert.AreEqual(16u, timer.ReadDoubleWord(0x548));
++        }
++
++        private Emulation emulation;
++        private NRF52840_Timer timer;
++    }
++}
+-- 
+2.50.1 (Apple Git-155)
+

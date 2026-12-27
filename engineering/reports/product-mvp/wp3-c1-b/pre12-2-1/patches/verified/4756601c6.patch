@@ -1,0 +1,27 @@
+From 4756601c658b7624fd3ef85a51e326d7da27bd02 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:21:57 +0800
+Subject: [PATCH] Test: drain previous transmission before checking replay
+
+---
+ .../Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs   | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
+index b7f7754f3..84c580628 100644
+--- a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
+@@ -307,8 +307,9 @@ public void ShouldNotReplayIEEEFrameArrivingWhileTransmitting()
+             radio.WriteDoubleWord(0x000, 1); // TXEN
+             radio.WriteDoubleWord(0x008, 1); // START
+             radio.ReceiveFrame(new byte[] { 0, 2, 0xAA, 0xBB }, null);
+-            emulation.RunFor(TimeInterval.FromMicroseconds(320));
++            emulation.RunFor(TimeInterval.FromMicroseconds(400));
+             radio.WriteDoubleWord(0x10C, 0); // clear END
++            radio.WriteDoubleWord(0x104, 0); // clear ADDRESS
+             radio.WriteDoubleWord(0x010, 1); // DISABLE
+             radio.WriteDoubleWord(0x004, 1); // RXEN
+             radio.WriteDoubleWord(0x008, 1); // START
+-- 
+2.50.1 (Apple Git-155)
+

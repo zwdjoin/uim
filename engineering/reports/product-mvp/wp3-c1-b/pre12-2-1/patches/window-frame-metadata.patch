@@ -1,0 +1,41 @@
+diff --git a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+--- a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
++++ b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+@@ -67,6 +67,11 @@
+             var crcLen = IsIEEE802154Mode ? 2 : 4;
+             var payloadLengthOnAir = Math.Min(frame[addressLength + (int)s0Length.Value], (byte)maxPacketLength.Value);
+             var payloadLengthInRAM = GetPayloadLengthInRAM(payloadLengthOnAir, (uint)crcLen);
++            var traceOffset = addressLength + headerLengthInAir;
++            if(IsIEEE802154Mode && payloadLengthInRAM >= 3 && frame.Length >= traceOffset + payloadLengthInRAM)
++                Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 405, payloadLengthOnAir,
++                    frame[traceOffset + 2], (ulong)(frame[traceOffset] | frame[traceOffset + 1] << 8),
++                    Antmicro.Renode.Time.Pre12WindowTrace.HashPrefix(frame, traceOffset + payloadLengthInRAM));
+             BusController.WriteBytes(frame, address: (ulong)(dataAddress + headerLengthInRAM), startingIndex: addressLength + headerLengthInAir, count: payloadLengthInRAM);
+ 
+             var packetLength = (uint)(headerLengthInAir + payloadLengthOnAir + (crcIncludedInLength.Value ? 0 : crcLen));
+@@ -610,6 +615,11 @@
+             BusController.ReadBytes((ulong)(dataAddress + headerLengthInRAM), payloadLengthInRAM, data, addressLength + headerLengthInAir);
+             this.Log(LogLevel.Noisy, "Data: {0} Maxlen {1} statlen {2}", Misc.PrettyPrintCollectionHex(data), maxPacketLength.Value, staticLength.Value);
+ 
++            var traceOffset = addressLength + headerLengthInAir;
++            if(IsIEEE802154Mode && payloadLengthInRAM >= 3)
++                Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 404, payloadLengthOnAir,
++                    data[traceOffset + 2], (ulong)(data[traceOffset] | data[traceOffset + 1] << 8),
++                    Antmicro.Renode.Time.Pre12WindowTrace.HashPrefix(data, traceOffset + payloadLengthInRAM));
+             Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 403, (ulong)data.Length, (ulong)radioState, Antmicro.Renode.Time.Pre12WindowTrace.Hash(data));
+             FrameSent?.Invoke(this, data);
+ 
+diff --git a/src/Emulator/Main/Time/Pre12WindowTrace.cs b/src/Emulator/Main/Time/Pre12WindowTrace.cs
+--- a/src/Emulator/Main/Time/Pre12WindowTrace.cs
++++ b/src/Emulator/Main/Time/Pre12WindowTrace.cs
+@@ -49,6 +49,10 @@
+                 if(trigger >= 0 && total >= trigger + Post) stopped = true;
+             }
+         }
++        public static uint HashPrefix(byte[] data, int length)
++        {
++            unchecked { uint h = 2166136261; for(var i = 0; i < length; i++) h = (h ^ data[i]) * 16777619; return h; }
++        }
+         public static uint Hash(byte[] data)
+         {
+             unchecked { uint h = 2166136261; foreach(var b in data) h = (h ^ b) * 16777619; return h; }
