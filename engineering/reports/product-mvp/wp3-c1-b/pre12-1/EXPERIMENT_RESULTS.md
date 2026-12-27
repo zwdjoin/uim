@@ -18,23 +18,24 @@
 
 ## 新增因素对照
 
-采用 Zephyr 6.1 Robot 与同一基线 `.config`/Renode RADIO model，进行了两个补充 A/B 对照。两组在基线 Renode Timer 上，分别给 copied HAL 加 START + 固定 128-cycle delay、以及仅 START；双方均 `ACK_ARM_RETURN result=0`，HAL probe 均为 branch=4/RADIO DISABLED/TXREADY=0。有效 Robot run PASS（表示测试执行完整，不是 ACK PASS）。ELF/UART/Robot XML/map/config/CMakeCache/patch 均保存在对应 `evidence/factor-baseline-timer-*` 目录，SHA 在 BUILD_ARTIFACTS.sha256/SHA256SUMS。
+采用 Zephyr 6.1 Robot 与同一 `.config`/Renode RADIO model，做完了 Timer peripheral × copied HAL START × copied HAL delay 的 2×2×2 对照。四个 baseline Timer 条件均 `ACK_ARM_RETURN result=0`；Timer stand-in 下 no-start、delay-only、START-only 也 false，START+delay 两次 ACK lifecycle 完成。有效 Robot run PASS（表示测试执行完整，不是 ACK PASS）。ELF/UART/Robot XML/map/config/CMakeCache/patch 均保存在对应 `evidence/factor-baseline-timer-*` 目录，SHA 在 BUILD_ARTIFACTS.sha256/SHA256SUMS。
 
 | Timer 模型条件 | HAL 因素 | 结果 |
 |---|---|---|
-| baseline | 无额外 START | false（精确基线） |
-| baseline | START + 128-cycle delay | false |
+| baseline | 无额外 START、无 delay | false（精确基线） |
+| baseline | 无 START、有 128-cycle delay | false |
 | baseline | START、无 delay | false |
+| baseline | START + 128-cycle delay | false |
 | Timer stand-in | 无额外 START | false |
 | Timer stand-in | delay、无 START | false（timer-model-delay-only） |
 | Timer stand-in | START、无 delay | false（branch=4，RADIO disabled） |
 | Timer stand-in | START + delay | 两次 A/B ACK arm/TX/RX 完成 |
 
-这支持 Timer 模型与 HAL 调度干预之间存在交互：在 copied HAL START+delay 条件固定時，baseline Timer 失败而 stand-in 成功。它不证明 stand-in 单独足够，也不证明生产 HAL 在真实硬件上需额外 START。Timer stand-in 是临时试验模型，不是完整/正式 Renode 修复；产品/硬件根因不据此确认。
+这支持 Timer 模型与 HAL 调度干预之间存在交互：在 copied HAL START+delay 条件固定时，baseline Timer 失败而 stand-in 成功。它不证明 stand-in 单独足够，也不证明生产 HAL 在真实硬件上需额外 START。Timer stand-in 是临时试验模型，不是完整/正式 Renode 修复；产品/硬件根因不据此确认。
 
 ## 因果结论限制
 
-目前可确认的故障近因是 HAL 检查时 RADIO DISABLED、TXREADY=0 且 TIMER 调度条件失败。Renode Timer 模型缺 SHORTS/SHUTDOWN 和共享 CC 语义有源码证据。因素对照显示，在 baseline Timer 上 START、START+delay 均失败；在 Timer stand-in 上，START-only 和 delay-only 失败，二者组合两轮通过。这证实本仿真试验中存在多因素交互，尚不能把根因压缩为 Timer 单一缺陷或直接外推真实硬件。剩余内部边界是 stand-in 是否准确表示完整 nRF52840 Timer/PPI 生命周期；生产 HAL 在真实硬件上是否命中同一状态仍需两节点 RF 设备。
+目前可确认的故障近因是 HAL 检查时 RADIO DISABLED、TXREADY=0 且 TIMER 调度条件失败。Renode Timer 模型缺 SHORTS/SHUTDOWN 和共享 CC 语义有源码证据。完整矩阵显示，在 baseline Timer 上 delay-only、START-only、START+delay 均失败；在 Timer stand-in 上，START-only 和 delay-only 失败，二者组合两轮通过。这证实本仿真试验中存在多因素交互，尚不能把根因压缩为 Timer 单一缺陷或直接外推真实硬件。剩余内部边界是 stand-in 是否准确表示完整 nRF52840 Timer/PPI 生命周期；生产 HAL 在真实硬件上是否命中同一状态仍需两节点 RF 设备。
 
 ## 验收边界
 

@@ -19,6 +19,8 @@
 | Timer peripheral | Copied HAL START | Copied HAL delay | 结果 |
 |---|---:|---:|---|
 | baseline | no | no | arm false |
+| baseline | no | yes | arm false |
+| baseline | yes | no | arm false |
 | baseline | yes | yes | arm false |
 | baseline | yes | no | arm false |
 | Timer stand-in | no | no | arm false |
@@ -26,7 +28,7 @@
 | Timer stand-in | yes | no | arm false |
 | Timer stand-in | yes | yes | ACK lifecycle observed twice |
 
-矩阵表明 baseline Timer 与 Timer stand-in 在 START+delay 固定时产生不同结果，说明 Timer 模型语义参与该组合的结果；Timer-only 仍失败。Timer stand-in + START/no-delay 和 delay/no-START 都失败，二者组合重复正向；这确认了临时仿真试验中因子间的交互。由于 stand-in 未实现完整共享 counter 语义，不能据此宣称符合硬件的修复或真实产品根因。
+2×2×2 矩阵已覆盖 Timer 模型、START、delay 的八个组合。baseline Timer 四种组合均失败；Timer stand-in 下 START-only、delay-only 均失败，START+delay 两次正向。固定 START+delay 时 baseline 与 stand-in 结果不同，说明 Timer 模型语义参与该组合；在该临时仿真试验中因素间存在交互。由于 stand-in 未实现完整共享 counter 语义，不能据此宣称符合硬件的修复或真实产品根因。
 
 规范参考：[Nordic nRF52840 TIMER peripheral](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/timer.html)。其中单一 timer counter、多 CC compare、task 寄存器和 SHORTS offsets 为本次对照依据。寄存器/行为判断限定 nRF52840，不外推其他芯片。
 

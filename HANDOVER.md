@@ -411,4 +411,4 @@ PR [#133](https://github.com/zwdjoin/uim/pull/133) merged normally at `ff003a55c
 
 ## WP3-C1-B PRE12.1 无线 ACK 根因追踪（调查分支，未合并）
 
-PRE12.1 的整体状态为 ROOT_CAUSE_PARTIALLY_CONFIRMED：基线 ACK arm false 可重复；Renode Timer 缺 SHORTS/TASKS_SHUTDOWN 且 CC 计时建模与硬件共享 counter 不同，但 Timer-only 干预仍失败。baseline Timer 下 copied HAL START+delay 及 START-only 都仍失败；Timer stand-in + START+delay 两次恢复 ACK 生命周期。支持模型/HAL 调度交互，但 Timer stand-in 下 START-only、delay-only 均失败，二者组合正向；真实硬件仍未验证，因果状态部分确认。Renode TIMER/HAL/Nordic spec 对照、原始日志和 SHA 位于 `engineering/reports/product-mvp/wp3-c1-b/pre12-1/`。真实 nRF52840 根因 UNKNOWN（无双节点 RF 证据），PRE10 仍 BLOCKED。无产品通信修复、无合并/推送，正式验收状态未变。
+PRE12.1 的整体状态为 ROOT_CAUSE_PARTIALLY_CONFIRMED：基线 ACK arm false 可重复；Renode Timer 缺 SHORTS/TASKS_SHUTDOWN 且 CC 计时建模与硬件共享 counter 不同，但 Timer-only 干预仍失败。完整 2×2×2 矩阵显示 baseline Timer 四种组合均失败；Timer stand-in + START+delay 两次恢复 ACK 生命周期。支持模型/HAL 调度交互，但 Timer stand-in 下 START-only、delay-only 均失败，二者组合正向；真实硬件仍未验证，因果状态部分确认。Renode TIMER/HAL/Nordic spec 对照、原始日志和 SHA 位于 `engineering/reports/product-mvp/wp3-c1-b/pre12-1/`。真实 nRF52840 根因 UNKNOWN（无双节点 RF 证据），PRE10 仍 BLOCKED。无产品通信修复、无合并/推送，正式验收状态未变。

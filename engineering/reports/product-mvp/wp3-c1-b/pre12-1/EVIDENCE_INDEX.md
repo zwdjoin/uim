@@ -10,7 +10,7 @@
 | `evidence/baseline-final-exact-traceon/` | 同一精确基线的 ON 原始最终 run |
 | `evidence/timer-shutdown-standin/`, `timer-model-no-start/`, `timer-model-delay-only/`, `timer-model-state/`, `timer-pi-lifecycle/`, `timer-pi-events/`, `timer-restart-count-diagnostic/` | Timer/PPI/HAL 假设拆分实验原始日志；均非正式基线 |
 | `evidence/timer-start-override-success/` 与 `...repeat2/` | 两个独立 diagnostic-only Timer stand-in + copied HAL START/延迟正向运行；不是产品修复/硬件验收 |
-| `evidence/factor-baseline-timer-start-delay/` 与 `factor-baseline-timer-start-only/` | baseline Timer + copied HAL START/延迟、START-only 的两个有效 A/B 反向对照；Robot 6.1 XML/UART/runner、ELF/map/config/cache、HAL patch 都保存 |
+| `evidence/factor-baseline-timer-delay-only/`, `factor-baseline-timer-start-delay/`, `factor-baseline-timer-start-only/` | baseline Timer + copied HAL delay-only、START+delay、START-only 三个有效 A/B 反向对照；Robot 6.1 XML/UART/runner、ELF/map/config/cache、HAL patch 都保存 |
 | `evidence/factor-timer-standin-start-only/` | 临时 Timer stand-in + copied HAL START/no-delay A/B 反向对照、Renode build log、Robot 6.1/XML、ELF/map/config/cache、Timer patch；用于补齐 stand-in 下 START/delay 对照 |
 | `evidence/renode-timer-diagnostic-only.patch` | 临时 Timer model diagnostic patch。已反向应用；其用途是记录判别条件，不代表修改后模拟器是基线 |
 | `evidence/nordic-hal-diagnostic-only.patch` | copied HAL probe 差异。仅 copied build HAL；官方 HAL checkout 未改 |

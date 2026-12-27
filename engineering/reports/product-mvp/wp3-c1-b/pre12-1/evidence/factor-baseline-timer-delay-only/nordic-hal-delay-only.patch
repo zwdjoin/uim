@@ -1,0 +1,11 @@
+--- baseline/nrf_802154_trx.c
++++ diagnostic-delay-only/nrf_802154_trx.c
+@@ -1738,6 +1738,8 @@
+     // Set PPIs
+     nrf_802154_trx_ppi_for_ack_tx_set();
+ 
++    /* PRE12.1 diagnostic factor: fixed CPU delay, no explicit START. */
++
+     // Since this point the transmission is armed on TIMER's CC1
+ 
+     // Detect if PPI will work in future or has just worked.
