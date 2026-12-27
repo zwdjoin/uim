@@ -11,7 +11,7 @@ if(NOT C1B_ROLE MATCHES "^[AB]$")
 endif()
 set(C1B_PAYLOAD_SIZE 128 CACHE STRING "Diagnostic payload size")
 target_compile_definitions(app PRIVATE C1B_PAYLOAD_SIZE=${C1B_PAYLOAD_SIZE} C1B_ROLE_${C1B_ROLE}=1 C1B_COMBINED=1)
-target_sources(app PRIVATE src/main.c src/resources.c
+target_sources(app PRIVATE src/main.c src/resources.c src/pre12_ack_probe.c
   ${UIM_ROOT}/platforms/zephyr/src/clock.c
   ${UIM_ROOT}/platforms/zephyr/src/runtime.c
   ${UIM_ROOT}/platforms/zephyr/src/udp_endpoint.c

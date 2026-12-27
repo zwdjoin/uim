@@ -34,6 +34,7 @@ static uim_zephyr_pool_t pool;
 static uim_zephyr_udp_t udp;
 extern void c1b_resources_sample(void);
 extern void c1b_resources_dump(void);
+extern void c1b_pre12_ack_dump(void);
 static atomic_t done, failed;
 #ifndef C1B_PAYLOAD_SIZE
 #define C1B_PAYLOAD_SIZE 128
@@ -143,6 +144,7 @@ int main(void)
     if (uim_zephyr_runtime_join(K_SECONDS(5), &status)) return 7;
     (void)uim_zephyr_udp_close(&udp);
     c1b_resources_dump();
+    c1b_pre12_ack_dump();
     printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d\n",
            (int)atomic_get(&done), (int)atomic_get(&failed), (int)status);
     return atomic_get(&done) && !atomic_get(&failed) && status == UIM_OK ? 0 : 8;

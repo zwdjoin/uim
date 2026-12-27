@@ -1,0 +1,31 @@
+*** Booting Zephyr OS build v3.7.0 ***
+C1B_NODE role=A node_id=55494d0000000001 source_sha=worktree
+C1B_SIZE payload=0 core_frame=56 udp_datagram=56
+C1B_STACK_BEGIN capacity=24 count=8 dropped=0
+C1B_STACK id=536902944 name= size=8192 unused=3880 rc=0
+C1B_STACK id=536901936 name=uim_udp_rx size=6144 unused=1964 rc=0
+C1B_STACK id=536909768 name=rx_q[0] size=1536 unused=1096 rc=0
+C1B_STACK id=536909528 name=net_mgmt size=768 unused=608 rc=0
+C1B_STACK id=536875904 name=nrf5_rx size=832 unused=512 rc=0
+C1B_STACK id=536910760 name=sysworkq size=2048 unused=1800 rc=0
+C1B_STACK id=536910392 name=idle size=320 unused=272 rc=0
+C1B_STACK id=536910576 name=main size=4096 unused=2876 rc=0
+C1B_STACK_END count=8 dropped=0
+PRE12_ACK_DIAG_BEGIN capacity=8 count=1 overflow=0
+PRE12_ACK_DIAG i=0 branch=4 delay=192 rx_end=1 ramp_cc1=130 timer_now=2033215 fem_cc0=1 radio_state=0 txready=0 trx_state=7 timer_cc0=1 timer_cc1=130 timer_cc2=4294967295 timer_cc3=2033215 timer_shorts=0 ppi_chen=524800 ppi_eep=1073774916 ppi_tep=1073745920 ppi_ch=9
+PRE12_ACK_DIAG_END count=1 overflow=0
+C1B_WIRELESS_RESULT done=1 failed=0 status=0
+C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0
+C1B_EVENT i=0 cycle=66332 stage=1 src=6145527828919091201 dst=6145527828919091202 gen=1 seq=1 len=0 hash=2166136261 framehash=0 rc=0 errno=0 localport=0 peerport=0 local=00000000000000000000000000000000 peer=00000000000000000000000000000000
+C1B_EVENT i=1 cycle=66498 stage=2 src=6145527828919091201 dst=6145527828919091202 gen=1 seq=1 len=56 hash=2166136261 framehash=17831929 rc=56 errno=0 localport=42422 peerport=42422 local=fd00000100000000000000000000000a peer=fd00000100000000000000000000000b
+C1B_EVENT i=2 cycle=66655 stage=3 src=6145527828919091202 dst=6145527828919091201 gen=1 seq=1 len=56 hash=2166136261 framehash=3440782374 rc=56 errno=0 localport=42422 peerport=42422 local=fd00000100000000000000000000000a peer=fd00000100000000000000000000000b
+C1B_EVENT i=3 cycle=66663 stage=4 src=6145527828919091202 dst=6145527828919091201 gen=1 seq=1 len=56 hash=2166136261 framehash=3440782374 rc=0 errno=0 localport=0 peerport=0 local=00000000000000000000000000000000 peer=00000000000000000000000000000000
+C1B_EVENT i=4 cycle=66666 stage=5 src=6145527828919091202 dst=6145527828919091201 gen=1 seq=1 len=0 hash=2166136261 framehash=0 rc=0 errno=0 localport=0 peerport=0 local=00000000000000000000000000000000 peer=00000000000000000000000000000000
+C1B_TRACE_END count=5 dropped=0
+C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0
+C1B_FRAG_END count=0 dropped=0
+C1B_RADIO_BEGIN capacity=128 count=64 dropped=0 rc=0
+C1B_RADIO i=0 cycle=29 attempt=0 channel=1 state=2 kind=17 event=BACKOFF_START result=0 bytes= irq=13314 radio_events=33 isr=0
+C1B_RADIO i=1 cycle=29 attempt=0 channel=1 state=2 kind=19 event=BACKOFF_WAIT result=1920 bytes= irq=13314 radio_events=33 isr=0
+C1B_RADIO i=2 cycle=56 attempt=0 channel=1 state=3 kind=19 event=BACKOFF_WAIT result=320 bytes= irq=13314 radio_events=33 isr=0
+C1B_RADIO i=3 cycle=61 attempt=0 channel=1 state=3 kind=19 event=BACKOFF_WAIT result=2560 bytes= irq=

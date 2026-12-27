@@ -300,3 +300,10 @@ Software measurement status is COMPLETE subject to PR #135 review/CI/integration
 ### WP3-C1-A.3 integration update
 
 PR [#133](https://github.com/zwdjoin/uim/pull/133) is merged; merge SHA/current main `ff003a55c6cad63b400026477e550a54f02ec3b4`. Independent review and all required PR checks passed at Head `9748eeea5b34131e695f7d5c8ab71c099722fd33`. Main Push checks for Bootstrap Ubuntu, Studio, Studio Browser and Zephyr Core-only passed. Bootstrap macOS was skipped and remains unverified. WP3-C1-A.3 remains PARTIAL for UNKNOWN total live RAM high-water, exact network data-pool high-water and physical nRF52840 measurements. See the integration update in `engineering/reports/product-mvp/wp3-c1-a3/RESULT.md`.
+
+## WP3-C1-B PRE12.1 调查状态
+
+- Renode Timer/PPI 语义导致 Nordic HAL ACK arm false 的模拟器根因已确认；真实 nRF52840 无线根因 UNKNOWN / BLOCKED_EXTERNAL_DEPENDENCY。状态为 ROOT_CAUSE_PARTIALLY_CONFIRMED，PRE10 继续 BLOCKED。
+- 56 B Core/UDP 应用双向交付不等于 MAC ACK 成功；大包 FRAG1 NO_ACK 后同步发送循环提前退出，未进入 FRAGN 构造。ACK 正常时 FRAGN 生成/重组尚未验证。
+- 诊断 Trace OFF/ON 均可复现；ON 有 Flash/RAM 布局成本，不能声称零时序影响。临时 Timer/Copied-HAL 判别实验不是产品修复或硬件验收。未修改正式 REQ/TC/DAG/Gate/M0/M1，未启动 PRE10。
+- 证据及 SHA：`engineering/reports/product-mvp/wp3-c1-b/pre12-1/`；独立 Review 和最终本地提交待完成。

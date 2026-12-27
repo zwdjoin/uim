@@ -1,0 +1,72 @@
+diff --git a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+index 1fc00e9cd..fd27d1360 100644
+--- a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
++++ b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+@@ -35,6 +35,11 @@ public NRF52840_Timer(IMachine machine, int numberOfEvents) : base(machine)
+                 innerTimers[j].CompareReached += () =>
+                 {
+                     this.Log(LogLevel.Noisy, "Compare Reached on CC{0} is {1}", j, innerTimers[j].Compare);
++                    if(shortcuts != null && (shortcuts.Value & (1u << (int)(8 + j))) != 0)
++                    {
++                        timerRunning = false;
++                        foreach(var timer in innerTimers) timer.Enabled = false;
++                    }
+                     eventCompareEnabled[j].Value = true;
+                     EventTriggered?.Invoke((uint)Register.Compare0EventPending + 0x4u * j);
+                     UpdateInterrupts();
+@@ -70,6 +75,7 @@ private void DefineRegisters()
+                     if(value)
+                     {
+                         timerRunning = true;
++                        startCount++;
+                         if(mode.Value == Mode.Timer)
+                         {
+                             foreach(var timer in innerTimers)
+@@ -97,6 +103,17 @@ private void DefineRegisters()
+                 .WithReservedBits(1, 31)
+             ;
+ 
++            Register.Shutdown.Define(this)
++                .WithFlag(0, FieldMode.Write, name: "TASKS_SHUTDOWN", writeCallback: (_, value) =>
++                {
++                    if(value)
++                    {
++                        timerRunning = false;
++                        foreach(var timer in innerTimers) { timer.Enabled = false; timer.Value = 0; }
++                    }
++                })
++                .WithReservedBits(1, 31);
++
+             Register.Count.Define(this)
+                 .WithFlag(0, FieldMode.Write, name: "TASK_COUNT", writeCallback: (_, value) =>
+                 {
+@@ -203,6 +220,12 @@ private void DefineRegisters()
+                 .WithReservedBits(12, 20)
+             ;
+ 
++            Register.Shortcuts.Define(this)
++                .WithValueField(0, 16, out shortcuts, name: "SHORTS")
++                .WithReservedBits(16, 16);
++            Register.DebugRunning.Define(this)
++                .WithValueField(0, 32, name: "DEBUG", valueProviderCallback: _ => (startCount << 1) | (timerRunning ? 1u : 0u));
++
+             Register.Compare0.DefineMany(this, (uint)numberOfEvents, setup: (register, idx) =>
+             {
+                 register
+@@ -238,6 +261,8 @@ private void UpdateInterrupts()
+ 
+         private IFlagRegisterField[] eventCompareInterruptEnabled;
+         private IValueRegisterField prescaler;
++        private IValueRegisterField shortcuts;
++        private uint startCount;
+         private IEnumRegisterField<Mode> mode;
+         private bool timerRunning;
+ 
+@@ -279,6 +304,7 @@ private enum Register : long
+             Compare5EventPending = 0x154,
+ 
+             Shortcuts = 0x200,
++            DebugRunning = 0xFF8,
+ 
+             InterruptEnableSet = 0x304,
+             InterruptEnableClear = 0x308,

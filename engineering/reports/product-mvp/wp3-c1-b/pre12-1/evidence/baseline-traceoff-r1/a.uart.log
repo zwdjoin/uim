@@ -1,0 +1,17 @@
+*** Booting Zephyr OS build v3.7.0 ***
+C1B_NODE role=A node_id=55494d0000000001 source_sha=worktree
+C1B_SIZE payload=0 core_frame=56 udp_datagram=56
+C1B_STACK_BEGIN capacity=24 count=8 dropped=0
+C1B_STACK id=536902944 name= size=8192 unused=3880 rc=0
+C1B_STACK id=536901936 name=uim_udp_rx size=6144 unused=2128 rc=0
+C1B_STACK id=536903624 name=rx_q[0] size=1536 unused=1168 rc=0
+C1B_STACK id=536903384 name=net_mgmt size=768 unused=608 rc=0
+C1B_STACK id=536875904 name=nrf5_rx size=832 unused=512 rc=0
+C1B_STACK id=536904616 name=sysworkq size=2048 unused=1800 rc=0
+C1B_STACK id=536904248 name=idle size=320 unused=272 rc=0
+C1B_STACK id=536904432 name=main size=4096 unused=3008 rc=0
+C1B_STACK_END count=8 dropped=0
+PRE12_ACK_DIAG_BEGIN capacity=8 count=1 overflow=0
+PRE12_ACK_DIAG i=0 branch=4 delay=192 rx_end=1 ramp_cc1=130 timer_now=2035022 fem_cc0=1 radio_state=0 txready=0 trx_state=7 timer_cc0=1 timer_cc1=130 timer_cc2=4294967295 timer_cc3=2035022 timer_shorts=0 ppi_chen=524800 ppi_eep=1073774916 ppi_tep=1073745920 ppi_ch=9
+PRE12_ACK_DIAG_END count=1 overflow=0
+C1B_WIRELESS_RESULT done=1 failed=0 status=0

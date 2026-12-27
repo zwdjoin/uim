@@ -408,3 +408,7 @@ Host CTest passed 73/73; clean product and measurement-image nRF52840 builds pas
 ## 2026-12-24 WP3-C1-A.3 integration update
 
 PR [#133](https://github.com/zwdjoin/uim/pull/133) merged normally at `ff003a55c6cad63b400026477e550a54f02ec3b4`, current main. PR Head `9748eeea5b34131e695f7d5c8ab71c099722fd33` had independent review PASS and all required PR checks PASS. Merge-commit main Push checks Bootstrap Ubuntu, Studio, Studio Browser and Zephyr Core-only all PASS. Bootstrap macOS was SKIPPED, not passed. WP3-C1-A.3 remains PARTIAL because total runtime RAM, exact net data-pool high-water and physical-board measurements remain UNKNOWN. Evidence is in `engineering/reports/product-mvp/wp3-c1-a3/`.
+
+## WP3-C1-B PRE12.1 无线 ACK 根因追踪（调查分支，未合并）
+
+PRE12.1 在独立工作树完成 Renode Timer/PPI/HAL 判别。Renode 当前 nRF52840 Timer 模型缺少 HAL 依赖的 SHORTS/TASKS_SHUTDOWN，并存在多个 CC 独立计时语义与硬件共享计数器不一致；基线 ACK arm false 可重复，隔离 Timer 语义干预后两次观察到完整 Renode ACK arm/TX/RX 生命周期。仅确认 Renode 模型层根因。真实 nRF52840 根因 UNKNOWN（无双节点 RF 设备/证据），PRE10 仍 BLOCKED。无产品通信修复、无合并/推送，正式验收状态未变。详细证据：`engineering/reports/product-mvp/wp3-c1-b/pre12-1/`。
