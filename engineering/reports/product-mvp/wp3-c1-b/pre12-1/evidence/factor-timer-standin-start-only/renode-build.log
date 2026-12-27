@@ -1,0 +1,22 @@
+  Migrant -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/Migrant/Migrant/bin/Release/net10.0/Migrant.dll
+  PacketDotNet -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/Packet.Net/PacketDotNet/bin/Release/net10.0/PacketDotNet.dll
+  Xwt -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/termsharp/xwt/Xwt/bin/Release/net10.0/Xwt.dll
+  CxxDemangler -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/CxxDemangler/CxxDemangler/bin/Release/net10.0/CxxDemangler.dll
+  OptionsParser -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/options-parser/bin/Release/net10.0/OptionsParser.dll
+  FdtSharp -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/FdtSharp/FdtSharp/bin/Release/net10.0/FdtSharp.dll
+  ELFSharp -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/ELFSharp/ELFSharp/bin/Release/net10.0/ELFSharp.dll
+  BigGustave -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/BigGustave/src/BigGustave/bin/Release/net10.0/BigGustave.dll
+  crypto -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/bc-csharp/crypto/bin/Release/net10.0/crypto.dll
+  AntShell -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/AntShell/AntShell/bin/Release/net10.0/AntShell.dll
+  TermSharp -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/lib/termsharp/bin/Release/net10.0/TermSharp.dll
+  Analyzers -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/tools/analyzers/bin/Release/netstandard2.0/Analyzers.dll
+/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/src/Infrastructure/src/Emulator/Main/Utilities/BitmapImageExtensions.cs(42,13): warning CS0162: 检测到无法访问的代码 [/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/src/Infrastructure/src/Infrastructure.csproj::TargetFramework=net10.0]
+  Infrastructure -> /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/src/Infrastructure/src/bin/Release/net10.0/Infrastructure.dll
+
+已成功生成。
+
+/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/src/Infrastructure/src/Emulator/Main/Utilities/BitmapImageExtensions.cs(42,13): warning CS0162: 检测到无法访问的代码 [/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/src/Infrastructure/src/Infrastructure.csproj::TargetFramework=net10.0]
+    1 个警告
+    0 个错误
+
+已用时间 00:00:11.68

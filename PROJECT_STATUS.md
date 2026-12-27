@@ -303,7 +303,7 @@ PR [#133](https://github.com/zwdjoin/uim/pull/133) is merged; merge SHA/current 
 
 ## WP3-C1-B PRE12.1 调查状态
 
-- Renode Timer/PPI 语义导致 Nordic HAL ACK arm false 的模拟器根因已确认；真实 nRF52840 无线根因 UNKNOWN / BLOCKED_EXTERNAL_DEPENDENCY。状态为 ROOT_CAUSE_PARTIALLY_CONFIRMED，PRE10 继续 BLOCKED。
+- HAL 基线 ACK-arm false 及 Renode Timer 语义与芯片/HAL 预期差异有直接证据；Timer-only 干预失败，START-only 尚未单独测试，只有组合干预恢复 ACK 生命周期，故 Renode 因果充分性尚未确认。状态 ROOT_CAUSE_PARTIALLY_CONFIRMED；真实 nRF52840 UNKNOWN / BLOCKED_EXTERNAL_DEPENDENCY，PRE10 继续 BLOCKED。
 - 56 B Core/UDP 应用双向交付不等于 MAC ACK 成功；大包 FRAG1 NO_ACK 后同步发送循环提前退出，未进入 FRAGN 构造。ACK 正常时 FRAGN 生成/重组尚未验证。
 - 诊断 Trace OFF/ON 均可复现；ON 有 Flash/RAM 布局成本，不能声称零时序影响。临时 Timer/Copied-HAL 判别实验不是产品修复或硬件验收。未修改正式 REQ/TC/DAG/Gate/M0/M1，未启动 PRE10。
 - 证据及 SHA：`engineering/reports/product-mvp/wp3-c1-b/pre12-1/`；独立 Review 和最终本地提交待完成。

@@ -1,0 +1,13 @@
+--- baseline/nrf_802154_trx.c
++++ diagnostic-start-delay/nrf_802154_trx.c
+@@ -1738,6 +1738,10 @@
+     // Set PPIs
+     nrf_802154_trx_ppi_for_ack_tx_set();
+ 
++    /* PRE12.1 diagnostic factor: explicit START plus a short fixed CPU delay. */
++    nrf_timer_task_trigger(NRF_802154_TIMER_INSTANCE, NRF_TIMER_TASK_START);
++    for (volatile uint32_t pre12_delay = 0; pre12_delay < 128; ++pre12_delay) { }
++
+     // Since this point the transmission is armed on TIMER's CC1
+ 
+     // Detect if PPI will work in future or has just worked.
