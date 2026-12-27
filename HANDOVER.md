@@ -1,3 +1,11 @@
+# 当前交接（2026-12-27，PRE12 联合根因定位完成）
+
+调查基线为 GitHub main `f18458174fe6a67eb1971c1abcc0fe604eb14b92`，工作位于独立 worktree `investigation/wp3-c1-b-pre12-joint-root-cause`。PRE11 九次 trace-on Renode 运行中 ACK arm 均返回 false；Nordic HAL 源码把该结果定位到 Timer/PPI/RADIO-ready 后续判据路径。首个 FRAG1 的同步 MAC 发送返回 NO_ACK 后，Zephyr 立即退出分片发送循环，因此这些运行没有继续调用 FRAGN 构造器。该结论适用于现有插桩 Renode 证据；实体硬件及未插桩固件根因仍未确认，Renode/HAL 事件语义差异和诊断时序影响仍待判别。
+
+PRE12 报告、证据索引和最小实验计划见 `engineering/reports/product-mvp/wp3-c1-b/pre12/`。本轮只读分析，没有修改产品/协议/无线源码，也没有重跑模拟器或硬件。PRE11 保持 PARTIAL/BLOCKED，PRE10 保持 BLOCKED。下一步先由独立 Reviewer 对报告和证据边界作只读复核；后续判别实验及任何修复须保持各自授权范围。
+
+---
+
 # 当前交接（2026-12-27，PRE11 诊断交付已合入）
 
 - PR [#139](https://github.com/zwdjoin/uim/pull/139) 已 squash merge；PR head `4383ee7fe01fa90ad3aab007d2d62f300800383e`，merge commit `146ca52b8d0cc0b6c059546bcfda9061988604ae`。GitHub 已确认 PR closed/merged，main 包含该 merge commit。

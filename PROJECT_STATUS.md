@@ -1,3 +1,11 @@
+# 当前状态（2026-12-27，PRE12 联合根因定位）
+
+PRE12 只读调查绑定 main `f18458174fe6a67eb1971c1abcc0fe604eb14b92`。现有 PRE11 插桩 Renode 证据显示 Nordic HAL ACK arm 返回 false，且首个 FRAG1 的同步 MAC 发送因 NO_ACK 返回错误，Zephyr 因此不会进入下一轮 FRAGN 构造。该结论不证明未插桩固件或真实 nRF52840 的根因；PPI/TIMER/RADIO 事件差异及 trace 时序影响仍未区分。报告与实验计划见 `engineering/reports/product-mvp/wp3-c1-b/pre12/`。
+
+本轮未修改产品源码、无线行为或验收标准，未执行新构建/模拟/无线测试。PRE11 继续 PARTIAL/BLOCKED；PRE10 继续 BLOCKED。独立交付复核完成前，不将报告标为 Review PASS。
+
+---
+
 # 当前状态（2026-12-27，PRE11 诊断交付已合入）
 
 PR [#139](https://github.com/zwdjoin/uim/pull/139) 已 squash merge，merge commit `146ca52b8d0cc0b6c059546bcfda9061988604ae`。PR head `4383ee7fe01fa90ad3aab007d2d62f300800383e` 的 CI 为 10 SUCCESS、1 SKIPPED（macOS Bootstrap，配置性跳过）、0 FAIL、0 PENDING。
