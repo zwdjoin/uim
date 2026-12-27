@@ -9,4 +9,4 @@
 - 结果摘要：矩阵和 UART 记录一致；Trace/Robot 执行 PASS 与 ACK arm 返回 false 明确区分；真实 nRF52840 保持 UNKNOWN、PRE10 BLOCKED；无 UIM 产品源码改动；SHA256SUMS 178/178、BUILD_ARTIFACTS 37/37 通过。
 - 阻断项：无交付/证据阻断。真实硬件根因仍因无双节点射频设备而不可确认，这是研究范围外部依赖，不是 Review 失败。
 
-本 Review 记录随后的提交只写入该结果并刷新 SHA256SUMS；没有改变探针、实验或结论内容。最终 metadata commit 还需由 Reviewer 对精确 HEAD 作只读确认。
+本 Review 记录之后的提交只更新 Review/项目交接与状态元数据及 SHA256SUMS；没有改变探针、实验或结论证据。最终 metadata HEAD 已由 Reviewer 另行作只读确认，具体精确 HEAD 见本轮最终交付结果。
