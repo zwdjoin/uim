@@ -1,3 +1,7 @@
+## PRE12.2 当前状态
+
+HAL 源码测试与 TEMP 专项通过，联合无线验收 PARTIAL。原始模型下 512/1080 B ACK 调度失败，真实硬件 BLOCKED_EXTERNAL_DEPENDENCY。PRE10 未启动。详情见 engineering/reports/product-mvp/wp3-c1-b/pre12-2/IMPLEMENTATION_REPORT.md 及该目录的 HANDOVER.md。
+
 # 当前状态（2026-12-27，PRE12 联合根因定位）
 
 PRE12 只读调查绑定 main `f18458174fe6a67eb1971c1abcc0fe604eb14b92`。现有 PRE11 插桩 Renode 证据显示 Nordic HAL ACK arm 返回 false，且首个 FRAG1 的同步 MAC 发送因 NO_ACK 返回错误，Zephyr 因此不会进入下一轮 FRAGN 构造。该结论不证明未插桩固件或真实 nRF52840 的根因；PPI/TIMER/RADIO 事件差异及 trace 时序影响仍未区分。报告与实验计划见 `engineering/reports/product-mvp/wp3-c1-b/pre12/`。

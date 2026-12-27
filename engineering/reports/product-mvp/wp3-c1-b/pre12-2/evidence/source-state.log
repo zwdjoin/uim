@@ -1,0 +1,15 @@
+REPOSITORY /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-nordic-hal
+8557f8ca91dcacc1f657446b42e8ae16cd4bc6aa
+REPOSITORY /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-renode-temp
+902f64c335b78f3b6369d99ea79cf08047ce1009
+REPOSITORY /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-renode-host
+02d3260b11c3ee686d1cf71d1e1879f9ca38e9d3
+REPOSITORY /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/zephyr-local/zephyr
+36940db938a8f4a1e919496793ed439850a221c2
+REPOSITORY /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/zephyr-local/modules/hal/nordic
+ab5cb2e2faeb1edfad7a25286dcb513929ae55da
+REPOSITORY /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host
+cfd6808b2a242d72e7adde457aaf6332ce9190ef
+ M src/Infrastructure
+REPOSITORY /Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/renode-host/src/Infrastructure
+cea1dc01d6dbe9118b1514d4a2be1ce70e4dd3d9

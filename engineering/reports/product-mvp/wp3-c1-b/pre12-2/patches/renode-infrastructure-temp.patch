@@ -1,0 +1,291 @@
+diff --git a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_TEMP.cs b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_TEMP.cs
+new file mode 100644
+index 000000000..750937148
+--- /dev/null
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_TEMP.cs
+@@ -0,0 +1,139 @@
++//
++// This file is licensed under the MIT License.
++// Full license text is available in 'licenses/MIT.txt'.
++//
++
++using System;
++
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Core.Structure.Registers;
++using Antmicro.Renode.Peripherals.Sensor;
++using Antmicro.Renode.Time;
++
++namespace Antmicro.Renode.Peripherals.Miscellaneous
++{
++    // One-shot die temperature sensor. See the nRF52840 Product Specification,
++    // TEMP chapter. The configured temperature represents the compensated die
++    // temperature, so analog calibration coefficients are not simulated.
++    public sealed class NRF52840_TEMP : BasicDoubleWordPeripheral, IKnownSize, INRFEventProvider, ITemperatureSensor
++    {
++        public NRF52840_TEMP(IMachine machine) : base(machine)
++        {
++            IRQ = new GPIO();
++            Temperature = 25m;
++            DefineRegisters();
++            Reset();
++        }
++
++        public override void Reset()
++        {
++            generation++;
++            measuring = false;
++            result = 0;
++            base.Reset();
++            IRQ.Unset();
++        }
++
++        public decimal Temperature
++        {
++            get => temperature;
++            set
++            {
++                if(value < -40m || value > 85m)
++                {
++                    throw new ArgumentOutOfRangeException(nameof(value), "Temperature must be in the range -40 to 85 degrees Celsius.");
++                }
++                temperature = value;
++            }
++        }
++
++        public GPIO IRQ { get; }
++        public long Size => 0x1000;
++        public event Action<uint> EventTriggered;
++
++        private void DefineRegisters()
++        {
++            Registers.Start.Define(this)
++                .WithFlag(0, FieldMode.Write, writeCallback: (_, value) =>
++                {
++                    if(value && !measuring)
++                    {
++                        StartMeasurement();
++                    }
++                }, name: "TASKS_START")
++                .WithReservedBits(1, 31);
++            Registers.Stop.Define(this)
++                .WithFlag(0, FieldMode.Write, writeCallback: (_, value) =>
++                {
++                    if(value)
++                    {
++                        generation++;
++                        measuring = false;
++                    }
++                }, name: "TASKS_STOP")
++                .WithReservedBits(1, 31);
++            Registers.DataReady.Define(this)
++                .WithFlag(0, out dataReady, name: "EVENTS_DATARDY")
++                .WithReservedBits(1, 31)
++                .WithWriteCallback((_, __) => UpdateInterrupt());
++            Registers.InterruptSet.Define(this)
++                .WithFlag(0, out interruptEnabled, FieldMode.Set | FieldMode.Read, name: "DATARDY")
++                .WithReservedBits(1, 31)
++                .WithWriteCallback((_, __) => UpdateInterrupt());
++            Registers.InterruptClear.Define(this)
++                .WithFlag(0, FieldMode.Read, writeCallback: (_, value) =>
++                {
++                    if(value)
++                    {
++                        interruptEnabled.Value = false;
++                    }
++                }, valueProviderCallback: _ => interruptEnabled.Value, name: "DATARDY")
++                .WithReservedBits(1, 31)
++                .WithWriteCallback((_, __) => UpdateInterrupt());
++            Registers.Temperature.Define(this)
++                .WithValueField(0, 32, FieldMode.Read, valueProviderCallback: _ => result, name: "TEMP");
++        }
++
++        private void StartMeasurement()
++        {
++            measuring = true;
++            var current = ++generation;
++            // 36 us is the typical measurement time in the product specification.
++            // A generation token invalidates callbacks after STOP or reset.
++            Machine.ScheduleAction(TimeInterval.FromMicroseconds(36), _ =>
++            {
++                if(!measuring || current != generation)
++                {
++                    return;
++                }
++                measuring = false;
++                result = unchecked((uint)(int)decimal.Round(temperature * 4m, 0, MidpointRounding.AwayFromZero));
++                dataReady.Value = true;
++                UpdateInterrupt();
++                EventTriggered?.Invoke((uint)Registers.DataReady);
++            }, "NRF52840 TEMP measurement");
++        }
++
++        private void UpdateInterrupt()
++        {
++            IRQ.Set(dataReady.Value && interruptEnabled.Value);
++        }
++
++        private decimal temperature;
++        private uint result;
++        private ulong generation;
++        private bool measuring;
++        private IFlagRegisterField dataReady;
++        private IFlagRegisterField interruptEnabled;
++
++        private enum Registers
++        {
++            Start = 0x000,
++            Stop = 0x004,
++            DataReady = 0x100,
++            InterruptSet = 0x304,
++            InterruptClear = 0x308,
++            Temperature = 0x508
++        }
++    }
++}
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TempTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TempTests.cs
+new file mode 100644
+index 000000000..421550e39
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TempTests.cs
+@@ -0,0 +1,140 @@
++//
++// This file is licensed under the MIT License.
++// Full license text is available in 'licenses/MIT.txt'.
++//
++
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Miscellaneous;
++using Antmicro.Renode.Time;
++
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_TempTests
++    {
++        [SetUp]
++        public void SetUp()
++        {
++            emulation = new Emulation();
++            var machine = new Machine();
++            emulation.AddMachine(machine);
++            temp = new NRF52840_TEMP(machine);
++            temp.EventTriggered += offset =>
++            {
++                Assert.AreEqual(0x100u, offset);
++                events++;
++            };
++            events = 0;
++        }
++
++        [TearDown]
++        public void TearDown()
++        {
++            emulation.Dispose();
++        }
++
++        [Test]
++        public void ShouldCompleteOneMeasurementAfterDelay()
++        {
++            Assert.AreEqual(0, temp.ReadDoubleWord(0x100));
++            Assert.AreEqual(0, temp.ReadDoubleWord(0x508));
++            temp.Temperature = -12.25m;
++            temp.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(35));
++            Assert.AreEqual(0, temp.ReadDoubleWord(0x100));
++            emulation.RunFor(TimeInterval.FromMicroseconds(1));
++            Assert.AreEqual(1, temp.ReadDoubleWord(0x100));
++            Assert.AreEqual(unchecked((uint)-49), temp.ReadDoubleWord(0x508));
++            Assert.AreEqual(1, events);
++            emulation.RunFor(TimeInterval.FromMicroseconds(100));
++            Assert.AreEqual(1, events);
++        }
++
++        [Test]
++        public void ShouldUpdateInterruptWhenEnabledAndCleared()
++        {
++            temp.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(36));
++            Assert.IsFalse(temp.IRQ.IsSet);
++            temp.WriteDoubleWord(0x304, 1);
++            Assert.IsTrue(temp.IRQ.IsSet);
++            Assert.AreEqual(1, temp.ReadDoubleWord(0x308));
++            temp.WriteDoubleWord(0x100, 0);
++            Assert.IsFalse(temp.IRQ.IsSet);
++            temp.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(36));
++            Assert.IsTrue(temp.IRQ.IsSet);
++            temp.WriteDoubleWord(0x308, 1);
++            Assert.IsFalse(temp.IRQ.IsSet);
++            Assert.AreEqual(0, temp.ReadDoubleWord(0x304));
++            Assert.AreEqual(1, temp.ReadDoubleWord(0x100));
++        }
++
++        [Test]
++        public void ShouldCancelAndRestartWithoutStaleCompletion()
++        {
++            temp.WriteDoubleWord(0x304, 1);
++            temp.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(10));
++            temp.WriteDoubleWord(0x004, 1);
++            temp.Temperature = 31.5m;
++            temp.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(26));
++            Assert.AreEqual(0, events);
++            emulation.RunFor(TimeInterval.FromMicroseconds(10));
++            Assert.AreEqual(1, events);
++            Assert.AreEqual(126, temp.ReadDoubleWord(0x508));
++            Assert.IsTrue(temp.IRQ.IsSet);
++        }
++
++        [Test]
++        public void ShouldPermitRepeatedOneShotMeasurements()
++        {
++            temp.Temperature = 0.25m;
++            for(var i = 0; i < 3; i++)
++            {
++                temp.WriteDoubleWord(0x100, 0);
++                temp.WriteDoubleWord(0x000, 1);
++                emulation.RunFor(TimeInterval.FromMicroseconds(36));
++                Assert.AreEqual(1, temp.ReadDoubleWord(0x100));
++                Assert.AreEqual(1, temp.ReadDoubleWord(0x508));
++            }
++            Assert.AreEqual(3, events);
++        }
++
++        [Test]
++        public void ShouldInvalidatePendingMeasurementOnReset()
++        {
++            temp.WriteDoubleWord(0x304, 1);
++            temp.WriteDoubleWord(0x000, 1);
++            temp.Reset();
++            emulation.RunFor(TimeInterval.FromMicroseconds(50));
++            Assert.AreEqual(0, events);
++            Assert.AreEqual(0, temp.ReadDoubleWord(0x100));
++            Assert.AreEqual(0, temp.ReadDoubleWord(0x304));
++            Assert.IsFalse(temp.IRQ.IsSet);
++        }
++
++        [Test]
++        public void ShouldIgnoreZeroTasksAndDuplicateStartWhileBusy()
++        {
++            temp.WriteDoubleWord(0x000, 0);
++            emulation.RunFor(TimeInterval.FromMicroseconds(40));
++            Assert.AreEqual(0, events);
++            temp.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(10));
++            temp.WriteDoubleWord(0x000, 1);
++            temp.WriteDoubleWord(0x004, 0);
++            emulation.RunFor(TimeInterval.FromMicroseconds(26));
++            Assert.AreEqual(1, events);
++            emulation.RunFor(TimeInterval.FromMicroseconds(40));
++            Assert.AreEqual(1, events);
++        }
++
++        private Emulation emulation;
++        private NRF52840_TEMP temp;
++        private int events;
++    }
++}
