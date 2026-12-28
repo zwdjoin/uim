@@ -36,6 +36,9 @@ static uint8_t region[CONFIG_UIM_CORE_HEAP_SIZE] __aligned(16);
 static uim_zephyr_pool_record_t records[CONFIG_UIM_CORE_POOL_MAX_ALLOCS];
 static uim_zephyr_pool_t pool;
 static uim_zephyr_udp_t udp;
+#ifdef C1B_TX_OBSERVE
+extern void c1b_tx_observe_dump(void);
+#endif
 extern void c1b_resources_sample(void);
 extern void c1b_resources_dump(void);
 extern void c1b_pre12_ack_dump(void);
@@ -152,6 +155,12 @@ int main(void)
 #endif
     if (uim_zephyr_runtime_start(&cfg, &gen)) return 6;
     for (int i = 0; i < 800 && !atomic_get(&failed); ++i) k_sleep(K_MSEC(10));
+#ifdef C1B_TX_OBSERVE
+    printk("C1B_UDP sent=%d send_errors=%d delivered=%d rejected=%d\n",
+           (int)atomic_get(&udp.sent_to_socket), (int)atomic_get(&udp.send_errors),
+           (int)atomic_get(&udp.delivered_frames), (int)atomic_get(&udp.rejected_frames));
+    c1b_tx_observe_dump();
+#endif
     c1b_resources_sample();
     (void)uim_zephyr_runtime_request_stop();
     if (uim_zephyr_runtime_join(K_SECONDS(5), &status)) return 7;

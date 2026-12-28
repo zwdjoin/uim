@@ -52,3 +52,16 @@ endforeach()
 endif()
 
 target_include_directories(app PRIVATE ${ZEPHYR_BASE}/subsys/net/ip)
+
+option(C1B_TX_OBSERVE "Observe Nordic TX completion callbacks in test firmware" OFF)
+if(C1B_TX_OBSERVE)
+  target_sources(app PRIVATE src/tx_observe.c)
+  target_compile_definitions(app PRIVATE C1B_TX_OBSERVE=1)
+  zephyr_link_libraries(-Wl,--wrap=nrf_802154_notify_transmitted
+                       -Wl,--wrap=nrf_802154_notify_transmit_failed
+                       -Wl,--wrap=net_ipv6_prepare_for_send
+                       -Wl,--wrap=ieee802154_6lo_encode_pkt
+                       -Wl,--wrap=ieee802154_6lo_fragment
+                       -Wl,--wrap=nrf_802154_transmit_csma_ca_raw
+                       -Wl,--wrap=ieee802154_wait_for_clear_channel)
+endif()
