@@ -9,6 +9,12 @@ import re
 from pre12_2_4_causal_analyze import parse, correlate
 
 
+def indices_complete(text, prefix, count):
+    """Require every recorded event index exactly once, in dump order."""
+    indices = [int(i) for i in re.findall(r"^" + re.escape(prefix) + r" i=(\d+)", text, re.M)]
+    return indices == list(range(count))
+
+
 def summarize_pair(directory):
     raw = {r: (directory / f"{r}.uart.log").read_text(errors="replace") for r in "AB"}
     parsed = {r: parse(raw[r]) for r in "AB"}
@@ -28,6 +34,10 @@ def summarize_pair(directory):
                       and int(mb[4]) == int(me[2]) == 0)
         frag_ok = bool(fb and fe and int(fb[2]) == int(fb[3]) == int(fe[1]) == frag_lines
                        and int(fb[4]) == int(fe[2]) == 0)
+        radio_complete = (radio_complete and bool(rb) and int(rb[2]) == len(radio)
+                          and int(rb[3]) == 0 and indices_complete(text, "C1B_RADIO", len(radio)))
+        mac_ok = mac_ok and indices_complete(text, "C1B_MAC", len(mac))
+        frag_ok = frag_ok and indices_complete(text, "C1B_FRAG", frag_lines)
         out[role] = {
             "radio_complete": radio_complete, "mac_complete": mac_ok, "frag_complete": frag_ok,
             "radio_capacity_count_dropped": list(map(int, rb.groups())) if rb else None,
