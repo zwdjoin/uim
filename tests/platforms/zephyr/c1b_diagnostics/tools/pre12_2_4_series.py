@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import time
 
@@ -20,6 +21,7 @@ p.add_argument("--continuous", action="store_true", help="Require 20 completed r
 p.add_argument("--robot", help="Override the Robot suite selected by the mode")
 p.add_argument("--drop-ack", action="store_true", help="Use the verified ACK-loss packet hook")
 p.add_argument("--quantum", default="0.00001")
+p.add_argument("--timeout", type=int, default=900, help="Host timeout per Renode session in seconds")
 a = p.parse_args()
 a.output.mkdir(parents=True, exist_ok=False)
 if a.robot:
@@ -54,11 +56,19 @@ for seed in a.seed:
             env.pop(key, None)
         start = time.monotonic()
         with (out / "runner.log").open("wb") as log:
-            try:
-                rc = subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT,
-                                    timeout=240).returncode
-            except subprocess.TimeoutExpired:
-                rc = 124
+            with subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                                  start_new_session=True) as process:
+                try:
+                    rc = process.wait(timeout=a.timeout)
+                except subprocess.TimeoutExpired:
+                    # Terminate this session and its Renode children together.
+                    os.killpg(process.pid, signal.SIGTERM)
+                    try:
+                        process.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        process.wait()
+                    rc = 124
         nodes = {}
         for r in "AB":
             f = out / f"{r}.uart.log"
