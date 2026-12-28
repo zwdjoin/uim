@@ -1,3 +1,9 @@
+## PRE12.2.2 隔离模型调查
+
+ROOT_CAUSE_PARTIALLY_CONFIRMED。模型专项 48/48，独立代码审查 PASS。最终基础通信 6/7，受控丢 ACK 后未恢复，稳定性 BLOCKED。Zephyr 硬件 ACK 错误路径提前返回，限定修复需单独授权。PRE12.3 与 PRE10 未启动，真实 RF 未验证。见 [调查交接](engineering/reports/product-mvp/wp3-c1-b/pre12-2-2/HANDOVER.md)。
+
+---
+
 ## PRE12.2.1 调查交接
 
 大包 ACK 仿真调查部分确认。候选模型仍有重复运行失败，独立评审 BLOCKED。先检查时钟锁顺序与同周期事件，再完成反转实验及完整回归。PRE10 未启动，真实 RF 未验证。详见 [PRE12.2.1 交接](engineering/reports/product-mvp/wp3-c1-b/pre12-2-1/HANDOVER.md)。
