@@ -1,0 +1,6918 @@
+{
+  "accepted-trace/seed-12345-1024": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        359,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        229,
+        229,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 18,
+        "CCA_RESULT": 18,
+        "CCA_END": 18,
+        "RAW_TX_REQUEST": 18,
+        "TX_REQUEST": 18,
+        "TX_ARM_CALL": 18,
+        "TX_ARM_RETURN": 18,
+        "RAW_TX_SCHEDULED": 18,
+        "TX_START": 18,
+        "TX_FRAME_COMPLETE": 18,
+        "TX_SUCCESS": 17,
+        "MAC_RX_FRAME": 17,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11,
+        "ACK_TIMEOUT": 1,
+        "TX_ERROR": 1
+      },
+      "cca_results": {
+        "0": 18,
+        "-16": 2
+      },
+      "nb_be": {
+        "0/7": 18,
+        "1/8": 2
+      },
+      "backoff_requested_us": 557440,
+      "backoff_elapsed_cycles": 18320,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3498045104,
+          "dsn": 111,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3956205882,
+          "dsn": 112,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3437798404,
+          "dsn": 113,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2863283014,
+          "dsn": 114,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3217002828,
+          "dsn": 115,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1446830914,
+          "dsn": 116,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 973742428,
+          "dsn": 117,
+          "attempts": [
+            11,
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 2074000934,
+          "dsn": 118,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2572219268,
+          "dsn": 119,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1363670826,
+          "dsn": 120,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 4233589268,
+          "dsn": 121,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1548227105,
+          "dsn": 122,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2417799838,
+          "dsn": 123,
+          "attempts": [
+            18
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        348,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        232,
+        232,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 17,
+        "MAC_RX_FRAME": 17,
+        "CCA_RESULT": 18,
+        "CCA_END": 17,
+        "RAW_TX_REQUEST": 17,
+        "TX_REQUEST": 17,
+        "TX_ARM_CALL": 17,
+        "TX_ARM_RETURN": 17,
+        "RAW_TX_SCHEDULED": 17,
+        "TX_START": 17,
+        "TX_FRAME_COMPLETE": 17,
+        "TX_SUCCESS": 17,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 17,
+        "-16": 4
+      },
+      "nb_be": {
+        "0/7": 17,
+        "1/8": 2,
+        "2/8": 1,
+        "3/8": 1
+      },
+      "backoff_requested_us": 521600,
+      "backoff_elapsed_cycles": 17149,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2509636977,
+          "dsn": 246,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4000036153,
+          "dsn": 247,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4023326905,
+          "dsn": 248,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2341815837,
+          "dsn": 249,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3432241957,
+          "dsn": 250,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 490313801,
+          "dsn": 251,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3509439353,
+          "dsn": 252,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1943093717,
+          "dsn": 253,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1590827421,
+          "dsn": 254,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2836514601,
+          "dsn": 255,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 1291469161,
+          "dsn": 0,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1073226647,
+          "dsn": 1,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 632203698,
+          "dsn": 2,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "accepted-trace/seed-12345-456": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        160,
+        160,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "MAC_RX_FRAME": 12,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12
+      },
+      "nb_be": {
+        "0/7": 12
+      },
+      "backoff_requested_us": 282560,
+      "backoff_elapsed_cycles": 9291,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1845384700,
+          "dsn": 111,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 627115252,
+          "dsn": 112,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2833524954,
+          "dsn": 113,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3804774816,
+          "dsn": 114,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2983381338,
+          "dsn": 115,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 1546817108,
+          "dsn": 116,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 602926440,
+          "dsn": 117,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1514716797,
+          "dsn": 118,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        172,
+        172,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "MAC_RX_FRAME": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12,
+        "-16": 3
+      },
+      "nb_be": {
+        "0/7": 12,
+        "1/8": 2,
+        "2/8": 1
+      },
+      "backoff_requested_us": 410560,
+      "backoff_elapsed_cycles": 13495,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 269833533,
+          "dsn": 246,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 927556355,
+          "dsn": 247,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 49952339,
+          "dsn": 248,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 915401911,
+          "dsn": 249,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2257443503,
+          "dsn": 250,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 80187987,
+          "dsn": 251,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3943015312,
+          "dsn": 252,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 371212083,
+          "dsn": 253,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "accepted-trace/seed-4242-1024": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        347,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        223,
+        223,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 17,
+        "MAC_RX_FRAME": 17,
+        "CCA_RESULT": 17,
+        "CCA_END": 17,
+        "RAW_TX_REQUEST": 17,
+        "TX_REQUEST": 17,
+        "TX_ARM_CALL": 17,
+        "TX_ARM_RETURN": 17,
+        "RAW_TX_SCHEDULED": 17,
+        "TX_START": 17,
+        "TX_FRAME_COMPLETE": 17,
+        "TX_SUCCESS": 17,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 17,
+        "-16": 2
+      },
+      "nb_be": {
+        "0/7": 17,
+        "1/8": 2
+      },
+      "backoff_requested_us": 527040,
+      "backoff_elapsed_cycles": 17323,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 759637366,
+          "dsn": 249,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 3870456384,
+          "dsn": 250,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1630024734,
+          "dsn": 251,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2223384108,
+          "dsn": 252,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 894203458,
+          "dsn": 253,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2713169776,
+          "dsn": 254,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 731676298,
+          "dsn": 255,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2105870896,
+          "dsn": 0,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2978318366,
+          "dsn": 1,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 83801152,
+          "dsn": 2,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1983866178,
+          "dsn": 3,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1059072336,
+          "dsn": 4,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2748117166,
+          "dsn": 5,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1333632256,
+          "dsn": 6,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 3169027762,
+          "dsn": 7,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 733536367,
+          "dsn": 8,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3656483788,
+          "dsn": 9,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        347,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        214,
+        214,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 17,
+        "CCA_RESULT": 17,
+        "CCA_END": 17,
+        "RAW_TX_REQUEST": 17,
+        "TX_REQUEST": 17,
+        "TX_ARM_CALL": 17,
+        "TX_ARM_RETURN": 17,
+        "RAW_TX_SCHEDULED": 17,
+        "TX_START": 17,
+        "TX_FRAME_COMPLETE": 17,
+        "TX_SUCCESS": 17,
+        "MAC_RX_FRAME": 17,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 17
+      },
+      "nb_be": {
+        "0/7": 17
+      },
+      "backoff_requested_us": 368960,
+      "backoff_elapsed_cycles": 12132,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 434500541,
+          "dsn": 77,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 775696279,
+          "dsn": 78,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3242481385,
+          "dsn": 79,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2628216241,
+          "dsn": 80,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2063858010,
+          "dsn": 81,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1438735996,
+          "dsn": 82,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 765692894,
+          "dsn": 83,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2286289316,
+          "dsn": 84,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3457524426,
+          "dsn": 85,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4239764228,
+          "dsn": 86,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3109224318,
+          "dsn": 87,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 302469660,
+          "dsn": 88,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3428493794,
+          "dsn": 89,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3540446604,
+          "dsn": 90,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 3171079862,
+          "dsn": 91,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 4161581360,
+          "dsn": 92,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 416005971,
+          "dsn": 93,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "accepted-trace/seed-4242-456": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        164,
+        164,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "MAC_RX_FRAME": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12,
+        "-16": 1
+      },
+      "nb_be": {
+        "0/7": 12,
+        "1/8": 1
+      },
+      "backoff_requested_us": 347200,
+      "backoff_elapsed_cycles": 11411,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 759637366,
+          "dsn": 249,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 3870456384,
+          "dsn": 250,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1630024734,
+          "dsn": 251,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2223384108,
+          "dsn": 252,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 332861242,
+          "dsn": 253,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1406235678,
+          "dsn": 254,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2946990884,
+          "dsn": 255,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 251267638,
+          "dsn": 0,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1493099768,
+          "dsn": 1,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 2284401566,
+          "dsn": 2,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1682370454,
+          "dsn": 3,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3214709627,
+          "dsn": 4,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        159,
+        159,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "MAC_RX_FRAME": 12,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12
+      },
+      "nb_be": {
+        "0/7": 12
+      },
+      "backoff_requested_us": 248320,
+      "backoff_elapsed_cycles": 8164,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 434500541,
+          "dsn": 77,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 775696279,
+          "dsn": 78,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3242481385,
+          "dsn": 79,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2628216241,
+          "dsn": 80,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1971507138,
+          "dsn": 81,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3327505330,
+          "dsn": 82,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1619126512,
+          "dsn": 83,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2707849650,
+          "dsn": 84,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 485033660,
+          "dsn": 85,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 1859459754,
+          "dsn": 86,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3197362657,
+          "dsn": 87,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3053790556,
+          "dsn": 88,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "accepted-trace/seed-8128-1024": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        347,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        226,
+        226,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 17,
+        "MAC_RX_FRAME": 17,
+        "CCA_RESULT": 17,
+        "CCA_END": 17,
+        "RAW_TX_REQUEST": 17,
+        "TX_REQUEST": 17,
+        "TX_ARM_CALL": 17,
+        "TX_ARM_RETURN": 17,
+        "RAW_TX_SCHEDULED": 17,
+        "TX_START": 17,
+        "TX_FRAME_COMPLETE": 17,
+        "TX_SUCCESS": 17,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 17,
+        "-16": 3
+      },
+      "nb_be": {
+        "0/7": 17,
+        "1/8": 3
+      },
+      "backoff_requested_us": 450560,
+      "backoff_elapsed_cycles": 14819,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 919584470,
+          "dsn": 25,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 733270880,
+          "dsn": 26,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1220991358,
+          "dsn": 27,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 189265484,
+          "dsn": 28,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2509467362,
+          "dsn": 29,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 19165776,
+          "dsn": 30,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4159968746,
+          "dsn": 31,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4111522128,
+          "dsn": 32,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3228200382,
+          "dsn": 33,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1586554272,
+          "dsn": 34,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3244219554,
+          "dsn": 35,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 278107824,
+          "dsn": 36,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2145807950,
+          "dsn": 37,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2589003168,
+          "dsn": 38,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 3090216978,
+          "dsn": 39,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 314952783,
+          "dsn": 40,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 718956716,
+          "dsn": 41,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        347,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        219,
+        219,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 17,
+        "CCA_RESULT": 17,
+        "CCA_END": 17,
+        "RAW_TX_REQUEST": 17,
+        "TX_REQUEST": 17,
+        "TX_ARM_CALL": 17,
+        "TX_ARM_RETURN": 17,
+        "RAW_TX_SCHEDULED": 17,
+        "TX_START": 17,
+        "TX_FRAME_COMPLETE": 17,
+        "TX_SUCCESS": 17,
+        "MAC_RX_FRAME": 17,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 17,
+        "-16": 1
+      },
+      "nb_be": {
+        "0/7": 17,
+        "1/8": 1
+      },
+      "backoff_requested_us": 459520,
+      "backoff_elapsed_cycles": 15109,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3839370127,
+          "dsn": 235,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 614520177,
+          "dsn": 236,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3765219459,
+          "dsn": 237,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 4195632915,
+          "dsn": 238,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3147388348,
+          "dsn": 239,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1009888514,
+          "dsn": 240,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2504049180,
+          "dsn": 241,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1347659278,
+          "dsn": 242,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3116714676,
+          "dsn": 243,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 364822970,
+          "dsn": 244,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 239473076,
+          "dsn": 245,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2907020718,
+          "dsn": 246,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2549779836,
+          "dsn": 247,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3177425634,
+          "dsn": 248,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 570249116,
+          "dsn": 249,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2330286650,
+          "dsn": 250,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1026519637,
+          "dsn": 251,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "accepted-trace/seed-8128-456": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        164,
+        164,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "MAC_RX_FRAME": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12,
+        "-16": 1
+      },
+      "nb_be": {
+        "0/7": 12,
+        "1/8": 1
+      },
+      "backoff_requested_us": 329600,
+      "backoff_elapsed_cycles": 10832,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 919584470,
+          "dsn": 25,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 733270880,
+          "dsn": 26,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1220991358,
+          "dsn": 27,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 189265484,
+          "dsn": 28,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1812645082,
+          "dsn": 29,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 103630718,
+          "dsn": 30,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3812519428,
+          "dsn": 31,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2929399510,
+          "dsn": 32,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1000845592,
+          "dsn": 33,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 3760263934,
+          "dsn": 34,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 145974262,
+          "dsn": 35,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2345988955,
+          "dsn": 36,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        160,
+        160,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "MAC_RX_FRAME": 12,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12
+      },
+      "nb_be": {
+        "0/7": 12
+      },
+      "backoff_requested_us": 270400,
+      "backoff_elapsed_cycles": 8894,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3839370127,
+          "dsn": 235,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 614520177,
+          "dsn": 236,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3765219459,
+          "dsn": 237,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 4195632915,
+          "dsn": 238,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1854428024,
+          "dsn": 239,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 761510636,
+          "dsn": 240,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1693914242,
+          "dsn": 241,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1763649272,
+          "dsn": 242,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1607739026,
+          "dsn": 243,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 1468423196,
+          "dsn": 244,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2298572027,
+          "dsn": 245,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2324617798,
+          "dsn": 246,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "accepted-trace-fault/seed-12345-1024": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        382,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        238,
+        238,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 19,
+        "CCA_RESULT": 19,
+        "CCA_END": 19,
+        "RAW_TX_REQUEST": 19,
+        "TX_REQUEST": 19,
+        "TX_ARM_CALL": 19,
+        "TX_ARM_RETURN": 19,
+        "RAW_TX_SCHEDULED": 19,
+        "TX_START": 19,
+        "TX_FRAME_COMPLETE": 19,
+        "TX_SUCCESS": 17,
+        "MAC_RX_FRAME": 18,
+        "ACK_TIMEOUT": 2,
+        "TX_ERROR": 2,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11,
+        "ACK_CREATE_INPUT_DSN": 36,
+        "ACK_CREATE_NO_FRAME": 24,
+        "ACK_GENERATED": 12,
+        "ACK_SUBMIT": 12,
+        "ACK_ARM_RETURN": 12,
+        "ACK_TX_START": 12,
+        "ACK_TX_COMPLETE": 12
+      },
+      "cca_results": {
+        "0": 19,
+        "-16": 2
+      },
+      "nb_be": {
+        "0/7": 19,
+        "1/8": 2
+      },
+      "backoff_requested_us": 560000,
+      "backoff_elapsed_cycles": 18403,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3498045104,
+          "dsn": 111,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 3956205882,
+          "dsn": 112,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3437798404,
+          "dsn": 113,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2863283014,
+          "dsn": 114,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3217002828,
+          "dsn": 115,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1446830914,
+          "dsn": 116,
+          "attempts": [
+            11,
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 973742428,
+          "dsn": 117,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2074000934,
+          "dsn": 118,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2572219268,
+          "dsn": 119,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1363670826,
+          "dsn": 120,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 4233589268,
+          "dsn": 121,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1548227105,
+          "dsn": 122,
+          "attempts": [
+            18
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2417799838,
+          "dsn": 123,
+          "attempts": [
+            19
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        371,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        241,
+        241,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 18,
+        "MAC_RX_FRAME": 18,
+        "CCA_RESULT": 19,
+        "CCA_END": 18,
+        "RAW_TX_REQUEST": 18,
+        "TX_REQUEST": 18,
+        "TX_ARM_CALL": 18,
+        "TX_ARM_RETURN": 18,
+        "RAW_TX_SCHEDULED": 18,
+        "TX_START": 18,
+        "TX_FRAME_COMPLETE": 18,
+        "TX_SUCCESS": 17,
+        "ACK_CREATE_INPUT_DSN": 36,
+        "ACK_CREATE_NO_FRAME": 24,
+        "ACK_GENERATED": 12,
+        "ACK_SUBMIT": 12,
+        "ACK_ARM_RETURN": 12,
+        "ACK_TX_START": 12,
+        "ACK_TX_COMPLETE": 12,
+        "ACK_TIMEOUT": 1,
+        "TX_ERROR": 1,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 18,
+        "-16": 4
+      },
+      "nb_be": {
+        "0/7": 18,
+        "1/8": 2,
+        "2/8": 1,
+        "3/8": 1
+      },
+      "backoff_requested_us": 558080,
+      "backoff_elapsed_cycles": 18345,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2509636977,
+          "dsn": 246,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 4000036153,
+          "dsn": 247,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4023326905,
+          "dsn": 248,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2341815837,
+          "dsn": 249,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3432241957,
+          "dsn": 250,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 490313801,
+          "dsn": 251,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3509439353,
+          "dsn": 252,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1943093717,
+          "dsn": 253,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1590827421,
+          "dsn": 254,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2836514601,
+          "dsn": 255,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 1291469161,
+          "dsn": 0,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1073226647,
+          "dsn": 1,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 632203698,
+          "dsn": 2,
+          "attempts": [
+            18
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "accepted-trace-fault/seed-12345-456": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        257,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        183,
+        183,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 14,
+        "CCA_RESULT": 14,
+        "CCA_END": 14,
+        "RAW_TX_REQUEST": 14,
+        "TX_REQUEST": 14,
+        "TX_ARM_CALL": 14,
+        "TX_ARM_RETURN": 14,
+        "RAW_TX_SCHEDULED": 14,
+        "TX_START": 14,
+        "TX_FRAME_COMPLETE": 14,
+        "TX_SUCCESS": 12,
+        "MAC_RX_FRAME": 13,
+        "ACK_TIMEOUT": 2,
+        "TX_ERROR": 2,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6,
+        "ACK_CREATE_INPUT_DSN": 21,
+        "ACK_CREATE_NO_FRAME": 14,
+        "ACK_GENERATED": 7,
+        "ACK_SUBMIT": 7,
+        "ACK_ARM_RETURN": 7,
+        "ACK_TX_START": 7,
+        "ACK_TX_COMPLETE": 7
+      },
+      "cca_results": {
+        "0": 14,
+        "-16": 2
+      },
+      "nb_be": {
+        "0/7": 14,
+        "1/8": 2
+      },
+      "backoff_requested_us": 490240,
+      "backoff_elapsed_cycles": 16107,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1845384700,
+          "dsn": 111,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 627115252,
+          "dsn": 112,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2833524954,
+          "dsn": 113,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3804774816,
+          "dsn": 114,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2983381338,
+          "dsn": 115,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 1546817108,
+          "dsn": 116,
+          "attempts": [
+            11,
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": false
+        },
+        {
+          "length": 21,
+          "hash": 602926440,
+          "dsn": 117,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1514716797,
+          "dsn": 118,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        246,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        186,
+        186,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 13,
+        "MAC_RX_FRAME": 13,
+        "CCA_RESULT": 14,
+        "CCA_END": 13,
+        "RAW_TX_REQUEST": 13,
+        "TX_REQUEST": 13,
+        "TX_ARM_CALL": 13,
+        "TX_ARM_RETURN": 13,
+        "RAW_TX_SCHEDULED": 13,
+        "TX_START": 13,
+        "TX_FRAME_COMPLETE": 13,
+        "TX_SUCCESS": 12,
+        "ACK_CREATE_INPUT_DSN": 21,
+        "ACK_CREATE_NO_FRAME": 14,
+        "ACK_GENERATED": 7,
+        "ACK_SUBMIT": 7,
+        "ACK_ARM_RETURN": 7,
+        "ACK_TX_START": 7,
+        "ACK_TX_COMPLETE": 7,
+        "ACK_TIMEOUT": 1,
+        "TX_ERROR": 1,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 13,
+        "-16": 4
+      },
+      "nb_be": {
+        "0/7": 13,
+        "1/8": 2,
+        "2/8": 1,
+        "3/8": 1
+      },
+      "backoff_requested_us": 447680,
+      "backoff_elapsed_cycles": 14715,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 269833533,
+          "dsn": 246,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 927556355,
+          "dsn": 247,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 49952339,
+          "dsn": 248,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 915401911,
+          "dsn": 249,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2257443503,
+          "dsn": 250,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 80187987,
+          "dsn": 251,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3943015312,
+          "dsn": 252,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 371212083,
+          "dsn": 253,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "be8-traced-normal/seed-12345-1024": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        347,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        140,
+        140,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 17,
+        "MAC_RX_FRAME": 17,
+        "CCA_RESULT": 17,
+        "CCA_END": 17,
+        "RAW_TX_REQUEST": 17,
+        "TX_REQUEST": 17,
+        "TX_ARM_CALL": 17,
+        "TX_ARM_RETURN": 17,
+        "RAW_TX_SCHEDULED": 17,
+        "TX_START": 17,
+        "TX_FRAME_COMPLETE": 17,
+        "TX_SUCCESS": 17,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 17,
+        "-16": 1
+      },
+      "nb_be": {
+        "0/8": 17,
+        "1/8": 1
+      },
+      "backoff_requested_us": 892800,
+      "backoff_elapsed_cycles": 29308,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3498045104,
+          "dsn": 111,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3956205882,
+          "dsn": 112,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3437798404,
+          "dsn": 113,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2863283014,
+          "dsn": 114,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3217002828,
+          "dsn": 115,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1446830914,
+          "dsn": 116,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 973742428,
+          "dsn": 117,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2074000934,
+          "dsn": 118,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2572219268,
+          "dsn": 119,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1363670826,
+          "dsn": 120,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 4233589268,
+          "dsn": 121,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1548227105,
+          "dsn": 122,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2417799838,
+          "dsn": 123,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        347,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        136,
+        136,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 17,
+        "CCA_RESULT": 17,
+        "CCA_END": 17,
+        "RAW_TX_REQUEST": 17,
+        "TX_REQUEST": 17,
+        "TX_ARM_CALL": 17,
+        "TX_ARM_RETURN": 17,
+        "RAW_TX_SCHEDULED": 17,
+        "TX_START": 17,
+        "TX_FRAME_COMPLETE": 17,
+        "TX_SUCCESS": 17,
+        "MAC_RX_FRAME": 17,
+        "ACK_CREATE_INPUT_DSN": 33,
+        "ACK_CREATE_NO_FRAME": 22,
+        "ACK_GENERATED": 11,
+        "ACK_SUBMIT": 11,
+        "ACK_ARM_RETURN": 11,
+        "ACK_TX_START": 11,
+        "ACK_TX_COMPLETE": 11,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 17
+      },
+      "nb_be": {
+        "0/8": 17
+      },
+      "backoff_requested_us": 776000,
+      "backoff_elapsed_cycles": 25477,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2509636977,
+          "dsn": 246,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4000036153,
+          "dsn": 247,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4023326905,
+          "dsn": 248,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2341815837,
+          "dsn": 249,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3432241957,
+          "dsn": 250,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 490313801,
+          "dsn": 251,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3509439353,
+          "dsn": 252,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1943093717,
+          "dsn": 253,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1590827421,
+          "dsn": 254,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2836514601,
+          "dsn": 255,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 1291469161,
+          "dsn": 0,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1073226647,
+          "dsn": 1,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 632203698,
+          "dsn": 2,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "be8-traced-normal/seed-12345-456": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        96,
+        96,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "MAC_RX_FRAME": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12
+      },
+      "nb_be": {
+        "0/8": 12
+      },
+      "backoff_requested_us": 610240,
+      "backoff_elapsed_cycles": 20028,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1845384700,
+          "dsn": 111,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 627115252,
+          "dsn": 112,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2833524954,
+          "dsn": 113,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3804774816,
+          "dsn": 114,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2983381338,
+          "dsn": 115,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 1546817108,
+          "dsn": 116,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 602926440,
+          "dsn": 117,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1514716797,
+          "dsn": 118,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        222,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        96,
+        96,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 12,
+        "CCA_RESULT": 12,
+        "CCA_END": 12,
+        "RAW_TX_REQUEST": 12,
+        "TX_REQUEST": 12,
+        "TX_ARM_CALL": 12,
+        "TX_ARM_RETURN": 12,
+        "RAW_TX_SCHEDULED": 12,
+        "TX_START": 12,
+        "TX_FRAME_COMPLETE": 12,
+        "TX_SUCCESS": 12,
+        "MAC_RX_FRAME": 12,
+        "ACK_CREATE_INPUT_DSN": 18,
+        "ACK_CREATE_NO_FRAME": 12,
+        "ACK_GENERATED": 6,
+        "ACK_SUBMIT": 6,
+        "ACK_ARM_RETURN": 6,
+        "ACK_TX_START": 6,
+        "ACK_TX_COMPLETE": 6,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 12
+      },
+      "nb_be": {
+        "0/8": 12
+      },
+      "backoff_requested_us": 432960,
+      "backoff_elapsed_cycles": 14221,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 269833533,
+          "dsn": 246,
+          "attempts": [
+            5
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 927556355,
+          "dsn": 247,
+          "attempts": [
+            6
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 49952339,
+          "dsn": 248,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 915401911,
+          "dsn": 249,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2257443503,
+          "dsn": 250,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 80187987,
+          "dsn": 251,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3943015312,
+          "dsn": 252,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 371212083,
+          "dsn": 253,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "be8-traced-fault/seed-12345-1024": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        370,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        146,
+        146,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 18,
+        "MAC_RX_FRAME": 18,
+        "CCA_RESULT": 18,
+        "CCA_END": 18,
+        "RAW_TX_REQUEST": 18,
+        "TX_REQUEST": 18,
+        "TX_ARM_CALL": 18,
+        "TX_ARM_RETURN": 18,
+        "RAW_TX_SCHEDULED": 18,
+        "TX_START": 18,
+        "TX_FRAME_COMPLETE": 18,
+        "TX_SUCCESS": 17,
+        "ACK_TIMEOUT": 1,
+        "TX_ERROR": 1,
+        "ACK_CREATE_INPUT_DSN": 36,
+        "ACK_CREATE_NO_FRAME": 24,
+        "ACK_GENERATED": 12,
+        "ACK_SUBMIT": 12,
+        "ACK_ARM_RETURN": 12,
+        "ACK_TX_START": 12,
+        "ACK_TX_COMPLETE": 12,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 18,
+        "-16": 1
+      },
+      "nb_be": {
+        "0/8": 18,
+        "1/8": 1
+      },
+      "backoff_requested_us": 972800,
+      "backoff_elapsed_cycles": 31933,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3498045104,
+          "dsn": 111,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 3956205882,
+          "dsn": 112,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3437798404,
+          "dsn": 113,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2863283014,
+          "dsn": 114,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3217002828,
+          "dsn": 115,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1446830914,
+          "dsn": 116,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 973742428,
+          "dsn": 117,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2074000934,
+          "dsn": 118,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2572219268,
+          "dsn": 119,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1363670826,
+          "dsn": 120,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 4233589268,
+          "dsn": 121,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1548227105,
+          "dsn": 122,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2417799838,
+          "dsn": 123,
+          "attempts": [
+            18
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        370,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        142,
+        142,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        11,
+        11,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 18,
+        "CCA_RESULT": 18,
+        "CCA_END": 18,
+        "RAW_TX_REQUEST": 18,
+        "TX_REQUEST": 18,
+        "TX_ARM_CALL": 18,
+        "TX_ARM_RETURN": 18,
+        "RAW_TX_SCHEDULED": 18,
+        "TX_START": 18,
+        "TX_FRAME_COMPLETE": 18,
+        "TX_SUCCESS": 17,
+        "MAC_RX_FRAME": 18,
+        "ACK_CREATE_INPUT_DSN": 36,
+        "ACK_CREATE_NO_FRAME": 24,
+        "ACK_GENERATED": 12,
+        "ACK_SUBMIT": 12,
+        "ACK_ARM_RETURN": 12,
+        "ACK_TX_START": 12,
+        "ACK_TX_COMPLETE": 12,
+        "ACK_TIMEOUT": 1,
+        "TX_ERROR": 1,
+        "ACK_RX_START": 11,
+        "ACK_RX_CALLBACK": 11,
+        "ACK_RX_COMPLETE": 11
+      },
+      "cca_results": {
+        "0": 18
+      },
+      "nb_be": {
+        "0/8": 18
+      },
+      "backoff_requested_us": 828480,
+      "backoff_elapsed_cycles": 27198,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 10
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          1128,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          528,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          632,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          736,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          840,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          944,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          1128,
+          1,
+          1048,
+          85,
+          1,
+          1128
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2509636977,
+          "dsn": 246,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 4000036153,
+          "dsn": 247,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 4023326905,
+          "dsn": 248,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2341815837,
+          "dsn": 249,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3432241957,
+          "dsn": 250,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 490313801,
+          "dsn": 251,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3509439353,
+          "dsn": 252,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1943093717,
+          "dsn": 253,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1590827421,
+          "dsn": 254,
+          "attempts": [
+            14
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2836514601,
+          "dsn": 255,
+          "attempts": [
+            15
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 94,
+          "hash": 1291469161,
+          "dsn": 0,
+          "attempts": [
+            16
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1073226647,
+          "dsn": 1,
+          "attempts": [
+            17
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 632203698,
+          "dsn": 2,
+          "attempts": [
+            18
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  },
+  "be8-traced-fault/seed-12345-456": {
+    "A": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        245,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        102,
+        102,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 13,
+        "MAC_RX_FRAME": 13,
+        "CCA_RESULT": 13,
+        "CCA_END": 13,
+        "RAW_TX_REQUEST": 13,
+        "TX_REQUEST": 13,
+        "TX_ARM_CALL": 13,
+        "TX_ARM_RETURN": 13,
+        "RAW_TX_SCHEDULED": 13,
+        "TX_START": 13,
+        "TX_FRAME_COMPLETE": 13,
+        "TX_SUCCESS": 12,
+        "ACK_TIMEOUT": 1,
+        "TX_ERROR": 1,
+        "ACK_CREATE_INPUT_DSN": 21,
+        "ACK_CREATE_NO_FRAME": 14,
+        "ACK_GENERATED": 7,
+        "ACK_SUBMIT": 7,
+        "ACK_ARM_RETURN": 7,
+        "ACK_TX_START": 7,
+        "ACK_TX_COMPLETE": 7,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 13
+      },
+      "nb_be": {
+        "0/8": 13
+      },
+      "backoff_requested_us": 682880,
+      "backoff_elapsed_cycles": 22413,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3965117552,
+          "dsn": 107,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1957858466,
+          "dsn": 108,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 636842480,
+          "dsn": 109,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 2615180370,
+          "dsn": 110,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 1845384700,
+          "dsn": 111,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 627115252,
+          "dsn": 112,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2833524954,
+          "dsn": 113,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 3804774816,
+          "dsn": 114,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2983381338,
+          "dsn": 115,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 1546817108,
+          "dsn": 116,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 602926440,
+          "dsn": 117,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 1514716797,
+          "dsn": 118,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    },
+    "B": {
+      "radio_complete": true,
+      "mac_complete": true,
+      "frag_complete": true,
+      "radio_capacity_count_dropped": [
+        1024,
+        245,
+        0
+      ],
+      "mac_capacity_peak_count_lost": [
+        768,
+        102,
+        102,
+        0
+      ],
+      "frag_capacity_peak_count_dropped": [
+        64,
+        6,
+        6,
+        0
+      ],
+      "radio_events": {
+        "BACKOFF_START": 13,
+        "CCA_RESULT": 13,
+        "CCA_END": 13,
+        "RAW_TX_REQUEST": 13,
+        "TX_REQUEST": 13,
+        "TX_ARM_CALL": 13,
+        "TX_ARM_RETURN": 13,
+        "RAW_TX_SCHEDULED": 13,
+        "TX_START": 13,
+        "TX_FRAME_COMPLETE": 13,
+        "TX_SUCCESS": 12,
+        "MAC_RX_FRAME": 13,
+        "ACK_CREATE_INPUT_DSN": 21,
+        "ACK_CREATE_NO_FRAME": 14,
+        "ACK_GENERATED": 7,
+        "ACK_SUBMIT": 7,
+        "ACK_ARM_RETURN": 7,
+        "ACK_TX_START": 7,
+        "ACK_TX_COMPLETE": 7,
+        "ACK_TIMEOUT": 1,
+        "TX_ERROR": 1,
+        "ACK_RX_START": 6,
+        "ACK_RX_CALLBACK": 6,
+        "ACK_RX_COMPLETE": 6
+      },
+      "cca_results": {
+        "0": 13
+      },
+      "nb_be": {
+        "0/8": 13
+      },
+      "backoff_requested_us": 510080,
+      "backoff_elapsed_cycles": 16750,
+      "fragment_dispatch": {
+        "192": 1,
+        "224": 5
+      },
+      "reassembly_completed": 1,
+      "fragment_records": [
+        [
+          192,
+          560,
+          1,
+          0,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          112,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          216,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          320,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          424,
+          109,
+          0,
+          0
+        ],
+        [
+          224,
+          560,
+          1,
+          528,
+          37,
+          1,
+          560
+        ]
+      ],
+      "frame_groups": [
+        {
+          "length": 49,
+          "hash": 3253136508,
+          "dsn": 242,
+          "attempts": [
+            1
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 1256105900,
+          "dsn": 243,
+          "attempts": [
+            2
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 2734541112,
+          "dsn": 244,
+          "attempts": [
+            3
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 49,
+          "hash": 883068078,
+          "dsn": 245,
+          "attempts": [
+            4
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 269833533,
+          "dsn": 246,
+          "attempts": [
+            5,
+            6
+          ],
+          "peer_rx": 2,
+          "unique_attempt": false
+        },
+        {
+          "length": 118,
+          "hash": 927556355,
+          "dsn": 247,
+          "attempts": [
+            7
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 49952339,
+          "dsn": 248,
+          "attempts": [
+            8
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 915401911,
+          "dsn": 249,
+          "attempts": [
+            9
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 118,
+          "hash": 2257443503,
+          "dsn": 250,
+          "attempts": [
+            10
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 46,
+          "hash": 80187987,
+          "dsn": 251,
+          "attempts": [
+            11
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 3943015312,
+          "dsn": 252,
+          "attempts": [
+            12
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        },
+        {
+          "length": 21,
+          "hash": 371212083,
+          "dsn": 253,
+          "attempts": [
+            13
+          ],
+          "peer_rx": 1,
+          "unique_attempt": true
+        }
+      ]
+    }
+  }
+}

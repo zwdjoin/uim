@@ -1,3 +1,9 @@
+## 最新持续验证与交付状态
+
+PRE12.2.4 维持 PARTIAL / BLOCKED_EXTERNAL_DEPENDENCY。仿真候选、长测与剩余问题见 [交接](engineering/reports/product-mvp/wp3-c1-b/pre12-2-4/HANDOVER.md)。PR #141 保持 Draft / OPEN，PRE10 未启动。
+
+---
+
 ## PRE12.2.3 当前状态
 
 隔离 Zephyr 已实现硬件 ACK 有界重试及 MAC 接收去重。实际 L2 测试通过，正常与受控丢 ACK 各 10/10，双端竞争 4/10。整体 PARTIAL/BLOCKED，真实 RF 未验证。PRE12.3、PRE10 未启动。详见 [PRE12.2.3 报告](engineering/reports/product-mvp/wp3-c1-b/pre12-2-3/HANDOVER.md)。

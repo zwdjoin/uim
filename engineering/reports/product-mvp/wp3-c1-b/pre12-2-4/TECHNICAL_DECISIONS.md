@@ -1,3 +1,9 @@
+## 最新持续验证与交付状态
+
+保留 ACK、CCA、CSMA-CA、有界重试及 PRE12.2.3 去重。未更改 Core API、Wire Format、IPv6 Adapter、Nordic HAL 或 Renode RADIO。双端就绪屏障只用于测试编排。实验窗口加大可能显著增加时延，保持默认关闭，需单独评估产品配置。PRE10 未启动。
+
+---
+
 # 技术决策
 
 - 保留 PRE12.2.3 ACK 重试、RX 去重、HAL 与 Renode 正式模型。

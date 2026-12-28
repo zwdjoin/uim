@@ -1,0 +1,64 @@
+[
+  {
+    "seed": 101,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=20"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=20"
+      ]
+    },
+    "exchanges": {
+      "A": [
+        "C1B_EXCHANGES count=20 expected=20"
+      ],
+      "B": [
+        "C1B_EXCHANGES count=20 expected=20"
+      ]
+    },
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/window101-retry-3/seed-101-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:101",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/window101-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/window101-retry-3/seed-101-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/window101-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/window101-retry-3/seed-101-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_continuous_trace.robot"
+    ],
+    "elf_sha256": {
+      "A": "1d38919ea2ae8d541f30d55002f8307cc06bd6bd3d7e1c6dc05ab0c752e17f98",
+      "B": "4faba03a17b34354759c64dabb558071703e7b767e1e1687b8c9a5d340ce72ba"
+    },
+    "config_sha256": {
+      "A": "0fc7507c1084279c1eb2b49996bf3c8569e4a676083cb0a834ef46a014e2ec42",
+      "B": "0fc7507c1084279c1eb2b49996bf3c8569e4a676083cb0a834ef46a014e2ec42"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 19.968
+  }
+]

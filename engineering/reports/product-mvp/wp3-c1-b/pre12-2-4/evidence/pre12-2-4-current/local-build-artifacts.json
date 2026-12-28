@@ -1,0 +1,311 @@
+{
+  "scope": "本地构建产物，ELF 未提交；哈希仅适用于指定文件。",
+  "artifacts": [
+    {
+      "target": "concurrent",
+      "role": "A",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/concurrent-0-A/zephyr/zephyr.elf",
+      "size": 3574052,
+      "sha256": "e73f278ce4acd2c131b8e8f73e431300228152f915dc6a9f7601828a9d6b8d65",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "concurrent",
+      "role": "B",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/concurrent-0-B/zephyr/zephyr.elf",
+      "size": 3574060,
+      "sha256": "0a7deb1cab349f4e790f8590a774f2950b3c3baeb1b75f14742736307577fae8",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "concurrent",
+      "role": "A",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/concurrent-456-A/zephyr/zephyr.elf",
+      "size": 3574324,
+      "sha256": "dce6f51676fc4a95a2ffccec5dca440fe42ee687cbb486cc71e21aca4e869d14",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "concurrent",
+      "role": "B",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/concurrent-456-B/zephyr/zephyr.elf",
+      "size": 3574348,
+      "sha256": "96a31d13757df51dd523f9ef4cb862983b6c307d81cc146fa0ddf7093fcfff48",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "concurrent",
+      "role": "A",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/concurrent-1024-A/zephyr/zephyr.elf",
+      "size": 3574396,
+      "sha256": "21dbf6f56bb394d101c01816f7b12365a4417e0e56368155331d800cc15e03a0",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "concurrent",
+      "role": "B",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/concurrent-1024-B/zephyr/zephyr.elf",
+      "size": 3574404,
+      "sha256": "2f7b100dc11103ba4e414b8ca4818c446bccb54c4a5c2732f6dac284a731c4fc",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "barrier-wide",
+      "role": "A",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/barrier-wide-0-A/zephyr/zephyr.elf",
+      "size": 3573540,
+      "sha256": "f95b46919f6357bd2a2f06b2ef643b5bfd9a428520abfbea6f4870f471458a74",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "barrier-wide",
+      "role": "B",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/barrier-wide-0-B/zephyr/zephyr.elf",
+      "size": 3573564,
+      "sha256": "c7b1d3873d876395590d069c749071556a7d954d6699a9de99a9e10d3830b7aa",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "barrier-wide",
+      "role": "A",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/barrier-wide-456-A/zephyr/zephyr.elf",
+      "size": 3573852,
+      "sha256": "bb3a9b5f5b998d2aa1f220331be662ce77f466a2cb8073e8f3481806dc32419f",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "barrier-wide",
+      "role": "B",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/barrier-wide-456-B/zephyr/zephyr.elf",
+      "size": 3573860,
+      "sha256": "bd87bf41743d087bd9800e18a25fafdb06d4732ba516f55e9259096276ec2fce",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "barrier-wide",
+      "role": "A",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/barrier-wide-1024-A/zephyr/zephyr.elf",
+      "size": 3573900,
+      "sha256": "281ec82ce606ae398f58dcd0b5eb6ba11921c951d08fb2f60adcf0d0fd91d482",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "barrier-wide",
+      "role": "B",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/barrier-wide-1024-B/zephyr/zephyr.elf",
+      "size": 3573908,
+      "sha256": "f3134d1cac56606ac0ee5a5b608e02945141195b6ab5af71ae2e88d23f7d7bbc",
+      "config_sha256": "09230dc98b4001559dcb1299f2355e9b0427d4a2947728daa2d8321b10ae943e"
+    },
+    {
+      "target": "wide-trace",
+      "role": "A",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/wide-trace-456-A/zephyr/zephyr.elf",
+      "size": 3665024,
+      "sha256": "94a00df48596047f3a08c6616bae70c30ad032de2e8fe59be3804fe3c52fc357",
+      "config_sha256": "e9f9e98d87010d34babef1e3dcb8d688f8415b05693f7e7ccba54661f6281141"
+    },
+    {
+      "target": "wide-trace",
+      "role": "B",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/wide-trace-456-B/zephyr/zephyr.elf",
+      "size": 3665032,
+      "sha256": "a3b07363a7aaf673ed5f358bd622bc2ddea8d0bbf48c4ee9fb3696e237606c10",
+      "config_sha256": "e9f9e98d87010d34babef1e3dcb8d688f8415b05693f7e7ccba54661f6281141"
+    },
+    {
+      "target": "wide-trace",
+      "role": "A",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/wide-trace-1024-A/zephyr/zephyr.elf",
+      "size": 3665080,
+      "sha256": "3257538ca6a153e1beab0768ffacb82b26b6ee1627f4fcc9d72c8db9862f64f9",
+      "config_sha256": "e9f9e98d87010d34babef1e3dcb8d688f8415b05693f7e7ccba54661f6281141"
+    },
+    {
+      "target": "wide-trace",
+      "role": "B",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/wide-trace-1024-B/zephyr/zephyr.elf",
+      "size": 3665088,
+      "sha256": "fec8fe038db74773d924c67d330791b5a948d5078240737a889f5c48b77b67e7",
+      "config_sha256": "e9f9e98d87010d34babef1e3dcb8d688f8415b05693f7e7ccba54661f6281141"
+    },
+    {
+      "target": "be8-normal",
+      "role": "A",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "size": 3573284,
+      "sha256": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-normal",
+      "role": "B",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "size": 3573308,
+      "sha256": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-normal",
+      "role": "A",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "size": 3573588,
+      "sha256": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-normal",
+      "role": "B",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "size": 3573612,
+      "sha256": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-normal",
+      "role": "A",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "size": 3573660,
+      "sha256": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-normal",
+      "role": "B",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "size": 3573668,
+      "sha256": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-continuous",
+      "role": "A",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-continuous-0-A/zephyr/zephyr.elf",
+      "size": 3574108,
+      "sha256": "000d4d1f7d9222682e4e35ef12d99d3a93ec56e84d7ab9059e44fc2e3269af62",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-continuous",
+      "role": "B",
+      "core_bytes": 56,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-continuous-0-B/zephyr/zephyr.elf",
+      "size": 3574116,
+      "sha256": "e96ae5ee1279ef5021e18c98c7b0143ceb1c77f0db9fc903eb57b0ab99f0138c",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-continuous",
+      "role": "A",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-continuous-456-A/zephyr/zephyr.elf",
+      "size": 3574372,
+      "sha256": "626b2c1b8d1723c48d2df9d70085cbdbe92d72ebb4f15d51592f1efc0f9efb3f",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-continuous",
+      "role": "B",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-continuous-456-B/zephyr/zephyr.elf",
+      "size": 3574396,
+      "sha256": "bf90416f90e919c8a6389eb666d4381cffae82bafa76e6e4d35ea660781385f1",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-continuous",
+      "role": "A",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-continuous-1024-A/zephyr/zephyr.elf",
+      "size": 3574452,
+      "sha256": "7ee0286187c4c5d6efd57a5d76b30368e0486b6707514c00a3ce233e75258b02",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-continuous",
+      "role": "B",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-continuous-1024-B/zephyr/zephyr.elf",
+      "size": 3574460,
+      "sha256": "733ebb20a1b31ec0d9b0c7d4ba98e2252e937d3520ced35e3220865f85050184",
+      "config_sha256": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    {
+      "target": "be8-only",
+      "role": "A",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-only-1024-A/zephyr/zephyr.elf",
+      "size": 3573168,
+      "sha256": "6e4e9f730fee33aae706c2fb716d90782835704f9494197ab6d5149910f64c7f",
+      "config_sha256": "4dc396e0d95ff1fa6e43eae6418195290703652653e6be21ddf2d771fa562626"
+    },
+    {
+      "target": "be8-only",
+      "role": "B",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-only-1024-B/zephyr/zephyr.elf",
+      "size": 3573176,
+      "sha256": "7292497fa26fffa9407d371fcf0ba7f45e48134c22f6a1ad21bb5bdb99db1689",
+      "config_sha256": "4dc396e0d95ff1fa6e43eae6418195290703652653e6be21ddf2d771fa562626"
+    },
+    {
+      "target": "be8-trace",
+      "role": "A",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-trace-456-A/zephyr/zephyr.elf",
+      "size": 3650324,
+      "sha256": "f0584567ac8d6f5c03488c7ad66be32307bba7f36ec7a6f142633af4e263b47d",
+      "config_sha256": "e0d440bbcaa1ed843cae25daa4e7d74914786ad658f4c2c34eb9504499fcb8b6"
+    },
+    {
+      "target": "be8-trace",
+      "role": "B",
+      "core_bytes": 512,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-trace-456-B/zephyr/zephyr.elf",
+      "size": 3650332,
+      "sha256": "77cffaa1bf181d803dad20caf61820bf127d0fcfc80b1decbf40769dd179b6bf",
+      "config_sha256": "e0d440bbcaa1ed843cae25daa4e7d74914786ad658f4c2c34eb9504499fcb8b6"
+    },
+    {
+      "target": "be8-trace",
+      "role": "A",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-trace-1024-A/zephyr/zephyr.elf",
+      "size": 3650380,
+      "sha256": "efa8e6e172dfff5e1b10d7e57b722dac21e32930bc684d4ed5b80db2dfd2d6b6",
+      "config_sha256": "e0d440bbcaa1ed843cae25daa4e7d74914786ad658f4c2c34eb9504499fcb8b6"
+    },
+    {
+      "target": "be8-trace",
+      "role": "B",
+      "core_bytes": 1080,
+      "local_elf": "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-trace-1024-B/zephyr/zephyr.elf",
+      "size": 3650388,
+      "sha256": "5889c505f6d21c446c94146e0640097fe40ef06d7dcc1d14bdd5da073b512fde",
+      "config_sha256": "e0d440bbcaa1ed843cae25daa4e7d74914786ad658f4c2c34eb9504499fcb8b6"
+    }
+  ]
+}

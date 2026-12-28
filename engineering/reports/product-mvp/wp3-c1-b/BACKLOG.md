@@ -1,3 +1,9 @@
+## 最新持续验证与交付状态
+
+PRE12.2.4 维持 PARTIAL / BLOCKED_EXTERNAL_DEPENDENCY。仿真候选、长测与剩余问题见 [交接](pre12-2-4/HANDOVER.md)。PR #141 保持 Draft / OPEN，PRE10 未启动。
+
+---
+
 # PRE11 当前状态
 
 PRE11 诊断 hook、sidecar 和离线校验已在独立 worktree 建设。诊断完整性 Renode 3/3；ACK 成功链、FRAGN/reassembly、实体板 RF、独立 review 和 CI 仍待完成。产品无线验收维持 BLOCKED。详见 [PRE11 report](pre11/PRE11_PLAN.md)。后续先补充 ACK accepted/start/complete/match 与 FRAGN 重组可观测证据，再重新评估 PRE10；不得据本轮模拟结果启动产品无线修复。

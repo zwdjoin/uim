@@ -1,3 +1,11 @@
+## 最新持续验证与交付状态
+
+evidence/pre12-2-4-current/ 包含 suite-summary.json、各系列 results.json、原始 UART 压缩包、original-file-manifest.json、trace-summary.json、trace-totals.json、passive-air-summary.json、failure-timelines.json、观测事件计数及回归输出。results.json 记录实际命令、种子、配置和固件哈希。压缩包中文件保持原始字节。
+
+本地 ELF 未提交，local-build-artifacts.json 记录路径、大小及哈希，干净 checkout 无法校验这些本地产物。补丁与实验配置的重建信息见 FIX_REPORT.md。SHA256SUMS 仅覆盖仓库中本目录文件。可使用 tools 下的 pre12_2_4_trace_stats.py 和 pre12_2_4_air_analyze.py 离线复核。
+
+---
+
 # 证据索引
 
 - `evidence/<系列>/results.json` 保留原始运行结果、命令、种子、ELF 与配置 SHA256、运行时 SHA256。
