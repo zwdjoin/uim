@@ -15,11 +15,15 @@ for name in ("runtime", "config", "build", "output"):
 p.add_argument("--template", default="observe-{size}-{role}/zephyr/zephyr.elf")
 p.add_argument("--seed", type=int, action="append", required=True)
 p.add_argument("--size", type=int, action="append", default=[])
-p.add_argument("--drop-ack", action="store_true")
+p.add_argument("--barrier", action="store_true", help="Use the synchronized startup controller")
+p.add_argument("--continuous", action="store_true", help="Require 20 completed round trips")
+p.add_argument("--robot", default="pre12_2_4_control.robot")
+p.add_argument("--drop-ack", action="store_true", help="Use the verified ACK-loss packet hook")
 p.add_argument("--quantum", default="0.00001")
 a = p.parse_args()
 a.output.mkdir(parents=True, exist_ok=False)
-robot = Path(__file__).with_name("pre12_2_4_control.robot").resolve()
+robot_name = ("pre12_2_4_barrier_fault.robot" if a.barrier else "pre12_2_4_fault.robot") if a.drop_ack and a.robot == "pre12_2_4_control.robot" else a.robot
+robot = Path(__file__).with_name(robot_name).resolve()
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 results = []
@@ -41,8 +45,6 @@ for seed in a.seed:
         for key in ("UIM_PRE12_DROP_ACK_ONCE", "UIM_WINDOW_TRACE", "UIM_TRACE_MODE",
                     "UIM_PRE12_TRACE"):
             env.pop(key, None)
-        if a.drop_ack:
-            env["UIM_PRE12_DROP_ACK_ONCE"] = "1"
         start = time.monotonic()
         with (out / "runner.log").open("wb") as log:
             try:
@@ -55,10 +57,20 @@ for seed in a.seed:
             f = out / f"{r}.uart.log"
             text = f.read_text(errors="replace") if f.exists() else ""
             nodes[r] = re.findall(r"C1B_WIRELESS_RESULT[^\n]*", text)
-        ok = rc == 0 and all(any("done=1 failed=0 status=0 received=1" in x for x in nodes[r])
-                             for r in "AB")
+        fault_log = "\n".join(f.read_text(errors="replace") for f in
+                              (out / "robot" / "logs").glob("*.log"))
+        injected = fault_log.count("UIM_TEST_ACK_DROPPED")
+        expected = "done=1 failed=0 status=0" if a.continuous else "done=1 failed=0 status=0 received=1"
+        ok = rc == 0 and (not a.drop_ack or injected == 2) and all(
+            any(expected in x for x in nodes[r]) for r in "AB")
+        exchanges = {}
+        if a.continuous:
+            for r in "AB":
+                path = out / (r + ".uart.log")
+                exchanges[r] = re.findall(r"C1B_EXCHANGES[^\n]*", path.read_text(errors="replace"))
+            ok = ok and all(any("count=20 expected=20" in x for x in exchanges[r]) for r in "AB")
         results.append(dict(seed=seed, core_bytes=size + 56, passed=ok, returncode=rc,
-                            nodes=nodes, drop_ack=a.drop_ack, quantum=a.quantum, command=cmd,
+                            nodes=nodes, exchanges=exchanges, drop_ack=a.drop_ack, injected_ack_losses=injected, quantum=a.quantum, command=cmd,
                             elf_sha256={r: sha(elfs[r]) for r in "AB"},
                             config_sha256={r: sha(elfs[r].parent / ".config") for r in "AB"},
                             runtime_sha256=sha(a.runtime / "output/bin/Release/Infrastructure.dll"),

@@ -58,6 +58,7 @@ void __wrap_nrf_802154_cca_failed(nrf_802154_cca_error_t error)
     __real_nrf_802154_cca_failed(error);
 }
 
+#ifndef C1B_CAUSAL_OBSERVE
 extern bool __real_nrf_802154_transmit_raw(uint8_t *, const nrf_802154_transmit_metadata_t *);
 extern nrf_802154_state_t nrf_802154_state_get(void);
 extern bool nrf_802154_trx_psdu_is_being_received(void);
@@ -73,3 +74,5 @@ bool __wrap_nrf_802154_transmit_raw(uint8_t *data, const nrf_802154_transmit_met
     uim_c1b_mac_event(14, scheduled, state, receiving, attempt);
     return scheduled;
 }
+
+#endif

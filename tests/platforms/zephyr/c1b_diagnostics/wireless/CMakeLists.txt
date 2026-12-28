@@ -34,8 +34,16 @@ target_link_libraries(app PRIVATE uim_core)
 target_include_directories(app PRIVATE
   ${ZEPHYR_BASE}/../modules/hal/nordic/drivers/nrf_802154/common/include)
 option(C1B_TRACE "Enable test-only diagnostic wrappers" ON)
+option(C1B_CAUSAL_OBSERVE "Use compact causal radio trace in test images" OFF)
 if(C1B_TRACE)
-  target_sources(app PRIVATE ../core_udp/src/trace.c ../radio_probe/src/radio_trace.c src/frag_trace.c)
+  if(C1B_CAUSAL_OBSERVE)
+    target_sources(app PRIVATE ../radio_probe/src/causal_radio.c)
+    target_compile_definitions(app PRIVATE C1B_CAUSAL_OBSERVE=1)
+    zephyr_link_libraries(-Wl,--wrap=nrf_802154_transmit_raw)
+  else()
+    target_sources(app PRIVATE ../radio_probe/src/radio_trace.c)
+  endif()
+  target_sources(app PRIVATE ../core_udp/src/trace.c src/frag_trace.c)
 foreach(symbol ieee802154_6lo_reassemble main uim_core_runtime_message_send uim_core_runtime_message_deliver_at
         uim_core_runtime_message_receive z_impl_zsock_sendto z_impl_zsock_recvfrom
         nrf_802154_ack_generator_create nrf_802154_trx_transmit_ack
@@ -72,5 +80,33 @@ if(C1B_MAC_OBSERVE)
   target_compile_definitions(app PRIVATE C1B_MAC_OBSERVE=1)
   zephyr_link_libraries(-Wl,--wrap=nrf_802154_cca
                        -Wl,--wrap=nrf_802154_cca_done
-                       -Wl,--wrap=nrf_802154_cca_failed -Wl,--wrap=nrf_802154_transmit_raw)
+                       -Wl,--wrap=nrf_802154_cca_failed)
+  if(NOT C1B_CAUSAL_OBSERVE)
+    zephyr_link_libraries(-Wl,--wrap=nrf_802154_transmit_raw)
+  endif()
+endif()
+
+option(C1B_RX_PATH "Observe test firmware RX pipeline" OFF)
+if(C1B_RX_PATH)
+  if(NOT C1B_MAC_OBSERVE)
+    message(FATAL_ERROR "C1B_RX_PATH requires C1B_MAC_OBSERVE")
+  endif()
+  target_sources(app PRIVATE src/rx_path_observe.c)
+  foreach(symbol net_recv_data net_if_recv_data net_ipv6_input net_conn_input
+                 net_if_ipv6_addr_lookup net_if_ipv6_addr_add)
+    zephyr_link_libraries(-Wl,--wrap=${symbol})
+  endforeach()
+endif()
+
+option(C1B_READY_BARRIER "Wait for both initialized test nodes" OFF)
+if(C1B_READY_BARRIER)
+  target_compile_definitions(app PRIVATE C1B_READY_BARRIER=1)
+endif()
+
+option(C1B_CONCURRENT_CONTINUOUS "Exchange 20 frames in each direction" OFF)
+if(C1B_CONCURRENT_CONTINUOUS)
+  if(NOT C1B_SIMULTANEOUS)
+    message(FATAL_ERROR "Concurrent continuous mode requires C1B_SIMULTANEOUS")
+  endif()
+  target_compile_definitions(app PRIVATE C1B_CONCURRENT_CONTINUOUS=1)
 endif()

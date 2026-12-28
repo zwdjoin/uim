@@ -49,6 +49,13 @@ extern void c1b_pre12_ack_dump(void);
 extern void c1b_frag_dump(void);
 #endif
 static atomic_t done, failed, received;
+#ifdef C1B_READY_BARRIER
+/* Renode test controller releases both initialized nodes together. */
+volatile uint32_t c1b_start_gate;
+#endif
+#ifdef C1B_CONCURRENT_CONTINUOUS
+static uint64_t peer_generation;
+#endif
 #ifndef C1B_PAYLOAD_SIZE
 #define C1B_PAYLOAD_SIZE 128
 #endif
@@ -81,6 +88,21 @@ static uint32_t service(uim_core_runtime_t *rt, uint64_t gen, uint32_t budget, v
             atomic_set(&failed, 1);
         } else {
             atomic_inc(&received);
+#ifdef C1B_CONCURRENT_CONTINUOUS
+            if (!peer_generation) peer_generation = view.session_generation;
+            if (view.message_type != 90 || !peer_generation ||
+                view.session_generation != peer_generation ||
+                view.sequence != (uint64_t)atomic_get(&received) ||
+                atomic_get(&received) > 20) {
+                atomic_set(&failed, 1);
+            } else if (atomic_get(&received) == 20) {
+                atomic_set(&done, 1);
+            } else {
+                uim_core_message_id_v1_t id;
+                if (uim_core_runtime_message_send(rt, PEER, 90, buf, size, &id) != UIM_OK)
+                    atomic_set(&failed, 1);
+            }
+#else
             if (atomic_get(&received) > 1) atomic_set(&failed, 1);
 #ifdef C1B_SIMULTANEOUS
             if (view.message_type != 90 || atomic_get(&received) != 1)
@@ -95,6 +117,7 @@ static uint32_t service(uim_core_runtime_t *rt, uint64_t gen, uint32_t budget, v
                 uim_core_runtime_message_send(rt, PEER, 91, buf, size, &id) != UIM_OK)
                 atomic_set(&failed, 1);
             else atomic_set(&done, 1);
+#endif
 #endif
         }
         ++n;
@@ -156,8 +179,27 @@ int main(void)
 #if defined(C1B_INITIATOR) && !defined(C1B_SIMULTANEOUS)
     k_sleep(K_SECONDS(2));
 #endif
+#ifdef C1B_READY_BARRIER
+    printk("C1B_READY role=%s\n",
+#ifdef C1B_ROLE_A
+           "A"
+#else
+           "B"
+#endif
+    );
+    while (!c1b_start_gate) {
+        k_sleep(K_MSEC(1));
+    }
+#endif
     if (uim_zephyr_runtime_start(&cfg, &gen)) return 6;
+#ifdef C1B_CONCURRENT_CONTINUOUS
+    for (int i = 0; i < 18000 && !atomic_get(&failed) && !atomic_get(&done); ++i)
+        k_sleep(K_MSEC(10));
+    k_sleep(K_SECONDS(2)); /* Allow the peer to finish its final receive. */
+    printk("C1B_EXCHANGES count=%d expected=20\n", (int)atomic_get(&received));
+#else
     for (int i = 0; i < 800 && !atomic_get(&failed); ++i) k_sleep(K_MSEC(10));
+#endif
 #ifdef C1B_TX_OBSERVE
     printk("C1B_UDP sent=%d send_errors=%d delivered=%d rejected=%d\n",
            (int)atomic_get(&udp.sent_to_socket), (int)atomic_get(&udp.send_errors),
