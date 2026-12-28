@@ -70,4 +70,7 @@ option(C1B_MAC_OBSERVE "Record experimental MAC events" OFF)
 if(C1B_MAC_OBSERVE)
   target_sources(app PRIVATE src/mac_observe.c)
   target_compile_definitions(app PRIVATE C1B_MAC_OBSERVE=1)
+  zephyr_link_libraries(-Wl,--wrap=nrf_802154_cca
+                       -Wl,--wrap=nrf_802154_cca_done
+                       -Wl,--wrap=nrf_802154_cca_failed -Wl,--wrap=nrf_802154_transmit_raw)
 endif()

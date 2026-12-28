@@ -1,0 +1,158 @@
+*** Booting Zephyr OS build v3.7.0-8-g20778577eab3 ***
+C1B_NODE role=B node_id=55494d0000000002 source_sha=worktree
+C1B_SIZE payload=456 core_frame=512 udp_datagram=512
+C1B_MAC_BEGIN capacity=768 peak=140 count=140 lost=0
+C1B_MAC i=0 cycle=31 thread=536905184 kind=1 a=242 b=0 c=0 d=-1
+C1B_MAC i=1 cycle=31 thread=536905184 kind=2 a=0 b=3 c=7 d=320
+C1B_MAC i=2 cycle=106 thread=536905184 kind=11 a=0 b=3 c=7 d=0
+C1B_MAC i=3 cycle=106 thread=536905184 kind=8 a=0 b=0 c=0 d=0
+C1B_MAC i=4 cycle=106 thread=536905184 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=5 cycle=106 thread=536905184 kind=2 a=1 b=4 c=3 d=320
+C1B_MAC i=6 cycle=139 thread=536905184 kind=11 a=1 b=4 c=3 d=0
+C1B_MAC i=7 cycle=139 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=8 cycle=145 thread=536905000 kind=9 a=0 b=0 c=0 d=0
+C1B_MAC i=9 cycle=145 thread=536905184 kind=3 a=1 b=4 c=-16 d=0
+C1B_MAC i=10 cycle=145 thread=536905184 kind=2 a=2 b=5 c=24 d=320
+C1B_MAC i=11 cycle=398 thread=536905184 kind=11 a=2 b=5 c=24 d=0
+C1B_MAC i=12 cycle=398 thread=536905184 kind=8 a=0 b=0 c=0 d=0
+C1B_MAC i=13 cycle=398 thread=536905184 kind=3 a=2 b=5 c=-16 d=0
+C1B_MAC i=14 cycle=398 thread=536905184 kind=2 a=3 b=5 c=14 d=320
+C1B_MAC i=15 cycle=546 thread=536905184 kind=11 a=3 b=5 c=14 d=0
+C1B_MAC i=16 cycle=546 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=17 cycle=552 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=18 cycle=552 thread=536905184 kind=3 a=3 b=5 c=0 d=0
+C1B_MAC i=19 cycle=615 thread=536905184 kind=4 a=242 b=4 c=0 d=0
+C1B_MAC i=20 cycle=615 thread=536905184 kind=5 a=242 b=0 c=0 d=0
+C1B_MAC i=21 cycle=617 thread=536905184 kind=1 a=243 b=0 c=0 d=-1
+C1B_MAC i=22 cycle=618 thread=536905184 kind=2 a=0 b=3 c=5 d=320
+C1B_MAC i=23 cycle=672 thread=536905184 kind=11 a=0 b=3 c=5 d=0
+C1B_MAC i=24 cycle=672 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=25 cycle=678 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=26 cycle=678 thread=536905184 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=27 cycle=740 thread=536905184 kind=4 a=243 b=4 c=0 d=0
+C1B_MAC i=28 cycle=740 thread=536905184 kind=5 a=243 b=0 c=0 d=0
+C1B_MAC i=29 cycle=742 thread=536905184 kind=1 a=244 b=0 c=0 d=-1
+C1B_MAC i=30 cycle=742 thread=536905184 kind=2 a=0 b=3 c=4 d=320
+C1B_MAC i=31 cycle=785 thread=536905184 kind=11 a=0 b=3 c=4 d=0
+C1B_MAC i=32 cycle=785 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=33 cycle=791 thread=536905000 kind=9 a=0 b=0 c=0 d=0
+C1B_MAC i=34 cycle=791 thread=536905184 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=35 cycle=791 thread=536905184 kind=2 a=1 b=4 c=8 d=320
+C1B_MAC i=36 cycle=876 thread=536905184 kind=11 a=1 b=4 c=8 d=0
+C1B_MAC i=37 cycle=876 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=38 cycle=882 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=39 cycle=882 thread=536905184 kind=3 a=1 b=4 c=0 d=0
+C1B_MAC i=40 cycle=915 thread=536905184 kind=4 a=244 b=4 c=0 d=0
+C1B_MAC i=41 cycle=915 thread=536905184 kind=5 a=244 b=0 c=0 d=0
+C1B_MAC i=42 cycle=917 thread=536905184 kind=1 a=245 b=0 c=0 d=-1
+C1B_MAC i=43 cycle=918 thread=536905184 kind=2 a=0 b=3 c=4 d=320
+C1B_MAC i=44 cycle=961 thread=536905184 kind=11 a=0 b=3 c=4 d=0
+C1B_MAC i=45 cycle=961 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=46 cycle=967 thread=536905000 kind=9 a=0 b=0 c=0 d=0
+C1B_MAC i=47 cycle=967 thread=536905184 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=48 cycle=967 thread=536905184 kind=2 a=1 b=4 c=1 d=320
+C1B_MAC i=49 cycle=979 thread=536905184 kind=11 a=1 b=4 c=1 d=0
+C1B_MAC i=50 cycle=979 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=51 cycle=985 thread=536905000 kind=9 a=0 b=0 c=0 d=0
+C1B_MAC i=52 cycle=985 thread=536905184 kind=3 a=1 b=4 c=-16 d=0
+C1B_MAC i=53 cycle=985 thread=536905184 kind=2 a=2 b=5 c=7 d=320
+C1B_MAC i=54 cycle=1060 thread=536905184 kind=11 a=2 b=5 c=7 d=0
+C1B_MAC i=55 cycle=1060 thread=536905184 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=56 cycle=1066 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=57 cycle=1066 thread=536905184 kind=3 a=2 b=5 c=0 d=0
+C1B_MAC i=58 cycle=1128 thread=536905184 kind=4 a=245 b=4 c=0 d=0
+C1B_MAC i=59 cycle=1128 thread=536905184 kind=5 a=245 b=0 c=0 d=0
+C1B_MAC i=60 cycle=1362 thread=536901936 kind=1 a=246 b=560 c=1 d=0
+C1B_MAC i=61 cycle=1363 thread=536901936 kind=2 a=0 b=3 c=0 d=320
+C1B_MAC i=62 cycle=1363 thread=536901936 kind=11 a=0 b=3 c=0 d=0
+C1B_MAC i=63 cycle=1363 thread=536901936 kind=8 a=0 b=0 c=0 d=0
+C1B_MAC i=64 cycle=1363 thread=536901936 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=65 cycle=1363 thread=536901936 kind=2 a=1 b=4 c=1 d=320
+C1B_MAC i=66 cycle=1375 thread=536901936 kind=11 a=1 b=4 c=1 d=0
+C1B_MAC i=67 cycle=1375 thread=536901936 kind=8 a=0 b=0 c=0 d=0
+C1B_MAC i=68 cycle=1375 thread=536901936 kind=3 a=1 b=4 c=-16 d=0
+C1B_MAC i=69 cycle=1375 thread=536901936 kind=2 a=2 b=5 c=17 d=320
+C1B_MAC i=70 cycle=1555 thread=536901936 kind=11 a=2 b=5 c=17 d=0
+C1B_MAC i=71 cycle=1555 thread=536901936 kind=8 a=0 b=0 c=0 d=0
+C1B_MAC i=72 cycle=1555 thread=536901936 kind=3 a=2 b=5 c=-16 d=0
+C1B_MAC i=73 cycle=1555 thread=536901936 kind=2 a=3 b=5 c=22 d=320
+C1B_MAC i=74 cycle=1787 thread=536901936 kind=11 a=3 b=5 c=22 d=0
+C1B_MAC i=75 cycle=1787 thread=536901936 kind=8 a=0 b=0 c=0 d=0
+C1B_MAC i=76 cycle=1787 thread=536901936 kind=3 a=3 b=5 c=-16 d=0
+C1B_MAC i=77 cycle=1787 thread=536901936 kind=2 a=4 b=5 c=21 d=320
+C1B_MAC i=78 cycle=2010 thread=536901936 kind=11 a=4 b=5 c=21 d=0
+C1B_MAC i=79 cycle=2010 thread=536901936 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=80 cycle=2016 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=81 cycle=2016 thread=536901936 kind=3 a=4 b=5 c=0 d=0
+C1B_MAC i=82 cycle=2169 thread=536901936 kind=4 a=246 b=4 c=0 d=1
+C1B_MAC i=83 cycle=2169 thread=536901936 kind=5 a=246 b=0 c=0 d=0
+C1B_MAC i=84 cycle=2169 thread=536901936 kind=1 a=247 b=560 c=1 d=112
+C1B_MAC i=85 cycle=2170 thread=536901936 kind=2 a=0 b=3 c=4 d=320
+C1B_MAC i=86 cycle=2213 thread=536901936 kind=11 a=0 b=3 c=4 d=0
+C1B_MAC i=87 cycle=2213 thread=536901936 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=88 cycle=2219 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=89 cycle=2219 thread=536901936 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=90 cycle=2372 thread=536901936 kind=4 a=247 b=4 c=0 d=1
+C1B_MAC i=91 cycle=2372 thread=536901936 kind=5 a=247 b=0 c=0 d=0
+C1B_MAC i=92 cycle=2372 thread=536901936 kind=1 a=248 b=560 c=1 d=216
+C1B_MAC i=93 cycle=2373 thread=536901936 kind=2 a=0 b=3 c=0 d=320
+C1B_MAC i=94 cycle=2373 thread=536901936 kind=11 a=0 b=3 c=0 d=0
+C1B_MAC i=95 cycle=2373 thread=536901936 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=96 cycle=2379 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=97 cycle=2379 thread=536901936 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=98 cycle=2532 thread=536901936 kind=4 a=248 b=4 c=0 d=1
+C1B_MAC i=99 cycle=2532 thread=536901936 kind=5 a=248 b=0 c=0 d=0
+C1B_MAC i=100 cycle=2532 thread=536901936 kind=1 a=249 b=560 c=1 d=320
+C1B_MAC i=101 cycle=2532 thread=536901936 kind=2 a=0 b=3 c=4 d=320
+C1B_MAC i=102 cycle=2575 thread=536901936 kind=11 a=0 b=3 c=4 d=0
+C1B_MAC i=103 cycle=2575 thread=536901936 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=104 cycle=2581 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=105 cycle=2581 thread=536901936 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=106 cycle=2734 thread=536901936 kind=4 a=249 b=4 c=0 d=1
+C1B_MAC i=107 cycle=2734 thread=536901936 kind=5 a=249 b=0 c=0 d=0
+C1B_MAC i=108 cycle=2734 thread=536901936 kind=1 a=250 b=560 c=1 d=424
+C1B_MAC i=109 cycle=2735 thread=536901936 kind=2 a=0 b=3 c=3 d=320
+C1B_MAC i=110 cycle=2768 thread=536901936 kind=11 a=0 b=3 c=3 d=0
+C1B_MAC i=111 cycle=2768 thread=536901936 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=112 cycle=2774 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=113 cycle=2774 thread=536901936 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=114 cycle=2927 thread=536901936 kind=4 a=250 b=4 c=0 d=1
+C1B_MAC i=115 cycle=2927 thread=536901936 kind=5 a=250 b=0 c=0 d=0
+C1B_MAC i=116 cycle=2927 thread=536901936 kind=1 a=251 b=560 c=1 d=528
+C1B_MAC i=117 cycle=2928 thread=536901936 kind=2 a=0 b=3 c=6 d=320
+C1B_MAC i=118 cycle=2992 thread=536901936 kind=11 a=0 b=3 c=6 d=0
+C1B_MAC i=119 cycle=2992 thread=536901936 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=120 cycle=2998 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=121 cycle=2998 thread=536901936 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=122 cycle=3075 thread=536901936 kind=4 a=251 b=4 c=0 d=1
+C1B_MAC i=123 cycle=3075 thread=536901936 kind=5 a=251 b=0 c=0 d=0
+C1B_MAC i=124 cycle=33685 thread=536905368 kind=1 a=252 b=0 c=0 d=-1
+C1B_MAC i=125 cycle=33686 thread=536905368 kind=2 a=0 b=3 c=2 d=320
+C1B_MAC i=126 cycle=33708 thread=536905368 kind=11 a=0 b=3 c=2 d=0
+C1B_MAC i=127 cycle=33708 thread=536905368 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=128 cycle=33714 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=129 cycle=33714 thread=536905368 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=130 cycle=33747 thread=536905368 kind=4 a=252 b=4 c=0 d=0
+C1B_MAC i=131 cycle=33747 thread=536905368 kind=5 a=252 b=0 c=0 d=0
+C1B_MAC i=132 cycle=66517 thread=536905368 kind=1 a=253 b=0 c=0 d=-1
+C1B_MAC i=133 cycle=66518 thread=536905368 kind=2 a=0 b=3 c=2 d=320
+C1B_MAC i=134 cycle=66540 thread=536905368 kind=11 a=0 b=3 c=2 d=0
+C1B_MAC i=135 cycle=66540 thread=536905368 kind=8 a=1 b=0 c=0 d=0
+C1B_MAC i=136 cycle=66546 thread=536905000 kind=9 a=1 b=0 c=0 d=0
+C1B_MAC i=137 cycle=66546 thread=536905368 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=138 cycle=66579 thread=536905368 kind=4 a=253 b=4 c=0 d=0
+C1B_MAC i=139 cycle=66579 thread=536905368 kind=5 a=253 b=0 c=0 d=0
+C1B_MAC_END count=140 lost=0
+C1B_STACK_BEGIN capacity=24 count=8 dropped=0
+C1B_STACK id=536902944 name= size=8192 unused=3432 rc=0
+C1B_STACK id=536901936 name=uim_udp_rx size=6144 unused=2024 rc=0
+C1B_STACK id=536903624 name=rx_q[0] size=1536 unused=976 rc=0
+C1B_STACK id=536903384 name=net_mgmt size=768 unused=608 rc=0
+C1B_STACK id=536875904 name=nrf5_rx size=832 unused=512 rc=0
+C1B_STACK id=536905368 name=sysworkq size=2048 unused=1440 rc=0
+C1B_STACK id=536905000 name=idle size=320 unused=272 rc=0
+C1B_STACK id=536905184 name=main size=4096 unused=2992 rc=0
+C1B_STACK_END count=8 dropped=0
+PRE12_ACK_DIAG_BEGIN capacity=8 count=0 overflow=0
+PRE12_ACK_DIAG_END count=0 overflow=0
+C1B_WIRELESS_RESULT done=0 failed=0 status=0 received=0

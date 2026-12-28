@@ -3,6 +3,8 @@ Resource          ${RENODE_ROOT}/tests/renode-keywords.robot
 Suite Setup       Renode Suite Setup
 Suite Teardown    Renode Suite Teardown
 Test Timeout      120 seconds
+*** Variables ***
+${QUANTUM}    0.00001
 *** Test Cases ***
 Run Diagnostic-Free Wireless Control
     Execute Command    emulation SetSeed ${SEED}
@@ -19,7 +21,7 @@ Run Diagnostic-Free Wireless Control
     Execute Command    uart0 CreateFileBackend @${UART_B}
     Execute Command    sysbus LoadELF @${ELF_B}
     ${b}=    Create Terminal Tester    sysbus.uart0    machine=b
-    Execute Command    emulation SetGlobalQuantum "0.00001"
+    Execute Command    emulation SetGlobalQuantum "${QUANTUM}"
     Start Emulation
     Wait For Line On Uart    C1B_WIRELESS_RESULT    testerId=${a}    timeout=80
     Wait For Line On Uart    C1B_WIRELESS_RESULT    testerId=${b}    timeout=80

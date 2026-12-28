@@ -16,6 +16,7 @@ p.add_argument("--template", default="observe-{size}-{role}/zephyr/zephyr.elf")
 p.add_argument("--seed", type=int, action="append", required=True)
 p.add_argument("--size", type=int, action="append", default=[])
 p.add_argument("--drop-ack", action="store_true")
+p.add_argument("--quantum", default="0.00001")
 a = p.parse_args()
 a.output.mkdir(parents=True, exist_ok=False)
 robot = Path(__file__).with_name("pre12_2_4_control.robot").resolve()
@@ -30,7 +31,8 @@ for seed in a.seed:
         cmd = [str(a.runtime.resolve() / "renode-test"), "--skip-building",
                "--robot-framework-remote-server-port", "0", "--save-logs", "always",
                "--renode-config", str(a.config.resolve()), "-r", str((out / "robot").resolve()),
-               "--variable", f"RENODE_ROOT:{a.runtime.resolve()}", "--variable", f"SEED:{seed}"]
+               "--variable", f"RENODE_ROOT:{a.runtime.resolve()}", "--variable", f"SEED:{seed}",
+               "--variable", f"QUANTUM:{a.quantum}"]
         for r in "AB":
             cmd += ["--variable", f"ELF_{r}:{elfs[r]}", "--variable",
                     f"UART_{r}:{(out / (r + '.uart.log')).resolve()}"]
@@ -56,7 +58,7 @@ for seed in a.seed:
         ok = rc == 0 and all(any("done=1 failed=0 status=0 received=1" in x for x in nodes[r])
                              for r in "AB")
         results.append(dict(seed=seed, core_bytes=size + 56, passed=ok, returncode=rc,
-                            nodes=nodes, drop_ack=a.drop_ack, command=cmd,
+                            nodes=nodes, drop_ack=a.drop_ack, quantum=a.quantum, command=cmd,
                             elf_sha256={r: sha(elfs[r]) for r in "AB"},
                             config_sha256={r: sha(elfs[r].parent / ".config") for r in "AB"},
                             runtime_sha256=sha(a.runtime / "output/bin/Release/Infrastructure.dll"),

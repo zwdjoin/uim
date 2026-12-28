@@ -2,6 +2,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include <stdint.h>
+#include <zephyr/sys/atomic.h>
+#include <nrf_802154_types.h>
 #define CAP 768
 struct event {
     uint32_t cycle, thread, kind;
@@ -34,4 +36,40 @@ void c1b_mac_dump(void)
                i, e->cycle, e->thread, e->kind, e->a, e->b, e->c, e->d);
     }
     printk("C1B_MAC_END count=%u lost=%u\n", count, lost);
+}
+
+extern bool __real_nrf_802154_cca(void);
+bool __wrap_nrf_802154_cca(void)
+{
+    bool r = __real_nrf_802154_cca();
+    uim_c1b_mac_event(8, r, 0, 0, 0);
+    return r;
+}
+extern void __real_nrf_802154_cca_done(bool);
+void __wrap_nrf_802154_cca_done(bool free_channel)
+{
+    uim_c1b_mac_event(9, free_channel, 0, 0, 0);
+    __real_nrf_802154_cca_done(free_channel);
+}
+extern void __real_nrf_802154_cca_failed(nrf_802154_cca_error_t);
+void __wrap_nrf_802154_cca_failed(nrf_802154_cca_error_t error)
+{
+    uim_c1b_mac_event(10, error, 0, 0, 0);
+    __real_nrf_802154_cca_failed(error);
+}
+
+extern bool __real_nrf_802154_transmit_raw(uint8_t *, const nrf_802154_transmit_metadata_t *);
+extern nrf_802154_state_t nrf_802154_state_get(void);
+extern bool nrf_802154_trx_psdu_is_being_received(void);
+bool __wrap_nrf_802154_transmit_raw(uint8_t *data, const nrf_802154_transmit_metadata_t *metadata)
+{
+    static atomic_t next_attempt;
+    int32_t attempt = atomic_inc(&next_attempt) + 1;
+    int32_t dsn = data[0] >= 5 && !(data[2] & 1U) ? data[3] : -1;
+    nrf_802154_state_t state = nrf_802154_state_get();
+    bool receiving = nrf_802154_trx_psdu_is_being_received();
+    uim_c1b_mac_event(15, attempt, dsn, data[0], metadata ? metadata->cca : -1);
+    bool scheduled = __real_nrf_802154_transmit_raw(data, metadata);
+    uim_c1b_mac_event(14, scheduled, state, receiving, attempt);
+    return scheduled;
 }

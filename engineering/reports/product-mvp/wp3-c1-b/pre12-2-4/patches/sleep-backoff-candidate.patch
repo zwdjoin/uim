@@ -1,0 +1,52 @@
+From 8b9eefa4f45e349eaf13ad80d3ad8bcebad9deac Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 21:05:04 +0800
+Subject: [PATCH] net: ieee802154: experiment with yielding during CSMA backoff
+
+---
+ subsys/net/l2/ieee802154/Kconfig                    | 8 ++++++++
+ subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c | 8 ++++++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/subsys/net/l2/ieee802154/Kconfig b/subsys/net/l2/ieee802154/Kconfig
+index c9722909..8d98b40d 100644
+--- a/subsys/net/l2/ieee802154/Kconfig
++++ b/subsys/net/l2/ieee802154/Kconfig
+@@ -132,6 +132,14 @@ config NET_L2_IEEE802154_SECURITY_CRYPTO_DEV_NAME
+ 	  IEEE 802.15.4 soft MAC will use to run authentication, encryption and
+ 	  decryption operations on incoming/outgoing frames.
+ 
++config NET_L2_IEEE802154_SLEEP_BACKOFF
++	bool "Yield during CSMA backoff [EXPERIMENTAL]"
++	default n
++	help
++	  Use a kernel sleep for nonzero CSMA backoff in thread context.
++	  This allows receive processing while waiting for channel access.
++	  Timer resolution and scheduling can extend the backoff.
++
+ source "subsys/net/l2/ieee802154/Kconfig.radio"
+ 
+ endif
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 06b00b79..d83e5726 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -48,7 +48,15 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ 			 * radio API should expose a precise radio clock instead (which may
+ 			 * fall back to k_busy_wait() if the radio does not have a clock).
+ 			 */
++#ifdef CONFIG_NET_L2_IEEE802154_SLEEP_BACKOFF
++			if (bo_n && !k_is_in_isr()) {
++				k_usleep(bo_n * unit_backoff_period_us);
++			} else {
++				k_busy_wait(bo_n * unit_backoff_period_us);
++			}
++#else
+ 			k_busy_wait(bo_n * unit_backoff_period_us);
++#endif
+ 		}
+ 
+ 		ret = ieee802154_radio_cca(iface);
+-- 
+2.50.1 (Apple Git-155)
+

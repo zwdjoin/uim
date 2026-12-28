@@ -1,0 +1,71 @@
+*** Booting Zephyr OS build v3.7.0-7-ge286ecd265d1 ***
+C1B_NODE role=B node_id=55494d0000000002 source_sha=worktree
+C1B_SIZE payload=456 core_frame=512 udp_datagram=512
+C1B_MAC_BEGIN capacity=768 peak=53 count=53 lost=0
+C1B_MAC i=0 cycle=31 thread=536905184 kind=1 a=242 b=0 c=0 d=-1
+C1B_MAC i=1 cycle=31 thread=536905184 kind=2 a=0 b=3 c=7 d=320
+C1B_MAC i=2 cycle=63 thread=536905184 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=3 cycle=63 thread=536905184 kind=2 a=1 b=4 c=3 d=320
+C1B_MAC i=4 cycle=77 thread=536905184 kind=3 a=1 b=4 c=-16 d=0
+C1B_MAC i=5 cycle=77 thread=536905184 kind=2 a=2 b=5 c=24 d=320
+C1B_MAC i=6 cycle=196 thread=536905184 kind=3 a=2 b=5 c=0 d=0
+C1B_MAC i=7 cycle=258 thread=536905184 kind=4 a=242 b=4 c=0 d=0
+C1B_MAC i=8 cycle=258 thread=536905184 kind=5 a=242 b=0 c=0 d=0
+C1B_MAC i=9 cycle=261 thread=536905184 kind=1 a=243 b=0 c=0 d=-1
+C1B_MAC i=10 cycle=261 thread=536905184 kind=2 a=0 b=3 c=6 d=320
+C1B_MAC i=11 cycle=289 thread=536905184 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=12 cycle=289 thread=536905184 kind=2 a=1 b=4 c=5 d=320
+C1B_MAC i=13 cycle=320 thread=536905184 kind=3 a=1 b=4 c=0 d=0
+C1B_MAC i=14 cycle=382 thread=536905184 kind=4 a=243 b=4 c=0 d=0
+C1B_MAC i=15 cycle=382 thread=536905184 kind=5 a=243 b=0 c=0 d=0
+C1B_MAC i=16 cycle=384 thread=536905184 kind=1 a=244 b=0 c=0 d=-1
+C1B_MAC i=17 cycle=384 thread=536905184 kind=2 a=0 b=3 c=4 d=320
+C1B_MAC i=18 cycle=408 thread=536905184 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=19 cycle=441 thread=536905184 kind=4 a=244 b=4 c=0 d=0
+C1B_MAC i=20 cycle=441 thread=536905184 kind=5 a=244 b=0 c=0 d=0
+C1B_MAC i=21 cycle=444 thread=536905184 kind=1 a=245 b=0 c=0 d=-1
+C1B_MAC i=22 cycle=445 thread=536905184 kind=2 a=0 b=3 c=0 d=320
+C1B_MAC i=23 cycle=451 thread=536905184 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=24 cycle=513 thread=536905184 kind=4 a=245 b=4 c=0 d=0
+C1B_MAC i=25 cycle=513 thread=536905184 kind=5 a=245 b=0 c=0 d=0
+C1B_MAC i=26 cycle=747 thread=536901936 kind=1 a=246 b=560 c=1 d=0
+C1B_MAC i=27 cycle=748 thread=536901936 kind=2 a=0 b=3 c=5 d=320
+C1B_MAC i=28 cycle=770 thread=536901936 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=29 cycle=770 thread=536901936 kind=2 a=1 b=4 c=13 d=320
+C1B_MAC i=30 cycle=837 thread=536901936 kind=3 a=1 b=4 c=0 d=0
+C1B_MAC i=31 cycle=991 thread=536901936 kind=4 a=246 b=4 c=-35 d=1
+C1B_MAC i=32 cycle=992 thread=536901936 kind=2 a=0 b=3 c=7 d=320
+C1B_MAC i=33 cycle=1029 thread=536901936 kind=3 a=0 b=3 c=-16 d=0
+C1B_MAC i=34 cycle=1029 thread=536901936 kind=2 a=1 b=4 c=0 d=320
+C1B_MAC i=35 cycle=1036 thread=536901936 kind=3 a=1 b=4 c=-16 d=0
+C1B_MAC i=36 cycle=1036 thread=536901936 kind=2 a=2 b=5 c=17 d=320
+C1B_MAC i=37 cycle=1118 thread=536901936 kind=3 a=2 b=5 c=-16 d=0
+C1B_MAC i=38 cycle=1118 thread=536901936 kind=2 a=3 b=5 c=17 d=320
+C1B_MAC i=39 cycle=1201 thread=536901936 kind=3 a=3 b=5 c=-16 d=0
+C1B_MAC i=40 cycle=1201 thread=536901936 kind=2 a=4 b=5 c=22 d=320
+C1B_MAC i=41 cycle=1306 thread=536901936 kind=3 a=4 b=5 c=-16 d=0
+C1B_MAC i=42 cycle=1306 thread=536901936 kind=5 a=246 b=-16 c=0 d=0
+C1B_MAC i=43 cycle=33212 thread=536905368 kind=1 a=247 b=0 c=0 d=-1
+C1B_MAC i=44 cycle=33213 thread=536905368 kind=2 a=0 b=3 c=5 d=320
+C1B_MAC i=45 cycle=33241 thread=536905368 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=46 cycle=33274 thread=536905368 kind=4 a=247 b=4 c=0 d=0
+C1B_MAC i=47 cycle=33274 thread=536905368 kind=5 a=247 b=0 c=0 d=0
+C1B_MAC i=48 cycle=66044 thread=536905368 kind=1 a=248 b=0 c=0 d=-1
+C1B_MAC i=49 cycle=66045 thread=536905368 kind=2 a=0 b=3 c=4 d=320
+C1B_MAC i=50 cycle=66069 thread=536905368 kind=3 a=0 b=3 c=0 d=0
+C1B_MAC i=51 cycle=66102 thread=536905368 kind=4 a=248 b=4 c=0 d=0
+C1B_MAC i=52 cycle=66102 thread=536905368 kind=5 a=248 b=0 c=0 d=0
+C1B_MAC_END count=53 lost=0
+C1B_STACK_BEGIN capacity=24 count=8 dropped=0
+C1B_STACK id=536902944 name= size=8192 unused=3432 rc=0
+C1B_STACK id=536901936 name=uim_udp_rx size=6144 unused=2120 rc=0
+C1B_STACK id=536903624 name=rx_q[0] size=1536 unused=976 rc=0
+C1B_STACK id=536903384 name=net_mgmt size=768 unused=608 rc=0
+C1B_STACK id=536875904 name=nrf5_rx size=832 unused=512 rc=0
+C1B_STACK id=536905368 name=sysworkq size=2048 unused=1448 rc=0
+C1B_STACK id=536905000 name=idle size=320 unused=272 rc=0
+C1B_STACK id=536905184 name=main size=4096 unused=3000 rc=0
+C1B_STACK_END count=8 dropped=0
+PRE12_ACK_DIAG_BEGIN capacity=8 count=0 overflow=0
+PRE12_ACK_DIAG_END count=0 overflow=0
+C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1
