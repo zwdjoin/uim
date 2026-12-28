@@ -28,6 +28,10 @@
 #define PEER_TEXT "fd00:1::a"
 #define SHORT_ADDR 2
 #endif
+#if (defined(C1B_ROLE_A) && !defined(C1B_REVERSE)) || \
+    (defined(C1B_ROLE_B) && defined(C1B_REVERSE))
+#define C1B_INITIATOR 1
+#endif
 static uint8_t region[CONFIG_UIM_CORE_HEAP_SIZE] __aligned(16);
 static uim_zephyr_pool_record_t records[CONFIG_UIM_CORE_POOL_MAX_ALLOCS];
 static uim_zephyr_pool_t pool;
@@ -51,7 +55,7 @@ static void deallocate(void *ctx, void *p, size_t size, size_t align)
 static void started(uim_core_t *core, uim_core_runtime_t *rt, uint64_t gen, void *ctx)
 {
     ARG_UNUSED(core); ARG_UNUSED(gen); ARG_UNUSED(ctx);
-#if defined(C1B_ROLE_A) || defined(C1B_SIMULTANEOUS)
+#if defined(C1B_INITIATOR) || defined(C1B_SIMULTANEOUS)
     uim_core_message_id_v1_t id;
     if (uim_core_runtime_message_send(rt, PEER, 90, payload, sizeof(payload), &id) != UIM_OK)
         atomic_set(&failed, 1);
@@ -76,7 +80,7 @@ static uint32_t service(uim_core_runtime_t *rt, uint64_t gen, uint32_t budget, v
             if (view.message_type != 90 || atomic_get(&received) != 1)
                 atomic_set(&failed, 1);
             else atomic_set(&done, 1);
-#elif defined(C1B_ROLE_A)
+#elif defined(C1B_INITIATOR)
             if (view.message_type != 91) atomic_set(&failed, 1);
             else atomic_set(&done, 1);
 #else
@@ -143,7 +147,7 @@ int main(void)
     cfg.runtime.time_domain_id = 1; cfg.prepare = uim_zephyr_udp_prepare;
     cfg.started = started; cfg.transport_service = service;
     cfg.transport_work_budget = 3; cfg.context = &udp;
-#if defined(C1B_ROLE_A) && !defined(C1B_SIMULTANEOUS)
+#if defined(C1B_INITIATOR) && !defined(C1B_SIMULTANEOUS)
     k_sleep(K_SECONDS(2));
 #endif
     if (uim_zephyr_runtime_start(&cfg, &gen)) return 6;
