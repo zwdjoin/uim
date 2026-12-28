@@ -1,0 +1,218 @@
+I: FAKE ieee802154 driver stopped
+I: TX power 0 dbm
+I: FAKE ieee802154 iface initialized
+I: FAKE ieee802154 driver started
+I: Sending packet 0x200104f8 - length 40
+I: Sending packet 0x200104f8 - length 40
+I: Sending packet 0x200104f8 - length 33
+I: Sending packet 0x200104f8 - length 12
+*** Booting Zephyr OS build v3.7.0-6-g7665c3ca0f63 ***
+Running TESTSUITE ieee802154_l2
+===================================================================
+I: Fake IEEE 802.15.4 network interface ready
+ -> IEEE 802.15.4 Address: 00:12:4b:00:00:9e:a3:c2
+START - test_clone_cb
+I: - Cloning packet
+ PASS - test_clone_cb in 0.001 seconds
+===================================================================
+START - test_convert_rssi
+I: - RSSI conversion between unsigned and signed representation
+ PASS - test_convert_rssi in 0.001 seconds
+===================================================================
+START - test_parsing_ack_pkt
+I: - Parsing packet 0x0x200008d3 of frame ACK frame
+ PASS - test_parsing_ack_pkt in 0.001 seconds
+===================================================================
+START - test_parsing_beacon_pkt
+I: - Parsing packet 0x0x200008c0 of frame Empty beacon frame
+ PASS - test_parsing_beacon_pkt in 0.001 seconds
+===================================================================
+START - test_parsing_ns_pkt
+I: - Parsing packet 0x0x200008d6 of frame NS frame
+ PASS - test_parsing_ns_pkt in 0.001 seconds
+===================================================================
+START - test_parsing_sec_data_pkt
+I: - Parsing packet 0x0x20000898 of frame Secured data frame
+ PASS - test_parsing_sec_data_pkt in 0.001 seconds
+===================================================================
+START - test_sending_ns_pkt
+I: - Sending NS packet
+I: Sending packet 0x200104f8 - length 65
+ -> Packet content:
+	41 d8 45 cd ab ff ff c2 a3 9e 
+	00 00 4b 12 00 7b 09 3a 20 01 
+	db 08 00 00 00 00 00 00 00 00 
+	00 00 00 01 02 01 ff 00 00 01 
+	87 00 91 11 00 00 00 00 ff 02 
+	00 00 00 00 00 00 00 00 00 01 
+	ff 00 00 01 01 02 00 12 4b 00 
+	00 9e a3 c2 00 00 00 00 00 00 
+ PASS - test_sending_ns_pkt in 0.002 seconds
+===================================================================
+START - test_sending_ns_pkt_with_short_addr
+I: - Sending NS packet
+I: Sending packet 0x200104f8 - length 57
+ -> Packet content:
+	41 98 45 cd ab ff ff 78 56 7b 
+	09 3a 20 01 db 08 00 00 00 00 
+	00 00 00 00 00 00 00 01 02 01 
+	ff 00 00 01 87 00 2a 15 00 00 
+	00 00 ff 02 00 00 00 00 00 00 
+	00 00 00 01 ff 00 00 01 01 01 
+	56 78 00 00 00 00 
+ PASS - test_sending_ns_pkt_with_short_addr in 0.001 seconds
+===================================================================
+START - test_waiting_for_ack_pkt
+I: - Waiting for ACK reply when sending a data packet
+ -> Packet content:
+	02 10 16 
+ PASS - test_waiting_for_ack_pkt in 0.001 seconds
+===================================================================
+TESTSUITE ieee802154_l2 succeeded
+Running TESTSUITE ieee802154_l2_shell
+===================================================================
+I: Fake IEEE 802.15.4 network interface ready
+START - test_active_scan
+I: FAKE ieee802154 driver started
+I: Channel 11
+I: Sending packet 0x200104f8 - length 8
+I: Channel 26
+ PASS - test_active_scan in 0.501 seconds
+===================================================================
+START - test_associate
+I: Channel 0
+I: Sending packet 0x20010580 - length 25
+I: Sending packet 0x200105c4 - length 3
+ PASS - test_associate in 0.001 seconds
+===================================================================
+START - test_initiate_disassociation_from_coordinator
+I: Sending packet 0x200105c4 - length 3
+ PASS - test_initiate_disassociation_from_coordinator in 0.001 seconds
+===================================================================
+START - test_initiate_disassociation_from_enddevice
+I: Sending packet 0x2001053c - length 17
+ PASS - test_initiate_disassociation_from_enddevice in 0.002 seconds
+===================================================================
+START - test_set_ext_addr
+ PASS - test_set_ext_addr in 0.001 seconds
+===================================================================
+TESTSUITE ieee802154_l2_shell succeeded
+Running TESTSUITE ieee802154_l2_sockets
+===================================================================
+I: Fake IEEE 802.15.4 network interface ready
+ -> IEEE 802.15.4 Address: 08:07:06:05:04:03:02:01
+START - test_receiving_authenticated_dgram_pkt
+I: - Receiving DGRAM packet via AF_PACKET socket
+ -> Packet content:
+	01 02 03 04 
+ PASS - test_receiving_authenticated_dgram_pkt in 0.001 seconds
+===================================================================
+START - test_receiving_broadcast_dgram_pkt
+I: - Receiving DGRAM packet via AF_PACKET socket
+ -> Packet content:
+	01 02 03 04 
+ PASS - test_receiving_broadcast_dgram_pkt in 0.001 seconds
+===================================================================
+START - test_receiving_encrypted_and_authenticated_dgram_pkt
+I: - Receiving DGRAM packet via AF_PACKET socket
+ -> Packet content:
+	01 02 03 04 
+ PASS - test_receiving_encrypted_and_authenticated_dgram_pkt in 0.001 seconds
+===================================================================
+START - test_receiving_pkt_and_replying_ack_pkt
+I: - Sending ACK reply to a data packet
+I: Sending packet 0x200105c4 - length 3
+ -> Packet content:
+	60 00 00 00 00 28 3a ff fe 80 
+	00 00 00 00 00 00 02 12 4b 00 
+	00 9e a3 c2 ff 02 00 00 00 00 
+	00 00 00 00 00 01 ff 4b 12 00 
+	87 00 b7 45 00 00 00 00 fe 80 
+	00 00 00 00 00 00 70 14 a6 1c 
+	00 4b 12 00 01 02 e5 ac a1 1c 
+	00 4b 12 00 00 00 00 00 00 00 
+ -> Packet content:
+	02 10 16 
+ PASS - test_receiving_pkt_and_replying_ack_pkt in 0.002 seconds
+===================================================================
+START - test_receiving_raw_pkt
+I: - Receiving RAW packet via AF_PACKET socket
+ -> Packet content:
+	01 c8 8b ff ff 02 00 23 00 60 
+	e2 16 21 1c 4a c2 ae aa bb cc 
+ PASS - test_receiving_raw_pkt in 0.001 seconds
+===================================================================
+START - test_sending_authenticated_dgram_pkt
+I: - Sending DGRAM packet via AF_PACKET socket
+I: Sending packet 0x200105c4 - length 4
+ -> Packet content:
+	49 d8 4e cd ab 34 12 c2 a3 9e 
+	00 00 4b 12 00 03 02 00 00 00 
+	01 02 03 04 8f bf 9b d1 d4 2d 
+	79 03 f9 e2 17 b2 21 8c 69 48 
+ PASS - test_sending_authenticated_dgram_pkt in 0.002 seconds
+===================================================================
+START - test_sending_broadcast_dgram_pkt
+I: - Sending DGRAM packet via AF_PACKET socket
+I: Sending packet 0x200105c4 - length 4
+ -> Packet content:
+	41 98 4f cd ab ff ff 78 56 01 
+	02 03 04 
+ PASS - test_sending_broadcast_dgram_pkt in 0.004 seconds
+===================================================================
+START - test_sending_encrypted_and_authenticated_dgram_pkt
+I: - Sending DGRAM packet via AF_PACKET socket
+I: Sending packet 0x200105c4 - length 4
+ -> Packet content:
+	49 dc 50 cd ab 08 07 06 05 04 
+	03 02 01 c2 a3 9e 00 00 4b 12 
+	00 07 03 00 00 00 98 49 1f 57 
+	32 82 6d 97 d3 a8 c3 74 e4 5d 
+	11 f7 f6 e0 aa 7b 
+ PASS - test_sending_encrypted_and_authenticated_dgram_pkt in 0.002 seconds
+===================================================================
+START - test_sending_raw_pkt
+I: - Sending RAW packet via AF_PACKET socket
+I: Sending packet 0x200105c4 - length 20
+ -> Packet content:
+	01 c8 8b ff ff 02 00 23 00 60 
+	e2 16 21 1c 4a c2 ae aa bb cc 
+ PASS - test_sending_raw_pkt in 0.002 seconds
+===================================================================
+TESTSUITE ieee802154_l2_sockets succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [ieee802154_l2]: pass = 9, fail = 0, skip = 0, total = 9 duration = 0.010 seconds
+ - PASS - [ieee802154_l2.test_clone_cb] duration = 0.001 seconds
+ - PASS - [ieee802154_l2.test_convert_rssi] duration = 0.001 seconds
+ - PASS - [ieee802154_l2.test_parsing_ack_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2.test_parsing_beacon_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2.test_parsing_ns_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2.test_parsing_sec_data_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2.test_sending_ns_pkt] duration = 0.002 seconds
+ - PASS - [ieee802154_l2.test_sending_ns_pkt_with_short_addr] duration = 0.001 seconds
+ - PASS - [ieee802154_l2.test_waiting_for_ack_pkt] duration = 0.001 seconds
+
+SUITE PASS - 100.00% [ieee802154_l2_shell]: pass = 5, fail = 0, skip = 0, total = 5 duration = 0.506 seconds
+ - PASS - [ieee802154_l2_shell.test_active_scan] duration = 0.501 seconds
+ - PASS - [ieee802154_l2_shell.test_associate] duration = 0.001 seconds
+ - PASS - [ieee802154_l2_shell.test_initiate_disassociation_from_coordinator] duration = 0.001 seconds
+ - PASS - [ieee802154_l2_shell.test_initiate_disassociation_from_enddevice] duration = 0.002 seconds
+ - PASS - [ieee802154_l2_shell.test_set_ext_addr] duration = 0.001 seconds
+
+SUITE PASS - 100.00% [ieee802154_l2_sockets]: pass = 9, fail = 0, skip = 0, total = 9 duration = 0.016 seconds
+ - PASS - [ieee802154_l2_sockets.test_receiving_authenticated_dgram_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2_sockets.test_receiving_broadcast_dgram_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2_sockets.test_receiving_encrypted_and_authenticated_dgram_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2_sockets.test_receiving_pkt_and_replying_ack_pkt] duration = 0.002 seconds
+ - PASS - [ieee802154_l2_sockets.test_receiving_raw_pkt] duration = 0.001 seconds
+ - PASS - [ieee802154_l2_sockets.test_sending_authenticated_dgram_pkt] duration = 0.002 seconds
+ - PASS - [ieee802154_l2_sockets.test_sending_broadcast_dgram_pkt] duration = 0.004 seconds
+ - PASS - [ieee802154_l2_sockets.test_sending_encrypted_and_authenticated_dgram_pkt] duration = 0.002 seconds
+ - PASS - [ieee802154_l2_sockets.test_sending_raw_pkt] duration = 0.002 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL

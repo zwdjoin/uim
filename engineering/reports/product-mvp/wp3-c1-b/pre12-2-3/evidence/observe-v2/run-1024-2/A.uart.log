@@ -1,0 +1,29 @@
+*** Booting Zephyr OS build v3.7.0-6-g7665c3ca0f63 ***
+C1B_NODE role=A node_id=55494d0000000001 source_sha=worktree
+C1B_SIZE payload=1024 core_frame=1080 udp_datagram=1080
+C1B_STACK_BEGIN capacity=24 count=8 dropped=0
+C1B_STACK id=536902944 name= size=8192 unused=2864 rc=0
+C1B_STACK id=536901936 name=uim_udp_rx size=6144 unused=2208 rc=0
+C1B_STACK id=536903624 name=rx_q[0] size=1536 unused=904 rc=0
+C1B_STACK id=536903384 name=net_mgmt size=768 unused=608 rc=0
+C1B_STACK id=536875904 name=nrf5_rx size=832 unused=512 rc=0
+C1B_STACK id=536905368 name=sysworkq size=2048 unused=1456 rc=0
+C1B_STACK id=536905000 name=idle size=320 unused=272 rc=0
+C1B_STACK id=536905184 name=main size=4096 unused=3008 rc=0
+C1B_STACK_END count=8 dropped=0
+PRE12_ACK_DIAG_BEGIN capacity=8 count=0 overflow=0
+PRE12_ACK_DIAG_END count=0 overflow=0
+C1B_FRAG_BEGIN capacity=64 peak=11 count=11 dropped=0
+C1B_FRAG i=0 cycle=792 dispatch=192 size=1128 tag=1 offset=0 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=1 cycle=975 dispatch=224 size=1128 tag=1 offset=112 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=2 cycle=1317 dispatch=224 size=1128 tag=1 offset=216 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=3 cycle=1504 dispatch=224 size=1128 tag=1 offset=320 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=4 cycle=1677 dispatch=224 size=1128 tag=1 offset=424 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=5 cycle=1846 dispatch=224 size=1128 tag=1 offset=528 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=6 cycle=2028 dispatch=224 size=1128 tag=1 offset=632 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=7 cycle=2197 dispatch=224 size=1128 tag=1 offset=736 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=8 cycle=2361 dispatch=224 size=1128 tag=1 offset=840 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=9 cycle=2539 dispatch=224 size=1128 tag=1 offset=944 len=109 verdict=0 outlen=0 src=0002 dst=0001
+C1B_FRAG i=10 cycle=2673 dispatch=224 size=1128 tag=1 offset=1048 len=85 verdict=1 outlen=1128 src=0002 dst=0001
+C1B_FRAG_END count=11 dropped=0
+C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1

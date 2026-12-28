@@ -1,0 +1,659 @@
+From adf45b11939d8dc320634aa3ef104ffe1ea27766 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 19:48:43 +0800
+Subject: [PATCH 1/4] net: ieee802154: suppress repeated validated data frames
+ after ACK
+
+---
+ include/zephyr/net/ieee802154.h       | 18 +++++
+ subsys/net/l2/ieee802154/Kconfig      |  7 ++
+ subsys/net/l2/ieee802154/ieee802154.c | 99 +++++++++++++++++++++++++++
+ 3 files changed, 124 insertions(+)
+
+diff --git a/include/zephyr/net/ieee802154.h b/include/zephyr/net/ieee802154.h
+index b60aa707..5172a4c9 100644
+--- a/include/zephyr/net/ieee802154.h
++++ b/include/zephyr/net/ieee802154.h
+@@ -249,7 +249,25 @@ enum ieee802154_device_role {
+ };
+ 
+ /** IEEE 802.15.4 L2 context. */
++#ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++#define IEEE802154_RX_DUPLICATE_SLOTS 4
++
++struct ieee802154_rx_duplicate_entry {
++	int64_t accepted_ms;
++	uint16_t pan;
++	uint8_t source[IEEE802154_MAX_ADDR_LENGTH];
++	uint8_t source_len;
++	uint8_t frame_len;
++	uint8_t frame[IEEE802154_MAX_PHY_PACKET_SIZE];
++	bool valid;
++};
++#endif
++
+ struct ieee802154_context {
++#ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++	struct k_spinlock rx_duplicate_lock;
++	struct ieee802154_rx_duplicate_entry rx_duplicates[IEEE802154_RX_DUPLICATE_SLOTS];
++#endif
+ 	/**
+ 	 * @brief PAN ID
+ 	 *
+diff --git a/subsys/net/l2/ieee802154/Kconfig b/subsys/net/l2/ieee802154/Kconfig
+index c234bc57..878a3b23 100644
+--- a/subsys/net/l2/ieee802154/Kconfig
++++ b/subsys/net/l2/ieee802154/Kconfig
+@@ -9,6 +9,13 @@ menuconfig NET_L2_IEEE802154
+ 
+ if NET_L2_IEEE802154
+ 
++config NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++	bool "Filter retransmitted data frames"
++	default y
++	help
++	  Suppress repeated acknowledged data frames from the same source.
++	  ACK handling still occurs for each received frame.
++
+ config NET_L2_IEEE802154_MGMT
+ 	bool
+ 	select NET_MGMT
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index 10b78c2c..b3045e03 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -366,6 +366,92 @@ out:
+ 	return ret;
+ }
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++/* Keep the last accepted frame per peer. A retry must match the complete
++ * authenticated frame, including its sequence number, within a bounded
++ * interval. Keeping only the latest frame for a peer also permits DSN wrap.
++ */
++#define RX_DUPLICATE_WINDOW_MS 1000
++
++static bool ieee802154_rx_duplicate(struct net_if *iface, struct net_pkt *pkt,
++				    const struct ieee802154_mpdu *mpdu, bool broadcast)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	const struct ieee802154_fcf_seq *fs = mpdu->mhr.fs;
++	const struct ieee802154_address_field *src = mpdu->mhr.src_addr;
++	struct ieee802154_rx_duplicate_entry *entry = NULL, *oldest = NULL;
++	const uint8_t *addr;
++	uint16_t pan;
++	size_t addr_len, len = net_pkt_get_len(pkt);
++	int64_t now = k_uptime_get();
++	bool duplicate = false;
++	k_spinlock_key_t key;
++
++	if (fs->fc.frame_type != IEEE802154_FRAME_TYPE_DATA || fs->fc.seq_num_suppr || !src ||
++	    len > IEEE802154_MAX_PHY_PACKET_SIZE) {
++		return false;
++	}
++	switch (fs->fc.src_addr_mode) {
++	case IEEE802154_ADDR_MODE_SHORT:
++		addr_len = IEEE802154_SHORT_ADDR_LENGTH;
++		break;
++	case IEEE802154_ADDR_MODE_EXTENDED:
++		addr_len = IEEE802154_EXT_ADDR_LENGTH;
++		break;
++	default:
++		return false;
++	}
++	if (fs->fc.pan_id_comp) {
++		if (!mpdu->mhr.dst_addr) {
++			return false;
++		}
++		addr = (const uint8_t *)&src->comp.addr;
++		memcpy(&pan, &mpdu->mhr.dst_addr->plain.pan_id, sizeof(pan));
++	} else {
++		addr = (const uint8_t *)&src->plain.addr;
++		memcpy(&pan, &src->plain.pan_id, sizeof(pan));
++	}
++
++	key = k_spin_lock(&ctx->rx_duplicate_lock);
++	for (size_t i = 0; i < ARRAY_SIZE(ctx->rx_duplicates); ++i) {
++		struct ieee802154_rx_duplicate_entry *e = &ctx->rx_duplicates[i];
++
++		if (!e->valid) {
++			if (!entry) {
++				entry = e;
++			}
++			continue;
++		}
++		if (e->pan == pan && e->source_len == addr_len &&
++		    memcmp(e->source, addr, addr_len) == 0) {
++			entry = e;
++			duplicate = !broadcast && fs->fc.ar &&
++				    now - e->accepted_ms <= RX_DUPLICATE_WINDOW_MS &&
++				    e->frame_len == len &&
++				    memcmp(e->frame, net_pkt_data(pkt), len) == 0;
++			break;
++		}
++		if (!oldest || e->accepted_ms < oldest->accepted_ms) {
++			oldest = e;
++		}
++	}
++	if (!duplicate) {
++		if (!entry) {
++			entry = oldest;
++		}
++		entry->valid = true;
++		entry->accepted_ms = now;
++		entry->pan = pan;
++		entry->source_len = addr_len;
++		memcpy(entry->source, addr, addr_len);
++		entry->frame_len = len;
++		memcpy(entry->frame, net_pkt_data(pkt), len);
++	}
++	k_spin_unlock(&ctx->rx_duplicate_lock, key);
++	return duplicate;
++}
++#endif
++
+ static enum net_verdict ieee802154_recv(struct net_if *iface, struct net_pkt *pkt)
+ {
+ 	const struct ieee802154_radio_api *radio = net_if_get_device(iface)->api;
+@@ -444,6 +530,15 @@ static enum net_verdict ieee802154_recv(struct net_if *iface, struct net_pkt *pk
+ 		return NET_DROP;
+ 	}
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++	/* ACK processing precedes duplicate suppression, so a retransmission can
++	 * still be acknowledged. Only validated, deciphered frames enter the cache.
++	 */
++	if (ieee802154_rx_duplicate(iface, pkt, &mpdu, is_broadcast)) {
++		return NET_DROP;
++	}
++#endif
++
+ 	/* Setting L2 addresses must be done after packet authentication and internal
+ 	 * packet handling as it will mangle the package header to comply with upper
+ 	 * network layers' (POSIX) requirement to represent network addresses in big endian.
+@@ -634,6 +729,10 @@ void ieee802154_init(struct net_if *iface)
+ 
+ 	k_sem_init(&ctx->ctx_lock, 1, 1);
+ 	k_sem_init(&ctx->ack_lock, 0, 1);
++#ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++	memset(ctx->rx_duplicates, 0, sizeof(ctx->rx_duplicates));
++	memset(&ctx->rx_duplicate_lock, 0, sizeof(ctx->rx_duplicate_lock));
++#endif
+ 
+ 	/* no need to lock the context here as it has
+ 	 * not been published yet.
+-- 
+2.50.1 (Apple Git-155)
+
+
+From 2dd846476e87b6f222b0c099f28cdd7ef97584b4 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 19:48:43 +0800
+Subject: [PATCH 2/4] tests: exercise receive duplicate filtering and ACK
+ handling
+
+---
+ .../net/ieee802154/l2_retry/src/fake_driver.c | 14 ++++-
+ tests/net/ieee802154/l2_retry/src/main.c      | 62 ++++++++++++++++++-
+ 2 files changed, 72 insertions(+), 4 deletions(-)
+
+diff --git a/tests/net/ieee802154/l2_retry/src/fake_driver.c b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+index 4c342698..f5ddb77b 100644
+--- a/tests/net/ieee802154/l2_retry/src/fake_driver.c
++++ b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+@@ -21,6 +21,8 @@ LOG_MODULE_REGISTER(net_ieee802154_fake_driver, LOG_LEVEL_DBG);
+ 
+ static uint8_t mock_ext_addr_be[8] = {0x00, 0x12, 0x4b, 0x00, 0x00, 0x9e, 0xa3, 0xc2};
+ bool retransmission;
++bool rx_hw_ack = true;
++int ack_count;
+ int tx_count;
+ int tx_results[16];
+ int bad_frame;
+@@ -28,7 +30,8 @@ static const uint8_t expected_frame[] = {0x21, 0x00, 0x47, 0x55};
+ 
+ static enum ieee802154_hw_caps fake_get_capabilities(const struct device *dev)
+ {
+-	return IEEE802154_HW_FCS | IEEE802154_HW_TX_RX_ACK | IEEE802154_HW_CSMA |
++	return IEEE802154_HW_FCS | (rx_hw_ack ? IEEE802154_HW_RX_TX_ACK : 0) |
++		IEEE802154_HW_TX_RX_ACK | IEEE802154_HW_CSMA |
+ 		(retransmission ? IEEE802154_HW_RETRANSMISSION : 0);
+ }
+ 
+@@ -56,6 +59,11 @@ static int fake_tx(const struct device *dev, enum ieee802154_tx_mode mode,
+ {
+     ARG_UNUSED(dev);
+     ARG_UNUSED(pkt);
++	if (mode == IEEE802154_TX_MODE_DIRECT && frag->len >= 3 &&
++	    (frag->data[0] & 7) == IEEE802154_FRAME_TYPE_ACK) {
++		ack_count++;
++		return 0;
++	}
+     if (mode != IEEE802154_TX_MODE_CSMA_CA || frag->len != sizeof(expected_frame) ||
+         (frag->data[0] != 0x21 && frag->data[0] != 0x01) ||
+         memcmp(frag->data + 1, expected_frame + 1, sizeof(expected_frame) - 1)) {
+@@ -104,8 +112,8 @@ static void fake_iface_init(struct net_if *iface)
+ 
+ 	ieee802154_init(iface);
+ 
+-	ctx->pan_id = IEEE802154_PAN_ID_NOT_ASSOCIATED;
+-	ctx->short_addr = IEEE802154_SHORT_ADDRESS_NOT_ASSOCIATED;
++	ctx->pan_id = 0xcafe;
++	ctx->short_addr = 2;
+ 	ctx->channel = 26U;
+ 	ctx->sequence = 62U;
+ 
+diff --git a/tests/net/ieee802154/l2_retry/src/main.c b/tests/net/ieee802154/l2_retry/src/main.c
+index a67b1d7b..a3786d8b 100644
+--- a/tests/net/ieee802154/l2_retry/src/main.c
++++ b/tests/net/ieee802154/l2_retry/src/main.c
+@@ -1,10 +1,14 @@
+ #include <zephyr/ztest.h>
+ #include <zephyr/net/net_if.h>
++#include <zephyr/net/net_pkt.h>
++#include <zephyr/net/net_l2.h>
++#include <zephyr/net/ieee802154.h>
+ #include <zephyr/net/buf.h>
+ #include <ieee802154_priv.h>
+ #include <errno.h>
+ extern bool retransmission;
+-extern int tx_count, tx_results[16], bad_frame;
++extern bool rx_hw_ack;
++extern int tx_count, tx_results[16], bad_frame, ack_count;
+ NET_BUF_POOL_FIXED_DEFINE(frame_pool, 2, 32, 0, NULL);
+ 
+ static int send_frame(bool ar)
+@@ -88,4 +92,60 @@ ZTEST(l2_retry, test_hardware_retransmission_not_repeated)
+     zassert_equal(send_frame(true), -ENOMSG);
+     zassert_equal(tx_count, 1);
+ }
++
++static enum net_verdict receive_frame(uint8_t seq, uint16_t source, uint8_t value, bool ar)
++{
++    uint8_t frame[50] = {ar ? 0x61 : 0x41, 0x88, seq, 0xfe, 0xca, 0x02, 0x00,
++                         source & 0xff, source >> 8, 0x41, 0x60};
++    struct net_if *iface = net_if_get_default();
++    struct net_pkt *pkt;
++    enum net_verdict verdict;
++
++    /* Uncompressed IPv6, next header No Next Header. */
++    frame[16] = 59;
++    frame[17] = 64;
++    frame[49] = value;
++    pkt = net_pkt_rx_alloc_with_buffer(iface, sizeof(frame), AF_UNSPEC, 0, K_NO_WAIT);
++    zassert_not_null(pkt);
++    zassert_ok(net_pkt_write(pkt, frame, sizeof(frame)));
++    net_pkt_cursor_init(pkt);
++    verdict = net_if_l2(iface)->recv(iface, pkt);
++    if (verdict != NET_OK) {
++        net_pkt_unref(pkt);
++    }
++    return verdict;
++}
++
++ZTEST(l2_retry, test_receive_duplicate_filter)
++{
++    zassert_equal(receive_frame(255, 1, 1, true), NET_CONTINUE);
++    zassert_equal(receive_frame(255, 1, 1, true), NET_DROP);
++    zassert_equal(receive_frame(255, 2, 1, true), NET_CONTINUE);
++    zassert_equal(receive_frame(255, 1, 2, true), NET_CONTINUE);
++    zassert_equal(receive_frame(0, 1, 2, true), NET_CONTINUE);
++    zassert_equal(receive_frame(0, 1, 2, true), NET_DROP);
++    zassert_equal(receive_frame(1, 1, 2, false), NET_CONTINUE);
++    zassert_equal(receive_frame(1, 1, 2, false), NET_CONTINUE);
++}
++
++ZTEST(l2_retry, test_duplicate_still_acknowledged)
++{
++    rx_hw_ack = false;
++    ack_count = 0;
++    zassert_equal(receive_frame(42, 3, 7, true), NET_CONTINUE);
++    zassert_equal(receive_frame(42, 3, 7, true), NET_DROP);
++    zassert_equal(ack_count, 2);
++    rx_hw_ack = true;
++}
++
++ZTEST(l2_retry, test_expired_duplicate_is_new)
++{
++    struct ieee802154_context *ctx = net_if_l2_data(net_if_get_default());
++
++    zassert_equal(receive_frame(43, 4, 8, true), NET_CONTINUE);
++    for (int i = 0; i < IEEE802154_RX_DUPLICATE_SLOTS; ++i) {
++        ctx->rx_duplicates[i].accepted_ms -= 1001;
++    }
++    zassert_equal(receive_frame(43, 4, 8, true), NET_CONTINUE);
++}
+ ZTEST_SUITE(l2_retry, NULL, NULL, NULL, NULL, NULL);
+-- 
+2.50.1 (Apple Git-155)
+
+
+From 0d9f0996cb056a4ba697e12f8f4be1623958e16c Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 19:54:45 +0800
+Subject: [PATCH 3/4] net: ieee802154: cache only successfully decoded receive
+ frames
+
+---
+ include/zephyr/net/ieee802154.h          |   2 +-
+ subsys/net/l2/ieee802154/ieee802154.c    | 168 ++++++++++++-----------
+ tests/net/ieee802154/l2_retry/src/main.c |  22 ++-
+ 3 files changed, 110 insertions(+), 82 deletions(-)
+
+diff --git a/include/zephyr/net/ieee802154.h b/include/zephyr/net/ieee802154.h
+index 5172a4c9..c0ef2da4 100644
+--- a/include/zephyr/net/ieee802154.h
++++ b/include/zephyr/net/ieee802154.h
+@@ -265,7 +265,7 @@ struct ieee802154_rx_duplicate_entry {
+ 
+ struct ieee802154_context {
+ #ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+-	struct k_spinlock rx_duplicate_lock;
++	struct k_mutex rx_duplicate_lock;
+ 	struct ieee802154_rx_duplicate_entry rx_duplicates[IEEE802154_RX_DUPLICATE_SLOTS];
+ #endif
+ 	/**
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index b3045e03..474f660b 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -367,88 +367,82 @@ out:
+ }
+ 
+ #ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+-/* Keep the last accepted frame per peer. A retry must match the complete
+- * authenticated frame, including its sequence number, within a bounded
+- * interval. Keeping only the latest frame for a peer also permits DSN wrap.
++/* Keep the last accepted frame per peer. ACK handling precedes this check.
++ * The caller holds rx_duplicate_lock until decoding has completed.
+  */
+ #define RX_DUPLICATE_WINDOW_MS 1000
+ 
+ static bool ieee802154_rx_duplicate(struct net_if *iface, struct net_pkt *pkt,
+-				    const struct ieee802154_mpdu *mpdu, bool broadcast)
++                                    const struct ieee802154_mpdu *mpdu, bool broadcast,
++                                    struct ieee802154_rx_duplicate_entry *candidate,
++                                    struct ieee802154_rx_duplicate_entry **slot)
+ {
+-	struct ieee802154_context *ctx = net_if_l2_data(iface);
+-	const struct ieee802154_fcf_seq *fs = mpdu->mhr.fs;
+-	const struct ieee802154_address_field *src = mpdu->mhr.src_addr;
+-	struct ieee802154_rx_duplicate_entry *entry = NULL, *oldest = NULL;
+-	const uint8_t *addr;
+-	uint16_t pan;
+-	size_t addr_len, len = net_pkt_get_len(pkt);
+-	int64_t now = k_uptime_get();
+-	bool duplicate = false;
+-	k_spinlock_key_t key;
+-
+-	if (fs->fc.frame_type != IEEE802154_FRAME_TYPE_DATA || fs->fc.seq_num_suppr || !src ||
+-	    len > IEEE802154_MAX_PHY_PACKET_SIZE) {
+-		return false;
+-	}
+-	switch (fs->fc.src_addr_mode) {
+-	case IEEE802154_ADDR_MODE_SHORT:
+-		addr_len = IEEE802154_SHORT_ADDR_LENGTH;
+-		break;
+-	case IEEE802154_ADDR_MODE_EXTENDED:
+-		addr_len = IEEE802154_EXT_ADDR_LENGTH;
+-		break;
+-	default:
+-		return false;
+-	}
+-	if (fs->fc.pan_id_comp) {
+-		if (!mpdu->mhr.dst_addr) {
+-			return false;
+-		}
+-		addr = (const uint8_t *)&src->comp.addr;
+-		memcpy(&pan, &mpdu->mhr.dst_addr->plain.pan_id, sizeof(pan));
+-	} else {
+-		addr = (const uint8_t *)&src->plain.addr;
+-		memcpy(&pan, &src->plain.pan_id, sizeof(pan));
+-	}
+-
+-	key = k_spin_lock(&ctx->rx_duplicate_lock);
+-	for (size_t i = 0; i < ARRAY_SIZE(ctx->rx_duplicates); ++i) {
+-		struct ieee802154_rx_duplicate_entry *e = &ctx->rx_duplicates[i];
+-
+-		if (!e->valid) {
+-			if (!entry) {
+-				entry = e;
+-			}
+-			continue;
+-		}
+-		if (e->pan == pan && e->source_len == addr_len &&
+-		    memcmp(e->source, addr, addr_len) == 0) {
+-			entry = e;
+-			duplicate = !broadcast && fs->fc.ar &&
+-				    now - e->accepted_ms <= RX_DUPLICATE_WINDOW_MS &&
+-				    e->frame_len == len &&
+-				    memcmp(e->frame, net_pkt_data(pkt), len) == 0;
+-			break;
+-		}
+-		if (!oldest || e->accepted_ms < oldest->accepted_ms) {
+-			oldest = e;
+-		}
+-	}
+-	if (!duplicate) {
+-		if (!entry) {
+-			entry = oldest;
+-		}
+-		entry->valid = true;
+-		entry->accepted_ms = now;
+-		entry->pan = pan;
+-		entry->source_len = addr_len;
+-		memcpy(entry->source, addr, addr_len);
+-		entry->frame_len = len;
+-		memcpy(entry->frame, net_pkt_data(pkt), len);
+-	}
+-	k_spin_unlock(&ctx->rx_duplicate_lock, key);
+-	return duplicate;
++    struct ieee802154_context *ctx = net_if_l2_data(iface);
++    const struct ieee802154_fcf_seq *fs = mpdu->mhr.fs;
++    const struct ieee802154_address_field *src = mpdu->mhr.src_addr;
++    struct ieee802154_rx_duplicate_entry *entry = NULL, *oldest = NULL;
++    const uint8_t *addr;
++    uint16_t pan;
++    size_t addr_len, len = net_pkt_get_len(pkt);
++    int64_t now = k_uptime_get();
++
++    *slot = NULL;
++    if (fs->fc.frame_type != IEEE802154_FRAME_TYPE_DATA || fs->fc.seq_num_suppr || !src ||
++        len > IEEE802154_MAX_PHY_PACKET_SIZE) {
++        return false;
++    }
++    switch (fs->fc.src_addr_mode) {
++    case IEEE802154_ADDR_MODE_SHORT:
++        addr_len = IEEE802154_SHORT_ADDR_LENGTH;
++        break;
++    case IEEE802154_ADDR_MODE_EXTENDED:
++        addr_len = IEEE802154_EXT_ADDR_LENGTH;
++        break;
++    default:
++        return false;
++    }
++    if (fs->fc.pan_id_comp) {
++        if (!mpdu->mhr.dst_addr) {
++            return false;
++        }
++        addr = (const uint8_t *)&src->comp.addr;
++        memcpy(&pan, &mpdu->mhr.dst_addr->plain.pan_id, sizeof(pan));
++    } else {
++        addr = (const uint8_t *)&src->plain.addr;
++        memcpy(&pan, &src->plain.pan_id, sizeof(pan));
++    }
++    for (size_t i = 0; i < ARRAY_SIZE(ctx->rx_duplicates); ++i) {
++        struct ieee802154_rx_duplicate_entry *e = &ctx->rx_duplicates[i];
++
++        if (!e->valid) {
++            if (!entry) {
++                entry = e;
++            }
++            continue;
++        }
++        if (e->pan == pan && e->source_len == addr_len &&
++            memcmp(e->source, addr, addr_len) == 0) {
++            entry = e;
++            if (!broadcast && fs->fc.ar && now - e->accepted_ms <= RX_DUPLICATE_WINDOW_MS &&
++                e->frame_len == len && memcmp(e->frame, net_pkt_data(pkt), len) == 0) {
++                return true;
++            }
++            break;
++        }
++        if (!oldest || e->accepted_ms < oldest->accepted_ms) {
++            oldest = e;
++        }
++    }
++    *slot = entry ? entry : oldest;
++    memset(candidate, 0, sizeof(*candidate));
++    candidate->valid = true;
++    candidate->accepted_ms = now;
++    candidate->pan = pan;
++    candidate->source_len = addr_len;
++    memcpy(candidate->source, addr, addr_len);
++    candidate->frame_len = len;
++    memcpy(candidate->frame, net_pkt_data(pkt), len);
++    return false;
+ }
+ #endif
+ 
+@@ -460,6 +454,10 @@ static enum net_verdict ieee802154_recv(struct net_if *iface, struct net_pkt *pk
+ 	struct ieee802154_mpdu mpdu;
+ 	bool is_broadcast;
+ 	size_t ll_hdr_len;
++#ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++	struct ieee802154_context *dup_ctx = net_if_l2_data(iface);
++	struct ieee802154_rx_duplicate_entry candidate, *dup_slot;
++#endif
+ 
+ 	/* The IEEE 802.15.4 stack assumes that drivers provide a single-fragment package. */
+ 	__ASSERT_NO_MSG(pkt->buffer && pkt->buffer->frags == NULL);
+@@ -534,7 +532,9 @@ static enum net_verdict ieee802154_recv(struct net_if *iface, struct net_pkt *pk
+ 	/* ACK processing precedes duplicate suppression, so a retransmission can
+ 	 * still be acknowledged. Only validated, deciphered frames enter the cache.
+ 	 */
+-	if (ieee802154_rx_duplicate(iface, pkt, &mpdu, is_broadcast)) {
++	k_mutex_lock(&dup_ctx->rx_duplicate_lock, K_FOREVER);
++	if (ieee802154_rx_duplicate(iface, pkt, &mpdu, is_broadcast, &candidate, &dup_slot)) {
++		k_mutex_unlock(&dup_ctx->rx_duplicate_lock);
+ 		return NET_DROP;
+ 	}
+ #endif
+@@ -560,6 +560,16 @@ static enum net_verdict ieee802154_recv(struct net_if *iface, struct net_pkt *pk
+ 	verdict = ieee802154_6lo_decode_pkt(iface, pkt);
+ #endif /* CONFIG_NET_6LO */
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
++	/* Rejected frames must not suppress a later retry. The decoder may
++	 * consume pkt, so commit the previously copied candidate only.
++	 */
++	if (dup_slot && verdict != NET_DROP) {
++		*dup_slot = candidate;
++	}
++	k_mutex_unlock(&dup_ctx->rx_duplicate_lock);
++#endif
++
+ 	if (verdict == NET_CONTINUE) {
+ 		pkt_hexdump(RX_PKT_TITLE, pkt, true);
+ 	}
+@@ -731,7 +741,7 @@ void ieee802154_init(struct net_if *iface)
+ 	k_sem_init(&ctx->ack_lock, 0, 1);
+ #ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+ 	memset(ctx->rx_duplicates, 0, sizeof(ctx->rx_duplicates));
+-	memset(&ctx->rx_duplicate_lock, 0, sizeof(ctx->rx_duplicate_lock));
++	k_mutex_init(&ctx->rx_duplicate_lock);
+ #endif
+ 
+ 	/* no need to lock the context here as it has
+diff --git a/tests/net/ieee802154/l2_retry/src/main.c b/tests/net/ieee802154/l2_retry/src/main.c
+index a3786d8b..b1eddc32 100644
+--- a/tests/net/ieee802154/l2_retry/src/main.c
++++ b/tests/net/ieee802154/l2_retry/src/main.c
+@@ -93,7 +93,8 @@ ZTEST(l2_retry, test_hardware_retransmission_not_repeated)
+     zassert_equal(tx_count, 1);
+ }
+ 
+-static enum net_verdict receive_frame(uint8_t seq, uint16_t source, uint8_t value, bool ar)
++static enum net_verdict receive_frame_dispatch(uint8_t seq, uint16_t source, uint8_t value,
++                                               bool ar, uint8_t dispatch)
+ {
+     uint8_t frame[50] = {ar ? 0x61 : 0x41, 0x88, seq, 0xfe, 0xca, 0x02, 0x00,
+                          source & 0xff, source >> 8, 0x41, 0x60};
+@@ -102,12 +103,13 @@ static enum net_verdict receive_frame(uint8_t seq, uint16_t source, uint8_t valu
+     enum net_verdict verdict;
+ 
+     /* Uncompressed IPv6, next header No Next Header. */
++    frame[9] = dispatch;
+     frame[16] = 59;
+     frame[17] = 64;
+     frame[49] = value;
+     pkt = net_pkt_rx_alloc_with_buffer(iface, sizeof(frame), AF_UNSPEC, 0, K_NO_WAIT);
+     zassert_not_null(pkt);
+-    zassert_ok(net_pkt_write(pkt, frame, sizeof(frame)));
++    zassert_ok(net_pkt_write(pkt, frame, dispatch == 0xc0 ? 10 : sizeof(frame)));
+     net_pkt_cursor_init(pkt);
+     verdict = net_if_l2(iface)->recv(iface, pkt);
+     if (verdict != NET_OK) {
+@@ -116,6 +118,11 @@ static enum net_verdict receive_frame(uint8_t seq, uint16_t source, uint8_t valu
+     return verdict;
+ }
+ 
++static enum net_verdict receive_frame(uint8_t seq, uint16_t source, uint8_t value, bool ar)
++{
++    return receive_frame_dispatch(seq, source, value, ar, 0x41);
++}
++
+ ZTEST(l2_retry, test_receive_duplicate_filter)
+ {
+     zassert_equal(receive_frame(255, 1, 1, true), NET_CONTINUE);
+@@ -148,4 +155,15 @@ ZTEST(l2_retry, test_expired_duplicate_is_new)
+     }
+     zassert_equal(receive_frame(43, 4, 8, true), NET_CONTINUE);
+ }
++
++ZTEST(l2_retry, test_rejected_decode_is_not_cached)
++{
++    struct ieee802154_context *ctx = net_if_l2_data(net_if_get_default());
++
++    zassert_equal(receive_frame_dispatch(44, 0x77, 9, true, 0xc0), NET_DROP);
++    for (int i = 0; i < IEEE802154_RX_DUPLICATE_SLOTS; ++i) {
++        zassert_false(ctx->rx_duplicates[i].valid && ctx->rx_duplicates[i].source_len == 2 &&
++                      ctx->rx_duplicates[i].source[0] == 0x77);
++    }
++}
+ ZTEST_SUITE(l2_retry, NULL, NULL, NULL, NULL, NULL);
+-- 
+2.50.1 (Apple Git-155)
+
+
+From 7665c3ca0f634696a723883eab7368a2f2ff61e6 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 19:56:15 +0800
+Subject: [PATCH 4/4] net: ieee802154: require an RX thread for duplicate
+ filtering
+
+---
+ subsys/net/l2/ieee802154/Kconfig | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/subsys/net/l2/ieee802154/Kconfig b/subsys/net/l2/ieee802154/Kconfig
+index 878a3b23..c9722909 100644
+--- a/subsys/net/l2/ieee802154/Kconfig
++++ b/subsys/net/l2/ieee802154/Kconfig
+@@ -11,10 +11,12 @@ if NET_L2_IEEE802154
+ 
+ config NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+ 	bool "Filter retransmitted data frames"
++	depends on NET_TC_RX_COUNT > 0
+ 	default y
+ 	help
+ 	  Suppress repeated acknowledged data frames from the same source.
+-	  ACK handling still occurs for each received frame.
++	  ACK handling still occurs for each received frame. The filter uses
++	  a mutex and requires a receive traffic-class thread.
+ 
+ config NET_L2_IEEE802154_MGMT
+ 	bool
+-- 
+2.50.1 (Apple Git-155)
+
