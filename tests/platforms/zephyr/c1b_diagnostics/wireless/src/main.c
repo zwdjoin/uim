@@ -35,7 +35,10 @@ static uim_zephyr_udp_t udp;
 extern void c1b_resources_sample(void);
 extern void c1b_resources_dump(void);
 extern void c1b_pre12_ack_dump(void);
-static atomic_t done, failed;
+#ifdef C1B_FRAG_OBSERVE
+extern void c1b_frag_dump(void);
+#endif
+static atomic_t done, failed, received;
 #ifndef C1B_PAYLOAD_SIZE
 #define C1B_PAYLOAD_SIZE 128
 #endif
@@ -48,7 +51,7 @@ static void deallocate(void *ctx, void *p, size_t size, size_t align)
 static void started(uim_core_t *core, uim_core_runtime_t *rt, uint64_t gen, void *ctx)
 {
     ARG_UNUSED(core); ARG_UNUSED(gen); ARG_UNUSED(ctx);
-#ifdef C1B_ROLE_A
+#if defined(C1B_ROLE_A) || defined(C1B_SIMULTANEOUS)
     uim_core_message_id_v1_t id;
     if (uim_core_runtime_message_send(rt, PEER, 90, payload, sizeof(payload), &id) != UIM_OK)
         atomic_set(&failed, 1);
@@ -67,7 +70,13 @@ static uint32_t service(uim_core_runtime_t *rt, uint64_t gen, uint32_t budget, v
         if (view.source_address != PEER || size != sizeof(buf) || memcmp(buf, payload, sizeof(buf))) {
             atomic_set(&failed, 1);
         } else {
-#ifdef C1B_ROLE_A
+            atomic_inc(&received);
+            if (atomic_get(&received) > 1) atomic_set(&failed, 1);
+#ifdef C1B_SIMULTANEOUS
+            if (view.message_type != 90 || atomic_get(&received) != 1)
+                atomic_set(&failed, 1);
+            else atomic_set(&done, 1);
+#elif defined(C1B_ROLE_A)
             if (view.message_type != 91) atomic_set(&failed, 1);
             else atomic_set(&done, 1);
 #else
@@ -134,7 +143,7 @@ int main(void)
     cfg.runtime.time_domain_id = 1; cfg.prepare = uim_zephyr_udp_prepare;
     cfg.started = started; cfg.transport_service = service;
     cfg.transport_work_budget = 3; cfg.context = &udp;
-#ifdef C1B_ROLE_A
+#if defined(C1B_ROLE_A) && !defined(C1B_SIMULTANEOUS)
     k_sleep(K_SECONDS(2));
 #endif
     if (uim_zephyr_runtime_start(&cfg, &gen)) return 6;
@@ -145,7 +154,11 @@ int main(void)
     (void)uim_zephyr_udp_close(&udp);
     c1b_resources_dump();
     c1b_pre12_ack_dump();
-    printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d\n",
-           (int)atomic_get(&done), (int)atomic_get(&failed), (int)status);
+#ifdef C1B_FRAG_OBSERVE
+    c1b_frag_dump();
+#endif
+    printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d received=%d\n",
+           (int)atomic_get(&done), (int)atomic_get(&failed), (int)status,
+           (int)atomic_get(&received));
     return atomic_get(&done) && !atomic_get(&failed) && status == UIM_OK ? 0 : 8;
 }

@@ -11,6 +11,16 @@ if(NOT C1B_ROLE MATCHES "^[AB]$")
 endif()
 set(C1B_PAYLOAD_SIZE 128 CACHE STRING "Diagnostic payload size")
 target_compile_definitions(app PRIVATE C1B_PAYLOAD_SIZE=${C1B_PAYLOAD_SIZE} C1B_ROLE_${C1B_ROLE}=1 C1B_COMBINED=1)
+option(C1B_SIMULTANEOUS "Request transmission on both nodes" OFF)
+if(C1B_SIMULTANEOUS)
+  target_compile_definitions(app PRIVATE C1B_SIMULTANEOUS=1)
+endif()
+option(C1B_FRAG_OBSERVE "Observe fragment reassembly in test firmware" OFF)
+if(C1B_FRAG_OBSERVE)
+  target_sources(app PRIVATE src/frag_trace.c)
+  target_compile_definitions(app PRIVATE C1B_FRAG_OBSERVE=1)
+  zephyr_link_libraries(-Wl,--wrap=ieee802154_6lo_reassemble)
+endif()
 target_sources(app PRIVATE src/main.c src/resources.c src/pre12_ack_probe.c
   ${UIM_ROOT}/platforms/zephyr/src/clock.c
   ${UIM_ROOT}/platforms/zephyr/src/runtime.c
