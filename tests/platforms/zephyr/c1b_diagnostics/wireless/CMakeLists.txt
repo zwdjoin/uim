@@ -75,14 +75,21 @@ if(C1B_TX_OBSERVE)
 endif()
 
 option(C1B_MAC_OBSERVE "Record experimental MAC events" OFF)
+option(C1B_MAC_HOOK_ONLY "Record only Zephyr L2 callbacks without HAL wrappers" OFF)
+option(C1B_CCA_HOOKS_ONLY "Observe CCA callbacks without wrapping raw TX" OFF)
 if(C1B_MAC_OBSERVE)
   target_sources(app PRIVATE src/mac_observe.c)
   target_compile_definitions(app PRIVATE C1B_MAC_OBSERVE=1)
-  zephyr_link_libraries(-Wl,--wrap=nrf_802154_cca
-                       -Wl,--wrap=nrf_802154_cca_done
-                       -Wl,--wrap=nrf_802154_cca_failed)
-  if(NOT C1B_CAUSAL_OBSERVE)
-    zephyr_link_libraries(-Wl,--wrap=nrf_802154_transmit_raw)
+  if(C1B_CCA_HOOKS_ONLY)
+    target_compile_definitions(app PRIVATE C1B_CCA_HOOKS_ONLY=1)
+  endif()
+  if(C1B_CCA_HOOKS_ONLY OR NOT C1B_MAC_HOOK_ONLY)
+    zephyr_link_libraries(-Wl,--wrap=nrf_802154_cca
+                         -Wl,--wrap=nrf_802154_cca_done
+                         -Wl,--wrap=nrf_802154_cca_failed)
+    if(NOT C1B_CAUSAL_OBSERVE AND NOT C1B_CCA_HOOKS_ONLY)
+      zephyr_link_libraries(-Wl,--wrap=nrf_802154_transmit_raw)
+    endif()
   endif()
 endif()
 
@@ -113,8 +120,8 @@ endif()
 
 option(C1B_TRACE_WINDOW "Capture a bounded diagnostic window during continuous tests" OFF)
 if(C1B_TRACE_WINDOW)
-  if(NOT C1B_CONCURRENT_CONTINUOUS OR NOT C1B_TRACE OR NOT C1B_MAC_OBSERVE)
-    message(FATAL_ERROR "Trace window requires continuous mode, trace and MAC observation")
+  if(NOT C1B_CONCURRENT_CONTINUOUS OR NOT C1B_MAC_OBSERVE)
+    message(FATAL_ERROR "Trace window requires continuous mode and MAC observation")
   endif()
   target_compile_definitions(app PRIVATE C1B_TRACE_WINDOW=1)
 endif()

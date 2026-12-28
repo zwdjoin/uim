@@ -48,13 +48,26 @@ extern bool __real_nrf_802154_cca(void);
 bool __wrap_nrf_802154_cca(void)
 {
     bool r = __real_nrf_802154_cca();
+#ifdef C1B_CCA_HOOKS_ONLY
+    if (!r) {
+        extern nrf_802154_state_t nrf_802154_state_get(void);
+        extern bool nrf_802154_trx_psdu_is_being_received(void);
+        uim_c1b_mac_event(8, 0, nrf_802154_state_get(),
+                          nrf_802154_trx_psdu_is_being_received(), 0);
+    }
+#else
     uim_c1b_mac_event(8, r, 0, 0, 0);
+#endif
     return r;
 }
 extern void __real_nrf_802154_cca_done(bool);
 void __wrap_nrf_802154_cca_done(bool free_channel)
 {
+#ifdef C1B_CCA_HOOKS_ONLY
+    if (!free_channel) uim_c1b_mac_event(9, 0, 0, 0, 0);
+#else
     uim_c1b_mac_event(9, free_channel, 0, 0, 0);
+#endif
     __real_nrf_802154_cca_done(free_channel);
 }
 extern void __real_nrf_802154_cca_failed(nrf_802154_cca_error_t);
