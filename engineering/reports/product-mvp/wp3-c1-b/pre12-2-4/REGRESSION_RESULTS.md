@@ -6,6 +6,8 @@ Host CTest 73/73，Python 诊断工具 36/36，py_compile 通过。nRF52840 core
 
 ---
 
+## 历史记录
+
 # 回归状态
 
 各候选实验版 nRF52840 固件构建成功，具体配置及 ELF 哈希见 evidence 的 results.json。实验编译不等同于正式 clean build 验收。

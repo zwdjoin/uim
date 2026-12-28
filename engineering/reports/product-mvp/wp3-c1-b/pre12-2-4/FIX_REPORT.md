@@ -6,6 +6,8 @@ patches/zephyr-causal-observation.patch 和 patches/zephyr-failure-observation.p
 
 ---
 
+## 历史记录
+
 # 修复结果
 
 没有通过完整验收的正式修复。UIM 变更仅包含测试观测、实验配置和脚本。Zephyr 候选保存为 patches 中的独立补丁，默认关闭实验开关，不应用到产品基线。

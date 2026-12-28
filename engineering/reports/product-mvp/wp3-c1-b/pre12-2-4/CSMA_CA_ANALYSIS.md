@@ -4,6 +4,8 @@ L2 从 NB=0 开始，遇 EBUSY 递增并限制 BE，达到原有次数上限返�
 
 ---
 
+## 历史记录
+
 # CSMA-CA 分析
 
 基线 Zephyr subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c 在 NB=0 开始，BE 从 3 增至 5，MAX_BO=4 时最多进行五轮访问。CCA 返回 EBUSY 才递增 BE，其他错误直接退出。发送层的 ACK 重试独立于 CSMA 访问预算，只有 ENOMSG 走已有 ACK 重试路径。
