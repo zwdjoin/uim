@@ -39,6 +39,9 @@ static uim_zephyr_udp_t udp;
 #ifdef C1B_TX_OBSERVE
 extern void c1b_tx_observe_dump(void);
 #endif
+#ifdef C1B_MAC_OBSERVE
+extern void c1b_mac_dump(void);
+#endif
 extern void c1b_resources_sample(void);
 extern void c1b_resources_dump(void);
 extern void c1b_pre12_ack_dump(void);
@@ -165,6 +168,9 @@ int main(void)
     (void)uim_zephyr_runtime_request_stop();
     if (uim_zephyr_runtime_join(K_SECONDS(5), &status)) return 7;
     (void)uim_zephyr_udp_close(&udp);
+#ifdef C1B_MAC_OBSERVE
+    c1b_mac_dump();
+#endif
     c1b_resources_dump();
     c1b_pre12_ack_dump();
 #ifdef C1B_FRAG_OBSERVE

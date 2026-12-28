@@ -65,3 +65,9 @@ if(C1B_TX_OBSERVE)
                        -Wl,--wrap=nrf_802154_transmit_csma_ca_raw
                        -Wl,--wrap=ieee802154_wait_for_clear_channel)
 endif()
+
+option(C1B_MAC_OBSERVE "Record experimental MAC events" OFF)
+if(C1B_MAC_OBSERVE)
+  target_sources(app PRIVATE src/mac_observe.c)
+  target_compile_definitions(app PRIVATE C1B_MAC_OBSERVE=1)
+endif()
