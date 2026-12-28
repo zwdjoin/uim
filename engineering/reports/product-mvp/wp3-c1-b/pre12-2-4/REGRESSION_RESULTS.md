@@ -4,4 +4,4 @@
 
 本轮尚无通过前置测试的候选，未完成 30 次稳定性、完整 L2、ACK 丢失恢复、连续通信、Renode 外设全回归和正式 clean build 验收。历史 PRE12.2.3 结果仅为基线，不能计为本轮候选通过。CI 需以实际 PR Head 的运行结果为准。
 
-本轮诊断工具运行 30/30 单测通过，py_compile 通过。报告 SHA256SUMS 已在本地校验，独立 Reviewer 对上述精确提交的 Git 对象复核通过。
+本轮诊断工具运行 30/30 单测通过，py_compile 通过。报告 SHA256SUMS 已在本地校验，独立 Reviewer 对 Git 对象校验通过。技术 Review 仍为 FAIL。
