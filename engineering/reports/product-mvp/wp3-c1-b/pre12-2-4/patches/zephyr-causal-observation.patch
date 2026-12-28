@@ -1,0 +1,120 @@
+diff --git a/subsys/net/l2/ieee802154/Kconfig b/subsys/net/l2/ieee802154/Kconfig
+index 8d98b40d..c6bb1d6a 100644
+--- a/subsys/net/l2/ieee802154/Kconfig
++++ b/subsys/net/l2/ieee802154/Kconfig
+@@ -140,6 +140,13 @@ config NET_L2_IEEE802154_SLEEP_BACKOFF
+ 	  This allows receive processing while waiting for channel access.
+ 	  Timer resolution and scheduling can extend the backoff.
+ 
++config NET_L2_IEEE802154_MAC_DIAGNOSTICS
++	bool "Experimental MAC diagnostic callback"
++	default n
++	help
++	  Enable test-only synchronous event callbacks. The application must
++	  provide uim_c1b_mac_event. This changes timing and is for experiments.
++
+ source "subsys/net/l2/ieee802154/Kconfig.radio"
+ 
+ endif
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index 474f660b..98895c17 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -35,6 +35,7 @@ LOG_MODULE_REGISTER(net_ieee802154, CONFIG_NET_L2_IEEE802154_LOG_LEVEL);
+ #endif /* CONFIG_NET_L2_IEEE802154_FRAGMENT */
+ #endif /* CONFIG_NET_6LO */
+ 
++#include "uim_c1b_mac_diag.h"
+ #include "ieee802154_frame.h"
+ #include "ieee802154_mgmt_priv.h"
+ #include "ieee802154_priv.h"
+@@ -219,6 +220,8 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 		ret = ieee802154_radio_tx(
+ 			iface, hw_csma ? IEEE802154_TX_MODE_CSMA_CA : IEEE802154_TX_MODE_DIRECT,
+ 			pkt, frag);
++		UIM_C1B_MAC_EVENT(4, frag->len >= 3 ? frag->data[2] : -1,
++				  remaining_attempts, ret, ack_required);
+ 		if (ret) {
+ 			/* A hardware ACK failure completes the driver's TX operation.
+ 			 * Retry the same frame through channel access, unless the
+@@ -682,7 +685,22 @@ static int ieee802154_send(struct net_if *iface, struct net_pkt *pkt)
+ 			return -EINVAL;
+ 		}
+ 
++		if (IS_ENABLED(CONFIG_NET_L2_IEEE802154_MAC_DIAGNOSTICS)) {
++#ifdef CONFIG_NET_L2_IEEE802154_MAC_DIAGNOSTICS
++			const uint8_t *p = frame_buf->data + ll_hdr_len;
++			int size = 0, tag = 0, offset = -1;
++#ifdef CONFIG_NET_L2_IEEE802154_FRAGMENT
++			if (requires_fragmentation && frame_buf->len >= ll_hdr_len + 5) {
++				size = ((p[0] & 7) << 8) | p[1];
++				tag = (p[2] << 8) | p[3];
++				offset = (p[0] & 0xf8) == 0xe0 ? p[4] * 8 : 0;
++			}
++#endif
++			UIM_C1B_MAC_EVENT(1, frame_buf->data[2], size, tag, offset);
++#endif
++		}
+ 		ret = ieee802154_radio_send(iface, pkt, frame_buf);
++		UIM_C1B_MAC_EVENT(5, frame_buf->data[2], ret, 0, 0);
+ 		if (ret) {
+ 			return ret;
+ 		}
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 029d88da..bad3e9af 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -18,6 +18,7 @@ LOG_MODULE_REGISTER(net_ieee802154_csma, CONFIG_NET_L2_IEEE802154_LOG_LEVEL);
+ #include <errno.h>
+ #include <stdlib.h>
+ 
++#include "uim_c1b_mac_diag.h"
+ #include "ieee802154_priv.h"
+ #include "ieee802154_utils.h"
+ 
+@@ -49,6 +50,7 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ 			 * fall back to k_busy_wait() if the radio does not have a clock).
+ 			 */
+ #ifdef CONFIG_NET_L2_IEEE802154_SLEEP_BACKOFF
++			UIM_C1B_MAC_EVENT(2, nb, be, bo_n, unit_backoff_period_us);
+ 			uint32_t delay_us = bo_n * unit_backoff_period_us;
+ 
+ 			if (delay_us && k_can_yield()) {
+@@ -59,9 +61,12 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ 					k_us_to_ticks_ceil64(delay_us) + 1;
+ 				int64_t now;
+ 
++				int64_t start = k_uptime_ticks();
++
+ 				while ((now = k_uptime_ticks()) < deadline) {
+ 					k_sleep(K_TICKS(deadline - now));
+ 				}
++				UIM_C1B_MAC_EVENT(6, nb, be, delay_us, now - start);
+ 			} else if (delay_us) {
+ 				k_busy_wait(delay_us);
+ 			}
+@@ -71,6 +76,7 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ 		}
+ 
+ 		ret = ieee802154_radio_cca(iface);
++		UIM_C1B_MAC_EVENT(3, nb, be, ret, 0);
+ 		if (ret == 0) {
+ 			/* Channel is idle -> CSMA Success */
+ 			return 0;
+diff --git a/subsys/net/l2/ieee802154/uim_c1b_mac_diag.h b/subsys/net/l2/ieee802154/uim_c1b_mac_diag.h
+new file mode 100644
+index 00000000..689a3378
+--- /dev/null
++++ b/subsys/net/l2/ieee802154/uim_c1b_mac_diag.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: Apache-2.0 */
++#ifndef UIM_C1B_MAC_DIAG_H_
++#define UIM_C1B_MAC_DIAG_H_
++#include <stdint.h>
++#ifdef CONFIG_NET_L2_IEEE802154_MAC_DIAGNOSTICS
++void uim_c1b_mac_event(uint32_t kind, int32_t a, int32_t b, int32_t c, int32_t d);
++#define UIM_C1B_MAC_EVENT(k, a, b, c, d) uim_c1b_mac_event(k, a, b, c, d)
++#else
++#define UIM_C1B_MAC_EVENT(k, a, b, c, d) do { } while (0)
++#endif
++#endif
