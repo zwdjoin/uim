@@ -10,12 +10,14 @@ Create Radio
     Execute Command    sysbus WriteDoubleWord 0x40001510 15
     Execute Command    cpu IsHalted true
     Execute Command    sysbus WriteDoubleWord 0x40001504 0x20000000
-    Execute Command    sysbus WriteDoubleWord 0x40001514 0x00000108
-    Execute Command    sysbus WriteDoubleWord 0x40001518 127
+    Execute Command    sysbus WriteDoubleWord 0x40001514 0x04000008
+    Execute Command    sysbus WriteDoubleWord 0x40001518 0x40
+    Execute Command    sysbus WriteDoubleWord 0x40001534 0x202
+    Execute Command    sysbus WriteDoubleWord 0x40001538 0x11021
     Execute Command    sysbus WriteDoubleWord 0x40001104 0
 
 Inject Frame
-    Execute Python    radio = self.Machine['sysbus.radio']; radio.ReceiveFrame(System.Array[System.Byte]([167,1,5,33,34,35,36,37]), radio)
+    Execute Python    radio = self.Machine['sysbus.radio']; radio.ReceiveFrame(System.Array[System.Byte]([0,5,2,0,90,0x67,0x48]), radio)
 
 *** Test Cases ***
 Discard Frame Injected While Disabled
