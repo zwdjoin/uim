@@ -17,12 +17,19 @@ p.add_argument("--seed", type=int, action="append", required=True)
 p.add_argument("--size", type=int, action="append", default=[])
 p.add_argument("--barrier", action="store_true", help="Use the synchronized startup controller")
 p.add_argument("--continuous", action="store_true", help="Require 20 completed round trips")
-p.add_argument("--robot", default="pre12_2_4_control.robot")
+p.add_argument("--robot", help="Override the Robot suite selected by the mode")
 p.add_argument("--drop-ack", action="store_true", help="Use the verified ACK-loss packet hook")
 p.add_argument("--quantum", default="0.00001")
 a = p.parse_args()
 a.output.mkdir(parents=True, exist_ok=False)
-robot_name = ("pre12_2_4_barrier_fault.robot" if a.barrier else "pre12_2_4_fault.robot") if a.drop_ack and a.robot == "pre12_2_4_control.robot" else a.robot
+if a.robot:
+    robot_name = a.robot
+elif a.continuous:
+    robot_name = "pre12_2_4_continuous_fault.robot" if a.drop_ack else "pre12_2_4_continuous.robot"
+elif a.barrier:
+    robot_name = "pre12_2_4_barrier_fault.robot" if a.drop_ack else "pre12_2_4_barrier.robot"
+else:
+    robot_name = "pre12_2_4_fault.robot" if a.drop_ack else "pre12_2_4_control.robot"
 robot = Path(__file__).with_name(robot_name).resolve()
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
