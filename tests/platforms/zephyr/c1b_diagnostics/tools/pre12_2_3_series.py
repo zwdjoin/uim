@@ -10,8 +10,9 @@ import time
 from pathlib import Path
 
 p = argparse.ArgumentParser()
-for name in ("runtime", "config", "build", "output"):
+for name in ("runtime", "trace-runtime", "config", "build", "output"):
     p.add_argument("--" + name, type=Path, required=True)
+p.add_argument("--trace-all", action="store_true")
 a = p.parse_args()
 a.output.mkdir(parents=True, exist_ok=False)
 robot = Path(__file__).with_name("pre12_2_3_control.robot").resolve()
@@ -33,13 +34,17 @@ for phase in ("normal", "fault", "contention"):
         for key in ("UIM_PRE12_DROP_ACK_ONCE", "UIM_WINDOW_TRACE", "UIM_TRACE_MODE",
                     "UIM_PRE12_TRACE"):
             env.pop(key, None)
-        if phase == "fault":
-            env.update(UIM_PRE12_DROP_ACK_ONCE="1", UIM_TRACE_MODE="FILTERED",
+        trace = phase == "fault" or a.trace_all
+        runtime = a.trace_runtime if trace else a.runtime
+        if trace:
+            env.update(UIM_TRACE_MODE="FILTERED",
                        UIM_WINDOW_TRACE=str((out / "trace.csv").resolve()))
-        cmd = [str(a.runtime.resolve() / "renode-test"), "--skip-building",
+        if phase == "fault":
+            env["UIM_PRE12_DROP_ACK_ONCE"] = "1"
+        cmd = [str(runtime.resolve() / "renode-test"), "--skip-building",
                "--save-logs", "always", "--renode-config", str(a.config.resolve()),
                "-r", str((out / "robot").resolve()),
-               "--variable", f"RENODE_ROOT:{a.runtime.resolve()}"]
+               "--variable", f"RENODE_ROOT:{runtime.resolve()}"]
         for role in "AB":
             cmd += ["--variable", f"ELF_{role}:{elfs[role]}",
                     "--variable", f"UART_{role}:{(out / (role + '.uart.log')).resolve()}"]
@@ -59,7 +64,8 @@ for phase in ("normal", "fault", "contention"):
         ok = rc == 0 and all(any("done=1 failed=0 status=0 received=1" in line
                                   for line in nodes[r]) for r in "AB")
         results.append(dict(label=label, phase=phase, core_frame_bytes=size + 56,
-                            passed=ok, returncode=rc, nodes=nodes,
+                            passed=ok, returncode=rc, nodes=nodes, traced=trace,
+                            infrastructure_sha256=sha(runtime / "output/bin/Release/Infrastructure.dll"),
                             seconds=round(time.monotonic() - start, 3),
                             elf_sha256={r: sha(elfs[r]) for r in "AB"}, command=cmd))
         (a.output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
