@@ -31,6 +31,15 @@ s = s.replace(needle, """case NET_OK:
 \t\t\t\tbuf = buf->frags;
 \t\t\t}
 \t\t\tbreak;""")
+needle = "\ncompare:\n"
+assert s.count(needle) == 1
+s = s.replace(needle, """
+    if (!rxpkt) {
+        printk("PROBE reassembly incomplete after all fragments\\n");
+        goto end;
+    }
+compare:
+""")
 s = s[:s.index("ZTEST(ieee802154_6lo_fragment,")] + """
 ZTEST(ieee802154_6lo_fragment, test_baseline)
 {
