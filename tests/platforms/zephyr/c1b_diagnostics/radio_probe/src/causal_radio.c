@@ -8,6 +8,10 @@
 #include <stdint.h>
 #include <string.h>
 
+#ifdef C1B_TRACE_WINDOW
+#include <zephyr/sys/atomic.h>
+extern atomic_t c1b_trace_active;
+#endif
 #define CAP 1024
 struct event {
     uint32_t cycle, attempt, state, cca_sequence, frequency_mhz, irq_mask, radio_events, in_isr;
@@ -22,6 +26,9 @@ static k_tid_t csma_thread;
 static bool frozen;
 static void record(int kind, int result, const uint8_t *frame, bool new_attempt)
 {
+#ifdef C1B_TRACE_WINDOW
+    if (!atomic_get(&c1b_trace_active)) return;
+#endif
     k_spinlock_key_t key = k_spin_lock(&lock);
     if (frozen) { k_spin_unlock(&lock, key); return; }
     if (new_attempt) ++attempt;

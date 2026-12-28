@@ -4,6 +4,9 @@
 #include <stdint.h>
 #include <zephyr/sys/atomic.h>
 #include <nrf_802154_types.h>
+#ifdef C1B_TRACE_WINDOW
+extern atomic_t c1b_trace_active;
+#endif
 #define CAP 768
 struct event {
     uint32_t cycle, thread, kind;
@@ -15,6 +18,9 @@ static unsigned int count, lost, peak;
 static bool frozen;
 void uim_c1b_mac_event(uint32_t kind, int32_t a, int32_t b, int32_t c, int32_t d)
 {
+#ifdef C1B_TRACE_WINDOW
+    if (!atomic_get(&c1b_trace_active)) return;
+#endif
     k_spinlock_key_t key = k_spin_lock(&lock);
     if (!frozen) {
         if (count == CAP) ++lost;

@@ -49,6 +49,9 @@ extern void c1b_pre12_ack_dump(void);
 extern void c1b_frag_dump(void);
 #endif
 static atomic_t done, failed, received;
+#ifdef C1B_TRACE_WINDOW
+atomic_t c1b_trace_active;
+#endif
 #ifdef C1B_READY_BARRIER
 /* Renode test controller releases both initialized nodes together. */
 volatile uint32_t c1b_start_gate;
@@ -89,6 +92,10 @@ static uint32_t service(uim_core_runtime_t *rt, uint64_t gen, uint32_t budget, v
         } else {
             atomic_inc(&received);
 #ifdef C1B_CONCURRENT_CONTINUOUS
+#ifdef C1B_TRACE_WINDOW
+            atomic_set(&c1b_trace_active, atomic_get(&received) >= 3 &&
+                       atomic_get(&received) < 7);
+#endif
             if (!peer_generation) peer_generation = view.session_generation;
             if (view.message_type != 90 || !peer_generation ||
                 view.session_generation != peer_generation ||
@@ -199,6 +206,10 @@ int main(void)
     printk("C1B_EXCHANGES count=%d expected=20\n", (int)atomic_get(&received));
 #else
     for (int i = 0; i < 800 && !atomic_get(&failed); ++i) k_sleep(K_MSEC(10));
+#endif
+#ifdef C1B_TRACE_WINDOW
+    atomic_clear(&c1b_trace_active);
+    printk("C1B_TRACE_WINDOW receive_range=3..6\n");
 #endif
 #ifdef C1B_TX_OBSERVE
     printk("C1B_UDP sent=%d send_errors=%d delivered=%d rejected=%d\n",
