@@ -10,6 +10,9 @@
 #include <errno.h>
 #include <string.h>
 #include "ipv6.h"
+#ifdef C1B_NET_STATS
+#include <zephyr/net/net_stats.h>
+#endif
 
 #define COUNT 20
 #define MAX_BYTES 1080
@@ -182,6 +185,18 @@ int main(void)
     atomic_clear(&rx_running);
     k_thread_join(&rx_thread, K_FOREVER);
 #endif
+#ifdef C1B_NET_STATS
+    struct net_stats_ip ip_stats = {0};
+    struct net_stats_udp udp_stats = {0};
+    int ip_rc = net_mgmt(NET_REQUEST_STATS_GET_IPV6, iface, &ip_stats, sizeof(ip_stats));
+    int udp_rc = net_mgmt(NET_REQUEST_STATS_GET_UDP, iface, &udp_stats, sizeof(udp_stats));
+    printk("C1B_NET_STATS ip_rc=%d udp_rc=%d ip_recv=%u ip_sent=%u ip_drop=%u "
+           "udp_recv=%u udp_sent=%u udp_drop=%u udp_chkerr=%u\n",
+           ip_rc, udp_rc, (unsigned int)ip_stats.recv, (unsigned int)ip_stats.sent,
+           (unsigned int)ip_stats.drop, (unsigned int)udp_stats.recv,
+           (unsigned int)udp_stats.sent, (unsigned int)udp_stats.drop,
+           (unsigned int)udp_stats.chkerr);
+#endif
     uint32_t end = ticks();
     uint32_t received_bitmap = (uint32_t)atomic_get(&bitmap);
     printk("C1B_MULTI_META role=%u nodes=%u bytes=%u period=%u hz=%u begin=%u end=%u bitmap=%u\n",
@@ -192,6 +207,10 @@ int main(void)
                i, sends[i].scheduled, sends[i].start, sends[i].end, sends[i].rc);
     for (unsigned int i = 0; i < COUNT; ++i)
         if (received_bitmap & BIT(i)) printk("C1B_MULTI_RECV seq=%u cycle=%u\n", i, received_at[i]);
+#ifdef C1B_REASS_TRACE
+    extern void c1b_reass_trace_dump(void);
+    c1b_reass_trace_dump();
+#endif
 #ifdef C1B_MAC_COUNTS
     extern void c1b_mac_counts_dump(void);
     c1b_mac_counts_dump();
