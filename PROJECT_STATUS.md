@@ -335,3 +335,7 @@ PR [#133](https://github.com/zwdjoin/uim/pull/133) is merged; merge SHA/current 
 - 56 B Core/UDP 应用双向交付不等于 MAC ACK 成功；大包 FRAG1 NO_ACK 后同步发送循环提前退出，未进入 FRAGN 构造。ACK 正常时 FRAGN 生成/重组尚未验证。
 - 诊断 Trace OFF/ON 均可复现；ON 有 Flash/RAM 布局成本，不能声称零时序影响。临时 Timer/Copied-HAL 判别实验不是产品修复或硬件验收。未修改正式 REQ/TC/DAG/Gate/M0/M1，未启动 PRE10。
 - 证据及 SHA：`engineering/reports/product-mvp/wp3-c1-b/pre12-1/`；独立 Review PASS，绑定报告内容 HEAD `5c3b225ba6117bae7835118d246a4b16d125e9f8`；当前提交只记录该 Review 并更新哈希。
+
+## 2026-12-29 PRE12.2.6 MAC 实验
+
+状态 PARTIAL / BLOCKED。隔离实验修正 CCA 请求拒绝分类，验证有界恢复，并定位重组缓存和 RX 描述符不足的级联影响。双节点 6/8、7/8、8/8 各 180/180 通过。多节点混合负载仍有缺失，6/8 无 pacing 为 0/30 全交付，8/8 为 29/30，6/8 加 pacing 为 27/30。候选未启用生产默认。真实双板 RF 和功耗为 BLOCKED_EXTERNAL_DEPENDENCY，产品时延和公平性目标待确认。PR #141 保持 Draft / OPEN，未合并，PRE10 未启动。详见 engineering/reports/product-mvp/wp3-c1-b/pre12-2-6/。

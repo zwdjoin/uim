@@ -1,0 +1,666 @@
+{
+  "sender": 3,
+  "receiver": 4,
+  "runs": {
+    "mixed-101": {
+      "nodes": {
+        "1": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 1493,
+          "complete": false,
+          "event_counts": {
+            "rx_done": 74,
+            "rx_hash": 74,
+            "request": 142,
+            "length_dsn": 142,
+            "tx_hash": 142,
+            "rejected": 25,
+            "wait_begin": 25,
+            "wait_end": 25,
+            "accepted": 116,
+            "tx_result": 116,
+            "rx_failed": 83,
+            "ack_start": 60
+          },
+          "tx_results": {
+            "0": 90,
+            "1": 22,
+            "5": 3,
+            "2": 1
+          },
+          "wait_results": {
+            "0": 25
+          }
+        },
+        "4": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 1354,
+          "complete": false,
+          "event_counts": {
+            "rx_done": 80,
+            "rx_hash": 80,
+            "request": 135,
+            "length_dsn": 135,
+            "tx_hash": 135,
+            "accepted": 113,
+            "tx_result": 113,
+            "rejected": 22,
+            "wait_begin": 21,
+            "wait_end": 21,
+            "rx_failed": 104,
+            "ack_start": 65
+          },
+          "tx_results": {
+            "0": 74,
+            "1": 37,
+            "5": 2
+          },
+          "wait_results": {
+            "0": 21
+          }
+        },
+        "2": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 247,
+          "complete": false,
+          "event_counts": {
+            "request": 56,
+            "length_dsn": 56,
+            "tx_hash": 56,
+            "accepted": 45,
+            "tx_result": 45,
+            "rx_done": 175,
+            "rx_hash": 175,
+            "rx_failed": 225,
+            "ack_start": 158,
+            "rejected": 11,
+            "wait_begin": 11,
+            "wait_end": 11
+          },
+          "tx_results": {
+            "0": 26,
+            "1": 19
+          },
+          "wait_results": {
+            "0": 11
+          }
+        },
+        "3": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 490,
+          "complete": false,
+          "event_counts": {
+            "rx_done": 37,
+            "rx_hash": 37,
+            "request": 145,
+            "length_dsn": 144,
+            "tx_hash": 144,
+            "rejected": 12,
+            "wait_begin": 12,
+            "wait_end": 12,
+            "accepted": 132,
+            "tx_result": 132,
+            "ack_start": 20,
+            "rx_failed": 197
+          },
+          "tx_results": {
+            "0": 80,
+            "1": 45,
+            "5": 7
+          },
+          "wait_results": {
+            "0": 12
+          }
+        }
+      },
+      "failed_group_examples": [
+        {
+          "hash": 132165028,
+          "attempt_results": [
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 808532528,
+          "attempt_results": [
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1315587364,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 582355122,
+          "attempt_results": [
+            "1",
+            "5",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1390684448,
+          "attempt_results": [
+            "1",
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 2412570562,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 295631215,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 3519902953,
+          "attempt_results": [
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 2403922362,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 2643622996,
+          "attempt_results": [
+            "rejected",
+            "1",
+            "5",
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 3773788732,
+          "attempt_results": [
+            "5",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 4224441321,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        }
+      ]
+    },
+    "mixed-12345": {
+      "nodes": {
+        "1": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 1450,
+          "complete": false,
+          "event_counts": {
+            "request": 144,
+            "length_dsn": 144,
+            "tx_hash": 144,
+            "rejected": 17,
+            "wait_begin": 17,
+            "rx_done": 77,
+            "rx_hash": 77,
+            "wait_end": 17,
+            "accepted": 126,
+            "tx_result": 126,
+            "ack_start": 63,
+            "rx_failed": 72
+          },
+          "tx_results": {
+            "0": 99,
+            "1": 25,
+            "5": 1,
+            "2": 1
+          },
+          "wait_results": {
+            "0": 17
+          }
+        },
+        "4": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 1280,
+          "complete": false,
+          "event_counts": {
+            "request": 133,
+            "length_dsn": 133,
+            "tx_hash": 133,
+            "accepted": 122,
+            "tx_result": 122,
+            "rx_done": 83,
+            "rx_hash": 83,
+            "rejected": 10,
+            "wait_begin": 10,
+            "wait_end": 10,
+            "rx_failed": 118,
+            "ack_start": 67
+          },
+          "tx_results": {
+            "0": 78,
+            "1": 42,
+            "2": 1,
+            "5": 1
+          },
+          "wait_results": {
+            "0": 10
+          }
+        },
+        "2": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 206,
+          "complete": false,
+          "event_counts": {
+            "rx_done": 199,
+            "rx_hash": 198,
+            "request": 40,
+            "length_dsn": 40,
+            "tx_hash": 40,
+            "rejected": 5,
+            "wait_begin": 5,
+            "wait_end": 5,
+            "accepted": 35,
+            "tx_result": 35,
+            "rx_failed": 239,
+            "ack_start": 183
+          },
+          "tx_results": {
+            "0": 26,
+            "1": 9
+          },
+          "wait_results": {
+            "0": 5
+          }
+        },
+        "3": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 503,
+          "complete": false,
+          "event_counts": {
+            "rx_done": 36,
+            "rx_hash": 36,
+            "request": 146,
+            "length_dsn": 146,
+            "tx_hash": 146,
+            "rejected": 8,
+            "wait_begin": 8,
+            "wait_end": 8,
+            "accepted": 137,
+            "tx_result": 137,
+            "rx_failed": 196,
+            "ack_start": 20
+          },
+          "tx_results": {
+            "0": 78,
+            "1": 56,
+            "5": 3
+          },
+          "wait_results": {
+            "0": 8
+          }
+        }
+      },
+      "failed_group_examples": [
+        {
+          "hash": 303593202,
+          "attempt_results": [
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1187611390,
+          "attempt_results": [
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 882376994,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 3912729636,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 56368454,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 4208540552,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 64868813,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1196183023,
+          "attempt_results": [
+            "5",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1335366377,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 855251980,
+          "attempt_results": [
+            "1",
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 3822810350,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 2596453980,
+          "attempt_results": [
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        }
+      ]
+    },
+    "mixed-8128": {
+      "nodes": {
+        "1": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 1497,
+          "complete": false,
+          "event_counts": {
+            "rx_done": 83,
+            "rx_hash": 83,
+            "request": 139,
+            "length_dsn": 139,
+            "tx_hash": 139,
+            "accepted": 118,
+            "tx_result": 117,
+            "rx_failed": 75,
+            "ack_start": 68,
+            "rejected": 21,
+            "wait_begin": 21,
+            "wait_end": 21
+          },
+          "tx_results": {
+            "0": 91,
+            "1": 22,
+            "5": 4
+          },
+          "wait_results": {
+            "0": 21
+          }
+        },
+        "4": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 1345,
+          "complete": false,
+          "event_counts": {
+            "request": 139,
+            "length_dsn": 139,
+            "tx_hash": 139,
+            "rejected": 13,
+            "wait_begin": 13,
+            "rx_done": 74,
+            "rx_hash": 74,
+            "wait_end": 13,
+            "accepted": 126,
+            "tx_result": 126,
+            "ack_start": 59,
+            "rx_failed": 109
+          },
+          "tx_results": {
+            "0": 80,
+            "1": 38,
+            "5": 7,
+            "2": 1
+          },
+          "wait_results": {
+            "0": 13
+          }
+        },
+        "2": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 214,
+          "complete": false,
+          "event_counts": {
+            "request": 49,
+            "length_dsn": 49,
+            "tx_hash": 49,
+            "accepted": 36,
+            "tx_result": 36,
+            "rx_done": 179,
+            "rx_hash": 179,
+            "rejected": 13,
+            "wait_begin": 13,
+            "wait_end": 13,
+            "rx_failed": 246,
+            "ack_start": 162
+          },
+          "tx_results": {
+            "0": 26,
+            "1": 10
+          },
+          "wait_results": {
+            "0": 13
+          }
+        },
+        "3": {
+          "capacity": 1024,
+          "count": 1024,
+          "lost": 611,
+          "complete": false,
+          "event_counts": {
+            "rx_done": 37,
+            "rx_hash": 37,
+            "request": 146,
+            "length_dsn": 146,
+            "tx_hash": 146,
+            "accepted": 135,
+            "tx_result": 135,
+            "rejected": 11,
+            "wait_begin": 11,
+            "wait_end": 11,
+            "rx_failed": 189,
+            "ack_start": 20
+          },
+          "tx_results": {
+            "0": 72,
+            "5": 7,
+            "1": 56
+          },
+          "wait_results": {
+            "0": 11
+          }
+        }
+      },
+      "failed_group_examples": [
+        {
+          "hash": 1875493333,
+          "attempt_results": [
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 990546785,
+          "attempt_results": [
+            "5",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 35670913,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 2159739977,
+          "attempt_results": [
+            "5",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1433076153,
+          "attempt_results": [
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1962859681,
+          "attempt_results": [
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 2514812774,
+          "attempt_results": [
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 445830356,
+          "attempt_results": [
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 982916535,
+          "attempt_results": [
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 2864586259,
+          "attempt_results": [
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 1511480931,
+          "attempt_results": [
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        },
+        {
+          "hash": 3644602248,
+          "attempt_results": [
+            "rejected",
+            "0"
+          ],
+          "peer_prefix_hash_count": 1
+        }
+      ]
+    }
+  },
+  "note": "Traces may overflow. Hashes and attempt groups are candidates only. Absence in a peer prefix does not prove non-reception."
+}

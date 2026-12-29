@@ -43,6 +43,8 @@ def main():
         buckets = defaultdict(lambda: dict(total=0, passed=0, missing_trace=0, send_ms=[], rtt_ms=[]))
         for f in files:
             for row in json.loads(f.read_text()):
+                if "core_bytes" not in row:
+                    continue
                 size, seed, fault = row["core_bytes"] - 56, row["seed"], row["drop_ack"]
                 bucket = buckets[f"{size + 56}B-fault{int(fault)}"]
                 bucket["total"] += 1
@@ -55,6 +57,8 @@ def main():
                         continue
                     bucket["send_ms"].extend(result["send_ms"])
                     bucket["rtt_ms"].extend(result["rtt_ms"])
+        if not buckets:
+            continue
         groups[root.name] = {name: dict(total=b["total"], passed=b["passed"], missing_trace=b["missing_trace"],
                                          send_call_ms=distribution(b["send_ms"]), rtt_ms=distribution(b["rtt_ms"]))
                              for name, b in buckets.items()}

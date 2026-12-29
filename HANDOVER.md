@@ -440,3 +440,7 @@ PR [#133](https://github.com/zwdjoin/uim/pull/133) merged normally at `ff003a55c
 ## WP3-C1-B PRE12.1 无线 ACK 根因追踪（调查分支，未合并）
 
 PRE12.1 的整体状态为 ROOT_CAUSE_PARTIALLY_CONFIRMED：基线 ACK arm false 可重复；Renode Timer 缺 SHORTS/TASKS_SHUTDOWN 且 CC 计时建模与硬件共享 counter 不同，但 Timer-only 干预仍失败。完整 2×2×2 矩阵显示 baseline Timer 四种组合均失败；Timer stand-in + START+delay 两次恢复 ACK 生命周期。支持模型/HAL 调度交互，但 Timer stand-in 下 START-only、delay-only 均失败，二者组合正向；独立 Review PASS（报告 HEAD `5c3b225ba6117bae7835118d246a4b16d125e9f8`）；真实硬件仍未验证，因果状态部分确认。Renode TIMER/HAL/Nordic spec 对照、原始日志和 SHA 位于 `engineering/reports/product-mvp/wp3-c1-b/pre12-1/`。真实 nRF52840 根因 UNKNOWN（无双节点 RF 证据），PRE10 仍 BLOCKED。无产品通信修复、无合并/推送，正式验收状态未变。
+
+## 2026-12-29 PRE12.2.6 MAC 实验
+
+状态 PARTIAL / BLOCKED。隔离实验修正 CCA 请求拒绝分类，验证有界恢复，并定位重组缓存和 RX 描述符不足的级联影响。双节点 6/8、7/8、8/8 各 180/180 通过。多节点混合负载仍有缺失，6/8 无 pacing 为 0/30 全交付，8/8 为 29/30，6/8 加 pacing 为 27/30。候选未启用生产默认。真实双板 RF 和功耗为 BLOCKED_EXTERNAL_DEPENDENCY，产品时延和公平性目标待确认。PR #141 保持 Draft / OPEN，未合并，PRE10 未启动。详见 engineering/reports/product-mvp/wp3-c1-b/pre12-2-6/。

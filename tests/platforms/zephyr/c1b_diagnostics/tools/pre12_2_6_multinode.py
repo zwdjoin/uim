@@ -19,6 +19,8 @@ def validate_profile(profile, config):
     """Reject mislabeled event-retry builds before starting simulations."""
     match = re.fullmatch(r"event-direct(?:-([3678])(?:-.*)?|-verified)?", profile)
     if not match:
+        if profile.startswith("event-direct"):
+            raise ValueError(f"Unknown event profile: {profile}")
         return
     required = [
         "CONFIG_NET_L2_IEEE802154_COMBINED_CCA=y",
@@ -51,6 +53,20 @@ def validate_profile(profile, config):
     if missing or unexpected:
         raise ValueError(f"{profile} configuration mismatch: missing={missing}, "
                          f"unexpected={unexpected}")
+
+
+def validate_harness(profile, cache):
+    if not cache.exists():
+        raise ValueError(f"Missing build cache: {cache}")
+    text = cache.read_text()
+    for option, marker in (("C1B_MULTI_RX_THREAD", "-rxthread"),
+                           ("C1B_MULTI_GLOBAL_WINDOW", "-window")):
+        value = re.search(rf"^{option}:BOOL=(.*)$", text, re.M)
+        if value is None or value.group(1).upper() not in {"ON", "OFF", "TRUE", "FALSE", "YES", "NO", "1", "0", "Y", "N"}:
+            raise ValueError(f"{profile}: missing or invalid {option}")
+        enabled = value.group(1).upper() in {"ON", "TRUE", "YES", "1", "Y"}
+        if enabled != (marker in profile):
+            raise ValueError(f"{profile}: {option}={enabled} disagrees with profile name")
 
 
 def rx_status(text, threaded):
@@ -88,6 +104,7 @@ def main():
         p.error("--air-trace requires a window profile without ACK-drop injection")
     elf = a.build / ("multi-" + a.profile) / "zephyr/zephyr.elf"
     validate_profile(a.profile, elf.parent / ".config")
+    validate_harness(a.profile, elf.parent.parent / "CMakeCache.txt")
     a.output.mkdir(parents=True, exist_ok=False)
 
     def run(job):

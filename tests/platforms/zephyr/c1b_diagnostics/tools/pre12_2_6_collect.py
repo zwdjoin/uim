@@ -11,6 +11,11 @@ import zipfile
 from pre12_2_5_perf import summarize
 
 
+def repeat_label(core_bytes, drop_ack):
+    """Match the payload-byte labels consumed by downstream reports."""
+    return f"{core_bytes - 56}-fault{int(drop_ack)}"
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -83,7 +88,7 @@ def main():
             for row in json.loads(f.read_text()):
                 seed = row["seed"]
                 size = row["core_bytes"] - 56
-                name = f"{size}-fault{int(row['drop_ack'])}"
+                name = repeat_label(row["core_bytes"], row["drop_ack"])
                 nodes = {}
                 for role in "AB":
                     log = f.parent / f"seed-{seed}-{size}/{role}.uart.log"

@@ -1,0 +1,256 @@
+{
+  "seed-1001-1024": {
+    "A_to_B": {
+      "sender_trace_complete": true,
+      "receiver_trace_complete": true,
+      "note": "Hash observations are not uniquely attributable to an attempt; node clocks and trace stop times may differ.",
+      "group_count": 19,
+      "last_attempt_not_success": [
+        {
+          "hash": 3910324531,
+          "attempts": [
+            {
+              "id": 11,
+              "result": "5",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            },
+            {
+              "id": 12,
+              "result": "1",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            },
+            {
+              "id": 13,
+              "result": "1",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            },
+            {
+              "id": 14,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            },
+            {
+              "id": 15,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            },
+            {
+              "id": 16,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            },
+            {
+              "id": 17,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            },
+            {
+              "id": 18,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 193,
+              "hash": 3910324531
+            }
+          ],
+          "same_hash_groups": 1,
+          "peer_hash_observations": 0
+        }
+      ]
+    },
+    "B_to_A": {
+      "sender_trace_complete": true,
+      "receiver_trace_complete": true,
+      "note": "Hash observations are not uniquely attributable to an attempt; node clocks and trace stop times may differ.",
+      "group_count": 17,
+      "last_attempt_not_success": []
+    }
+  },
+  "seed-1004-1024": {
+    "A_to_B": {
+      "sender_trace_complete": true,
+      "receiver_trace_complete": true,
+      "note": "Hash observations are not uniquely attributable to an attempt; node clocks and trace stop times may differ.",
+      "group_count": 37,
+      "last_attempt_not_success": [
+        {
+          "hash": 2789998530,
+          "attempts": [
+            {
+              "id": 59,
+              "result": "5",
+              "length": 118,
+              "dsn": 170,
+              "hash": 2789998530
+            },
+            {
+              "id": 60,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 170,
+              "hash": 2789998530
+            },
+            {
+              "id": 61,
+              "result": "1",
+              "length": 118,
+              "dsn": 170,
+              "hash": 2789998530
+            },
+            {
+              "id": 62,
+              "result": "1",
+              "length": 118,
+              "dsn": 170,
+              "hash": 2789998530
+            },
+            {
+              "id": 63,
+              "result": "1",
+              "length": 118,
+              "dsn": 170,
+              "hash": 2789998530
+            },
+            {
+              "id": 64,
+              "result": "1",
+              "length": 118,
+              "dsn": 170,
+              "hash": 2789998530
+            },
+            {
+              "id": 65,
+              "result": "1",
+              "length": 118,
+              "dsn": 170,
+              "hash": 2789998530
+            }
+          ],
+          "same_hash_groups": 1,
+          "peer_hash_observations": 0
+        }
+      ]
+    },
+    "B_to_A": {
+      "sender_trace_complete": true,
+      "receiver_trace_complete": true,
+      "note": "Hash observations are not uniquely attributable to an attempt; node clocks and trace stop times may differ.",
+      "group_count": 28,
+      "last_attempt_not_success": []
+    }
+  },
+  "seed-12345-1024": {
+    "A_to_B": {
+      "sender_trace_complete": true,
+      "receiver_trace_complete": true,
+      "note": "Hash observations are not uniquely attributable to an attempt; node clocks and trace stop times may differ.",
+      "group_count": 31,
+      "last_attempt_not_success": [
+        {
+          "hash": 63069466,
+          "attempts": [
+            {
+              "id": 37,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 38,
+              "result": "5",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 39,
+              "result": "1",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 40,
+              "result": "1",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 41,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 42,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 43,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 44,
+              "result": "5",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 45,
+              "result": "5",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 46,
+              "result": "rejected",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            },
+            {
+              "id": 47,
+              "result": "5",
+              "length": 118,
+              "dsn": 124,
+              "hash": 63069466
+            }
+          ],
+          "same_hash_groups": 1,
+          "peer_hash_observations": 0
+        }
+      ]
+    },
+    "B_to_A": {
+      "sender_trace_complete": true,
+      "receiver_trace_complete": true,
+      "note": "Hash observations are not uniquely attributable to an attempt; node clocks and trace stop times may differ.",
+      "group_count": 28,
+      "last_attempt_not_success": []
+    }
+  }
+}
