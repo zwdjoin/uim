@@ -17,7 +17,7 @@ def digest(path):
 
 def validate_profile(profile, config):
     """Reject mislabeled event-retry builds before starting simulations."""
-    match = re.fullmatch(r"event-direct(?:-([67])(?:-.*)?|-verified)?", profile)
+    match = re.fullmatch(r"event-direct(?:-([3678])(?:-.*)?|-verified)?", profile)
     if not match:
         return
     required = [
@@ -25,6 +25,8 @@ def validate_profile(profile, config):
         "CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY=y",
         f"CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE={match.group(1) or 3}",
     ]
+    expected_max = 5 if (match.group(1) or "3") == "3" else 8
+    required.append(f"CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE={expected_max}")
     if "-paced" in profile:
         required.extend(f"CONFIG_NET_L2_IEEE802154_{option}=y" for option in (
             "CONTENTION_MEMORY", "AIRTIME_FAIR", "EVENT_AIRTIME_PACING"))

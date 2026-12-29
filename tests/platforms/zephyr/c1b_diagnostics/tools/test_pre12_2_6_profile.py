@@ -20,7 +20,8 @@ class ProfileValidationTests(unittest.TestCase):
             config = Path(directory) / ".config"
             config.write_text("CONFIG_NET_L2_IEEE802154_COMBINED_CCA=y\n"
                               "CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY=y\n"
-                              "CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE=6\n")
+                              "CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE=6\n"
+                              "CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE=8\n")
             validate_profile("event-direct-6-fixed", config)
             with self.assertRaises(ValueError):
                 validate_profile("event-direct-7-fixed", config)
