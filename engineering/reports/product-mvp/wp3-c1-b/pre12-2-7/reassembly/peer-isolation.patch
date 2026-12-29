@@ -1,0 +1,62 @@
+diff --git a/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c b/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c
+index 1eb8b770..76adbca5 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c
++++ b/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c
+@@ -259 +259 @@ static void update_protocol_header_lengths(struct net_pkt *pkt, uint16_t size)
+-static inline void clear_reass_cache(uint16_t size, uint16_t tag)
++static inline void clear_reass_cache(struct frag_cache *entry)
+@@ -261,16 +261,3 @@ static inline void clear_reass_cache(uint16_t size, uint16_t tag)
+-	uint8_t i;
+-
+-	for (i = 0U; i < REASS_CACHE_SIZE; i++) {
+-		if (!(cache[i].size == size && cache[i].tag == tag)) {
+-			continue;
+-		}
+-
+-		if (cache[i].pkt) {
+-			net_pkt_unref(cache[i].pkt);
+-		}
+-
+-		cache[i].pkt = NULL;
+-		cache[i].size = 0U;
+-		cache[i].tag = 0U;
+-		cache[i].used = false;
+-		k_work_cancel_delayable(&cache[i].timer);
++	k_work_cancel_delayable(&entry->timer);
++	if (entry->pkt) {
++		net_pkt_unref(entry->pkt);
+@@ -277,0 +265,4 @@ static inline void clear_reass_cache(uint16_t size, uint16_t tag)
++	entry->pkt = NULL;
++	entry->size = 0U;
++	entry->tag = 0U;
++	entry->used = false;
+@@ -325,0 +317,8 @@ static inline struct frag_cache *set_reass_cache(struct net_pkt *pkt, uint16_t s
++static bool same_endpoint(struct net_linkaddr *a, struct net_linkaddr *b)
++{
++	if (!a->len || !b->len) {
++		return a->len == b->len;
++	}
++	return a->addr && b->addr && net_linkaddr_cmp(a, b);
++}
++
+@@ -327 +326 @@ static inline struct frag_cache *set_reass_cache(struct net_pkt *pkt, uint16_t s
+- *  Return cache if it matches with size and tag of stored caches,
++ *  Match the interface, link endpoints, datagram size and tag,
+@@ -330 +329,2 @@ static inline struct frag_cache *set_reass_cache(struct net_pkt *pkt, uint16_t s
+-static inline struct frag_cache *get_reass_cache(uint16_t size, uint16_t tag)
++static inline struct frag_cache *get_reass_cache(struct net_pkt *pkt, uint16_t size,
++					      uint16_t tag)
+@@ -336 +336,6 @@ static inline struct frag_cache *get_reass_cache(uint16_t size, uint16_t tag)
+-			if (cache[i].size == size && cache[i].tag == tag) {
++			struct net_pkt *held = cache[i].pkt;
++
++			if (cache[i].size == size && cache[i].tag == tag &&
++			    net_pkt_iface(held) == net_pkt_iface(pkt) &&
++			    same_endpoint(net_pkt_lladdr_src(held), net_pkt_lladdr_src(pkt)) &&
++			    same_endpoint(net_pkt_lladdr_dst(held), net_pkt_lladdr_dst(pkt))) {
+@@ -509 +514 @@ static inline enum net_verdict fragment_add_to_cache(struct net_pkt *pkt)
+-	fcache = get_reass_cache(size, tag);
++	fcache = get_reass_cache(pkt, size, tag);
+@@ -535 +540 @@ static inline enum net_verdict fragment_add_to_cache(struct net_pkt *pkt)
+-		clear_reass_cache(size, tag);
++		clear_reass_cache(fcache);
