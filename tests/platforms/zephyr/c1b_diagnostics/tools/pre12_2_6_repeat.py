@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from pre12_2_6_multinode import validate_profile
 
 
 def main():
@@ -18,6 +19,10 @@ def main():
     p.add_argument("--count", type=int, default=30)
     p.add_argument("--workers", type=int, default=3)
     a = p.parse_args()
+    for size in a.size:
+        for role in "AB":
+            config = a.build / f"{a.profile}-simultaneous-{size}-{role}" / "zephyr/.config"
+            validate_profile(a.profile, config)
     a.output.mkdir(parents=True, exist_ok=False)
     jobs = [(size, fault, start) for size in a.size for fault in (False, True)
             for start in range(0, a.count, 5)]

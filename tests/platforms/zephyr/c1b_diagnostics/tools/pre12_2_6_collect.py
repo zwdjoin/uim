@@ -92,6 +92,10 @@ def main():
     multi = {}
     for f in sorted(b.glob("multi-*/**/result.json")):
         row = json.loads(f.read_text())
+        row["valid_for_profile_comparison"] = not any(
+            part in {"multi-results-event-direct-7-verified", "multi-results-event-direct-6-counts"}
+            for part in f.relative_to(b).parts
+        )
         for i, node in row["nodes"].items():
             uart = f.parent / f"N{i}.uart.log"
             if uart.exists():

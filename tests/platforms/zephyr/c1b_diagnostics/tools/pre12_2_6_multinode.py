@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 from pre12_2_5_multinode import summarize
 from pre12_2_5_perf import jain
@@ -12,6 +13,22 @@ from pre12_2_5_perf import jain
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def validate_profile(profile, config):
+    """Reject mislabeled event-retry builds before starting simulations."""
+    match = re.fullmatch(r"event-direct-([67])(?:-.*)?", profile)
+    if not match:
+        return
+    required = [
+        "CONFIG_NET_L2_IEEE802154_COMBINED_CCA=y",
+        "CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY=y",
+        f"CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE={match.group(1)}",
+    ]
+    lines = set(config.read_text().splitlines())
+    missing = [line for line in required if line not in lines]
+    if missing:
+        raise ValueError(f"{profile} configuration mismatch: {missing}")
 
 
 def main():
@@ -24,6 +41,7 @@ def main():
     a = p.parse_args()
     cases = json.loads(a.cases.read_text())
     elf = a.build / ("multi-" + a.profile) / "zephyr/zephyr.elf"
+    validate_profile(a.profile, elf.parent / ".config")
     a.output.mkdir(parents=True, exist_ok=False)
 
     def run(job):
