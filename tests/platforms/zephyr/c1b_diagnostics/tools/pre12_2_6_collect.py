@@ -92,16 +92,19 @@ def main():
     multi = {}
     for f in sorted(b.glob("multi-*/**/result.json")):
         row = json.loads(f.read_text())
-        row["valid_for_profile_comparison"] = not any(
+        row["valid_for_profile_comparison"] = (row.get("returncode") == 0 and
+            row.get("valid_run", True) and
+            all(n.get("complete_trace", False) for n in row["nodes"].values()) and not any(
             part in {"multi-results-event-direct-7-verified", "multi-results-event-direct-6-counts"}
             for part in f.relative_to(b).parts
-        )
+        ))
         for i, node in row["nodes"].items():
             uart = f.parent / f"N{i}.uart.log"
             if uart.exists():
                 node["mac"] = mac_summary(uart.read_text(errors="replace"))
         rates = [n.get("delivered", 0) / 20 for n in row["nodes"].values()]
-        row["delivery_ratio_jain"] = sum(rates)**2 / (len(rates)*sum(x*x for x in rates)) if any(rates) else None
+        row["delivery_ratio_jain"] = (sum(rates)**2 / (len(rates)*sum(x*x for x in rates))
+                                      if any(rates) and row["valid_for_profile_comparison"] else None)
         multi[str(f.relative_to(b))] = row
     summaries["multi"] = multi
     (a.report / "MEASUREMENTS.json").write_text(json.dumps(summaries, indent=2) + "\n")

@@ -6,6 +6,8 @@
 #include <zephyr/net/net_ip.h>
 #include <zephyr/net/socket.h>
 #include <zephyr/sys/printk.h>
+#include <zephyr/sys/atomic.h>
+#include <errno.h>
 #include <string.h>
 #include "ipv6.h"
 
@@ -15,9 +17,14 @@
 __noinit volatile uint32_t c1b_multi_role, c1b_multi_nodes;
 __noinit volatile uint32_t c1b_multi_bytes, c1b_multi_period_ms, c1b_multi_gate;
 __noinit volatile uint32_t c1b_multi_expected_bytes, c1b_multi_recovery_ms;
+#ifdef C1B_MULTI_GLOBAL_WINDOW
+__noinit volatile uint32_t c1b_multi_window_ms;
+#endif
 struct event { uint32_t scheduled, start, end; int32_t rc; };
 static struct event sends[COUNT];
-static uint32_t received_at[COUNT], bitmap;
+static uint32_t received_at[COUNT];
+static atomic_t bitmap;
+static atomic_t rx_errors;
 static uint8_t tx[MAX_BYTES], rx[MAX_BYTES];
 
 static uint32_t ticks(void) { return k_cycle_get_32(); }
@@ -30,6 +37,58 @@ static int address(unsigned int id, struct sockaddr_in6 *s)
     s->sin6_port = htons(42422);
     return net_addr_pton(AF_INET6, name, &s->sin6_addr);
 }
+static void drain_rx(int fd, unsigned int expected_bytes, unsigned int id, unsigned int nodes)
+{
+    for (unsigned int batch = 0; batch < 64; ++batch) {
+        struct sockaddr_in6 from;
+        socklen_t len = sizeof(from);
+        int n = zsock_recvfrom(fd, rx, sizeof(rx), ZSOCK_MSG_DONTWAIT,
+                               (struct sockaddr *)&from, &len);
+        if (n < 0) {
+            if (errno != EAGAIN && errno != EWOULDBLOCK) {
+                atomic_inc(&rx_errors);
+            }
+            break;
+        }
+        if (n == expected_bytes && n >= 2 && rx[0] >= 1 && rx[0] <= nodes && rx[1] < COUNT &&
+            !(atomic_get(&bitmap) & BIT(rx[1]))) {
+            struct sockaddr_in6 expected;
+            unsigned int prev = (id + nodes - 2) % nodes + 1;
+            if (rx[0] == prev && !address(prev, &expected) &&
+                !memcmp(&from.sin6_addr, &expected.sin6_addr, 16)) {
+                bool valid = true;
+                for (int j = 2; j < n; ++j) {
+                    if (rx[j] != (uint8_t)(j + prev)) { valid = false; break; }
+                }
+                if (!valid) continue;
+                received_at[rx[1]] = ticks();
+                atomic_or(&bitmap, BIT(rx[1]));
+            }
+        }
+    }
+}
+
+#ifdef C1B_MULTI_RX_THREAD
+K_THREAD_STACK_DEFINE(c1b_multi_rx_stack, 2048);
+static struct k_thread rx_thread;
+static atomic_t rx_running;
+static struct {
+    int fd;
+    unsigned int expected_bytes, id, nodes;
+} rx_args;
+
+static void rx_worker(void *a, void *b, void *c)
+{
+    ARG_UNUSED(a);
+    ARG_UNUSED(b);
+    ARG_UNUSED(c);
+    while (atomic_get(&rx_running)) {
+        drain_rx(rx_args.fd, rx_args.expected_bytes, rx_args.id, rx_args.nodes);
+        k_sleep(K_MSEC(1));
+    }
+}
+#endif
+
 int main(void)
 {
     unsigned int id = c1b_multi_role, nodes = c1b_multi_nodes;
@@ -60,10 +119,29 @@ int main(void)
         return 6;
     int fd = zsock_socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
     if (fd < 0 || zsock_bind(fd, (struct sockaddr *)&local, sizeof(local))) return 7;
+#ifdef C1B_MULTI_RX_THREAD
+    printk("C1B_MULTI_RX_MODE thread\n");
+#else
+    printk("C1B_MULTI_RX_MODE inline\n");
+#endif
     printk("C1B_MULTI_READY role=%u nodes=%u bytes=%u period=%u\n", id, nodes, bytes, period);
     while (!c1b_multi_gate) k_sleep(K_MSEC(1));
+#ifdef C1B_MULTI_RX_THREAD
+    rx_args.fd = fd;
+    rx_args.expected_bytes = expected_bytes;
+    rx_args.id = id;
+    rx_args.nodes = nodes;
+    atomic_set(&rx_running, 1);
+    k_thread_create(&rx_thread, c1b_multi_rx_stack, K_THREAD_STACK_SIZEOF(c1b_multi_rx_stack),
+                    rx_worker, NULL, NULL, NULL, K_PRIO_PREEMPT(7), 0, K_NO_WAIT);
+#endif
     uint32_t begin = ticks();
     int64_t start_ms = k_uptime_get(), deadline = start_ms + COUNT * period + 10000;
+#ifdef C1B_MULTI_GLOBAL_WINDOW
+    if (c1b_multi_window_ms < COUNT * period) return 8;
+    deadline = start_ms + c1b_multi_window_ms + 10000;
+    printk("C1B_MULTI_WINDOW ms=%u\n", c1b_multi_window_ms);
+#endif
     unsigned int sent = 0;
     while (k_uptime_get() < deadline) {
         int64_t now = k_uptime_get();
@@ -82,44 +160,31 @@ int main(void)
             e->end = ticks();
             ++sent;
         }
-        while (true) {
-            struct sockaddr_in6 from;
-            socklen_t len = sizeof(from);
-            int n = zsock_recvfrom(fd, rx, sizeof(rx), ZSOCK_MSG_DONTWAIT,
-                                   (struct sockaddr *)&from, &len);
-            if (n < 0) break;
-            if (n == expected_bytes && n >= 2 && rx[0] >= 1 && rx[0] <= nodes && rx[1] < COUNT &&
-                !(bitmap & BIT(rx[1]))) {
-                struct sockaddr_in6 expected;
-                unsigned int prev = (id + nodes - 2) % nodes + 1;
-                if (rx[0] == prev && !address(prev, &expected) &&
-                    !memcmp(&from.sin6_addr, &expected.sin6_addr, 16)) {
-                    bool valid = true;
-                    for (int j = 2; j < n; ++j) {
-                        if (rx[j] != (uint8_t)(j + prev)) { valid = false; break; }
-                    }
-                    if (!valid) continue;
-                    bitmap |= BIT(rx[1]);
-                    received_at[rx[1]] = ticks();
-                }
-            }
-        }
+#ifndef C1B_MULTI_RX_THREAD
+        drain_rx(fd, expected_bytes, id, nodes);
+#endif
 #ifdef C1B_MULTI_ONE_WAY
         if ((id == 1 && sent == COUNT && now >= start_ms + COUNT * period + 2000) ||
-            (id == 2 && bitmap == (BIT(COUNT) - 1))) break;
+            (id == 2 && atomic_get(&bitmap) == (BIT(COUNT) - 1))) break;
 #else
-        if (sent == COUNT && bitmap == (BIT(COUNT) - 1)) break;
+        if (sent == COUNT && atomic_get(&bitmap) == (BIT(COUNT) - 1)) break;
 #endif
         k_sleep(K_MSEC(1));
     }
+#ifdef C1B_MULTI_RX_THREAD
+    atomic_clear(&rx_running);
+    k_thread_join(&rx_thread, K_FOREVER);
+#endif
     uint32_t end = ticks();
+    uint32_t received_bitmap = (uint32_t)atomic_get(&bitmap);
     printk("C1B_MULTI_META role=%u nodes=%u bytes=%u period=%u hz=%u begin=%u end=%u bitmap=%u\n",
-           id, nodes, bytes, period, sys_clock_hw_cycles_per_sec(), begin, end, bitmap);
+           id, nodes, bytes, period, sys_clock_hw_cycles_per_sec(), begin, end, received_bitmap);
+    printk("C1B_MULTI_RX_ERRORS count=%ld\n", (long)atomic_get(&rx_errors));
     for (unsigned int i = 0; i < sent; ++i)
         printk("C1B_MULTI_SEND seq=%u scheduled_ms=%u start=%u end=%u rc=%d\n",
                i, sends[i].scheduled, sends[i].start, sends[i].end, sends[i].rc);
     for (unsigned int i = 0; i < COUNT; ++i)
-        if (bitmap & BIT(i)) printk("C1B_MULTI_RECV seq=%u cycle=%u\n", i, received_at[i]);
+        if (received_bitmap & BIT(i)) printk("C1B_MULTI_RECV seq=%u cycle=%u\n", i, received_at[i]);
 #ifdef C1B_MAC_COUNTS
     extern void c1b_mac_counts_dump(void);
     c1b_mac_counts_dump();

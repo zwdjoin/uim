@@ -51,15 +51,36 @@ def validate_profile(profile, config):
                          f"unexpected={unexpected}")
 
 
+def rx_status(text, threaded):
+    mode = re.search(r"C1B_MULTI_RX_MODE (thread|inline)", text)
+    errors = re.search(r"C1B_MULTI_RX_ERRORS count=(\d+)", text)
+    expected = "thread" if threaded else "inline"
+    return dict(mode=mode.group(1) if mode else None,
+                errors=int(errors.group(1)) if errors else None,
+                valid=(mode is None and errors is None and not threaded) or
+                      (mode is not None and mode.group(1) == expected and
+                       errors is not None and int(errors.group(1)) == 0 and
+                       "C1B_MULTI_DONE" in text))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("runtime", "config", "build", "output", "cases"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--profile", required=True)
     p.add_argument("--seed", action="append", type=int, required=True)
+    p.add_argument("--case", action="append", help="Run only the named case, repeatable")
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--wall-timeout", type=int, default=360)
     a = p.parse_args()
+    if a.wall_timeout < 60:
+        p.error("--wall-timeout must be at least 60 seconds")
     cases = json.loads(a.cases.read_text())
+    if a.case:
+        unknown = set(a.case) - {case["name"] for case in cases}
+        if unknown:
+            p.error(f"unknown cases: {sorted(unknown)}")
+        cases = [case for case in cases if case["name"] in a.case]
     elf = a.build / ("multi-" + a.profile) / "zephyr/zephyr.elf"
     validate_profile(a.profile, elf.parent / ".config")
     a.output.mkdir(parents=True, exist_ok=False)
@@ -76,24 +97,35 @@ def main():
                          SIZES=",".join(map(str, sizes)), PERIODS=",".join(map(str, periods)),
                          DROP_ACK=str(bool(case.get("drop_ack"))).lower() == "true",
                          RECOVERY_MS=case.get("recovery_ms", 0), QUANTUM="0.00001")
+        window_ms = 20 * max(periods) + case.get("recovery_ms", 0)
+        global_window = "-window" in a.profile
+        if global_window:
+            variables.update(WINDOW_MS=window_ms, ROBOT_TIMEOUT=f"{a.wall_timeout - 30} seconds")
         cmd = [str(a.runtime / "renode-test"), "--skip-building",
                "--robot-framework-remote-server-port", "0", "--save-logs", "always",
                "--renode-config", str(a.config), "-r", str(out / "robot")]
         for k, v in variables.items():
             cmd += ["--variable", f"{k}:{v}"]
-        cmd.append(str(Path(__file__).with_suffix(".robot")))
+        robot = Path(__file__).with_name("pre12_2_6_multinode_window.robot") if global_window else Path(__file__).with_suffix(".robot")
+        cmd.append(str(robot))
         with (out / "runner.log").open("wb") as log:
             try:
-                rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=360).returncode
+                rc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=a.wall_timeout).returncode
             except subprocess.TimeoutExpired:
                 rc = 124
         nodes = {}
         for i in range(1, n + 1):
             path = out / f"N{i}.uart.log"
             nodes[str(i)] = summarize(path) if path.exists() else {"complete_trace": False}
+            text = path.read_text(errors="replace") if path.exists() else ""
+            nodes[str(i)]["rx_status"] = rx_status(text, "-rxthread" in a.profile)
+            if global_window:
+                nodes[str(i)]["window_valid"] = f"C1B_MULTI_WINDOW ms={window_ms}" in text
             if "-trace" in a.profile and (not path.exists() or
-                    "C1B_REQUEST_TRACE cap=" not in path.read_text(errors="replace")):
+                    "C1B_REQUEST_TRACE cap=" not in text):
                 raise ValueError(f"{a.profile}: node {i} has no request trace output")
+            if nodes[str(i)]["rx_status"]["mode"] == ("inline" if "-rxthread" in a.profile else "thread"):
+                raise ValueError(f"{a.profile}: node {i} used the wrong RX mode")
         rates = []
         for i in range(1, n + 1):
             got = set(nodes[str(i % n + 1)].get("received", []))
@@ -106,8 +138,11 @@ def main():
                                  max_consecutive_missing=maximum,
                                  recovery_delivered=sum(x >= 15 for x in got))
             rates.append(len(got) * sizes[i-1] / duration if duration else 0)
-        result = dict(case=case, seed=seed, returncode=rc, nodes=nodes,
-                      jain_throughput=jain(rates), elf_sha256=digest(elf),
+        valid = rc == 0 and all(node.get("complete_trace", False) and node["rx_status"]["valid"]
+                                and node.get("window_valid", not global_window)
+                                for node in nodes.values())
+        result = dict(case=case, seed=seed, returncode=rc, nodes=nodes, valid_run=valid,
+                      jain_throughput=jain(rates) if valid else None, elf_sha256=digest(elf),
                       config_sha256=digest(elf.parent / ".config"), command=cmd)
         (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
         print(case["name"], seed, [nodes[str(i)]["delivered"] for i in range(1,n+1)], flush=True)

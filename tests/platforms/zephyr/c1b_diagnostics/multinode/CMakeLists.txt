@@ -8,6 +8,16 @@ if(C1B_MULTI_ONE_WAY)
   target_compile_definitions(app PRIVATE C1B_MULTI_ONE_WAY=1)
 endif()
 
+option(C1B_MULTI_RX_THREAD "Drain UDP receive on a separate test thread" OFF)
+if(C1B_MULTI_RX_THREAD)
+  target_compile_definitions(app PRIVATE C1B_MULTI_RX_THREAD=1)
+endif()
+
+option(C1B_MULTI_GLOBAL_WINDOW "Use the shared observation deadline" OFF)
+if(C1B_MULTI_GLOBAL_WINDOW)
+  target_compile_definitions(app PRIVATE C1B_MULTI_GLOBAL_WINDOW=1)
+endif()
+
 option(C1B_REQUEST_TRACE "Dump fixed-size driver request trace" OFF)
 if(C1B_REQUEST_TRACE)
   target_compile_definitions(app PRIVATE C1B_REQUEST_TRACE=1)
