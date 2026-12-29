@@ -1,0 +1,502 @@
+diff --git a/drivers/ieee802154/Kconfig.nrf5 b/drivers/ieee802154/Kconfig.nrf5
+index 43217f8d..9821dc57 100644
+--- a/drivers/ieee802154/Kconfig.nrf5
++++ b/drivers/ieee802154/Kconfig.nrf5
+@@ -12,6 +12,13 @@ menuconfig IEEE802154_NRF5
+ 
+ if IEEE802154_NRF5
+ 
++config IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	bool "Distinguish unexecuted CCA from a busy channel (experimental)"
++	default n
++	help
++	  Report a rejected or aborted CCA as EIO. A completed CCA that
++	  reports a busy channel continues to return EBUSY.
++
+ config IEEE802154_NRF5_RX_STACK_SIZE
+ 	int "Driver's internal RX thread stack size"
+ 	default 800
+diff --git a/drivers/ieee802154/ieee802154_nrf5.c b/drivers/ieee802154/ieee802154_nrf5.c
+index 613c9138..a13baf32 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.c
++++ b/drivers/ieee802154/ieee802154_nrf5.c
+@@ -269,20 +269,35 @@ static enum ieee802154_hw_caps nrf5_get_capabilities(const struct device *dev)
+ static int nrf5_cca(const struct device *dev)
+ {
+ 	struct nrf5_802154_data *nrf5_radio = NRF5_802154_DATA(dev);
++#ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	int result;
+ 
++	/* The operation may block for the completion callback. */
++	if (k_is_in_isr()) {
++		return -EWOULDBLOCK;
++	}
++	k_mutex_lock(&nrf5_radio->cca_lock, K_FOREVER);
++	nrf5_radio->cca_failed = false;
++#endif
+ 	if (!nrf_802154_cca()) {
+-		LOG_DBG("CCA failed");
++		LOG_DBG("CCA request rejected");
++#ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++		k_mutex_unlock(&nrf5_radio->cca_lock);
++		return -EIO;
++#else
+ 		return -EBUSY;
++#endif
+ 	}
+ 
+-	/* The nRF driver guarantees that a callback will be called once
+-	 * the CCA function is done, thus unlocking the semaphore.
+-	 */
+ 	k_sem_take(&nrf5_radio->cca_wait, K_FOREVER);
+-
+ 	LOG_DBG("Channel free? %d", nrf5_radio->channel_free);
+-
++#ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	result = nrf5_radio->cca_failed ? -EIO : (nrf5_radio->channel_free ? 0 : -EBUSY);
++	k_mutex_unlock(&nrf5_radio->cca_lock);
++	return result;
++#else
+ 	return nrf5_radio->channel_free ? 0 : -EBUSY;
++#endif
+ }
+ 
+ static int nrf5_set_channel(const struct device *dev, uint16_t channel)
+@@ -769,6 +784,9 @@ static int nrf5_init(const struct device *dev)
+ 	k_fifo_init(&nrf5_radio->rx_fifo);
+ 	k_sem_init(&nrf5_radio->tx_wait, 0, 1);
+ 	k_sem_init(&nrf5_radio->cca_wait, 0, 1);
++#ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	k_mutex_init(&nrf5_radio->cca_lock);
++#endif
+ 
+ 	nrf_802154_init();
+ 
+@@ -1189,6 +1207,9 @@ void nrf_802154_transmit_failed(uint8_t *frame,
+ void nrf_802154_cca_done(bool channel_free)
+ {
+ 	nrf5_data.channel_free = channel_free;
++#ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	nrf5_data.cca_failed = false;
++#endif
+ 
+ 	k_sem_give(&nrf5_data.cca_wait);
+ }
+@@ -1198,6 +1219,9 @@ void nrf_802154_cca_failed(nrf_802154_cca_error_t error)
+ 	ARG_UNUSED(error);
+ 
+ 	nrf5_data.channel_free = false;
++#ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	nrf5_data.cca_failed = true;
++#endif
+ 
+ 	k_sem_give(&nrf5_data.cca_wait);
+ }
+diff --git a/drivers/ieee802154/ieee802154_nrf5.h b/drivers/ieee802154/ieee802154_nrf5.h
+index b1c95548..83471347 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.h
++++ b/drivers/ieee802154/ieee802154_nrf5.h
+@@ -54,6 +54,10 @@ struct nrf5_802154_data {
+ 
+ 	/* CCA result. Holds information whether channel is free or not. */
+ 	bool channel_free;
++#ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	bool cca_failed;
++	struct k_mutex cca_lock;
++#endif
+ 
+ 	/* TX synchronization semaphore. Unlocked when frame has been
+ 	 * sent or send procedure failed.
+diff --git a/subsys/net/l2/ieee802154/Kconfig b/subsys/net/l2/ieee802154/Kconfig
+index c9722909..8d98b40d 100644
+--- a/subsys/net/l2/ieee802154/Kconfig
++++ b/subsys/net/l2/ieee802154/Kconfig
+@@ -132,6 +132,14 @@ config NET_L2_IEEE802154_SECURITY_CRYPTO_DEV_NAME
+ 	  IEEE 802.15.4 soft MAC will use to run authentication, encryption and
+ 	  decryption operations on incoming/outgoing frames.
+ 
++config NET_L2_IEEE802154_SLEEP_BACKOFF
++	bool "Yield during CSMA backoff [EXPERIMENTAL]"
++	default n
++	help
++	  Use a kernel sleep for nonzero CSMA backoff in thread context.
++	  This allows receive processing while waiting for channel access.
++	  Timer resolution and scheduling can extend the backoff.
++
+ source "subsys/net/l2/ieee802154/Kconfig.radio"
+ 
+ endif
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index dc212558..6802c18c 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -72,6 +72,21 @@ config NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE
+ 	  The maximum value of the backoff exponent (BE) in the CSMA-CA
+ 	  algorithm (MAC PIB attribute: macMaxBe).
+ 
++config NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++	bool "Bounded recovery of nRF5 unexecuted CCA (experimental)"
++	depends on IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION || ZTEST
++	default n
++	help
++	  Retry an unexecuted CCA using randomized backoff without consuming
++	  the channel-busy backoff count. This is local driver recovery and
++	  does not change the IEEE channel-busy or ACK retry limits.
++
++config NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES
++	int "Maximum unexecuted CCA retries per channel access"
++	depends on NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++	default 4
++	range 0 4
++
+ endif # NET_L2_IEEE802154_RADIO_CSMA_CA
+ 
+ endmenu
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 06b00b79..c3039fc2 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -31,6 +31,9 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ 	struct ieee802154_context *ctx = net_if_l2_data(iface);
+ 	uint8_t be = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
+ 	uint32_t turnaround_time, unit_backoff_period_us;
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++	unsigned int sched_retries = 0;
++#endif
+ 
+ 	turnaround_time = ieee802154_radio_get_a_turnaround_time(iface);
+ 	unit_backoff_period_us = ieee802154_radio_get_multiple_of_symbol_period(
+@@ -38,29 +41,64 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ 					 IEEE802154_MAC_A_UNIT_BACKOFF_PERIOD(turnaround_time)) /
+ 				 NSEC_PER_USEC;
+ 
+-	for (uint8_t nb = 0U; nb <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO; nb++) {
++	for (unsigned int nb = 0U; nb <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO;) {
+ 		int ret;
+-
+-		if (be) {
+-			uint8_t bo_n = sys_rand32_get() & ((1 << be) - 1);
++		uint8_t wait_be = be;
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++		wait_be = MIN(be + sched_retries,
++			      CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE);
++#endif
++		if (wait_be) {
++			uint8_t bo_n = sys_rand32_get() & ((1 << wait_be) - 1);
+ 
+ 			/* TODO: k_busy_wait() is too inaccurate on many platforms, the
+ 			 * radio API should expose a precise radio clock instead (which may
+ 			 * fall back to k_busy_wait() if the radio does not have a clock).
+ 			 */
++#ifdef CONFIG_NET_L2_IEEE802154_SLEEP_BACKOFF
++			uint32_t delay_us = bo_n * unit_backoff_period_us;
++
++			if (delay_us && k_can_yield()) {
++				/* Include the partial current tick and tolerate early
++				 * wakeups without shortening the selected backoff.
++				 */
++				int64_t deadline = k_uptime_ticks() +
++					k_us_to_ticks_ceil64(delay_us) + 1;
++				int64_t now;
++
++				while ((now = k_uptime_ticks()) < deadline) {
++					k_sleep(K_TICKS(deadline - now));
++				}
++			} else if (delay_us) {
++				k_busy_wait(delay_us);
++			}
++#else
+ 			k_busy_wait(bo_n * unit_backoff_period_us);
++#endif
+ 		}
+ 
+ 		ret = ieee802154_radio_cca(iface);
+ 		if (ret == 0) {
+ 			/* Channel is idle -> CSMA Success */
+ 			return 0;
+-		} else if (ret != -EBUSY) {
++		}
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++		if (ret == -EIO &&
++		    sched_retries < CONFIG_NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES) {
++			/* nRF5 could not execute CCA. Keep the busy count unchanged.
++			 * Bound this separate recovery budget for the whole access.
++			 */
++			sched_retries++;
++			continue;
++		}
++#endif
++		if (ret != -EBUSY) {
+ 			/* CCA exited with failure code -> CSMA Abort */
+ 			return -EIO;
+ 		}
+ 
+ 		/* Channel is busy -> CSMA Backoff */
++		nb++;
+ 		be = MIN(be + 1, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE);
+ 	}
+ 
+diff --git a/tests/drivers/ieee802154/nrf5_cca_classification/CMakeLists.txt b/tests/drivers/ieee802154/nrf5_cca_classification/CMakeLists.txt
+new file mode 100644
+index 00000000..918f8ff8
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_cca_classification/CMakeLists.txt
+@@ -0,0 +1,5 @@
++cmake_minimum_required(VERSION 3.20.0)
++find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
++project(nrf5_cca_classification)
++target_sources(app PRIVATE src/main.c)
++zephyr_link_libraries(-Wl,--wrap=nrf_802154_cca)
+diff --git a/tests/drivers/ieee802154/nrf5_cca_classification/prj.conf b/tests/drivers/ieee802154/nrf5_cca_classification/prj.conf
+new file mode 100644
+index 00000000..5d5a4e3a
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_cca_classification/prj.conf
+@@ -0,0 +1,10 @@
++CONFIG_ZTEST=y
++CONFIG_NETWORKING=y
++CONFIG_NET_L2_IEEE802154=y
++CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA=y
++CONFIG_IEEE802154_NRF5=y
++CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION=y
++CONFIG_IRQ_OFFLOAD=y
++CONFIG_LOG=n
++CONFIG_MAIN_STACK_SIZE=2048
++CONFIG_MINIMAL_LIBC=y
+diff --git a/tests/drivers/ieee802154/nrf5_cca_classification/src/main.c b/tests/drivers/ieee802154/nrf5_cca_classification/src/main.c
+new file mode 100644
+index 00000000..ad3d87f7
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_cca_classification/src/main.c
+@@ -0,0 +1,112 @@
++/* Test the Zephyr nRF5 CCA adapter with controlled Nordic callbacks. */
++#include <zephyr/ztest.h>
++#include <zephyr/kernel.h>
++#include <zephyr/irq_offload.h>
++#include <zephyr/net/net_if.h>
++#include <zephyr/net/ieee802154_radio.h>
++#include <errno.h>
++#include <stdint.h>
++
++extern void nrf_802154_cca_done(bool free_channel);
++extern void nrf_802154_cca_failed(uint8_t error);
++
++enum mode { REJECT, IDLE, BUSY, ABORT, DELAYED };
++static enum mode response;
++static atomic_t in_flight, peak;
++static void complete(struct k_work *work)
++{
++    ARG_UNUSED(work);
++    atomic_dec(&in_flight);
++    nrf_802154_cca_done(true);
++}
++K_WORK_DELAYABLE_DEFINE(completion, complete);
++
++bool __wrap_nrf_802154_cca(void)
++{
++    switch (response) {
++    case REJECT:
++        return false;
++    case IDLE:
++        nrf_802154_cca_done(true);
++        return true;
++    case BUSY:
++        nrf_802154_cca_done(false);
++        return true;
++    case ABORT:
++        nrf_802154_cca_failed(1);
++        return true;
++    case DELAYED: {
++        int n = atomic_inc(&in_flight) + 1;
++        if (n > atomic_get(&peak)) {
++            atomic_set(&peak, n);
++        }
++        k_work_schedule(&completion, K_MSEC(2));
++        return true;
++    }
++    }
++    return false;
++}
++
++static int cca(void)
++{
++    const struct device *dev = net_if_get_device(net_if_get_default());
++    const struct ieee802154_radio_api *api = dev->api;
++    return api->cca(dev);
++}
++
++ZTEST(nrf5_cca, test_results_and_synchronous_callbacks)
++{
++    response = REJECT;
++    zassert_equal(cca(), -EIO);
++    response = IDLE;
++    zassert_ok(cca());
++    response = BUSY;
++    zassert_equal(cca(), -EBUSY);
++    response = ABORT;
++    zassert_equal(cca(), -EIO);
++    response = IDLE;
++    zassert_ok(cca());
++}
++
++static int isr_result;
++static void from_isr(const void *arg)
++{
++    ARG_UNUSED(arg);
++    isr_result = cca();
++}
++ZTEST(nrf5_cca, test_isr_would_block)
++{
++    response = IDLE;
++    irq_offload(from_isr, NULL);
++    zassert_equal(isr_result, -EWOULDBLOCK);
++    zassert_ok(cca());
++}
++
++K_THREAD_STACK_DEFINE(stack_a, 1024);
++K_THREAD_STACK_DEFINE(stack_b, 1024);
++static struct k_thread thread_a, thread_b;
++K_SEM_DEFINE(finished, 0, 2);
++static int results[2];
++static void concurrent(void *p, void *b, void *c)
++{
++    ARG_UNUSED(b);
++    ARG_UNUSED(c);
++    results[(uintptr_t)p] = cca();
++    k_sem_give(&finished);
++}
++ZTEST(nrf5_cca, test_concurrent_requests_serialized)
++{
++    response = DELAYED;
++    atomic_clear(&in_flight);
++    atomic_clear(&peak);
++    k_thread_create(&thread_a, stack_a, K_THREAD_STACK_SIZEOF(stack_a),
++                    concurrent, (void *)0, NULL, NULL, 1, 0, K_NO_WAIT);
++    k_thread_create(&thread_b, stack_b, K_THREAD_STACK_SIZEOF(stack_b),
++                    concurrent, (void *)1, NULL, NULL, 1, 0, K_NO_WAIT);
++    zassert_ok(k_sem_take(&finished, K_SECONDS(2)));
++    zassert_ok(k_sem_take(&finished, K_SECONDS(2)));
++    zassert_ok(results[0]);
++    zassert_ok(results[1]);
++    zassert_equal(atomic_get(&peak), 1);
++}
++ZTEST_SUITE(nrf5_cca, NULL, NULL, NULL, NULL, NULL);
+diff --git a/tests/drivers/ieee802154/nrf5_cca_classification/testcase.yaml b/tests/drivers/ieee802154/nrf5_cca_classification/testcase.yaml
+new file mode 100644
+index 00000000..784a787f
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_cca_classification/testcase.yaml
+@@ -0,0 +1,5 @@
++tests:
++  drivers.ieee802154.nrf5_cca_classification:
++    tags: [drivers, ieee802154]
++    platform_allow: nrf52840dk/nrf52840
++    integration_platforms: nrf52840dk/nrf52840
+diff --git a/tests/net/ieee802154/l2_retry/src/fake_driver.c b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+index f5ddb77b..4a8f2427 100644
+--- a/tests/net/ieee802154/l2_retry/src/fake_driver.c
++++ b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+@@ -23,6 +23,9 @@ static uint8_t mock_ext_addr_be[8] = {0x00, 0x12, 0x4b, 0x00, 0x00, 0x9e, 0xa3,
+ bool retransmission;
+ bool rx_hw_ack = true;
+ int ack_count;
++int cca_count;
++int cca_results[16];
++int cca_result_count;
+ int tx_count;
+ int tx_results[16];
+ int bad_frame;
+@@ -37,7 +40,10 @@ static enum ieee802154_hw_caps fake_get_capabilities(const struct device *dev)
+ 
+ static int fake_cca(const struct device *dev)
+ {
+-	return 0;
++	ARG_UNUSED(dev);
++	int i = cca_count++;
++
++	return i < cca_result_count ? cca_results[i] : 0;
+ }
+ 
+ static int fake_set_channel(const struct device *dev, uint16_t channel)
+diff --git a/tests/net/ieee802154/l2_retry/src/main.c b/tests/net/ieee802154/l2_retry/src/main.c
+index b1eddc32..bb9fb67d 100644
+--- a/tests/net/ieee802154/l2_retry/src/main.c
++++ b/tests/net/ieee802154/l2_retry/src/main.c
+@@ -166,4 +166,77 @@ ZTEST(l2_retry, test_rejected_decode_is_not_cached)
+                       ctx->rx_duplicates[i].source[0] == 0x77);
+     }
+ }
++extern int cca_count, cca_result_count, cca_results[16];
++extern int ieee802154_wait_for_clear_channel(struct net_if *iface);
++
++static void reset_cca(void)
++{
++    cca_count = 0;
++    cca_result_count = 0;
++    memset(cca_results, 0, sizeof(int) * 16);
++}
++
++ZTEST(l2_retry, test_cca_busy_and_io_are_distinct)
++{
++    reset_cca();
++    cca_results[0] = -EBUSY;
++    cca_results[1] = 0;
++    cca_result_count = 2;
++    zassert_ok(ieee802154_wait_for_clear_channel(net_if_get_default()));
++    zassert_equal(cca_count, 2);
++
++    reset_cca();
++    cca_results[0] = -EIO;
++    cca_result_count = 1;
++    int rc = ieee802154_wait_for_clear_channel(net_if_get_default());
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++    zassert_ok(rc);
++    zassert_equal(cca_count, 2);
++#else
++    zassert_equal(rc, -EIO);
++    zassert_equal(cca_count, 1);
++#endif
++}
++
++ZTEST(l2_retry, test_cca_recovery_budget_is_bounded)
++{
++    reset_cca();
++    for (int i = 0; i < 16; ++i) {
++        cca_results[i] = -EIO;
++    }
++    cca_result_count = 16;
++    zassert_equal(ieee802154_wait_for_clear_channel(net_if_get_default()), -EIO);
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++    zassert_equal(cca_count, CONFIG_NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES + 1);
++#else
++    zassert_equal(cca_count, 1);
++#endif
++}
++
++ZTEST(l2_retry, test_cca_busy_budget_is_unchanged)
++{
++    reset_cca();
++    for (int i = 0; i < 16; ++i) {
++        cca_results[i] = -EBUSY;
++    }
++    cca_result_count = 16;
++    zassert_equal(ieee802154_wait_for_clear_channel(net_if_get_default()), -EBUSY);
++    zassert_equal(cca_count, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO + 1);
++}
++
++ZTEST(l2_retry, test_cca_mixed_budgets)
++{
++    reset_cca();
++    cca_results[0] = -EIO;
++    cca_results[1] = -EBUSY;
++    cca_results[2] = -EIO;
++    cca_result_count = 3;
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_SCHED_RECOVERY
++    zassert_ok(ieee802154_wait_for_clear_channel(net_if_get_default()));
++    zassert_equal(cca_count, 4);
++#else
++    zassert_equal(ieee802154_wait_for_clear_channel(net_if_get_default()), -EIO);
++    zassert_equal(cca_count, 1);
++#endif
++}
+ ZTEST_SUITE(l2_retry, NULL, NULL, NULL, NULL, NULL);
