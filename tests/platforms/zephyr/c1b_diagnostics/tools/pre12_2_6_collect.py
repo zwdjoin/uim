@@ -67,6 +67,10 @@ def main():
                               "regression-", "host-", "python-", "product-", "event-", "receive-", "recovery-",
                               "final-", "reproduction-", "reverse-", "reass-cache-")):
             files[f.name] = f.read_bytes()
+    for f in sorted(b.glob("air-*-comparison.json")):
+        files[f.name] = f.read_bytes()
+    for f in sorted(b.glob("reass-cache-test-*-final-robot/robot_output.xml")):
+        files[str(f.relative_to(b))] = f.read_bytes()
     for f in sorted(b.glob("regression-radio/*.trx")):
         files[str(f.relative_to(b))] = f.read_bytes()
     for f in sorted(b.glob("ztest-*-verified/robot_output.xml")) + sorted(b.glob("ztest-*-robot/robot_output.xml")):
