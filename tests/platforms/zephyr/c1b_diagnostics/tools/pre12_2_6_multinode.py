@@ -97,7 +97,7 @@ def main():
                          SIZES=",".join(map(str, sizes)), PERIODS=",".join(map(str, periods)),
                          DROP_ACK=str(bool(case.get("drop_ack"))).lower() == "true",
                          RECOVERY_MS=case.get("recovery_ms", 0), QUANTUM="0.00001")
-        window_ms = 20 * max(periods) + case.get("recovery_ms", 0)
+        window_ms = 20 * max(periods) + case.get("recovery_ms", 0) + 10000
         global_window = "-window" in a.profile
         if global_window:
             variables.update(WINDOW_MS=window_ms, ROBOT_TIMEOUT=f"{a.wall_timeout - 30} seconds")
@@ -120,7 +120,12 @@ def main():
             text = path.read_text(errors="replace") if path.exists() else ""
             nodes[str(i)]["rx_status"] = rx_status(text, "-rxthread" in a.profile)
             if global_window:
-                nodes[str(i)]["window_valid"] = f"C1B_MULTI_WINDOW ms={window_ms}" in text
+                elapsed = re.search(r"C1B_MULTI_WINDOW_ELAPSED ms=(\d+)", text)
+                actual = int(elapsed.group(1)) if elapsed else None
+                nodes[str(i)]["window_elapsed_ms"] = actual
+                nodes[str(i)]["window_valid"] = (f"C1B_MULTI_WINDOW ms={window_ms}\n" in text
+                                                   and actual is not None
+                                                   and window_ms <= actual <= window_ms + 2000)
             if "-trace" in a.profile and (not path.exists() or
                     "C1B_REQUEST_TRACE cap=" not in text):
                 raise ValueError(f"{a.profile}: node {i} has no request trace output")

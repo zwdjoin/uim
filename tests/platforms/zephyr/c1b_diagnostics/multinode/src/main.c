@@ -95,6 +95,9 @@ int main(void)
     unsigned int bytes = c1b_multi_bytes, period = c1b_multi_period_ms;
     unsigned int expected_bytes = c1b_multi_expected_bytes, recovery_ms = c1b_multi_recovery_ms;
     if (!expected_bytes) expected_bytes = bytes;
+#ifdef C1B_MULTI_GLOBAL_WINDOW
+    if (c1b_multi_window_ms < COUNT * period) return 8;
+#endif
     if (id < 1 || id > nodes || nodes < 2 || nodes > 4 || bytes > MAX_BYTES || !period)
         return 1;
     unsigned int next = id % nodes + 1;
@@ -138,8 +141,7 @@ int main(void)
     uint32_t begin = ticks();
     int64_t start_ms = k_uptime_get(), deadline = start_ms + COUNT * period + 10000;
 #ifdef C1B_MULTI_GLOBAL_WINDOW
-    if (c1b_multi_window_ms < COUNT * period) return 8;
-    deadline = start_ms + c1b_multi_window_ms + 10000;
+    deadline = start_ms + c1b_multi_window_ms;
     printk("C1B_MULTI_WINDOW ms=%u\n", c1b_multi_window_ms);
 #endif
     unsigned int sent = 0;
@@ -163,7 +165,9 @@ int main(void)
 #ifndef C1B_MULTI_RX_THREAD
         drain_rx(fd, expected_bytes, id, nodes);
 #endif
-#ifdef C1B_MULTI_ONE_WAY
+#if defined(C1B_MULTI_GLOBAL_WINDOW)
+        /* Observe the entire window even after local completion. */
+#elif defined(C1B_MULTI_ONE_WAY)
         if ((id == 1 && sent == COUNT && now >= start_ms + COUNT * period + 2000) ||
             (id == 2 && atomic_get(&bitmap) == (BIT(COUNT) - 1))) break;
 #else
@@ -171,6 +175,9 @@ int main(void)
 #endif
         k_sleep(K_MSEC(1));
     }
+#ifdef C1B_MULTI_GLOBAL_WINDOW
+    printk("C1B_MULTI_WINDOW_ELAPSED ms=%lld\n", (long long)(k_uptime_get() - start_ms));
+#endif
 #ifdef C1B_MULTI_RX_THREAD
     atomic_clear(&rx_running);
     k_thread_join(&rx_thread, K_FOREVER);
