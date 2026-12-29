@@ -168,24 +168,56 @@ index 00000000..dcce01e3
 @@ -0,0 +1 @@
 +CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY=y
 diff --git a/tests/net/ieee802154/l2_combined/src/fake_driver.c b/tests/net/ieee802154/l2_combined/src/fake_driver.c
-index 3084ac88..64881a4f 100644
+index 3084ac88..eed3e4e1 100644
 --- a/tests/net/ieee802154/l2_combined/src/fake_driver.c
 +++ b/tests/net/ieee802154/l2_combined/src/fake_driver.c
-@@ -36,6 +36,9 @@ static enum ieee802154_hw_caps fake_get_capabilities(const struct device *dev)
+@@ -22,6 +22,7 @@ LOG_MODULE_REGISTER(net_ieee802154_fake_driver, LOG_LEVEL_DBG);
+ static uint8_t mock_ext_addr_be[8] = {0x00, 0x12, 0x4b, 0x00, 0x00, 0x9e, 0xa3, 0xc2};
+ bool retransmission;
+ bool combined_capable = true;
++bool event_capable = true;
+ bool rx_hw_ack = true;
+ int ack_count;
+ int cca_count;
+@@ -36,6 +37,9 @@ static enum ieee802154_hw_caps fake_get_capabilities(const struct device *dev)
  {
  	return IEEE802154_HW_FCS | (rx_hw_ack ? IEEE802154_HW_RX_TX_ACK : 0) |
  		IEEE802154_HW_TX_RX_ACK | (combined_capable ? IEEE802154_HW_CCA_TX : 0) |
 +#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
-+		IEEE802154_HW_CCA_EVENT_RETRY |
++		(event_capable ? IEEE802154_HW_CCA_EVENT_RETRY : 0) |
 +#endif
  		(retransmission ? IEEE802154_HW_RETRANSMISSION : 0);
  }
  
 diff --git a/tests/net/ieee802154/l2_combined/src/main.c b/tests/net/ieee802154/l2_combined/src/main.c
-index 7e46014a..7a751543 100644
+index 7e46014a..34ddc4b4 100644
 --- a/tests/net/ieee802154/l2_combined/src/main.c
 +++ b/tests/net/ieee802154/l2_combined/src/main.c
-@@ -142,4 +142,64 @@ ZTEST(l2_combined, test_airtime_decay_and_saturation)
+@@ -26,6 +26,7 @@ static int send_frame(bool ar)
+ 
+ extern int cca_count;
+ extern bool combined_capable;
++extern bool event_capable;
+ static void reset(void)
+ {
+     tx_count = 0;
+@@ -33,6 +34,7 @@ static void reset(void)
+     cca_count = 0;
+     retransmission = false;
+     combined_capable = true;
++    event_capable = true;
+     memset(tx_results, 0, sizeof(int) * 16);
+ }
+ ZTEST(l2_combined, test_success)
+@@ -103,6 +105,7 @@ ZTEST(l2_combined, test_driver_without_combined_capability_uses_legacy)
+     zassert_equal(tx_count, 1);
+     zassert_equal(bad_frame, 0);
+     combined_capable = true;
++    event_capable = true;
+ }
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ extern void ieee802154_csma_feedback(struct net_if *, bool);
+@@ -142,4 +145,72 @@ ZTEST(l2_combined, test_airtime_decay_and_saturation)
      zassert_equal(ctx->airtime_last_ms, future);
  }
  #endif
@@ -212,7 +244,7 @@ index 7e46014a..7a751543 100644
 +    draw_owner = NULL;
 +    zassert_ok(ret);
 +    zassert_equal(tx_count, 4);
-+    zassert_equal(draws, 2);
++    zassert_equal(draws, (CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0) ? 2 : 1);
 +}
 +ZTEST(l2_combined, test_event_retry_budget_and_fallback)
 +{
@@ -224,7 +256,7 @@ index 7e46014a..7a751543 100644
 +    draw_owner = NULL;
 +    zassert_equal(ret, -EAGAIN);
 +    zassert_equal(tx_count, 5);
-+    zassert_equal(draws, 1);
++    zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 1 : 0);
 +
 +    reset();
 +    tx_results[0] = -EAGAIN;
@@ -233,7 +265,15 @@ index 7e46014a..7a751543 100644
 +    ret = send_frame(true);
 +    draw_owner = NULL;
 +    zassert_ok(ret);
-+    zassert_equal(draws, 2);
++    zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 2 : 0);
++}
++ZTEST(l2_combined, test_event_retry_requires_capability)
++{
++    reset();
++    event_capable = false;
++    tx_results[0] = -EINTR;
++    zassert_equal(send_frame(true), -EINTR);
++    zassert_equal(tx_count, 1);
 +}
 +ZTEST(l2_combined, test_event_retry_ack_reenters_backoff)
 +{
@@ -246,7 +286,7 @@ index 7e46014a..7a751543 100644
 +    draw_owner = NULL;
 +    zassert_ok(ret);
 +    zassert_equal(tx_count, 3);
-+    zassert_equal(draws, 2);
++    zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 2 : 0);
 +}
 +#endif
  ZTEST_SUITE(l2_combined, NULL, NULL, NULL, NULL, NULL);
