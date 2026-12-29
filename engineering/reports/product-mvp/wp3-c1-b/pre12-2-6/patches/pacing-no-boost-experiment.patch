@@ -1,0 +1,55 @@
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index 93c672b2..33a003d8 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -115,6 +115,15 @@ config NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES
+ 	default 4
+ 	range 0 4
+ 
++config NET_L2_IEEE802154_PACING_NO_BOOST
++	bool "Keep standard backoff while pacing (experimental)"
++	depends on NET_L2_IEEE802154_EVENT_AIRTIME_PACING
++	default n
++	help
++	  Use the contention estimate to gate airtime pacing, without
++	  also increasing the initial backoff window from local feedback.
++	  Actual busy CCA still updates the standard backoff exponent.
++
+ config NET_L2_IEEE802154_EVENT_AIRTIME_PACING
+ 	bool "Pace airtime after observed contention (experimental)"
+ 	depends on NET_L2_IEEE802154_AIRTIME_FAIR
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index c552f1d6..d1b3c535 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -227,7 +227,11 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 	}
+ #endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++#ifdef CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST
++	(void)contention_backoff(iface);
++#else
+ 	be = contention_backoff(iface);
++#endif
+ #endif
+ 
+ 	while (busy <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO) {
+@@ -237,7 +241,7 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 		if (!after_rejection)
+ #endif
+ 		{
+-#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++#if defined(CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR) && !defined(CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST)
+ 			uint8_t wait_be = airtime_window(iface, be, 0);
+ 			csma_backoff(iface, wait_be);
+ #else
+@@ -268,7 +272,9 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ #endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 			ieee802154_csma_feedback(iface, true);
++#ifndef CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST
+ 			be = MAX(be, contention_backoff(iface));
++#endif
+ #endif
+ 			continue;
+ 		}

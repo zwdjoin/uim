@@ -32,6 +32,8 @@ def validate_profile(profile, config):
         required.append("CONFIG_IEEE802154_NRF5_REQUEST_TRACE=y")
     if "-priority" in profile:
         required.append("CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY=y")
+    if "-noboost" in profile:
+        required.append("CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST=y")
     lines = set(config.read_text().splitlines())
     missing = [line for line in required if line not in lines]
     disabled = {
@@ -39,6 +41,7 @@ def validate_profile(profile, config):
         "NET_L2_IEEE802154_AIRTIME_FAIR": "-paced" in profile,
         "NET_L2_IEEE802154_EVENT_AIRTIME_PACING": "-paced" in profile,
         "NET_L2_IEEE802154_ACCESS_PRIORITY": "-priority" in profile,
+        "NET_L2_IEEE802154_PACING_NO_BOOST": "-noboost" in profile,
         "IEEE802154_NRF5_REQUEST_TRACE": "-trace" in profile,
     }
     unexpected = [key for key, enabled in disabled.items()
