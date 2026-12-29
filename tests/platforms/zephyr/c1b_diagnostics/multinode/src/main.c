@@ -207,6 +207,14 @@ int main(void)
                i, sends[i].scheduled, sends[i].start, sends[i].end, sends[i].rc);
     for (unsigned int i = 0; i < COUNT; ++i)
         if (received_bitmap & BIT(i)) printk("C1B_MULTI_RECV seq=%u cycle=%u\n", i, received_at[i]);
+#ifdef C1B_POOL_TRACE
+    extern void c1b_pool_trace_dump(void);
+    c1b_pool_trace_dump();
+#endif
+#ifdef C1B_TX_FRAME_TRACE
+    extern void c1b_tx_frame_trace_dump(void);
+    c1b_tx_frame_trace_dump();
+#endif
 #ifdef C1B_REASS_TRACE
     extern void c1b_reass_trace_dump(void);
     c1b_reass_trace_dump();

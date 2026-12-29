@@ -59,12 +59,13 @@ def main():
             if (f.name.endswith(".uart.log") or f.name in ("results.json", "result.json", "runner.log",
                                                            "robot_output.xml") or
                     (f.suffix == ".log" and f.parent.name == "logs" and
-                     b"UIM_TEST_ACK_DROPPED" in f.read_bytes())):
+                     (b"UIM_TEST_ACK_DROPPED" in f.read_bytes() or
+                      b"UIM_AIR_RX" in f.read_bytes()))):
                 files[name] = f.read_bytes()
     for f in sorted(b.glob("*.log")):
         if f.name.startswith(("combined", "memory", "sticky", "multi-", "repeat-", "ztest-",
                               "regression-", "host-", "python-", "product-", "event-", "receive-", "recovery-",
-                              "final-", "reproduction-", "reverse-")):
+                              "final-", "reproduction-", "reverse-", "reass-cache-")):
             files[f.name] = f.read_bytes()
     for f in sorted(b.glob("regression-radio/*.trx")):
         files[str(f.relative_to(b))] = f.read_bytes()

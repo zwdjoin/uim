@@ -70,6 +70,7 @@ def main():
     p.add_argument("--profile", required=True)
     p.add_argument("--seed", action="append", type=int, required=True)
     p.add_argument("--case", action="append", help="Run only the named case, repeatable")
+    p.add_argument("--air-trace", action="store_true", help="Observe passive Renode radio ingress")
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--wall-timeout", type=int, default=360)
     a = p.parse_args()
@@ -81,6 +82,8 @@ def main():
         if unknown:
             p.error(f"unknown cases: {sorted(unknown)}")
         cases = [case for case in cases if case["name"] in a.case]
+    if a.air_trace and (not "-window" in a.profile or any(c.get("drop_ack") for c in cases)):
+        p.error("--air-trace requires a window profile without ACK-drop injection")
     elf = a.build / ("multi-" + a.profile) / "zephyr/zephyr.elf"
     validate_profile(a.profile, elf.parent / ".config")
     a.output.mkdir(parents=True, exist_ok=False)
@@ -106,7 +109,9 @@ def main():
                "--renode-config", str(a.config), "-r", str(out / "robot")]
         for k, v in variables.items():
             cmd += ["--variable", f"{k}:{v}"]
-        robot = Path(__file__).with_name("pre12_2_6_multinode_window.robot") if global_window else Path(__file__).with_suffix(".robot")
+        robot = (Path(__file__).with_name("pre12_2_6_multinode_air.robot") if a.air_trace else
+                 Path(__file__).with_name("pre12_2_6_multinode_window.robot") if global_window else
+                 Path(__file__).with_suffix(".robot"))
         cmd.append(str(robot))
         with (out / "runner.log").open("wb") as log:
             try:
