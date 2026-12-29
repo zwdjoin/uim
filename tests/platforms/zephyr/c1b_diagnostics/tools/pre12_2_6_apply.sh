@@ -21,6 +21,8 @@ for patch in \
     "$reports/pre12-2-6/patches/receive-recovery-experiment.patch" \
     "$reports/pre12-2-6/patches/receive-trace.patch" \
     "$reports/pre12-2-6/patches/request-recovery-tests.patch" \
+    "$reports/pre12-2-6/patches/event-branch-normalization.patch" \
+    "$reports/pre12-2-6/patches/event-retry-experiment.patch" \
     "$root/platforms/zephyr/patches/v3.7.0-socket-ancillary-truncation.patch"
 do
     git -C "$zephyr" apply --check "$patch"

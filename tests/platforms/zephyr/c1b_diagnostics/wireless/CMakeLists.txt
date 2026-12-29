@@ -202,3 +202,25 @@ if(C1B_MAC_COUNTS)
     zephyr_link_libraries(-Wl,--wrap=${symbol})
   endforeach()
 endif()
+
+option(C1B_SCHED_CAUSES "Observe Nordic core transmit decision stages in test firmware" OFF)
+if(C1B_SCHED_CAUSES)
+  foreach(module_dir IN LISTS ZEPHYR_MODULES)
+    if(EXISTS "${module_dir}/drivers/nrf_802154/common/include/nrf_802154_types.h")
+      set(nrf_802154_dir "${module_dir}/drivers/nrf_802154")
+    endif()
+  endforeach()
+  if(NOT nrf_802154_dir)
+    message(FATAL_ERROR "Nordic 802.15.4 source module not found")
+  endif()
+  target_include_directories(app PRIVATE
+    "${nrf_802154_dir}/common/include" "${nrf_802154_dir}/driver/src"
+    "${nrf_802154_dir}/sl/include")
+  target_sources(app PRIVATE src/sched_causes.c)
+  target_compile_definitions(app PRIVATE C1B_SCHED_CAUSES=1)
+  foreach(symbol nrf_802154_core_transmit nrf_802154_critical_section_enter
+      nrf_802154_core_hooks_pre_transmission nrf_802154_core_hooks_terminate
+      nrf_802154_core_hooks_tx_setup)
+    zephyr_link_libraries(-Wl,--wrap=${symbol})
+  endforeach()
+endif()

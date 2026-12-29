@@ -64,8 +64,10 @@ def main():
     for f in sorted(b.glob("*.log")):
         if f.name.startswith(("combined", "memory", "sticky", "multi-", "repeat-", "ztest-",
                               "regression-", "host-", "python-", "product-", "event-", "receive-", "recovery-",
-                              "final-", "reproduction-")):
+                              "final-", "reproduction-", "reverse-")):
             files[f.name] = f.read_bytes()
+    for f in sorted(b.glob("regression-radio/*.trx")):
+        files[str(f.relative_to(b))] = f.read_bytes()
     for f in sorted(b.glob("ztest-*-verified/robot_output.xml")) + sorted(b.glob("ztest-*-robot/robot_output.xml")):
         files[str(f.relative_to(b))] = f.read_bytes()
     for f in sorted(b.glob("*-screen/results.json")) + sorted(b.glob("memory-trace-result/results.json")):

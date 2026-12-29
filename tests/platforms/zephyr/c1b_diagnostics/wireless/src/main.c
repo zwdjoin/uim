@@ -304,6 +304,10 @@ int main(void)
     extern void c1b_mac_counts_dump(void);
     c1b_mac_counts_dump();
 #endif
+#ifdef C1B_SCHED_CAUSES
+    extern void c1b_sched_causes_dump(void);
+    c1b_sched_causes_dump();
+#endif
 #ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
     printk("C1B_UDP sent=%d send_errors=%d delivered=%d rejected=%d\n",
            (int)atomic_get(&udp.sent_to_socket), (int)atomic_get(&udp.send_errors),
