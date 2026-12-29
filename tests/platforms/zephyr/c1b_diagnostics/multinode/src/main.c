@@ -124,6 +124,10 @@ int main(void)
     extern void c1b_mac_counts_dump(void);
     c1b_mac_counts_dump();
 #endif
+#ifdef C1B_REQUEST_TRACE
+    extern void nrf5_request_trace_dump(void);
+    nrf5_request_trace_dump();
+#endif
     printk("C1B_MULTI_DONE role=%u\n", id);
     zsock_close(fd);
     return 0;

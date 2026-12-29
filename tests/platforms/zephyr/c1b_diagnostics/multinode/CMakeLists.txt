@@ -8,6 +8,11 @@ if(C1B_MULTI_ONE_WAY)
   target_compile_definitions(app PRIVATE C1B_MULTI_ONE_WAY=1)
 endif()
 
+option(C1B_REQUEST_TRACE "Dump fixed-size driver request trace" OFF)
+if(C1B_REQUEST_TRACE)
+  target_compile_definitions(app PRIVATE C1B_REQUEST_TRACE=1)
+endif()
+
 option(C1B_MAC_COUNTS "Observe MAC results and stage durations" OFF)
 if(C1B_MAC_COUNTS)
   target_sources(app PRIVATE src/mac_counts.c)

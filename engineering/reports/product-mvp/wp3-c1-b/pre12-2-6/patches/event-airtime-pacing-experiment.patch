@@ -1,0 +1,87 @@
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index 922dde78..93c672b2 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -115,6 +115,16 @@ config NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES
+ 	default 4
+ 	range 0 4
+ 
++config NET_L2_IEEE802154_EVENT_AIRTIME_PACING
++	bool "Pace airtime after observed contention (experimental)"
++	depends on NET_L2_IEEE802154_AIRTIME_FAIR
++	depends on NET_L2_IEEE802154_CCA_EVENT_RETRY
++	default n
++	help
++	  Under observed contention, wait for bounded local airtime debt
++	  to decay before starting a new channel access. This local
++	  experiment can reduce throughput and is disabled by default.
++
+ config NET_L2_IEEE802154_CCA_EVENT_RETRY
+ 	bool "Retry rejected requests immediately after driver recovery (experimental)"
+ 	depends on NET_L2_IEEE802154_COMBINED_CCA
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 611e4926..c552f1d6 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -186,6 +186,25 @@ static uint8_t airtime_window(struct net_if *iface, uint8_t be, unsigned int use
+ }
+ #endif
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_EVENT_AIRTIME_PACING
++static int event_airtime_pace(struct net_if *iface)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	(void)airtime_window(iface, 0, 0);
++	k_spinlock_key_t key = k_spin_lock(&ctx->airtime_lock);
++	uint32_t debt = ctx->airtime_debt_us;
++	k_spin_unlock(&ctx->airtime_lock, key);
++	if (!atomic_get(&ctx->contention_level) || debt <= 8000U) {
++		return 0;
++	}
++	if (!k_can_yield()) {
++		return -EWOULDBLOCK;
++	}
++	uint32_t delay_ms = MIN(100U, (debt - 8000U + 249U) / 250U);
++	return k_sleep(K_MSEC(delay_ms)) ? -ECANCELED : 0;
++}
++#endif
++
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ /*
+  * The radio owns the final CCA-to-TX transition. A rejected request is
+@@ -201,6 +220,12 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 	bool after_rejection = false;
+ #endif
+ 	uint8_t be = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
++#ifdef CONFIG_NET_L2_IEEE802154_EVENT_AIRTIME_PACING
++	int pace_result = event_airtime_pace(iface);
++	if (pace_result) {
++		return pace_result;
++	}
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	be = contention_backoff(iface);
+ #endif
+diff --git a/tests/net/ieee802154/l2_combined/src/main.c b/tests/net/ieee802154/l2_combined/src/main.c
+index 34ddc4b4..2d014462 100644
+--- a/tests/net/ieee802154/l2_combined/src/main.c
++++ b/tests/net/ieee802154/l2_combined/src/main.c
+@@ -213,4 +213,18 @@ ZTEST(l2_combined, test_event_retry_ack_reenters_backoff)
+     zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 2 : 0);
+ }
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_EVENT_AIRTIME_PACING
++ZTEST(l2_combined, test_event_pacing_uses_contention_and_debt)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(net_if_get_default());
++	reset();
++	atomic_set(&ctx->contention_level, 1);
++	ctx->airtime_debt_us = 12000U;
++	ctx->airtime_last_ms = k_uptime_get();
++	int64_t start = k_uptime_get();
++	zassert_ok(send_frame(true));
++	zassert_true(k_uptime_get() - start >= 10);
++	atomic_clear(&ctx->contention_level);
++}
++#endif
+ ZTEST_SUITE(l2_combined, NULL, NULL, NULL, NULL, NULL);
