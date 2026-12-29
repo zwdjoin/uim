@@ -1,8 +1,8 @@
 #!/bin/sh
 # Apply experimental patches to a clean, independently prepared Zephyr worktree.
 set -eu
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != "--event-pacing" ]; }; then
-    echo "usage: $0 /absolute/path/to/clean/zephyr [--event-pacing]" >&2
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != "--event-pacing" ] && [ "$2" != "--access-priority" ]; }; then
+    echo "usage: $0 /absolute/path/to/clean/zephyr [--event-pacing|--access-priority]" >&2
     exit 2
 fi
 zephyr=$1
@@ -29,8 +29,11 @@ do
     git -C "$zephyr" apply "$patch"
     echo "Applied $patch"
 done
-if [ "${2:-}" = "--event-pacing" ]; then
-    patch="$reports/pre12-2-6/patches/event-airtime-pacing-experiment.patch"
+if [ -n "${2:-}" ]; then
+    case "$2" in
+        --event-pacing) patch="$reports/pre12-2-6/patches/event-airtime-pacing-experiment.patch" ;;
+        --access-priority) patch="$reports/pre12-2-6/patches/access-priority-experiment.patch" ;;
+    esac
     git -C "$zephyr" apply --check "$patch"
     git -C "$zephyr" apply "$patch"
     echo "Applied $patch"

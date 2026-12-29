@@ -17,18 +17,35 @@ def digest(path):
 
 def validate_profile(profile, config):
     """Reject mislabeled event-retry builds before starting simulations."""
-    match = re.fullmatch(r"event-direct-([67])(?:-.*)?", profile)
+    match = re.fullmatch(r"event-direct(?:-([67])(?:-.*)?|-verified)?", profile)
     if not match:
         return
     required = [
         "CONFIG_NET_L2_IEEE802154_COMBINED_CCA=y",
         "CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY=y",
-        f"CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE={match.group(1)}",
+        f"CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE={match.group(1) or 3}",
     ]
+    if "-paced" in profile:
+        required.extend(f"CONFIG_NET_L2_IEEE802154_{option}=y" for option in (
+            "CONTENTION_MEMORY", "AIRTIME_FAIR", "EVENT_AIRTIME_PACING"))
+    if "-trace" in profile:
+        required.append("CONFIG_IEEE802154_NRF5_REQUEST_TRACE=y")
+    if "-priority" in profile:
+        required.append("CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY=y")
     lines = set(config.read_text().splitlines())
     missing = [line for line in required if line not in lines]
-    if missing:
-        raise ValueError(f"{profile} configuration mismatch: {missing}")
+    disabled = {
+        "NET_L2_IEEE802154_CONTENTION_MEMORY": "-paced" in profile,
+        "NET_L2_IEEE802154_AIRTIME_FAIR": "-paced" in profile,
+        "NET_L2_IEEE802154_EVENT_AIRTIME_PACING": "-paced" in profile,
+        "NET_L2_IEEE802154_ACCESS_PRIORITY": "-priority" in profile,
+        "IEEE802154_NRF5_REQUEST_TRACE": "-trace" in profile,
+    }
+    unexpected = [key for key, enabled in disabled.items()
+                  if not enabled and f"CONFIG_{key}=y" in lines]
+    if missing or unexpected:
+        raise ValueError(f"{profile} configuration mismatch: missing={missing}, "
+                         f"unexpected={unexpected}")
 
 
 def main():
@@ -71,6 +88,9 @@ def main():
         for i in range(1, n + 1):
             path = out / f"N{i}.uart.log"
             nodes[str(i)] = summarize(path) if path.exists() else {"complete_trace": False}
+            if "-trace" in a.profile and (not path.exists() or
+                    "C1B_REQUEST_TRACE cap=" not in path.read_text(errors="replace")):
+                raise ValueError(f"{a.profile}: node {i} has no request trace output")
         rates = []
         for i in range(1, n + 1):
             got = set(nodes[str(i % n + 1)].get("received", []))

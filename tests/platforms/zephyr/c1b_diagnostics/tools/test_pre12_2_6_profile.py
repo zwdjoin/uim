@@ -15,6 +15,10 @@ class ProfileValidationTests(unittest.TestCase):
             validate_profile("event-direct-6-fixed", config)
             with self.assertRaises(ValueError):
                 validate_profile("event-direct-7-fixed", config)
+            for profile in ("event-direct-6-paced", "event-direct-6-trace",
+                            "event-direct-6-priority", "event-direct-verified"):
+                with self.assertRaises(ValueError):
+                    validate_profile(profile, config)
 
 
 if __name__ == "__main__":
