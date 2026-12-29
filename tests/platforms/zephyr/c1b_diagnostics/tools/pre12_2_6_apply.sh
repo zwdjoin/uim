@@ -18,6 +18,9 @@ for patch in \
     "$reports/pre12-2-6/patches/sticky-and-capability.patch" \
     "$reports/pre12-2-6/patches/airtime-experiment.patch" \
     "$reports/pre12-2-6/patches/pacing-experiment.patch" \
+    "$reports/pre12-2-6/patches/receive-recovery-experiment.patch" \
+    "$reports/pre12-2-6/patches/receive-trace.patch" \
+    "$reports/pre12-2-6/patches/request-recovery-tests.patch" \
     "$root/platforms/zephyr/patches/v3.7.0-socket-ancillary-truncation.patch"
 do
     git -C "$zephyr" apply --check "$patch"

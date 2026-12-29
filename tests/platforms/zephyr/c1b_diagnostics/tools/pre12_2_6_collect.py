@@ -50,7 +50,7 @@ def main():
     files = {}
     summaries = {}
     roots = list(b.glob("*-screen")) + list(b.glob("memory-trace-result")) + list(b.glob("multi-results-*"))
-    roots += list(b.glob("multi-diag-results")) + list(b.glob("repeat-wide")) + list(b.glob("repeat-airtime"))
+    roots += list(b.glob("multi-*-results")) + [p for p in b.glob("repeat-*") if p.is_dir()]
     for root in sorted(roots):
         for f in root.rglob("*"):
             if not f.is_file():
@@ -63,13 +63,14 @@ def main():
                 files[name] = f.read_bytes()
     for f in sorted(b.glob("*.log")):
         if f.name.startswith(("combined", "memory", "sticky", "multi-", "repeat-", "ztest-",
-                              "regression-", "host-", "python-", "product-")):
+                              "regression-", "host-", "python-", "product-", "event-", "receive-", "recovery-",
+                              "final-", "reproduction-")):
             files[f.name] = f.read_bytes()
     for f in sorted(b.glob("ztest-*-verified/robot_output.xml")) + sorted(b.glob("ztest-*-robot/robot_output.xml")):
         files[str(f.relative_to(b))] = f.read_bytes()
     for f in sorted(b.glob("*-screen/results.json")) + sorted(b.glob("memory-trace-result/results.json")):
         summaries[f.parent.name] = json.loads(f.read_text())
-    for profile in ("wide", "airtime"):
+    for profile in sorted(p.name.removeprefix("repeat-") for p in b.glob("repeat-*") if p.is_dir()):
         repeat = defaultdict(list)
         for f in sorted((b / ("repeat-" + profile)).glob("*/results.json")):
             for row in json.loads(f.read_text()):
@@ -102,7 +103,12 @@ def main():
     for f in sorted(b.glob("*/zephyr/zephyr.elf")):
         config = f.parent / ".config"
         version = f.parent / "include/generated/zephyr/version.h"
-        artifacts.append(dict(build=str(f.parents[1].relative_to(b)), bytes=f.stat().st_size,
+        cache = f.parents[1] / "CMakeCache.txt"
+        base = None
+        if cache.exists():
+            match = re.search(r"^ZEPHYR_BASE:PATH=(.*)$", cache.read_text(errors="replace"), re.M)
+            base = match.group(1) if match else None
+        artifacts.append(dict(build=str(f.parents[1].relative_to(b)), zephyr_base=base, bytes=f.stat().st_size,
                               sha256=sha(f.read_bytes()), config_sha256=sha(config.read_bytes()) if config.exists() else None,
                               version=version.read_text() if version.exists() else None))
         if config.exists():

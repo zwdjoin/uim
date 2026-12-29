@@ -1,0 +1,98 @@
+diff --git a/drivers/ieee802154/Kconfig.nrf5 b/drivers/ieee802154/Kconfig.nrf5
+index 9821dc57..046db079 100644
+--- a/drivers/ieee802154/Kconfig.nrf5
++++ b/drivers/ieee802154/Kconfig.nrf5
+@@ -19,6 +19,15 @@ config IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
+ 	  Report a rejected or aborted CCA as EIO. A completed CCA that
+ 	  reports a busy channel continues to return EBUSY.
+ 
++config IEEE802154_NRF5_REQUEST_RECOVERY
++	bool "Wait briefly for radio activity after a rejected CCA TX request"
++	depends on NET_L2_IEEE802154_COMBINED_CCA && HAS_HW_NRF_RADIO_IEEE802154
++	default n
++	help
++	  Experimental bounded wait on a rejected request. A receive
++	  completion or failure wakes the caller. The caller must still
++	  retry channel access. No receive operation is interrupted.
++
+ config IEEE802154_NRF5_RX_STACK_SIZE
+ 	int "Driver's internal RX thread stack size"
+ 	default 800
+diff --git a/drivers/ieee802154/ieee802154_nrf5.c b/drivers/ieee802154/ieee802154_nrf5.c
+index 71e955fe..bede8139 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.c
++++ b/drivers/ieee802154/ieee802154_nrf5.c
+@@ -598,6 +598,11 @@ static int nrf5_tx(const struct device *dev,
+ 	nrf5_radio->tx_psdu[0] = payload_len + IEEE802154_FCS_LENGTH;
+ 	memcpy(nrf5_radio->tx_psdu + 1, payload, payload_len);
+ 
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
++	if (mode == IEEE802154_TX_MODE_CCA && !k_is_in_isr()) {
++		k_sem_reset(&nrf5_radio->rx_activity_done);
++	}
++#endif
+ 	/* Reset semaphore in case ACK was received after timeout */
+ 	k_sem_reset(&nrf5_radio->tx_wait);
+ 
+@@ -631,6 +636,15 @@ static int nrf5_tx(const struct device *dev,
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ 		/* The request was not accepted. No CCA result exists yet. */
+ 		if (mode == IEEE802154_TX_MODE_CCA) {
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
++			/* RECEIVE also includes idle listening. Bound the wait even
++			 * when there is no pending frame or callback. The wakeup is
++			 * only a hint and never grants permission to transmit.
++			 */
++			if (k_can_yield() && nrf_802154_state_get() == NRF_802154_STATE_RECEIVE) {
++				(void)k_sem_take(&nrf5_radio->rx_activity_done, K_MSEC(6));
++			}
++#endif
+ 			return -EAGAIN;
+ 		}
+ #endif
+@@ -791,6 +805,9 @@ static int nrf5_init(const struct device *dev)
+ #endif
+ 
+ 	k_fifo_init(&nrf5_radio->rx_fifo);
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
++	k_sem_init(&nrf5_radio->rx_activity_done, 0, 1);
++#endif
+ 	k_sem_init(&nrf5_radio->tx_wait, 0, 1);
+ 	k_sem_init(&nrf5_radio->cca_wait, 0, 1);
+ #ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
+@@ -1087,6 +1104,9 @@ static int nrf5_attr_get(const struct device *dev,
+ 
+ void nrf_802154_received_timestamp_raw(uint8_t *data, int8_t power, uint8_t lqi, uint64_t time)
+ {
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
++	k_sem_give(&nrf5_data.rx_activity_done);
++#endif
+ 	for (uint32_t i = 0; i < ARRAY_SIZE(nrf5_data.rx_frames); i++) {
+ 		if (nrf5_data.rx_frames[i].psdu != NULL) {
+ 			continue;
+@@ -1116,6 +1136,9 @@ void nrf_802154_received_timestamp_raw(uint8_t *data, int8_t power, uint8_t lqi,
+ 
+ void nrf_802154_receive_failed(nrf_802154_rx_error_t error, uint32_t id)
+ {
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
++	k_sem_give(&nrf5_data.rx_activity_done);
++#endif
+ 	const struct device *dev = nrf5_get_device();
+ 
+ #if defined(CONFIG_IEEE802154_CSL_ENDPOINT)
+diff --git a/drivers/ieee802154/ieee802154_nrf5.h b/drivers/ieee802154/ieee802154_nrf5.h
+index 83471347..44302839 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.h
++++ b/drivers/ieee802154/ieee802154_nrf5.h
+@@ -59,6 +59,11 @@ struct nrf5_802154_data {
+ 	struct k_mutex cca_lock;
+ #endif
+ 
++	#ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
++	/* A completed receive can make a rejected request schedulable. */
++	struct k_sem rx_activity_done;
++#endif
++
+ 	/* TX synchronization semaphore. Unlocked when frame has been
+ 	 * sent or send procedure failed.
+ 	 */

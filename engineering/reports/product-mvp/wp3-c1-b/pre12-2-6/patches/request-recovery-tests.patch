@@ -1,0 +1,147 @@
+diff --git a/tests/drivers/ieee802154/nrf5_request_recovery/CMakeLists.txt b/tests/drivers/ieee802154/nrf5_request_recovery/CMakeLists.txt
+new file mode 100644
+index 00000000..9966f10e
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_request_recovery/CMakeLists.txt
+@@ -0,0 +1,6 @@
++cmake_minimum_required(VERSION 3.20.0)
++find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
++project(nrf5_request_recovery)
++target_sources(app PRIVATE src/main.c)
++zephyr_link_libraries(-Wl,--wrap=nrf_802154_transmit_raw
++                       -Wl,--wrap=nrf_802154_state_get)
+diff --git a/tests/drivers/ieee802154/nrf5_request_recovery/prj.conf b/tests/drivers/ieee802154/nrf5_request_recovery/prj.conf
+new file mode 100644
+index 00000000..ea0f3a08
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_request_recovery/prj.conf
+@@ -0,0 +1,11 @@
++CONFIG_ZTEST=y
++CONFIG_NETWORKING=y
++CONFIG_NET_L2_IEEE802154=y
++CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA=y
++CONFIG_NET_L2_IEEE802154_COMBINED_CCA=y
++CONFIG_IEEE802154_NRF5=y
++CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY=y
++CONFIG_IRQ_OFFLOAD=y
++CONFIG_LOG=n
++CONFIG_MAIN_STACK_SIZE=2048
++CONFIG_MINIMAL_LIBC=y
+diff --git a/tests/drivers/ieee802154/nrf5_request_recovery/src/main.c b/tests/drivers/ieee802154/nrf5_request_recovery/src/main.c
+new file mode 100644
+index 00000000..6a93907b
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_request_recovery/src/main.c
+@@ -0,0 +1,99 @@
++#include <zephyr/ztest.h>
++#include <zephyr/irq_offload.h>
++#include <zephyr/net/net_if.h>
++#include <zephyr/net/net_pkt.h>
++#include <zephyr/net/ieee802154_radio.h>
++#include <nrf_802154.h>
++#include <errno.h>
++
++NET_BUF_POOL_FIXED_DEFINE(frame_pool, 1, 32, 0, NULL);
++static bool notify;
++static nrf_802154_state_t state;
++extern void nrf_802154_receive_failed(nrf_802154_rx_error_t error, uint32_t id);
++
++nrf_802154_state_t __wrap_nrf_802154_state_get(void) { return state; }
++bool __wrap_nrf_802154_transmit_raw(uint8_t *data,
++                                  const nrf_802154_transmit_metadata_t *metadata)
++{
++    ARG_UNUSED(data);
++    ARG_UNUSED(metadata);
++    if (notify) {
++        nrf_802154_receive_failed(NRF_802154_RX_ERROR_INVALID_FRAME, 0);
++    }
++    return false;
++}
++
++static int transmit(void)
++{
++    const struct device *dev = net_if_get_device(net_if_get_default());
++    const struct ieee802154_radio_api *api = dev->api;
++    struct net_pkt *pkt = net_pkt_alloc(K_NO_WAIT);
++    struct net_buf *frag = net_buf_alloc(&frame_pool, K_NO_WAIT);
++    zassert_not_null(pkt);
++    zassert_not_null(frag);
++    const uint8_t frame[] = {0x21, 0, 1, 0x42};
++    net_buf_add_mem(frag, frame, sizeof(frame));
++    int rc = api->tx(dev, IEEE802154_TX_MODE_CCA, pkt, frag);
++    net_buf_unref(frag);
++    net_pkt_unref(pkt);
++    return rc;
++}
++
++ZTEST(nrf5_recovery, test_timeout_and_stale_notification)
++{
++    state = NRF_802154_STATE_RECEIVE;
++    notify = false;
++    nrf_802154_receive_failed(NRF_802154_RX_ERROR_INVALID_FRAME, 0);
++    int64_t start = k_uptime_get();
++    zassert_equal(transmit(), -EAGAIN);
++    zassert_true(k_uptime_get() - start >= 5);
++}
++
++ZTEST(nrf5_recovery, test_receive_notification_before_rejection)
++{
++    state = NRF_802154_STATE_RECEIVE;
++    notify = true;
++    zassert_equal(transmit(), -EAGAIN);
++    notify = false;
++}
++
++ZTEST(nrf5_recovery, test_non_receive_state)
++{
++    state = NRF_802154_STATE_TRANSMIT;
++    notify = false;
++    zassert_equal(transmit(), -EAGAIN);
++}
++
++struct irq_args {
++    const struct device *dev;
++    const struct ieee802154_radio_api *api;
++    struct net_pkt *pkt;
++    struct net_buf *frag;
++    int result;
++};
++
++static void transmit_from_isr(const void *arg)
++{
++    struct irq_args *a = (struct irq_args *)arg;
++    a->result = a->api->tx(a->dev, IEEE802154_TX_MODE_CCA, a->pkt, a->frag);
++}
++
++ZTEST(nrf5_recovery, test_isr_never_waits)
++{
++    const struct device *dev = net_if_get_device(net_if_get_default());
++    struct net_pkt *pkt = net_pkt_alloc(K_NO_WAIT);
++    struct net_buf *frag = net_buf_alloc(&frame_pool, K_NO_WAIT);
++    zassert_not_null(pkt);
++    zassert_not_null(frag);
++    const uint8_t frame[] = {0x21, 0, 1, 0x42};
++    net_buf_add_mem(frag, frame, sizeof(frame));
++    struct irq_args args = {dev, dev->api, pkt, frag, 0};
++    state = NRF_802154_STATE_RECEIVE;
++    notify = false;
++    irq_offload(transmit_from_isr, &args);
++    zassert_equal(args.result, -EAGAIN);
++    net_buf_unref(frag);
++    net_pkt_unref(pkt);
++}
++
++ZTEST_SUITE(nrf5_recovery, NULL, NULL, NULL, NULL, NULL);
+diff --git a/tests/drivers/ieee802154/nrf5_request_recovery/testcase.yaml b/tests/drivers/ieee802154/nrf5_request_recovery/testcase.yaml
+new file mode 100644
+index 00000000..c3a75547
+--- /dev/null
++++ b/tests/drivers/ieee802154/nrf5_request_recovery/testcase.yaml
+@@ -0,0 +1,7 @@
++tests:
++  drivers.ieee802154.nrf5_request_recovery:
++    platform_allow:
++      - nrf52840dk/nrf52840
++    tags:
++      - ieee802154
++      - net

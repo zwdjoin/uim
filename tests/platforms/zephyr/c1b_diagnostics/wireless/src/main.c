@@ -304,6 +304,13 @@ int main(void)
     extern void c1b_mac_counts_dump(void);
     c1b_mac_counts_dump();
 #endif
+#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
+    printk("C1B_UDP sent=%d send_errors=%d delivered=%d rejected=%d\n",
+           (int)atomic_get(&udp.sent_to_socket), (int)atomic_get(&udp.send_errors),
+           (int)atomic_get(&udp.delivered_frames), (int)atomic_get(&udp.rejected_frames));
+    extern void nrf5_request_trace_dump(void);
+    nrf5_request_trace_dump();
+#endif
     printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d received=%d\n",
            (int)atomic_get(&done), (int)atomic_get(&failed), (int)status,
            (int)atomic_get(&received));

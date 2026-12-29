@@ -14,7 +14,7 @@ for role in A B; do
   alternating=OFF
   if [[ "$mode" = alternating ]]; then simultaneous=OFF; alternating=ON; fi
   cmake -S "$source_dir" -B "$build" -G Ninja \
-    -DPython3_EXECUTABLE="$PYTHON" -DBOARD=nrf52840dk/nrf52840 \
+    -DZEPHYR_BASE="$ZEPHYR_BASE" -DPython3_EXECUTABLE="$PYTHON" -DBOARD=nrf52840dk/nrf52840 \
     -DUIM_ROOT="$UIM_ROOT" -DZEPHYR_MODULES="$ZEPHYR_MODULES" \
     "-DEXTRA_CONF_FILE=$source_dir/perf.conf;$source_dir/pre12_2_6_profiles/$profile.conf" \
     -DC1B_ROLE="$role" -DC1B_PAYLOAD_SIZE="$size" -DC1B_SIMULTANEOUS="$simultaneous" \

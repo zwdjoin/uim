@@ -1,0 +1,182 @@
+diff --git a/drivers/ieee802154/Kconfig.nrf5 b/drivers/ieee802154/Kconfig.nrf5
+index 046db079..02c647fc 100644
+--- a/drivers/ieee802154/Kconfig.nrf5
++++ b/drivers/ieee802154/Kconfig.nrf5
+@@ -28,6 +28,14 @@ config IEEE802154_NRF5_REQUEST_RECOVERY
+ 	  completion or failure wakes the caller. The caller must still
+ 	  retry channel access. No receive operation is interrupted.
+ 
++config IEEE802154_NRF5_REQUEST_TRACE
++	bool "Record bounded request recovery diagnostics"
++	depends on IEEE802154_NRF5_REQUEST_RECOVERY
++	default n
++	help
++	  Record request and callback events in a fixed-size test buffer.
++	  This changes timing and is intended for diagnostics only.
++
+ config IEEE802154_NRF5_RX_STACK_SIZE
+ 	int "Driver's internal RX thread stack size"
+ 	default 800
+diff --git a/drivers/ieee802154/ieee802154_nrf5.c b/drivers/ieee802154/ieee802154_nrf5.c
+index bede8139..b0f28c0f 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.c
++++ b/drivers/ieee802154/ieee802154_nrf5.c
+@@ -578,6 +578,60 @@ static bool nrf5_tx_at(struct nrf5_802154_data *nrf5_radio, struct net_pkt *pkt,
+ }
+ #endif /* CONFIG_NET_PKT_TXTIME */
+ 
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++#include <zephyr/sys/printk.h>
++#include <zephyr/sys/atomic.h>
++#define REQUEST_TRACE_CAP 1024
++struct request_event {
++	uint32_t cycle, request;
++	int32_t value;
++	uint8_t kind;
++};
++static struct request_event request_events[REQUEST_TRACE_CAP];
++static struct k_spinlock request_trace_lock;
++static atomic_t request_sequence;
++static uint32_t request_count, request_lost;
++
++static void request_trace(uint8_t kind, uint32_t id, int32_t value)
++{
++	k_spinlock_key_t key = k_spin_lock(&request_trace_lock);
++	if (request_count < REQUEST_TRACE_CAP) {
++		request_events[request_count++] = (struct request_event) {
++			.cycle = k_cycle_get_32(), .request = id, .value = value, .kind = kind
++		};
++	} else {
++		if (request_lost != UINT32_MAX) {
++			request_lost++;
++		}
++	}
++	k_spin_unlock(&request_trace_lock, key);
++}
++
++static uint32_t request_hash(const uint8_t *data, size_t len)
++{
++	uint32_t hash = 2166136261U;
++	for (size_t i = 0; i < len; ++i) {
++		hash = (hash ^ data[i]) * 16777619U;
++	}
++	return hash;
++}
++
++/* Test firmware calls this after the measured interval. */
++void nrf5_request_trace_dump(void)
++{
++	k_spinlock_key_t key = k_spin_lock(&request_trace_lock);
++	uint32_t count = request_count, lost = request_lost;
++	k_spin_unlock(&request_trace_lock, key);
++	printk("C1B_REQUEST_TRACE cap=%u count=%u lost=%u hz=%u\n",
++	       REQUEST_TRACE_CAP, count, lost, sys_clock_hw_cycles_per_sec());
++	for (uint32_t i = 0; i < count; ++i) {
++		struct request_event e = request_events[i];
++		printk("C1B_REQUEST_EVENT i=%u kind=%u id=%u cycle=%u value=%d\n",
++		       i, e.kind, e.request, e.cycle, e.value);
++	}
++}
++#endif
++
+ static int nrf5_tx(const struct device *dev,
+ 		   enum ieee802154_tx_mode mode,
+ 		   struct net_pkt *pkt,
+@@ -587,6 +641,9 @@ static int nrf5_tx(const struct device *dev,
+ 	uint8_t payload_len = frag->len;
+ 	uint8_t *payload = frag->data;
+ 	bool ret = true;
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++	uint32_t trace_id = 0;
++#endif
+ 
+ 	if (payload_len > IEEE802154_MTU) {
+ 		LOG_ERR("Payload too large: %d", payload_len);
+@@ -606,6 +663,16 @@ static int nrf5_tx(const struct device *dev,
+ 	/* Reset semaphore in case ACK was received after timeout */
+ 	k_sem_reset(&nrf5_radio->tx_wait);
+ 
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++	if (mode == IEEE802154_TX_MODE_CCA) {
++		trace_id = (uint32_t)atomic_inc(&request_sequence) + 1U;
++		request_trace(1, trace_id, nrf_802154_state_get());
++		if (frag->len >= 3 && frag->len <= IEEE802154_MTU) {
++			request_trace(10, trace_id, (frag->len << 8) | frag->data[2]);
++			request_trace(11, trace_id, (int32_t)request_hash(frag->data, frag->len));
++		}
++	}
++#endif
+ 	switch (mode) {
+ 	case IEEE802154_TX_MODE_DIRECT:
+ 	case IEEE802154_TX_MODE_CCA:
+@@ -632,6 +699,11 @@ static int nrf5_tx(const struct device *dev,
+ 		return -ENOTSUP;
+ 	}
+ 
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++	if (trace_id) {
++		request_trace(ret ? 2 : 3, trace_id, nrf_802154_state_get());
++	}
++#endif
+ 	if (!ret) {
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ 		/* The request was not accepted. No CCA result exists yet. */
+@@ -642,7 +714,13 @@ static int nrf5_tx(const struct device *dev,
+ 			 * only a hint and never grants permission to transmit.
+ 			 */
+ 			if (k_can_yield() && nrf_802154_state_get() == NRF_802154_STATE_RECEIVE) {
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++				request_trace(4, trace_id, 0);
++				int wait_result = k_sem_take(&nrf5_radio->rx_activity_done, K_MSEC(6));
++				request_trace(5, trace_id, wait_result);
++#else
+ 				(void)k_sem_take(&nrf5_radio->rx_activity_done, K_MSEC(6));
++#endif
+ 			}
+ #endif
+ 			return -EAGAIN;
+@@ -659,6 +737,11 @@ static int nrf5_tx(const struct device *dev,
+ 
+ 	/* Wait for the callback from the radio driver. */
+ 	k_sem_take(&nrf5_radio->tx_wait, K_FOREVER);
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++	if (trace_id) {
++		request_trace(9, trace_id, nrf5_radio->tx_result);
++	}
++#endif
+ 
+ 	LOG_DBG("Result: %d", nrf5_data.tx_result);
+ 
+@@ -1104,6 +1187,12 @@ static int nrf5_attr_get(const struct device *dev,
+ 
+ void nrf_802154_received_timestamp_raw(uint8_t *data, int8_t power, uint8_t lqi, uint64_t time)
+ {
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++	request_trace(6, 0, 0);
++	if (data[0] >= 2U && data[0] <= IEEE802154_MAX_PHY_PACKET_SIZE) {
++		request_trace(12, 0, (int32_t)request_hash(data + 1, data[0] - 2U));
++	}
++#endif
+ #ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
+ 	k_sem_give(&nrf5_data.rx_activity_done);
+ #endif
+@@ -1136,6 +1225,9 @@ void nrf_802154_received_timestamp_raw(uint8_t *data, int8_t power, uint8_t lqi,
+ 
+ void nrf_802154_receive_failed(nrf_802154_rx_error_t error, uint32_t id)
+ {
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++	request_trace(7, 0, 0);
++#endif
+ #ifdef CONFIG_IEEE802154_NRF5_REQUEST_RECOVERY
+ 	k_sem_give(&nrf5_data.rx_activity_done);
+ #endif
+@@ -1190,6 +1282,9 @@ void nrf_802154_receive_failed(nrf_802154_rx_error_t error, uint32_t id)
+ 
+ void nrf_802154_tx_ack_started(const uint8_t *data)
+ {
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
++	request_trace(8, 0, 0);
++#endif
+ 	nrf5_data.last_frame_ack_fpb = data[FRAME_PENDING_OFFSET] & FRAME_PENDING_BIT;
+ 	nrf5_data.last_frame_ack_seb = data[SECURITY_ENABLED_OFFSET] & SECURITY_ENABLED_BIT;
+ }
