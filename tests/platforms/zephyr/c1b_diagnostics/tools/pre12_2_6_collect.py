@@ -4,6 +4,7 @@ import argparse
 from collections import Counter, defaultdict
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import zipfile
@@ -12,6 +13,32 @@ from pre12_2_5_perf import summarize
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def mac_summary(text):
+    counts = re.search(r"C1B_MAC_COUNTS ([^\r\n]+)", text)
+    if not counts:
+        return None
+    fields = lambda line: {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", line)}
+    untracked = re.search(r"C1B_MAC_UNTRACKED ([^\r\n]+)", text)
+    hist = defaultdict(Counter)
+    for kind, bin_id, count in re.findall(r"C1B_MAC_HIST kind=(\d+) bin=(\d+) count=(\d+)", text):
+        hist[int(kind)][int(bin_id)] += int(count)
+    def bounds(bins):
+        n = sum(bins.values())
+        out = {"count": n, "bins": dict(bins)}
+        if n:
+            for label, p in (("p50", .5), ("p95", .95), ("p99", .99)):
+                rank, cumulative = max(1, __import__("math").ceil(n*p)), 0
+                for b, c in sorted(bins.items()):
+                    cumulative += c
+                    if cumulative >= rank:
+                        out[label + "_us_range"] = [2**b if b else 0, 2**(b+1)-1]
+                        break
+        return out
+    return dict(counts=fields(counts.group(1)),
+                tracking=fields(untracked.group(1)) if untracked else None,
+                histograms={str(k): bounds(v) for k, v in hist.items()})
 
 
 def main():
@@ -23,7 +50,7 @@ def main():
     files = {}
     summaries = {}
     roots = list(b.glob("*-screen")) + list(b.glob("memory-trace-result")) + list(b.glob("multi-results-*"))
-    roots += list(b.glob("multi-diag-results")) + list(b.glob("repeat-wide"))
+    roots += list(b.glob("multi-diag-results")) + list(b.glob("repeat-wide")) + list(b.glob("repeat-airtime"))
     for root in sorted(roots):
         for f in root.rglob("*"):
             if not f.is_file():
@@ -38,29 +65,37 @@ def main():
         if f.name.startswith(("combined", "memory", "sticky", "multi-", "repeat-", "ztest-",
                               "regression-", "host-", "python-", "product-")):
             files[f.name] = f.read_bytes()
-    for f in sorted(b.glob("ztest-*-robot/robot_output.xml")):
+    for f in sorted(b.glob("ztest-*-verified/robot_output.xml")) + sorted(b.glob("ztest-*-robot/robot_output.xml")):
         files[str(f.relative_to(b))] = f.read_bytes()
     for f in sorted(b.glob("*-screen/results.json")) + sorted(b.glob("memory-trace-result/results.json")):
         summaries[f.parent.name] = json.loads(f.read_text())
-    repeat = defaultdict(list)
-    for f in sorted((b / "repeat-wide").glob("*/results.json")):
-        for row in json.loads(f.read_text()):
-            seed = row["seed"]
-            size = row["core_bytes"] - 56
-            name = f"{size}-fault{int(row['drop_ack'])}"
-            nodes = {}
-            for role in "AB":
-                log = f.parent / f"seed-{seed}-{size}/{role}.uart.log"
-                try:
-                    nodes[role] = summarize(log.read_text(errors="replace"), False, size + 56)
-                except (OSError, ValueError):
-                    nodes[role] = {"complete": False}
-            repeat[name].append(dict(seed=seed, passed=row["passed"], returncode=row["returncode"],
-                                     injected_ack_losses=row["injected_ack_losses"], nodes=nodes))
-    summaries["repeat_wide"] = repeat
+    for profile in ("wide", "airtime"):
+        repeat = defaultdict(list)
+        for f in sorted((b / ("repeat-" + profile)).glob("*/results.json")):
+            for row in json.loads(f.read_text()):
+                seed = row["seed"]
+                size = row["core_bytes"] - 56
+                name = f"{size}-fault{int(row['drop_ack'])}"
+                nodes = {}
+                for role in "AB":
+                    log = f.parent / f"seed-{seed}-{size}/{role}.uart.log"
+                    try:
+                        nodes[role] = summarize(log.read_text(errors="replace"), False, size + 56)
+                    except (OSError, ValueError):
+                        nodes[role] = {"complete": False}
+                repeat[name].append(dict(seed=seed, passed=row["passed"], returncode=row["returncode"],
+                                         injected_ack_losses=row["injected_ack_losses"], nodes=nodes))
+        summaries["repeat_" + profile] = repeat
     multi = {}
     for f in sorted(b.glob("multi-*/**/result.json")):
-        multi[str(f.relative_to(b))] = json.loads(f.read_text())
+        row = json.loads(f.read_text())
+        for i, node in row["nodes"].items():
+            uart = f.parent / f"N{i}.uart.log"
+            if uart.exists():
+                node["mac"] = mac_summary(uart.read_text(errors="replace"))
+        rates = [n.get("delivered", 0) / 20 for n in row["nodes"].values()]
+        row["delivery_ratio_jain"] = sum(rates)**2 / (len(rates)*sum(x*x for x in rates)) if any(rates) else None
+        multi[str(f.relative_to(b))] = row
     summaries["multi"] = multi
     (a.report / "MEASUREMENTS.json").write_text(json.dumps(summaries, indent=2) + "\n")
     artifacts = []

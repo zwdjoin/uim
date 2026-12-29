@@ -188,3 +188,17 @@ if(C1B_CONTENTION_TRACE)
   target_compile_definitions(app PRIVATE C1B_CONTENTION_TRACE=1)
   zephyr_link_libraries(-Wl,--wrap=ieee802154_csma_ca_tx)
 endif()
+
+option(C1B_MAC_COUNTS "Observe test-only MAC counts" OFF)
+if(C1B_MAC_COUNTS)
+  target_sources(app PRIVATE ../multinode/src/mac_counts.c)
+  target_compile_definitions(app PRIVATE C1B_MAC_COUNTS=1)
+  foreach(symbol nrf_802154_transmit_raw nrf_802154_notify_transmit_failed
+      nrf_802154_trx_transmit_frame_ccastarted nrf_802154_trx_transmit_frame_ccaidle
+      nrf_802154_trx_transmit_frame_ccabusy nrf_802154_trx_transmit_frame_started
+      nrf_802154_trx_transmit_frame_transmitted nrf_802154_trx_receive_ack_received
+      nrf_802154_core_ack_timeout_handle ieee802154_csma_ca_tx
+      z_impl_k_sleep z_impl_k_busy_wait)
+    zephyr_link_libraries(-Wl,--wrap=${symbol})
+  endforeach()
+endif()

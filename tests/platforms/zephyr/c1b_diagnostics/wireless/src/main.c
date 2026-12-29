@@ -300,6 +300,10 @@ int main(void)
 #ifdef C1B_FRAG_OBSERVE
     c1b_frag_dump();
 #endif
+#ifdef C1B_MAC_COUNTS
+    extern void c1b_mac_counts_dump(void);
+    c1b_mac_counts_dump();
+#endif
     printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d received=%d\n",
            (int)atomic_get(&done), (int)atomic_get(&failed), (int)status,
            (int)atomic_get(&received));
