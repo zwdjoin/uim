@@ -1,0 +1,8 @@
+[
+  {"name":"two","sizes":[1080,1080],"periods":[20,20]},
+  {"name":"three","sizes":[512,512,512],"periods":[20,20,20]},
+  {"name":"four","sizes":[56,56,56,56],"periods":[20,20,20,20]},
+  {"name":"mixed","sizes":[1080,56,512,1080],"periods":[20,100,100,250]},
+  {"name":"recovery","sizes":[512,512,512,512],"periods":[20,20,20,20],"recovery_ms":1000},
+  {"name":"ack_loss","sizes":[512,512,512],"periods":[20,20,20],"drop_ack":true}
+]

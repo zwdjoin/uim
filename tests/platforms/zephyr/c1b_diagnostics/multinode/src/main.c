@@ -14,6 +14,7 @@
 /* Set by the test runner before boot. */
 __noinit volatile uint32_t c1b_multi_role, c1b_multi_nodes;
 __noinit volatile uint32_t c1b_multi_bytes, c1b_multi_period_ms, c1b_multi_gate;
+__noinit volatile uint32_t c1b_multi_expected_bytes, c1b_multi_recovery_ms;
 struct event { uint32_t scheduled, start, end; int32_t rc; };
 static struct event sends[COUNT];
 static uint32_t received_at[COUNT], bitmap;
@@ -33,6 +34,8 @@ int main(void)
 {
     unsigned int id = c1b_multi_role, nodes = c1b_multi_nodes;
     unsigned int bytes = c1b_multi_bytes, period = c1b_multi_period_ms;
+    unsigned int expected_bytes = c1b_multi_expected_bytes, recovery_ms = c1b_multi_recovery_ms;
+    if (!expected_bytes) expected_bytes = bytes;
     if (id < 1 || id > nodes || nodes < 2 || nodes > 4 || bytes > MAX_BYTES || !period)
         return 1;
     unsigned int next = id % nodes + 1;
@@ -68,7 +71,8 @@ int main(void)
 #ifdef C1B_MULTI_ONE_WAY
         send_allowed = id == 1;
 #endif
-        if (send_allowed && sent < COUNT && now >= start_ms + sent * period) {
+        if (send_allowed && sent < COUNT &&
+            now >= start_ms + sent * period + (sent >= 15 ? recovery_ms : 0)) {
             struct event *e = &sends[sent];
             e->scheduled = (uint32_t)(sent * period);
             tx[0] = id; tx[1] = sent;
@@ -84,12 +88,17 @@ int main(void)
             int n = zsock_recvfrom(fd, rx, sizeof(rx), ZSOCK_MSG_DONTWAIT,
                                    (struct sockaddr *)&from, &len);
             if (n < 0) break;
-            if (n == bytes && rx[0] >= 1 && rx[0] <= nodes && rx[1] < COUNT &&
+            if (n == expected_bytes && n >= 2 && rx[0] >= 1 && rx[0] <= nodes && rx[1] < COUNT &&
                 !(bitmap & BIT(rx[1]))) {
                 struct sockaddr_in6 expected;
                 unsigned int prev = (id + nodes - 2) % nodes + 1;
                 if (rx[0] == prev && !address(prev, &expected) &&
                     !memcmp(&from.sin6_addr, &expected.sin6_addr, 16)) {
+                    bool valid = true;
+                    for (int j = 2; j < n; ++j) {
+                        if (rx[j] != (uint8_t)(j + prev)) { valid = false; break; }
+                    }
+                    if (!valid) continue;
                     bitmap |= BIT(rx[1]);
                     received_at[rx[1]] = ticks();
                 }
@@ -111,6 +120,10 @@ int main(void)
                i, sends[i].scheduled, sends[i].start, sends[i].end, sends[i].rc);
     for (unsigned int i = 0; i < COUNT; ++i)
         if (bitmap & BIT(i)) printk("C1B_MULTI_RECV seq=%u cycle=%u\n", i, received_at[i]);
+#ifdef C1B_MAC_COUNTS
+    extern void c1b_mac_counts_dump(void);
+    c1b_mac_counts_dump();
+#endif
     printk("C1B_MULTI_DONE role=%u\n", id);
     zsock_close(fd);
     return 0;

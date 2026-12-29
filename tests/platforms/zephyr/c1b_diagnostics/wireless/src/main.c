@@ -291,6 +291,10 @@ int main(void)
 #ifdef C1B_PERF
     c1b_perf_dump();
 #endif
+#ifdef C1B_CONTENTION_TRACE
+    extern void c1b_contention_dump(void);
+    c1b_contention_dump();
+#endif
     c1b_resources_dump();
     c1b_pre12_ack_dump();
 #ifdef C1B_FRAG_OBSERVE

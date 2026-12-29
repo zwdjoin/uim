@@ -22,6 +22,8 @@ Run Unordered UDP Contention
         Execute Command    sysbus WriteDoubleWord `sysbus GetSymbolAddress "c1b_multi_bytes"` ${BYTES}
         Execute Command    sysbus WriteDoubleWord `sysbus GetSymbolAddress "c1b_multi_period_ms"` ${PERIOD}
         Execute Command    sysbus WriteDoubleWord `sysbus GetSymbolAddress "c1b_multi_gate"` 0
+        Execute Command    sysbus WriteDoubleWord `sysbus GetSymbolAddress "c1b_multi_expected_bytes"` 0
+        Execute Command    sysbus WriteDoubleWord `sysbus GetSymbolAddress "c1b_multi_recovery_ms"` 0
         ${tester}=    Create Terminal Tester    sysbus.uart0    machine=n${i}
         Append To List    ${testers}    ${tester}
     END

@@ -1,0 +1,182 @@
+diff --git a/drivers/ieee802154/ieee802154_nrf5.c b/drivers/ieee802154/ieee802154_nrf5.c
+index aa739c01..71e955fe 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.c
++++ b/drivers/ieee802154/ieee802154_nrf5.c
+@@ -241,6 +241,9 @@ static void nrf5_get_capabilities_at_boot(void)
+ 	nrf_802154_capabilities_t caps = nrf_802154_capabilities_get();
+ 
+ 	nrf5_data.capabilities =
++#ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
++		IEEE802154_HW_CCA_TX |
++#endif
+ 		IEEE802154_HW_FCS |
+ 		IEEE802154_HW_PROMISC |
+ 		IEEE802154_HW_FILTER |
+diff --git a/include/zephyr/net/ieee802154.h b/include/zephyr/net/ieee802154.h
+index 8642d7ea..09d31cc6 100644
+--- a/include/zephyr/net/ieee802154.h
++++ b/include/zephyr/net/ieee802154.h
+@@ -267,6 +267,7 @@ struct ieee802154_rx_duplicate_entry {
+ struct ieee802154_context {
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	atomic_t contention_level;
++	atomic_t contention_success;
+ 	atomic_t contention_last_ms;
+ #endif
+ #ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+diff --git a/include/zephyr/net/ieee802154_radio.h b/include/zephyr/net/ieee802154_radio.h
+index 10a1922f..ccfd3a66 100644
+--- a/include/zephyr/net/ieee802154_radio.h
++++ b/include/zephyr/net/ieee802154_radio.h
+@@ -520,13 +520,18 @@ enum ieee802154_hw_caps {
+ 	/** RxOnWhenIdle handling supported */
+ 	IEEE802154_RX_ON_WHEN_IDLE = BIT(12),
+ 
++	/** Experimental combined CCA/TX with EAGAIN for an unaccepted request.
++	 * A completed busy CCA returns EBUSY.
++	 */
++	IEEE802154_HW_CCA_TX = BIT(13),
++
+ 	/* Note: Update also IEEE802154_HW_CAPS_BITS_COMMON_COUNT when changing
+ 	 * the ieee802154_hw_caps type.
+ 	 */
+ };
+ 
+ /** @brief Number of bits used by ieee802154_hw_caps type. */
+-#define IEEE802154_HW_CAPS_BITS_COMMON_COUNT (13)
++#define IEEE802154_HW_CAPS_BITS_COMMON_COUNT (14)
+ 
+ /** @brief This and higher values are specific to the protocol- or driver-specific extensions. */
+ #define IEEE802154_HW_CAPS_BITS_PRIV_START IEEE802154_HW_CAPS_BITS_COMMON_COUNT
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index 5e69faa8..5878aefd 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -199,6 +199,7 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 	while (remaining_attempts) {
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ 		if (!hw_csma &&
++		    (ieee802154_radio_get_hw_capabilities(iface) & IEEE802154_HW_CCA_TX) &&
+ 		    (ieee802154_radio_get_hw_capabilities(iface) & IEEE802154_HW_TX_RX_ACK)) {
+ 			ret = ieee802154_csma_ca_tx(iface, pkt, frag, &ack_required);
+ 		} else
+@@ -752,6 +753,7 @@ void ieee802154_init(struct net_if *iface)
+ 
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	atomic_clear(&ctx->contention_level);
++	atomic_clear(&ctx->contention_success);
+ 	atomic_clear(&ctx->contention_last_ms);
+ #endif
+ 	k_sem_init(&ctx->ctx_lock, 1, 1);
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 73088ae8..c8258f79 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -121,6 +121,15 @@ void ieee802154_csma_feedback(struct net_if *iface, bool contended)
+ 	int limit = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE -
+ 		    CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
+ 
++	if (contended) {
++		atomic_clear(&ctx->contention_success);
++	} else {
++		/* Retain evidence of contention across a short successful burst. */
++		if (atomic_inc(&ctx->contention_success) < 7) {
++			return;
++		}
++		atomic_clear(&ctx->contention_success);
++	}
+ 	do {
+ 		old = atomic_get(&ctx->contention_level);
+ 		next = contended ? MIN(old + 1, limit) : MAX(old - 1, 0);
+@@ -136,6 +145,7 @@ static uint8_t contention_backoff(struct net_if *iface)
+ 	/* A stale estimate should not penalize the next idle transmission. */
+ 	if ((uint32_t)(now - last) > 100U) {
+ 		atomic_clear(&ctx->contention_level);
++		atomic_clear(&ctx->contention_success);
+ 	}
+ 	return MIN(CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE +
+ 		   atomic_get(&ctx->contention_level),
+diff --git a/tests/net/ieee802154/l2_combined/src/fake_driver.c b/tests/net/ieee802154/l2_combined/src/fake_driver.c
+index fecf95b2..3084ac88 100644
+--- a/tests/net/ieee802154/l2_combined/src/fake_driver.c
++++ b/tests/net/ieee802154/l2_combined/src/fake_driver.c
+@@ -21,6 +21,7 @@ LOG_MODULE_REGISTER(net_ieee802154_fake_driver, LOG_LEVEL_DBG);
+ 
+ static uint8_t mock_ext_addr_be[8] = {0x00, 0x12, 0x4b, 0x00, 0x00, 0x9e, 0xa3, 0xc2};
+ bool retransmission;
++bool combined_capable = true;
+ bool rx_hw_ack = true;
+ int ack_count;
+ int cca_count;
+@@ -34,7 +35,7 @@ static const uint8_t expected_frame[] = {0x21, 0x00, 0x47, 0x55};
+ static enum ieee802154_hw_caps fake_get_capabilities(const struct device *dev)
+ {
+ 	return IEEE802154_HW_FCS | (rx_hw_ack ? IEEE802154_HW_RX_TX_ACK : 0) |
+-		IEEE802154_HW_TX_RX_ACK |
++		IEEE802154_HW_TX_RX_ACK | (combined_capable ? IEEE802154_HW_CCA_TX : 0) |
+ 		(retransmission ? IEEE802154_HW_RETRANSMISSION : 0);
+ }
+ 
+@@ -70,7 +71,7 @@ static int fake_tx(const struct device *dev, enum ieee802154_tx_mode mode,
+ 		ack_count++;
+ 		return 0;
+ 	}
+-    if (mode != IEEE802154_TX_MODE_CCA || frag->len != sizeof(expected_frame) ||
++    if (mode != (combined_capable ? IEEE802154_TX_MODE_CCA : IEEE802154_TX_MODE_DIRECT) || frag->len != sizeof(expected_frame) ||
+         (frag->data[0] != 0x21 && frag->data[0] != 0x01) ||
+         memcmp(frag->data + 1, expected_frame + 1, sizeof(expected_frame) - 1)) {
+         bad_frame++;
+diff --git a/tests/net/ieee802154/l2_combined/src/main.c b/tests/net/ieee802154/l2_combined/src/main.c
+index 4da35dcf..64d9c3f6 100644
+--- a/tests/net/ieee802154/l2_combined/src/main.c
++++ b/tests/net/ieee802154/l2_combined/src/main.c
+@@ -25,12 +25,14 @@ static int send_frame(bool ar)
+ 
+ 
+ extern int cca_count;
++extern bool combined_capable;
+ static void reset(void)
+ {
+     tx_count = 0;
+     bad_frame = 0;
+     cca_count = 0;
+     retransmission = false;
++    combined_capable = true;
+     memset(tx_results, 0, sizeof(int) * 16);
+ }
+ ZTEST(l2_combined, test_success)
+@@ -92,4 +94,34 @@ ZTEST(l2_combined, test_no_ack_request_no_retry)
+     zassert_equal(send_frame(false), -ENOMSG);
+     zassert_equal(tx_count, 1);
+ }
++ZTEST(l2_combined, test_driver_without_combined_capability_uses_legacy)
++{
++    reset();
++    combined_capable = false;
++    zassert_equal(send_frame(true), 0);
++    zassert_equal(cca_count, 1);
++    zassert_equal(tx_count, 1);
++    zassert_equal(bad_frame, 0);
++    combined_capable = true;
++}
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++extern void ieee802154_csma_feedback(struct net_if *, bool);
++ZTEST(l2_combined, test_feedback_bounded_and_decays)
++{
++    struct net_if *iface = net_if_get_default();
++    struct ieee802154_context *ctx = net_if_l2_data(iface);
++    atomic_clear(&ctx->contention_level);
++    atomic_clear(&ctx->contention_success);
++    for (int i = 0; i < 100; ++i) ieee802154_csma_feedback(iface, true);
++    int limit = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE -
++                CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
++    zassert_equal(atomic_get(&ctx->contention_level), limit);
++    for (int i = 0; i < 7; ++i) ieee802154_csma_feedback(iface, false);
++    zassert_equal(atomic_get(&ctx->contention_level), limit);
++    ieee802154_csma_feedback(iface, false);
++    zassert_equal(atomic_get(&ctx->contention_level), MAX(limit - 1, 0));
++    atomic_clear(&ctx->contention_level);
++    atomic_clear(&ctx->contention_success);
++}
++#endif
+ ZTEST_SUITE(l2_combined, NULL, NULL, NULL, NULL, NULL);

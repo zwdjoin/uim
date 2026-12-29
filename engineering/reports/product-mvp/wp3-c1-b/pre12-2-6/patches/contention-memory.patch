@@ -1,0 +1,164 @@
+diff --git a/include/zephyr/net/ieee802154.h b/include/zephyr/net/ieee802154.h
+index c0ef2da4..8642d7ea 100644
+--- a/include/zephyr/net/ieee802154.h
++++ b/include/zephyr/net/ieee802154.h
+@@ -15,6 +15,7 @@
+ #define ZEPHYR_INCLUDE_NET_IEEE802154_H_
+ 
+ #include <limits.h>
++#include <zephyr/sys/atomic.h>
+ #include <zephyr/net/net_l2.h>
+ #include <zephyr/net/net_mgmt.h>
+ #include <zephyr/crypto/cipher.h>
+@@ -264,6 +265,10 @@ struct ieee802154_rx_duplicate_entry {
+ #endif
+ 
+ struct ieee802154_context {
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++	atomic_t contention_level;
++	atomic_t contention_last_ms;
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+ 	struct k_mutex rx_duplicate_lock;
+ 	struct ieee802154_rx_duplicate_entry rx_duplicates[IEEE802154_RX_DUPLICATE_SLOTS];
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index 3de594ca..f3dd1c74 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -81,6 +81,16 @@ config NET_L2_IEEE802154_COMBINED_CCA
+ 	  is retried with a separate bounded budget. Actual channel busy
+ 	  results follow the normal CSMA backoff rules. Requires hardware ACK.
+ 
++config NET_L2_IEEE802154_CONTENTION_MEMORY
++	bool "Adaptive per-interface contention estimate (experimental)"
++	depends on NET_L2_IEEE802154_COMBINED_CCA
++	default n
++	help
++	  Use bounded local feedback from busy, rejected and unacknowledged
++	  attempts to choose the next initial backoff exponent. Decay after
++	  uncontended success and reset after an idle interval. This is a
++	  local policy and requires protocol review before production use.
++
+ config NET_L2_IEEE802154_CCA_SCHED_RECOVERY
+ 	bool "Bounded recovery of nRF5 unexecuted CCA (experimental)"
+ 	depends on IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION || ZTEST
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index c5d2af20..5e69faa8 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -228,6 +228,11 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 				pkt, frag);
+ 		}
+ 		if (ret) {
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++			if (ret == -ENOMSG && !hw_csma) {
++				ieee802154_csma_feedback(iface, true);
++			}
++#endif
+ 			/* A hardware ACK failure completes the driver's TX operation.
+ 			 * Retry the same frame through channel access, unless the
+ 			 * driver already performed retransmissions. Other errors
+@@ -745,6 +750,10 @@ void ieee802154_init(struct net_if *iface)
+ 
+ 	NET_DBG("Initializing IEEE 802.15.4 stack on iface %p", iface);
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++	atomic_clear(&ctx->contention_level);
++	atomic_clear(&ctx->contention_last_ms);
++#endif
+ 	k_sem_init(&ctx->ctx_lock, 1, 1);
+ 	k_sem_init(&ctx->ack_lock, 0, 1);
+ #ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+diff --git a/subsys/net/l2/ieee802154/ieee802154_priv.h b/subsys/net/l2/ieee802154/ieee802154_priv.h
+index 798aca50..bff14e76 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_priv.h
++++ b/subsys/net/l2/ieee802154/ieee802154_priv.h
+@@ -59,6 +59,9 @@ int ieee802154_wait_for_clear_channel(struct net_if *iface);
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+                          struct net_buf *frag, bool *ack_required);
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++void ieee802154_csma_feedback(struct net_if *iface, bool contended);
++#endif
+ #endif
+ 
+ /**
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 0740414a..73088ae8 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -110,6 +110,39 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ /* Declare the public channel access algorithm function used by L2. */
+ FUNC_ALIAS(unslotted_csma_ca_channel_access, ieee802154_wait_for_clear_channel, int);
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++/* The estimate is a bounded hint. Concurrent updates cannot exceed the
++ * configured exponent range and never change the IEEE busy/retry budgets.
++ */
++void ieee802154_csma_feedback(struct net_if *iface, bool contended)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	atomic_val_t old, next;
++	int limit = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE -
++		    CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
++
++	do {
++		old = atomic_get(&ctx->contention_level);
++		next = contended ? MIN(old + 1, limit) : MAX(old - 1, 0);
++	} while (!atomic_cas(&ctx->contention_level, old, next));
++}
++
++static uint8_t contention_backoff(struct net_if *iface)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	uint32_t now = k_uptime_get_32();
++	uint32_t last = (uint32_t)atomic_set(&ctx->contention_last_ms, (atomic_val_t)now);
++
++	/* A stale estimate should not penalize the next idle transmission. */
++	if ((uint32_t)(now - last) > 100U) {
++		atomic_clear(&ctx->contention_level);
++	}
++	return MIN(CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE +
++		   atomic_get(&ctx->contention_level),
++		   CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE);
++}
++#endif
++
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ /*
+  * The radio owns the final CCA-to-TX transition. A rejected request is
+@@ -122,6 +155,9 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 	unsigned int busy = 0;
+ 	unsigned int rejected = 0;
+ 	uint8_t be = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++	be = contention_backoff(iface);
++#endif
+ 
+ 	while (busy <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO) {
+ 		int ret;
+@@ -131,12 +167,24 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 		ret = ieee802154_radio_tx(iface, IEEE802154_TX_MODE_CCA, pkt, frag);
+ 		if (ret == -EAGAIN && rejected < 4U) {
+ 			rejected++;
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++			ieee802154_csma_feedback(iface, true);
++			be = MAX(be, contention_backoff(iface));
++#endif
+ 			continue;
+ 		}
+ 		if (ret != -EBUSY) {
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++			if (ret == 0 && busy == 0 && rejected == 0) {
++				ieee802154_csma_feedback(iface, false);
++			}
++#endif
+ 			return ret;
+ 		}
+ 		busy++;
++#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++		ieee802154_csma_feedback(iface, true);
++#endif
+ 		be = MIN(be + 1, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE);
+ 	}
+ 	return -EBUSY;
