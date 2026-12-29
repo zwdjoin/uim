@@ -1,0 +1,168 @@
+diff --git a/drivers/ieee802154/Kconfig.nrf5 b/drivers/ieee802154/Kconfig.nrf5
+index 9821dc57..69a3dc5a 100644
+--- a/drivers/ieee802154/Kconfig.nrf5
++++ b/drivers/ieee802154/Kconfig.nrf5
+@@ -102,3 +102,12 @@ config IEEE802154_NRF5_MULTIPLE_CCA
+ 	  IEEE802154_OPENTHREAD_HW_MULTIPLE_CCA is supported by the ieee802154_nrf5.
+ 
+ endif
++
++config IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++	bool "Retry rejected CCA after receive completion (experimental)"
++	depends on IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
++	default n
++	help
++	  When a rejected CCA coincides with receive state, wait for a receive
++	  completion or failure before retrying once. The wait is bounded and
++	  does not replace channel assessment or MAC backoff.
+diff --git a/drivers/ieee802154/ieee802154_nrf5.c b/drivers/ieee802154/ieee802154_nrf5.c
+index a13baf32..baec7ca1 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.c
++++ b/drivers/ieee802154/ieee802154_nrf5.c
+@@ -279,7 +279,22 @@ static int nrf5_cca(const struct device *dev)
+ 	k_mutex_lock(&nrf5_radio->cca_lock, K_FOREVER);
+ 	nrf5_radio->cca_failed = false;
+ #endif
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++	/* Maximum 127-byte PHY frame, turnaround and ACK fit within 8 ms
++	 * at 250 kbit/s, with margin for notification scheduling. A missing
++	 * notification returns an error; it never permits transmission.
++	 */
++	k_sem_reset(&nrf5_radio->cca_rx_complete);
++	bool accepted = nrf_802154_cca();
++
++	if (!accepted && nrf_802154_state_get() == NRF_802154_STATE_RECEIVE &&
++	    k_sem_take(&nrf5_radio->cca_rx_complete, K_MSEC(8)) == 0) {
++		accepted = nrf_802154_cca();
++	}
++	if (!accepted) {
++#else
+ 	if (!nrf_802154_cca()) {
++#endif
+ 		LOG_DBG("CCA request rejected");
+ #ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
+ 		k_mutex_unlock(&nrf5_radio->cca_lock);
+@@ -786,6 +801,9 @@ static int nrf5_init(const struct device *dev)
+ 	k_sem_init(&nrf5_radio->cca_wait, 0, 1);
+ #ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
+ 	k_mutex_init(&nrf5_radio->cca_lock);
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++	k_sem_init(&nrf5_radio->cca_rx_complete, 0, 1);
++#endif
+ #endif
+ 
+ 	nrf_802154_init();
+@@ -1078,6 +1096,9 @@ static int nrf5_attr_get(const struct device *dev,
+ 
+ void nrf_802154_received_timestamp_raw(uint8_t *data, int8_t power, uint8_t lqi, uint64_t time)
+ {
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++	k_sem_give(&nrf5_data.cca_rx_complete);
++#endif
+ 	for (uint32_t i = 0; i < ARRAY_SIZE(nrf5_data.rx_frames); i++) {
+ 		if (nrf5_data.rx_frames[i].psdu != NULL) {
+ 			continue;
+@@ -1107,6 +1128,9 @@ void nrf_802154_received_timestamp_raw(uint8_t *data, int8_t power, uint8_t lqi,
+ 
+ void nrf_802154_receive_failed(nrf_802154_rx_error_t error, uint32_t id)
+ {
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++	k_sem_give(&nrf5_data.cca_rx_complete);
++#endif
+ 	const struct device *dev = nrf5_get_device();
+ 
+ #if defined(CONFIG_IEEE802154_CSL_ENDPOINT)
+diff --git a/drivers/ieee802154/ieee802154_nrf5.h b/drivers/ieee802154/ieee802154_nrf5.h
+index 83471347..148640b5 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.h
++++ b/drivers/ieee802154/ieee802154_nrf5.h
+@@ -57,6 +57,9 @@ struct nrf5_802154_data {
+ #ifdef CONFIG_IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION
+ 	bool cca_failed;
+ 	struct k_mutex cca_lock;
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++	struct k_sem cca_rx_complete;
++#endif
+ #endif
+ 
+ 	/* TX synchronization semaphore. Unlocked when frame has been
+diff --git a/tests/drivers/ieee802154/nrf5_cca_classification/CMakeLists.txt b/tests/drivers/ieee802154/nrf5_cca_classification/CMakeLists.txt
+index 918f8ff8..a9e5640a 100644
+--- a/tests/drivers/ieee802154/nrf5_cca_classification/CMakeLists.txt
++++ b/tests/drivers/ieee802154/nrf5_cca_classification/CMakeLists.txt
+@@ -3,3 +3,7 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+ project(nrf5_cca_classification)
+ target_sources(app PRIVATE src/main.c)
+ zephyr_link_libraries(-Wl,--wrap=nrf_802154_cca)
++
++if(CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT)
++  zephyr_link_libraries(-Wl,--wrap=nrf_802154_state_get)
++endif()
+diff --git a/tests/drivers/ieee802154/nrf5_cca_classification/src/main.c b/tests/drivers/ieee802154/nrf5_cca_classification/src/main.c
+index ad3d87f7..9c2967a6 100644
+--- a/tests/drivers/ieee802154/nrf5_cca_classification/src/main.c
++++ b/tests/drivers/ieee802154/nrf5_cca_classification/src/main.c
+@@ -10,7 +10,7 @@
+ extern void nrf_802154_cca_done(bool free_channel);
+ extern void nrf_802154_cca_failed(uint8_t error);
+ 
+-enum mode { REJECT, IDLE, BUSY, ABORT, DELAYED };
++enum mode { REJECT, IDLE, BUSY, ABORT, DELAYED, RX_RECOVER, RX_TIMEOUT };
+ static enum mode response;
+ static atomic_t in_flight, peak;
+ static void complete(struct k_work *work)
+@@ -21,9 +21,36 @@ static void complete(struct k_work *work)
+ }
+ K_WORK_DELAYABLE_DEFINE(completion, complete);
+ 
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++extern void nrf_802154_receive_failed(uint8_t error, uint32_t id);
++static unsigned int rx_requests;
++static void rx_complete(struct k_work *work)
++{
++    ARG_UNUSED(work);
++    nrf_802154_receive_failed(1, 0);
++}
++K_WORK_DELAYABLE_DEFINE(rx_completion, rx_complete);
++uint8_t __wrap_nrf_802154_state_get(void)
++{
++    return response == RX_RECOVER || response == RX_TIMEOUT ? 3 : 2;
++}
++#endif
++
+ bool __wrap_nrf_802154_cca(void)
+ {
+     switch (response) {
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++    case RX_RECOVER:
++        if (rx_requests++ == 0) {
++            k_work_schedule(&rx_completion, K_MSEC(1));
++            return false;
++        }
++        nrf_802154_cca_done(true);
++        return true;
++    case RX_TIMEOUT:
++        rx_requests++;
++        return false;
++#endif
+     case REJECT:
+         return false;
+     case IDLE:
+@@ -109,4 +136,17 @@ ZTEST(nrf5_cca, test_concurrent_requests_serialized)
+     zassert_ok(results[1]);
+     zassert_equal(atomic_get(&peak), 1);
+ }
++#ifdef CONFIG_IEEE802154_NRF5_CCA_RX_COMPLETION_WAIT
++ZTEST(nrf5_cca, test_receive_completion_and_timeout)
++{
++    response = RX_RECOVER;
++    rx_requests = 0;
++    zassert_ok(cca());
++    zassert_equal(rx_requests, 2);
++    response = RX_TIMEOUT;
++    rx_requests = 0;
++    zassert_equal(cca(), -EIO);
++    zassert_equal(rx_requests, 1);
++}
++#endif
+ ZTEST_SUITE(nrf5_cca, NULL, NULL, NULL, NULL, NULL);

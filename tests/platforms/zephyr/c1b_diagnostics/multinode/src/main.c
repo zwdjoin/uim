@@ -64,7 +64,11 @@ int main(void)
     unsigned int sent = 0;
     while (k_uptime_get() < deadline) {
         int64_t now = k_uptime_get();
-        if (sent < COUNT && now >= start_ms + sent * period) {
+        bool send_allowed = true;
+#ifdef C1B_MULTI_ONE_WAY
+        send_allowed = id == 1;
+#endif
+        if (send_allowed && sent < COUNT && now >= start_ms + sent * period) {
             struct event *e = &sends[sent];
             e->scheduled = (uint32_t)(sent * period);
             tx[0] = id; tx[1] = sent;
@@ -91,7 +95,12 @@ int main(void)
                 }
             }
         }
+#ifdef C1B_MULTI_ONE_WAY
+        if ((id == 1 && sent == COUNT && now >= start_ms + COUNT * period + 2000) ||
+            (id == 2 && bitmap == (BIT(COUNT) - 1))) break;
+#else
         if (sent == COUNT && bitmap == (BIT(COUNT) - 1)) break;
+#endif
         k_sleep(K_MSEC(1));
     }
     uint32_t end = ticks();

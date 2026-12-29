@@ -143,7 +143,41 @@ if(C1B_CCA_CAUSAL)
   target_include_directories(app PRIVATE ${C1B_NORDIC_MODULE}/drivers/nrf_802154/driver/src)
   target_compile_definitions(app PRIVATE C1B_CCA_CAUSAL=1)
   foreach(symbol nrf_802154_cca nrf_802154_critical_section_enter
-                 nrf_802154_core_hooks_terminate nrf_802154_trx_psdu_is_being_received)
+                 nrf_802154_core_hooks_terminate nrf_802154_trx_psdu_is_being_received
+                 ieee802154_wait_for_clear_channel)
+    zephyr_link_libraries(-Wl,--wrap=${symbol})
+  endforeach()
+endif()
+
+option(C1B_STAGE_TIMING "Observe local MAC stage durations in test firmware" OFF)
+if(C1B_STAGE_TIMING)
+  target_sources(app PRIVATE src/stage_timing.c)
+  target_compile_definitions(app PRIVATE C1B_STAGE_TIMING=1)
+  foreach(symbol ieee802154_wait_for_clear_channel z_impl_k_sleep z_impl_k_busy_wait
+                 nrf_802154_cca nrf_802154_cca_done nrf_802154_cca_failed
+                 nrf_802154_transmit_raw nrf_802154_trx_transmit_frame_started
+                 nrf_802154_trx_transmit_frame_transmitted nrf_802154_trx_receive_ack_received
+                 nrf_802154_core_ack_timeout_handle ieee802154_6lo_reassemble sys_clock_announce)
+    zephyr_link_libraries(-Wl,--wrap=${symbol})
+  endforeach()
+endif()
+
+option(C1B_BACKOFF_RANDOM "Record random draws within the channel access call" OFF)
+if(C1B_BACKOFF_RANDOM)
+  if(NOT C1B_STAGE_TIMING)
+    message(FATAL_ERROR "C1B_BACKOFF_RANDOM requires stage timing")
+  endif()
+  target_compile_definitions(app PRIVATE C1B_BACKOFF_RANDOM=1)
+  zephyr_link_libraries(-Wl,--wrap=z_impl_sys_rand_get)
+endif()
+
+option(C1B_PACKET_STAGE "Observe frame hashes and TX failures in stage timing" OFF)
+if(C1B_PACKET_STAGE)
+  if(NOT C1B_STAGE_TIMING)
+    message(FATAL_ERROR "C1B_PACKET_STAGE requires stage timing")
+  endif()
+  target_compile_definitions(app PRIVATE C1B_PACKET_STAGE=1)
+  foreach(symbol nrf_802154_notify_transmitted nrf_802154_notify_transmit_failed nrf_802154_notify_received)
     zephyr_link_libraries(-Wl,--wrap=${symbol})
   endforeach()
 endif()

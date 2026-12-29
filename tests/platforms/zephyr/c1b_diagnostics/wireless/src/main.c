@@ -280,6 +280,10 @@ int main(void)
 #ifdef C1B_MAC_OBSERVE
     c1b_mac_dump();
 #endif
+#ifdef C1B_STAGE_TIMING
+    extern void c1b_stage_dump(void);
+    c1b_stage_dump();
+#endif
 #ifdef C1B_CCA_CAUSAL
     extern void c1b_cca_causal_dump(void);
     c1b_cca_causal_dump();

@@ -15,7 +15,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def summarize(path):
+def summarize(path, one_way=False):
     text = path.read_text(errors="replace")
     m = re.search(r"C1B_MULTI_META role=(\d+) nodes=(\d+) bytes=(\d+) period=(\d+) "
                   r"hz=(\d+) begin=(\d+) end=(\d+) bitmap=(\d+)", text)
@@ -27,7 +27,7 @@ def summarize(path):
     received = [int(i) for i in re.findall(r"C1B_MULTI_RECV seq=(\d+) cycle=\d+", text)]
     queue = [delta(begin, start) * 1000 / hz - i * period for i, start, _, _ in sends]
     duration = delta(begin, end) / hz
-    return dict(complete_trace=len(sends) == 20 and len(received) == bitmap.bit_count(),
+    return dict(complete_trace=len(sends) == (0 if one_way and role == 2 else 20) and len(received) == bin(bitmap).count('1'),
                 role=role, received=received, send_errors=sum(rc != size for _, _, _, rc in sends),
                 queue_wait_ms=distribution(queue),
                 send_call_ms=distribution([delta(s, e) * 1000 / hz for _, s, e, _ in sends]),
@@ -44,7 +44,10 @@ def main():
     p.add_argument("--nodes", type=int, action="append", default=[])
     p.add_argument("--bytes", type=int, action="append", default=[])
     p.add_argument("--period", type=int, action="append", default=[])
+    p.add_argument("--one-way", action="store_true", help="Use one-way two-node ELF images")
     a = p.parse_args()
+    if a.one_way and any(n != 2 for n in a.nodes):
+        p.error("--one-way requires two nodes")
     a.output.mkdir(parents=True, exist_ok=False)
     jobs = [(profile, n, size, period, seed) for profile in a.profile for n in a.nodes
             for size in a.bytes for period in a.period for seed in a.seed]
@@ -53,7 +56,7 @@ def main():
         profile, n, size, period, seed = job
         out = a.output / f"{profile}-{n}-{size}-{period}-{seed}"
         out.mkdir()
-        elf = (a.build / f"multi-{profile}/zephyr/zephyr.elf").resolve()
+        elf = (a.build / f"{'oneway' if a.one_way else 'multi'}-{profile}/zephyr/zephyr.elf").resolve()
         cmd = [str(a.runtime / "renode-test"), "--skip-building",
                "--robot-framework-remote-server-port", "0", "--save-logs", "always",
                "--renode-config", str(a.config), "-r", str(out / "robot")]
@@ -69,7 +72,7 @@ def main():
         nodes = {}
         for i in range(1, n + 1):
             path = out / f"N{i}.uart.log"
-            nodes[str(i)] = summarize(path) if path.exists() else {"complete_trace": False}
+            nodes[str(i)] = summarize(path, a.one_way) if path.exists() else {"complete_trace": False}
         # Delivery at the next node measures each sender's success. Count missing
         # sequence numbers, including gaps, without assuming a send order.
         rates = []
@@ -83,9 +86,10 @@ def main():
             duration = nodes[str(i)].get("duration_s", 0)
             nodes[str(i)].update(delivered=len(got), missing=20-len(got),
                                  max_consecutive_missing=maximum)
-            rates.append(len(got) * size / duration if duration else 0)
+            if not a.one_way or i == 1:
+                rates.append(len(got) * size / duration if duration else 0)
         result = dict(profile=profile, nodes_count=n, bytes=size, period_ms=period, seed=seed,
-                      returncode=rc, elf_sha256=sha(elf), config_sha256=sha(elf.parent / ".config"),
+                      one_way=a.one_way, returncode=rc, elf_sha256=sha(elf), config_sha256=sha(elf.parent / ".config"),
                       infrastructure_sha256=sha(a.runtime / "output/bin/Release/Infrastructure.dll"),
                       command=cmd, nodes=nodes, jain_throughput=jain(rates))
         (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
