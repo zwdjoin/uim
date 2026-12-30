@@ -92,6 +92,10 @@ static void rx_worker(void *a, void *b, void *c)
 }
 #endif
 
+#ifdef C1B_TX_DRAIN
+#include "tx_drain.h"
+#endif
+
 int main(void)
 {
     unsigned int id = c1b_multi_role, nodes = c1b_multi_nodes;
@@ -125,6 +129,13 @@ int main(void)
         return 6;
     int fd = zsock_socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
     if (fd < 0 || zsock_bind(fd, (struct sockaddr *)&local, sizeof(local))) return 7;
+    int tx_fd = fd;
+#ifdef C1B_SPLIT
+    struct sockaddr_in6 source = local;
+    source.sin6_port = htons(42423);
+    tx_fd = zsock_socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+    if (tx_fd < 0 || zsock_bind(tx_fd, (struct sockaddr *)&source, sizeof(source))) return 8;
+#endif
 #ifdef C1B_MULTI_RX_THREAD
     printk("C1B_MULTI_RX_MODE thread\n");
 #else
@@ -148,22 +159,40 @@ int main(void)
     printk("C1B_MULTI_WINDOW ms=%u\n", c1b_multi_window_ms);
 #endif
     unsigned int sent = 0;
+    int64_t resume_at = 0;
     while (k_uptime_get() < deadline) {
         int64_t now = k_uptime_get();
         bool send_allowed = true;
 #ifdef C1B_MULTI_ONE_WAY
         send_allowed = id == 1;
 #endif
-        if (send_allowed && sent < COUNT &&
+        if (send_allowed && sent < COUNT && now >= resume_at &&
             now >= start_ms + sent * period + (sent >= 15 ? recovery_ms : 0)) {
             struct event *e = &sends[sent];
             e->scheduled = (uint32_t)(sent * period);
             tx[0] = id; tx[1] = sent;
             for (unsigned int j = 2; j < bytes; ++j) tx[j] = (uint8_t)(j + id);
             e->start = ticks();
-            e->rc = zsock_sendto(fd, tx, bytes, 0, (struct sockaddr *)&peer, sizeof(peer));
+#ifdef C1B_TX_DRAIN
+            atomic_ptr_set(&sender, k_current_get());
+#endif
+            e->rc = zsock_sendto(tx_fd, tx, bytes, 0, (struct sockaddr *)&peer, sizeof(peer));
             e->end = ticks();
+#ifdef C1B_TX_DRAIN
+            atomic_ptr_clear(&sender);
+            if (atomic_ptr_get(&pending_tx)) {
+                if (k_sem_take(&tx_done, K_SECONDS(3))) {
+                    printk("C1B_TX_DRAIN_TIMEOUT seq=%u\n", sent);
+                    break;
+                }
+                atomic_ptr_clear(&pending_tx);
+            } else if (e->rc >= 0) {
+                printk("C1B_TX_DRAIN_UNTRACKED seq=%u\n", sent);
+                break;
+            }
+#endif
             ++sent;
+            if (sent == 15 && recovery_ms) resume_at = k_uptime_get() + recovery_ms + 1;
         }
 #ifndef C1B_MULTI_RX_THREAD
         drain_rx(fd, expected_bytes, id, nodes);
@@ -227,7 +256,12 @@ int main(void)
     extern void nrf5_request_trace_dump(void);
     nrf5_request_trace_dump();
 #endif
+#ifdef C1B_RX_LIFETIME
+    extern void rx_lifetime_dump(void);
+    rx_lifetime_dump();
+#endif
     printk("C1B_MULTI_DONE role=%u\n", id);
+    if (tx_fd != fd) zsock_close(tx_fd);
     zsock_close(fd);
     return 0;
 }
