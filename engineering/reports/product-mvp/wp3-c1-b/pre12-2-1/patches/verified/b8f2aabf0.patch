@@ -1,0 +1,35 @@
+From b8f2aabf0817ddafd8e6f86bf8b7ccdace81105b Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:43:56 +0800
+Subject: [PATCH] Test separate PPI group tasks on distinct clock ticks
+
+---
+ .../Test/PeripheralsTests/NRF52840_PPIGroupTests.cs            | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+index e9937a69e..4ebcff057 100644
+--- a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+@@ -1,5 +1,6 @@
+ // This file is licensed under the MIT License.
+ using Antmicro.Renode.Core;
++using Antmicro.Renode.Time;
+ using Antmicro.Renode.Peripherals.Miscellaneous;
+ using NUnit.Framework;
+ 
+@@ -20,9 +21,11 @@ public void GroupTasksUpdateChannelEnableRegister()
+                 ppi.WriteDoubleWord(0x800, 1u << 7);
+                 ppi.WriteDoubleWord(0x000, 1);
+                 Assert.AreEqual(1u << 7, ppi.ReadDoubleWord(0x500));
++                emulation.RunFor(TimeInterval.FromNanoseconds(100));
+                 ppi.WriteDoubleWord(0x004, 1);
+                 Assert.AreEqual(0u, ppi.ReadDoubleWord(0x500));
+                 ppi.WriteDoubleWord(0x504, 1u << 7);
++                emulation.RunFor(TimeInterval.FromNanoseconds(100));
+                 ppi.WriteDoubleWord(0x004, 1);
+                 Assert.AreEqual(0u, ppi.ReadDoubleWord(0x500));
+             }
+-- 
+2.50.1 (Apple Git-155)
+

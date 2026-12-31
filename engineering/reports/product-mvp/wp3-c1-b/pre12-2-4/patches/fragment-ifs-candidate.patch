@@ -1,0 +1,59 @@
+From ad844220962fc7ab304417d869555f18cb7ebb99 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 20:57:55 +0800
+Subject: [PATCH] net: ieee802154: allow interframe spacing between fragments
+
+---
+ subsys/net/l2/ieee802154/Kconfig      |  8 ++++++++
+ subsys/net/l2/ieee802154/ieee802154.c | 16 ++++++++++++++++
+ 2 files changed, 24 insertions(+)
+
+diff --git a/subsys/net/l2/ieee802154/Kconfig b/subsys/net/l2/ieee802154/Kconfig
+index c9722909..88a8250b 100644
+--- a/subsys/net/l2/ieee802154/Kconfig
++++ b/subsys/net/l2/ieee802154/Kconfig
+@@ -94,6 +94,14 @@ config NET_L2_IEEE802154_FRAGMENT
+ 
+ if NET_L2_IEEE802154_FRAGMENT
+ 
++config NET_L2_IEEE802154_FRAGMENT_IFS
++	bool "Space consecutive 6LoWPAN fragments [EXPERIMENTAL]"
++	default n
++	help
++	  Wait for the interframe space after a successfully transmitted
++	  fragment before submitting the next fragment. Drivers that already
++	  enforce spacing may incur extra latency. This is an experiment.
++
+ config NET_L2_IEEE802154_FRAGMENT_REASS_CACHE_SIZE
+ 	int "IEEE 802.15.4 Reassembly cache size"
+ 	default 1
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index 474f660b..bf033618 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -688,6 +688,22 @@ static int ieee802154_send(struct net_if *iface, struct net_pkt *pkt)
+ 		}
+ 
+ 		len += frame_buf->len;
++#ifdef CONFIG_NET_L2_IEEE802154_FRAGMENT_IFS
++		/* The MAC processing interval after a long frame (and its ACK,
++		 * if requested) must precede the next frame. The synchronous
++		 * send has completed here. Sleep in the TX thread so RX and ACK
++		 * processing remain runnable. Do not change the CSMA backoff.
++		 */
++		if (requires_fragmentation && pkt_buf) {
++			uint16_t symbols = frame_buf->len + IEEE802154_FCS_LENGTH > 18 ? 40 : 12;
++			net_time_t ns = ieee802154_radio_get_multiple_of_symbol_period(
++				iface, ctx->channel, symbols);
++
++			if (ns > 0) {
++				k_sleep(K_NSEC(ns));
++			}
++		}
++#endif
+ 	}
+ 
+ 	net_pkt_unref(pkt);
+-- 
+2.50.1 (Apple Git-155)
+

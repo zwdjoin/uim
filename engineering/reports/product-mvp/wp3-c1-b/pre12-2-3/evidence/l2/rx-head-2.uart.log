@@ -1,0 +1,57 @@
+I: FAKE ieee802154 driver stopped
+I: TX power 0 dbm
+I: FAKE ieee802154 iface initialized
+I: FAKE ieee802154 driver started
+*** Booting Zephyr OS build v3.7.0-6-g7665c3ca0f63 ***
+Running TESTSUITE l2_retry
+===================================================================
+START - test_ack_loss_then_success
+ PASS - test_ack_loss_then_success in 0.001 seconds
+===================================================================
+START - test_duplicate_still_acknowledged
+ PASS - test_duplicate_still_acknowledged in 0.001 seconds
+===================================================================
+START - test_exhaustion_then_recovery
+ PASS - test_exhaustion_then_recovery in 0.001 seconds
+===================================================================
+START - test_expired_duplicate_is_new
+ PASS - test_expired_duplicate_is_new in 0.001 seconds
+===================================================================
+START - test_hardware_retransmission_not_repeated
+ PASS - test_hardware_retransmission_not_repeated in 0.001 seconds
+===================================================================
+START - test_no_ack_requested_not_retried
+ PASS - test_no_ack_requested_not_retried in 0.000 seconds
+===================================================================
+START - test_non_ack_error
+ PASS - test_non_ack_error in 0.001 seconds
+===================================================================
+START - test_normal_ack
+ PASS - test_normal_ack in 0.001 seconds
+===================================================================
+START - test_receive_duplicate_filter
+ PASS - test_receive_duplicate_filter in 0.001 seconds
+===================================================================
+START - test_rejected_decode_is_not_cached
+ PASS - test_rejected_decode_is_not_cached in 0.001 seconds
+===================================================================
+TESTSUITE l2_retry succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [l2_retry]: pass = 10, fail = 0, skip = 0, total = 10 duration = 0.009 seconds
+ - PASS - [l2_retry.test_ack_loss_then_success] duration = 0.001 seconds
+ - PASS - [l2_retry.test_duplicate_still_acknowledged] duration = 0.001 seconds
+ - PASS - [l2_retry.test_exhaustion_then_recovery] duration = 0.001 seconds
+ - PASS - [l2_retry.test_expired_duplicate_is_new] duration = 0.001 seconds
+ - PASS - [l2_retry.test_hardware_retransmission_not_repeated] duration = 0.001 seconds
+ - PASS - [l2_retry.test_no_ack_requested_not_retried] duration = 0.000 seconds
+ - PASS - [l2_retry.test_non_ack_error] duration = 0.001 seconds
+ - PASS - [l2_retry.test_normal_ack] duration = 0.001 seconds
+ - PASS - [l2_retry.test_receive_duplicate_filter] duration = 0.001 seconds
+ - PASS - [l2_retry.test_rejected_decode_is_not_cached] duration = 0.001 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL

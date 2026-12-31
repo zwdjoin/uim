@@ -1,0 +1,64 @@
+{
+  "elf_a_sha256": "04ff1763ede1d1ce4f205b4da51d90286cada7da7eea1c9797257de0a63e9bef",
+  "elf_b_sha256": "f4a658723004af0758fd75e5a2b0c3ec10ada7e32c6196ac6aadecdcc8d540d4",
+  "infrastructure_sha256": "fd95cc74906c1e42a99f9f00bbd2c9e26cc761ccf60d42199f9761f9dc8be814",
+  "platform_sha256": "4b368678d6f319c6d4e61cd4bda1d6b7e0e5f6be183eb127721e344539c9843e",
+  "robot_sha256": "c67585aafa6b55aad072632451aca2cb6ee96ddac3be4dc0acf27b4ade9d0782",
+  "runs": [
+    {
+      "run": 1,
+      "returncode": 0,
+      "delivered": true,
+      "seconds": 38.134,
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio_events": {},
+          "fragment_dispatch": {},
+          "fragment_summary": [],
+          "radio_summary": [],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio_events": {},
+          "fragment_dispatch": {},
+          "fragment_summary": [],
+          "radio_summary": [],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        }
+      },
+      "command": [
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/B/renode-test",
+        "--skip-building",
+        "--save-logs",
+        "always",
+        "--renode-config",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+        "-r",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/matrix-B-0/run-01/robot",
+        "--variable",
+        "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/B",
+        "--variable",
+        "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-A-OFF/zephyr/zephyr.elf",
+        "--variable",
+        "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/matrix-B-0/run-01/A.uart.log",
+        "--variable",
+        "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-B-OFF/zephyr/zephyr.elf",
+        "--variable",
+        "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/matrix-B-0/run-01/B.uart.log",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/control.robot"
+      ]
+    }
+  ]
+}

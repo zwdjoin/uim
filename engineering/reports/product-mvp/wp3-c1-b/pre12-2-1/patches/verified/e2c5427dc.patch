@@ -1,0 +1,25 @@
+From e2c5427dc24271ec3e3538dbb90652d8ce0f2848 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 23:20:30 +0800
+Subject: [PATCH] Test: allow normal radio ramp-up in trigger chain test
+
+---
+ .../Test/PeripheralsTests/NRF52840_TriggerChainTests.cs         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs
+index 7bac5f469..4102c3841 100644
+--- a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TriggerChainTests.cs
+@@ -74,7 +74,7 @@ public void TimerCompareShouldTriggerRadioTxEnableThroughPpi()
+                 ppi.WriteDoubleWord(0x55c, 0x40001000); // RADIO TXEN
+                 ppi.WriteDoubleWord(0x504, 1u << 9);
+                 timer.WriteDoubleWord(0x000, 1);
+-                emulation.RunFor(TimeInterval.FromMicroseconds(80));
++                emulation.RunFor(TimeInterval.FromMicroseconds(400));
+                 Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
+                 Assert.AreEqual(1u, radio.ReadDoubleWord(0x154)); // TXREADY
+             }
+-- 
+2.50.1 (Apple Git-155)
+

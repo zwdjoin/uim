@@ -1,0 +1,417 @@
+From 43df2022f89393a1cbbbc25b23e4acb31292322c Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 08:29:32 +0800
+Subject: [PATCH 1/2] net: ieee802154: retry hardware ACK failures within L2
+ budget
+
+---
+ subsys/net/l2/ieee802154/ieee802154.c         |  11 +-
+ tests/net/ieee802154/l2_retry/CMakeLists.txt  |   6 +
+ tests/net/ieee802154/l2_retry/prj.conf        |  12 ++
+ .../net/ieee802154/l2_retry/src/fake_driver.c | 139 ++++++++++++++++++
+ tests/net/ieee802154/l2_retry/src/main.c      |  82 +++++++++++
+ 5 files changed, 249 insertions(+), 1 deletion(-)
+ create mode 100644 tests/net/ieee802154/l2_retry/CMakeLists.txt
+ create mode 100644 tests/net/ieee802154/l2_retry/prj.conf
+ create mode 100644 tests/net/ieee802154/l2_retry/src/fake_driver.c
+ create mode 100644 tests/net/ieee802154/l2_retry/src/main.c
+
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index 09fdf8d2..10b78c2c 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -220,7 +220,16 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 			iface, hw_csma ? IEEE802154_TX_MODE_CSMA_CA : IEEE802154_TX_MODE_DIRECT,
+ 			pkt, frag);
+ 		if (ret) {
+-			/* Transmission failure. */
++			/* A hardware ACK failure completes the driver's TX operation.
++			 * Retry the same frame through channel access, unless the
++			 * driver already performed retransmissions. Other errors
++			 * retain their original meaning and are returned immediately.
++			 */
++			if (ret == -ENOMSG && ack_required &&
++			    (ieee802154_radio_get_hw_capabilities(iface) &
++			     IEEE802154_HW_TX_RX_ACK) && --remaining_attempts) {
++				continue;
++			}
+ 			return ret;
+ 		}
+ 
+diff --git a/tests/net/ieee802154/l2_retry/CMakeLists.txt b/tests/net/ieee802154/l2_retry/CMakeLists.txt
+new file mode 100644
+index 00000000..39d83f3f
+--- /dev/null
++++ b/tests/net/ieee802154/l2_retry/CMakeLists.txt
+@@ -0,0 +1,6 @@
++cmake_minimum_required(VERSION 3.20.0)
++find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
++project(ieee802154_l2_retry)
++target_include_directories(app PRIVATE ${ZEPHYR_BASE}/subsys/net/ip
++  ${ZEPHYR_BASE}/subsys/net/l2/ieee802154)
++target_sources(app PRIVATE src/fake_driver.c src/main.c)
+diff --git a/tests/net/ieee802154/l2_retry/prj.conf b/tests/net/ieee802154/l2_retry/prj.conf
+new file mode 100644
+index 00000000..34ec0e46
+--- /dev/null
++++ b/tests/net/ieee802154/l2_retry/prj.conf
+@@ -0,0 +1,12 @@
++CONFIG_ZTEST=y
++CONFIG_NETWORKING=y
++CONFIG_NET_IPV6=y
++CONFIG_NET_L2_IEEE802154=y
++CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA=y
++CONFIG_NET_L2_IEEE802154_RADIO_TX_RETRIES=2
++CONFIG_NET_SOCKETS=n
++CONFIG_IEEE802154_NRF5=n
++CONFIG_NET_LOG=n
++CONFIG_LOG=n
++CONFIG_MAIN_STACK_SIZE=2048
++CONFIG_MINIMAL_LIBC=y
+diff --git a/tests/net/ieee802154/l2_retry/src/fake_driver.c b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+new file mode 100644
+index 00000000..7acb7d94
+--- /dev/null
++++ b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+@@ -0,0 +1,139 @@
++/*
++ * Copyright (c) 2016 Intel Corporation.
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include <zephyr/logging/log.h>
++LOG_MODULE_REGISTER(net_ieee802154_fake_driver, LOG_LEVEL_DBG);
++
++#include <zephyr/kernel.h>
++
++#include <zephyr/net/net_core.h>
++#include <zephyr/net/net_if.h>
++#include <zephyr/net/net_pkt.h>
++
++/** FAKE ieee802.15.4 driver **/
++#include <zephyr/net/ieee802154_radio.h>
++
++#include "net_private.h"
++#include <ieee802154_frame.h>
++
++static uint8_t mock_ext_addr_be[8] = {0x00, 0x12, 0x4b, 0x00, 0x00, 0x9e, 0xa3, 0xc2};
++bool retransmission;
++int tx_count;
++int tx_results[8];
++int bad_frame;
++static const uint8_t expected_frame[] = {0x21, 0x00, 0x47, 0x55};
++
++static enum ieee802154_hw_caps fake_get_capabilities(const struct device *dev)
++{
++	return IEEE802154_HW_FCS | IEEE802154_HW_TX_RX_ACK | IEEE802154_HW_CSMA |
++		(retransmission ? IEEE802154_HW_RETRANSMISSION : 0);
++}
++
++static int fake_cca(const struct device *dev)
++{
++	return 0;
++}
++
++static int fake_set_channel(const struct device *dev, uint16_t channel)
++{
++	NET_INFO("Channel %u", channel);
++
++	return 0;
++}
++
++static int fake_set_txpower(const struct device *dev, int16_t dbm)
++{
++	NET_INFO("TX power %d dbm", dbm);
++
++	return 0;
++}
++
++static int fake_tx(const struct device *dev, enum ieee802154_tx_mode mode,
++                   struct net_pkt *pkt, struct net_buf *frag)
++{
++    ARG_UNUSED(dev);
++    ARG_UNUSED(pkt);
++    if (mode != IEEE802154_TX_MODE_CSMA_CA || frag->len != sizeof(expected_frame) ||
++        (frag->data[0] != 0x21 && frag->data[0] != 0x01) ||
++        memcmp(frag->data + 1, expected_frame + 1, sizeof(expected_frame) - 1)) {
++        bad_frame++;
++    }
++    if (tx_count >= ARRAY_SIZE(tx_results)) {
++        bad_frame++;
++        return -EIO;
++    }
++    return tx_results[tx_count++];
++}
++
++static int fake_start(const struct device *dev)
++{
++	NET_INFO("FAKE ieee802154 driver started");
++
++	return 0;
++}
++
++static int fake_stop(const struct device *dev)
++{
++	NET_INFO("FAKE ieee802154 driver stopped");
++
++	return 0;
++}
++
++/* driver-allocated attribute memory - constant across all driver instances */
++IEEE802154_DEFINE_PHY_SUPPORTED_CHANNELS(drv_attr, 11, 26);
++
++/* API implementation: attr_get */
++static int fake_attr_get(const struct device *dev, enum ieee802154_attr attr,
++			 struct ieee802154_attr_value *value)
++{
++	ARG_UNUSED(dev);
++
++	return ieee802154_attr_get_channel_page_and_range(
++		attr, IEEE802154_ATTR_PHY_CHANNEL_PAGE_ZERO_OQPSK_2450_BPSK_868_915,
++		&drv_attr.phy_supported_channels, value);
++}
++
++static void fake_iface_init(struct net_if *iface)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++
++	net_if_set_link_addr(iface, mock_ext_addr_be, 8, NET_LINK_IEEE802154);
++
++	ieee802154_init(iface);
++
++	ctx->pan_id = IEEE802154_PAN_ID_NOT_ASSOCIATED;
++	ctx->short_addr = IEEE802154_SHORT_ADDRESS_NOT_ASSOCIATED;
++	ctx->channel = 26U;
++	ctx->sequence = 62U;
++
++	NET_INFO("FAKE ieee802154 iface initialized");
++}
++
++static int fake_init(const struct device *dev)
++{
++	fake_stop(dev);
++
++	return 0;
++}
++
++static struct ieee802154_radio_api fake_radio_api = {
++	.iface_api.init	= fake_iface_init,
++
++	.get_capabilities	= fake_get_capabilities,
++	.cca			= fake_cca,
++	.set_channel		= fake_set_channel,
++	.set_txpower		= fake_set_txpower,
++	.start			= fake_start,
++	.stop			= fake_stop,
++	.tx			= fake_tx,
++	.attr_get		= fake_attr_get,
++};
++
++NET_DEVICE_INIT(fake, "fake_ieee802154",
++		fake_init, NULL, NULL, NULL,
++		CONFIG_KERNEL_INIT_PRIORITY_DEFAULT,
++		&fake_radio_api, IEEE802154_L2,
++		NET_L2_GET_CTX_TYPE(IEEE802154_L2), IEEE802154_MTU);
+diff --git a/tests/net/ieee802154/l2_retry/src/main.c b/tests/net/ieee802154/l2_retry/src/main.c
+new file mode 100644
+index 00000000..a3dadadf
+--- /dev/null
++++ b/tests/net/ieee802154/l2_retry/src/main.c
+@@ -0,0 +1,82 @@
++#include <zephyr/ztest.h>
++#include <zephyr/net/net_if.h>
++#include <zephyr/net/buf.h>
++#include <ieee802154_priv.h>
++#include <errno.h>
++extern bool retransmission;
++extern int tx_count, tx_results[8], bad_frame;
++NET_BUF_POOL_FIXED_DEFINE(frame_pool, 2, 32, 0, NULL);
++
++static int send_frame(bool ar)
++{
++    struct net_buf *frag = net_buf_alloc(&frame_pool, K_NO_WAIT);
++    const uint8_t bytes[] = {ar ? 0x21 : 0x01, 0x00, 0x47, 0x55};
++    int ret;
++    zassert_not_null(frag);
++    net_buf_add_mem(frag, bytes, sizeof(bytes));
++    ret = ieee802154_radio_send(net_if_get_default(), NULL, frag);
++    net_buf_unref(frag);
++    return ret;
++}
++
++static void reset_driver(void)
++{
++    tx_count = 0;
++    bad_frame = 0;
++    retransmission = false;
++    memset(tx_results, 0, sizeof(int) * 8);
++}
++
++ZTEST(l2_retry, test_normal_ack)
++{
++    reset_driver();
++    zassert_equal(send_frame(true), 0);
++    zassert_equal(tx_count, 1);
++    zassert_equal(bad_frame, 0);
++}
++ZTEST(l2_retry, test_ack_loss_then_success)
++{
++    reset_driver();
++    tx_results[0] = -ENOMSG;
++    zassert_equal(send_frame(true), 0);
++    zassert_equal(tx_count, 2);
++    zassert_equal(bad_frame, 0);
++}
++ZTEST(l2_retry, test_exhaustion_then_recovery)
++{
++    reset_driver();
++    tx_results[0] = tx_results[1] = tx_results[2] = -ENOMSG;
++    zassert_equal(send_frame(true), -ENOMSG);
++    zassert_equal(tx_count, 3);
++    zassert_equal(bad_frame, 0);
++    zassert_equal(send_frame(true), 0);
++    zassert_equal(tx_count, 4);
++}
++ZTEST(l2_retry, test_no_ack_requested_not_retried)
++{
++    reset_driver();
++    tx_results[0] = -ENOMSG;
++    zassert_equal(send_frame(false), -ENOMSG);
++    zassert_equal(tx_count, 1);
++    zassert_equal(bad_frame, 0);
++}
++ZTEST(l2_retry, test_non_ack_error)
++{
++    const int errors[] = {-EBUSY, -EIO, -ENOBUFS, -ECANCELED};
++    for (int i = 0; i < ARRAY_SIZE(errors); i++) {
++        reset_driver();
++        tx_results[0] = errors[i];
++        zassert_equal(send_frame(true), errors[i]);
++        zassert_equal(tx_count, 1);
++        zassert_equal(bad_frame, 0);
++    }
++}
++ZTEST(l2_retry, test_hardware_retransmission_not_repeated)
++{
++    reset_driver();
++    retransmission = true;
++    tx_results[0] = -ENOMSG;
++    zassert_equal(send_frame(true), -ENOMSG);
++    zassert_equal(tx_count, 1);
++}
++ZTEST_SUITE(l2_retry, NULL, NULL, NULL, NULL, NULL);
+-- 
+2.50.1 (Apple Git-155)
+
+
+From 21219f42325876a038a2e68e7bfbaa20ea5c9715 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Mon, 28 Dec 2026 08:35:26 +0800
+Subject: [PATCH 2/2] tests: cover IEEE 802.15.4 retry budget boundaries
+
+---
+ .../net/ieee802154/l2_retry/src/fake_driver.c |  2 +-
+ tests/net/ieee802154/l2_retry/src/main.c      | 23 +++++++++++++------
+ tests/net/ieee802154/l2_retry/testcase.yaml   | 20 ++++++++++++++++
+ 3 files changed, 37 insertions(+), 8 deletions(-)
+ create mode 100644 tests/net/ieee802154/l2_retry/testcase.yaml
+
+diff --git a/tests/net/ieee802154/l2_retry/src/fake_driver.c b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+index 7acb7d94..4c342698 100644
+--- a/tests/net/ieee802154/l2_retry/src/fake_driver.c
++++ b/tests/net/ieee802154/l2_retry/src/fake_driver.c
+@@ -22,7 +22,7 @@ LOG_MODULE_REGISTER(net_ieee802154_fake_driver, LOG_LEVEL_DBG);
+ static uint8_t mock_ext_addr_be[8] = {0x00, 0x12, 0x4b, 0x00, 0x00, 0x9e, 0xa3, 0xc2};
+ bool retransmission;
+ int tx_count;
+-int tx_results[8];
++int tx_results[16];
+ int bad_frame;
+ static const uint8_t expected_frame[] = {0x21, 0x00, 0x47, 0x55};
+ 
+diff --git a/tests/net/ieee802154/l2_retry/src/main.c b/tests/net/ieee802154/l2_retry/src/main.c
+index a3dadadf..a67b1d7b 100644
+--- a/tests/net/ieee802154/l2_retry/src/main.c
++++ b/tests/net/ieee802154/l2_retry/src/main.c
+@@ -4,7 +4,7 @@
+ #include <ieee802154_priv.h>
+ #include <errno.h>
+ extern bool retransmission;
+-extern int tx_count, tx_results[8], bad_frame;
++extern int tx_count, tx_results[16], bad_frame;
+ NET_BUF_POOL_FIXED_DEFINE(frame_pool, 2, 32, 0, NULL);
+ 
+ static int send_frame(bool ar)
+@@ -24,7 +24,7 @@ static void reset_driver(void)
+     tx_count = 0;
+     bad_frame = 0;
+     retransmission = false;
+-    memset(tx_results, 0, sizeof(int) * 8);
++    memset(tx_results, 0, sizeof(int) * 16);
+ }
+ 
+ ZTEST(l2_retry, test_normal_ack)
+@@ -38,19 +38,28 @@ ZTEST(l2_retry, test_ack_loss_then_success)
+ {
+     reset_driver();
+     tx_results[0] = -ENOMSG;
+-    zassert_equal(send_frame(true), 0);
+-    zassert_equal(tx_count, 2);
++    int ret = send_frame(true);
++    if (CONFIG_NET_L2_IEEE802154_RADIO_TX_RETRIES > 0) {
++        zassert_equal(ret, 0);
++        zassert_equal(tx_count, 2);
++    } else {
++        zassert_equal(ret, -ENOMSG);
++        zassert_equal(tx_count, 1);
++    }
+     zassert_equal(bad_frame, 0);
+ }
+ ZTEST(l2_retry, test_exhaustion_then_recovery)
+ {
+     reset_driver();
+-    tx_results[0] = tx_results[1] = tx_results[2] = -ENOMSG;
++    const int attempts = CONFIG_NET_L2_IEEE802154_RADIO_TX_RETRIES + 1;
++    for (int i = 0; i < attempts; ++i) {
++        tx_results[i] = -ENOMSG;
++    }
+     zassert_equal(send_frame(true), -ENOMSG);
+-    zassert_equal(tx_count, 3);
++    zassert_equal(tx_count, attempts);
+     zassert_equal(bad_frame, 0);
+     zassert_equal(send_frame(true), 0);
+-    zassert_equal(tx_count, 4);
++    zassert_equal(tx_count, attempts + 1);
+ }
+ ZTEST(l2_retry, test_no_ack_requested_not_retried)
+ {
+diff --git a/tests/net/ieee802154/l2_retry/testcase.yaml b/tests/net/ieee802154/l2_retry/testcase.yaml
+new file mode 100644
+index 00000000..507ce19c
+--- /dev/null
++++ b/tests/net/ieee802154/l2_retry/testcase.yaml
+@@ -0,0 +1,20 @@
++tests:
++  net.ieee802154.l2_retry:
++    tags:
++      - net
++      - ieee802154
++      - l2
++    platform_allow:
++      - nrf52840dk/nrf52840
++    integration_platforms:
++      - nrf52840dk/nrf52840
++  net.ieee802154.l2_retry.no_retries:
++    platform_allow:
++      - nrf52840dk/nrf52840
++    extra_configs:
++      - CONFIG_NET_L2_IEEE802154_RADIO_TX_RETRIES=0
++  net.ieee802154.l2_retry.max_retries:
++    platform_allow:
++      - nrf52840dk/nrf52840
++    extra_configs:
++      - CONFIG_NET_L2_IEEE802154_RADIO_TX_RETRIES=7
+-- 
+2.50.1 (Apple Git-155)
+

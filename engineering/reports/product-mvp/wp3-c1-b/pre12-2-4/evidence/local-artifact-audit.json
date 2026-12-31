@@ -1,0 +1,130 @@
+[
+  [
+    "cca-defer-series",
+    12345,
+    "A",
+    "local ELF absent or changed since run",
+    "7954ea873b8fe58fc9535109783e8925ad42da191b687fcde7c67c8885224280",
+    "a60f916f48b501d1f20e86357c4f31bee973a2bc7ada6b53cc646d6a932fa5b5"
+  ],
+  [
+    "cca-defer-series",
+    12345,
+    "B",
+    "local ELF absent or changed since run",
+    "79c78509bd93a482b301ab01aee93e83446b2200267b6d0e0101934357f4ef3f",
+    "3ae5d8e81c5bbb034fa722d8ef6f0877c1c69104584d0923e4e5bfd4971ebc49"
+  ],
+  [
+    "cca-defer-series",
+    8128,
+    "A",
+    "local ELF absent or changed since run",
+    "7954ea873b8fe58fc9535109783e8925ad42da191b687fcde7c67c8885224280",
+    "a60f916f48b501d1f20e86357c4f31bee973a2bc7ada6b53cc646d6a932fa5b5"
+  ],
+  [
+    "cca-defer-series",
+    8128,
+    "B",
+    "local ELF absent or changed since run",
+    "79c78509bd93a482b301ab01aee93e83446b2200267b6d0e0101934357f4ef3f",
+    "3ae5d8e81c5bbb034fa722d8ef6f0877c1c69104584d0923e4e5bfd4971ebc49"
+  ],
+  [
+    "cca-defer-series",
+    27182,
+    "A",
+    "local ELF absent or changed since run",
+    "7954ea873b8fe58fc9535109783e8925ad42da191b687fcde7c67c8885224280",
+    "a60f916f48b501d1f20e86357c4f31bee973a2bc7ada6b53cc646d6a932fa5b5"
+  ],
+  [
+    "cca-defer-series",
+    27182,
+    "B",
+    "local ELF absent or changed since run",
+    "79c78509bd93a482b301ab01aee93e83446b2200267b6d0e0101934357f4ef3f",
+    "3ae5d8e81c5bbb034fa722d8ef6f0877c1c69104584d0923e4e5bfd4971ebc49"
+  ],
+  [
+    "cca-tx-series",
+    12345,
+    "A",
+    "local ELF absent or changed since run",
+    "a76e34e20f13c79f1fb255efd65b5c91b8dd4a7a0378025247e72ea20cee451d",
+    "887a8c9081c30d3745c634fa2243ed1a8b547fb434ac36964c7dff11eb9ddb97"
+  ],
+  [
+    "cca-tx-series",
+    12345,
+    "B",
+    "local ELF absent or changed since run",
+    "cfe43bb6221b0946bb1dad1cca3509f18a4c2cf4916884864e58bdbd32586d6a",
+    "f9668583c779d6c5128c980e86823ce745de7909243913cd1021b7d1ba9712ca"
+  ],
+  [
+    "cca-tx-series",
+    8128,
+    "A",
+    "local ELF absent or changed since run",
+    "a76e34e20f13c79f1fb255efd65b5c91b8dd4a7a0378025247e72ea20cee451d",
+    "887a8c9081c30d3745c634fa2243ed1a8b547fb434ac36964c7dff11eb9ddb97"
+  ],
+  [
+    "cca-tx-series",
+    8128,
+    "B",
+    "local ELF absent or changed since run",
+    "cfe43bb6221b0946bb1dad1cca3509f18a4c2cf4916884864e58bdbd32586d6a",
+    "f9668583c779d6c5128c980e86823ce745de7909243913cd1021b7d1ba9712ca"
+  ],
+  [
+    "cca-tx-series",
+    27182,
+    "A",
+    "local ELF absent or changed since run",
+    "a76e34e20f13c79f1fb255efd65b5c91b8dd4a7a0378025247e72ea20cee451d",
+    "887a8c9081c30d3745c634fa2243ed1a8b547fb434ac36964c7dff11eb9ddb97"
+  ],
+  [
+    "cca-tx-series",
+    27182,
+    "B",
+    "local ELF absent or changed since run",
+    "cfe43bb6221b0946bb1dad1cca3509f18a4c2cf4916884864e58bdbd32586d6a",
+    "f9668583c779d6c5128c980e86823ce745de7909243913cd1021b7d1ba9712ca"
+  ],
+  [
+    "ifs-observe-series",
+    12345,
+    "A",
+    "local ELF absent or changed since run",
+    "c9b9f67c4674ff35a7e2ab64dc9f045deaa0e0f532f49cd08ddd790109168c43",
+    "03881a9ebcd1262a5c5e15203c5d37e6444ffef112510e1769758d623eeef8cc"
+  ],
+  [
+    "ifs-observe-series",
+    12345,
+    "B",
+    "local ELF absent or changed since run",
+    "f2f1aa2fd9dfb98a6b78c4b9c8226ec09a3d9eb73e11eab83e4c024643db257d",
+    "f8101959c3ed7a06543b9d61fb209f5e985107ae61a276fa66ab17df1fe8e6cd"
+  ],
+  [
+    "ifs-observe-series",
+    8128,
+    "A",
+    "local ELF absent or changed since run",
+    "c9b9f67c4674ff35a7e2ab64dc9f045deaa0e0f532f49cd08ddd790109168c43",
+    "03881a9ebcd1262a5c5e15203c5d37e6444ffef112510e1769758d623eeef8cc"
+  ],
+  [
+    "ifs-observe-series",
+    8128,
+    "B",
+    "local ELF absent or changed since run",
+    "f2f1aa2fd9dfb98a6b78c4b9c8226ec09a3d9eb73e11eab83e4c024643db257d",
+    "f8101959c3ed7a06543b9d61fb209f5e985107ae61a276fa66ab17df1fe8e6cd"
+  ]
+]

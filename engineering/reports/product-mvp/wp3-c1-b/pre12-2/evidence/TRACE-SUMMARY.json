@@ -1,0 +1,2211 @@
+{
+  "runs-baseline-0": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-combined-0": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-combined-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-combined-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-combined-56-repeat-1": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-02": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-03": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-04": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-05": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-combined-56-repeat-2": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-02": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-03": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-04": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    },
+    "run-05": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-combined-trace-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 8,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 7,
+            "TX_START": 7,
+            "TX_FRAME_COMPLETE": 7,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 5,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=77 dropped=0 rc=0",
+            "C1B_RADIO_END count=77 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=1080": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 11,
+            "MAC_RX_FRAME": 7,
+            "CCA_END": 6,
+            "CCA_RESULT": 5,
+            "TX_REQUEST": 5,
+            "TX_ARM_CALL": 5,
+            "TX_ARM_RETURN": 5,
+            "TX_START": 5,
+            "TX_FRAME_COMPLETE": 5,
+            "TX_SUCCESS": 5,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "eb"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=68 dropped=0 rc=0",
+            "C1B_RADIO_END count=68 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=1 count=1 dropped=0",
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "core_stages": {},
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=0 dropped=0 count=0 rc=8",
+            "C1B_TRACE_END count=0 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-combined-trace-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 11,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 7,
+            "TX_START": 7,
+            "TX_FRAME_COMPLETE": 7,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 6,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=81 dropped=0 rc=0",
+            "C1B_RADIO_END count=81 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=512": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 9,
+            "MAC_RX_FRAME": 7,
+            "CCA_RESULT": 6,
+            "CCA_END": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "fd"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=73 dropped=0 rc=0",
+            "C1B_RADIO_END count=73 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=1 count=1 dropped=0",
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "core_stages": {},
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=0 dropped=0 count=0 rc=8",
+            "C1B_TRACE_END count=0 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-continuous-20": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-diagnostic-hal-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 11,
+            "BACKOFF_WAIT": 12,
+            "CCA_RESULT": 12,
+            "CCA_END": 11,
+            "TX_REQUEST": 11,
+            "TX_ARM_CALL": 11,
+            "TX_ARM_RETURN": 11,
+            "TX_START": 11,
+            "TX_FRAME_COMPLETE": 11,
+            "TX_SUCCESS": 10,
+            "MAC_RX_FRAME": 4,
+            "ACK_RX_START": 5,
+            "ACK_RX_CALLBACK": 4,
+            "ACK_RX_COMPLETE": 4
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [
+            "73",
+            "74",
+            "75",
+            "76"
+          ],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=128 dropped=169 rc=0",
+            "C1B_RADIO_END count=128 dropped=169"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 10,
+            "completed": 1
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=11 count=11 dropped=0",
+            "C1B_FRAG_END count=11 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=1080": 1,
+            "3:rc=1080": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 9,
+            "CCA_RESULT": 6,
+            "CCA_END": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 12,
+            "ACK_GENERATED": 24,
+            "ACK_SUBMIT": 8,
+            "ACK_ARM_RETURN": 7,
+            "ACK_TX_START": 7,
+            "ACK_TX_COMPLETE": 7
+          },
+          "ack_arm_return": {
+            "1": 7
+          },
+          "ack_generated_dsn": [
+            "73",
+            "74",
+            "75",
+            "76",
+            "77",
+            "78",
+            "79",
+            "7a"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=128 dropped=171 rc=0",
+            "C1B_RADIO_END count=128 dropped=171"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 10,
+            "completed": 1
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=11 count=11 dropped=0",
+            "C1B_FRAG_END count=11 dropped=0"
+          ],
+          "core_stages": {
+            "3:rc=1080": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1,
+            "1:rc=0": 1,
+            "2:rc=1080": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {
+          "73": 1,
+          "74": 1,
+          "75": 1,
+          "76": 1
+        },
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-diagnostic-hal-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-diagnostic-original-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 7,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=71 dropped=0 rc=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=1080": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-diagnostic-original-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 8,
+            "BACKOFF_WAIT": 8,
+            "CCA_RESULT": 8,
+            "CCA_END": 8,
+            "TX_REQUEST": 8,
+            "TX_ARM_CALL": 8,
+            "TX_ARM_RETURN": 8,
+            "TX_START": 8,
+            "TX_FRAME_COMPLETE": 8,
+            "TX_SUCCESS": 7,
+            "MAC_RX_FRAME": 4,
+            "ACK_RX_START": 1,
+            "ACK_RX_CALLBACK": 1,
+            "ACK_RX_COMPLETE": 1,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [
+            "61"
+          ],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=88 dropped=0 rc=0",
+            "C1B_RADIO_END count=88 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=512": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 13,
+            "CCA_RESULT": 11,
+            "CCA_END": 6,
+            "TX_REQUEST": 5,
+            "TX_ARM_CALL": 5,
+            "TX_ARM_RETURN": 5,
+            "TX_START": 5,
+            "TX_FRAME_COMPLETE": 5,
+            "TX_SUCCESS": 5,
+            "MAC_RX_FRAME": 3,
+            "ACK_GENERATED": 3,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1,
+            "ACK_TX_START": 1,
+            "ACK_TX_COMPLETE": 1
+          },
+          "ack_arm_return": {
+            "1": 1
+          },
+          "ack_generated_dsn": [
+            "61"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=76 dropped=0 rc=0",
+            "C1B_RADIO_END count=76 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=1 count=1 dropped=0",
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "core_stages": {},
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=0 dropped=0 count=0 rc=8",
+            "C1B_TRACE_END count=0 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {
+          "61": 1
+        },
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-hal-original-model-0": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-hal-original-model-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-hal-original-model-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-observe-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 7,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 7,
+            "TX_START": 7,
+            "TX_FRAME_COMPLETE": 7,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 5,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=76 dropped=0 rc=0",
+            "C1B_RADIO_END count=76 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=1080": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 10,
+            "MAC_RX_FRAME": 5,
+            "CCA_RESULT": 8,
+            "CCA_END": 6,
+            "TX_REQUEST": 5,
+            "TX_ARM_CALL": 5,
+            "TX_ARM_RETURN": 5,
+            "TX_START": 5,
+            "TX_FRAME_COMPLETE": 5,
+            "TX_SUCCESS": 5,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "52"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=68 dropped=0 rc=0",
+            "C1B_RADIO_END count=68 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=1 count=1 dropped=0",
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "core_stages": {},
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=0 dropped=0 count=0 rc=8",
+            "C1B_TRACE_END count=0 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-observe-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 12,
+            "MAC_RX_FRAME": 6,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 7,
+            "TX_START": 7,
+            "TX_FRAME_COMPLETE": 7,
+            "TX_SUCCESS": 6,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=82 dropped=0 rc=0",
+            "C1B_RADIO_END count=82 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=512": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 7,
+            "CCA_RESULT": 7,
+            "CCA_END": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 6,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "b5"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=71 dropped=0 rc=0",
+            "C1B_RADIO_END count=71 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=1 count=1 dropped=0",
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "core_stages": {},
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=0 dropped=0 count=0 rc=8",
+            "C1B_TRACE_END count=0 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-observe-diagnostic-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 11,
+            "BACKOFF_WAIT": 16,
+            "CCA_RESULT": 16,
+            "MAC_RX_FRAME": 3,
+            "CCA_END": 10,
+            "TX_REQUEST": 10,
+            "TX_ARM_CALL": 10,
+            "TX_ARM_RETURN": 10,
+            "TX_START": 10,
+            "TX_FRAME_COMPLETE": 10,
+            "TX_SUCCESS": 10,
+            "ACK_RX_START": 4,
+            "ACK_RX_CALLBACK": 4,
+            "ACK_RX_COMPLETE": 4
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [
+            "64",
+            "65",
+            "66",
+            "67"
+          ],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=128 dropped=176 rc=0",
+            "C1B_RADIO_END count=128 dropped=176"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 10,
+            "completed": 1
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=11 count=11 dropped=0",
+            "C1B_FRAG_END count=11 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=1080": 1,
+            "3:rc=1080": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 9,
+            "CCA_RESULT": 8,
+            "CCA_END": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 12,
+            "ACK_GENERATED": 23,
+            "ACK_SUBMIT": 7,
+            "ACK_ARM_RETURN": 7,
+            "ACK_TX_START": 7,
+            "ACK_TX_COMPLETE": 7
+          },
+          "ack_arm_return": {
+            "1": 7
+          },
+          "ack_generated_dsn": [
+            "64",
+            "65",
+            "66",
+            "67",
+            "68",
+            "69",
+            "6a"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=128 dropped=173 rc=0",
+            "C1B_RADIO_END count=128 dropped=173"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 10,
+            "completed": 1
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=11 count=11 dropped=0",
+            "C1B_FRAG_END count=11 dropped=0"
+          ],
+          "core_stages": {
+            "3:rc=1080": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1,
+            "1:rc=0": 1,
+            "2:rc=1080": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {
+          "64": 1,
+          "65": 1,
+          "66": 1,
+          "67": 1
+        },
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-observe-diagnostic-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 11,
+            "BACKOFF_WAIT": 13,
+            "CCA_RESULT": 13,
+            "CCA_END": 11,
+            "TX_REQUEST": 11,
+            "TX_ARM_CALL": 11,
+            "TX_ARM_RETURN": 11,
+            "TX_START": 11,
+            "TX_FRAME_COMPLETE": 10,
+            "TX_SUCCESS": 10,
+            "MAC_RX_FRAME": 4,
+            "ACK_RX_START": 4,
+            "ACK_RX_CALLBACK": 4,
+            "ACK_RX_COMPLETE": 4
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [
+            "9a",
+            "9b",
+            "9c",
+            "9d"
+          ],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=128 dropped=66 rc=0",
+            "C1B_RADIO_END count=128 dropped=66"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 5,
+            "completed": 1
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=6 count=6 dropped=0",
+            "C1B_FRAG_END count=6 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=512": 1,
+            "3:rc=512": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 10,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 7,
+            "TX_START": 7,
+            "TX_FRAME_COMPLETE": 7,
+            "TX_SUCCESS": 7,
+            "MAC_RX_FRAME": 11,
+            "ACK_GENERATED": 18,
+            "ACK_SUBMIT": 6,
+            "ACK_ARM_RETURN": 6,
+            "ACK_TX_START": 6,
+            "ACK_TX_COMPLETE": 6,
+            "ACK_RX_START": 1,
+            "ACK_RX_CALLBACK": 1
+          },
+          "ack_arm_return": {
+            "1": 6
+          },
+          "ack_generated_dsn": [
+            "9a",
+            "9b",
+            "9c",
+            "9d",
+            "9e",
+            "9f"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=128 dropped=66 rc=0",
+            "C1B_RADIO_END count=128 dropped=66"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 5,
+            "completed": 1
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=6 count=6 dropped=0",
+            "C1B_FRAG_END count=6 dropped=0"
+          ],
+          "core_stages": {
+            "3:rc=512": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1,
+            "1:rc=0": 1,
+            "2:rc=512": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {
+          "9a": 1,
+          "9b": 1,
+          "9c": 1,
+          "9d": 1
+        },
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-temp-56-trace-hal": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 8,
+            "MAC_RX_FRAME": 6,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 7,
+            "TX_START": 7,
+            "TX_FRAME_COMPLETE": 7,
+            "TX_SUCCESS": 6,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "82"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=81 dropped=0 rc=0",
+            "C1B_RADIO_END count=81 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=56": 1,
+            "3:rc=56": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 11,
+            "CCA_RESULT": 6,
+            "CCA_END": 7,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 5,
+            "MAC_RX_FRAME": 7,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "d1"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=78 dropped=0 rc=0",
+            "C1B_RADIO_END count=78 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "3:rc=56": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1,
+            "1:rc=0": 1,
+            "2:rc=56": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-temp-56-trace-original": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 10,
+            "MAC_RX_FRAME": 5,
+            "CCA_RESULT": 9,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 7,
+            "TX_START": 7,
+            "TX_FRAME_COMPLETE": 7,
+            "TX_SUCCESS": 6,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "8d"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=84 dropped=0 rc=0",
+            "C1B_RADIO_END count=84 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=56": 1,
+            "3:rc=56": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 14,
+            "CCA_RESULT": 6,
+            "CCA_END": 7,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 5,
+            "MAC_RX_FRAME": 7,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "b6"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=81 dropped=0 rc=0",
+            "C1B_RADIO_END count=81 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "3:rc=56": 1,
+            "4:rc=0": 1,
+            "5:rc=0": 1,
+            "1:rc=0": 1,
+            "2:rc=56": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=5 dropped=0 count=5 rc=0",
+            "C1B_TRACE_END count=5 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-temp-original-0": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=1 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-temp-original-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-temp-original-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": null,
+          "ack_arm_return": null,
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [],
+          "fragments": null,
+          "fragment_bounds": [],
+          "core_stages": null,
+          "core_bounds": []
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-temp-original-trace-1024": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 13,
+            "MAC_RX_FRAME": 6,
+            "CCA_END": 7,
+            "CCA_RESULT": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 5,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=76 dropped=0 rc=0",
+            "C1B_RADIO_END count=76 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=1080": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 8,
+            "CCA_RESULT": 8,
+            "CCA_END": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 5,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "91"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=72 dropped=0 rc=0",
+            "C1B_RADIO_END count=72 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=1 count=1 dropped=0",
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "core_stages": {},
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=0 dropped=0 count=0 rc=8",
+            "C1B_TRACE_END count=0 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  },
+  "runs-temp-original-trace-456": {
+    "run-01": {
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 11,
+            "MAC_RX_FRAME": 6,
+            "CCA_END": 7,
+            "CCA_RESULT": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 5,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "ack_arm_return": {},
+          "ack_generated_dsn": [],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=74 dropped=0 rc=0",
+            "C1B_RADIO_END count=74 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 0,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=0 count=0 dropped=0",
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "core_stages": {
+            "1:rc=0": 1,
+            "2:rc=512": 1
+          },
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=2 dropped=0 count=2 rc=8",
+            "C1B_TRACE_END count=2 dropped=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 6,
+            "CCA_RESULT": 6,
+            "CCA_END": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 6,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "ack_arm_return": {
+            "0": 1
+          },
+          "ack_generated_dsn": [
+            "6d"
+          ],
+          "ack_received_dsn": [],
+          "radio_bounds": [
+            "C1B_RADIO_BEGIN capacity=128 count=69 dropped=0 rc=0",
+            "C1B_RADIO_END count=69 dropped=0"
+          ],
+          "fragments": {
+            "frag1": 1,
+            "fragn": 0,
+            "completed": 0
+          },
+          "fragment_bounds": [
+            "C1B_FRAG_BEGIN capacity=64 peak=1 count=1 dropped=0",
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "core_stages": {},
+          "core_bounds": [
+            "C1B_TRACE_BEGIN capacity=64 peak=0 dropped=0 count=0 rc=8",
+            "C1B_TRACE_END count=0 dropped=0"
+          ]
+        }
+      },
+      "candidate_dsn_matches": {
+        "A_to_B": {},
+        "B_to_A": {}
+      }
+    }
+  }
+}

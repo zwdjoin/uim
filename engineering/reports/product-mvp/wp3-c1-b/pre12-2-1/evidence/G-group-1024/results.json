@@ -1,0 +1,64 @@
+{
+  "elf_a_sha256": "f106b985a42ee2d38a54c994bcb565486fc73b54f2dad9bc01e124fbba52dc4e",
+  "elf_b_sha256": "0af49456d77dcc6587ebe3ed8ca38980acceaa5cb81a5cdd3312a112829344fe",
+  "infrastructure_sha256": "316bb1fd56f0103431cd84b25d31370a5daff4afcb57d13d4b3665ffbf087675",
+  "platform_sha256": "4b368678d6f319c6d4e61cd4bda1d6b7e0e5f6be183eb127721e344539c9843e",
+  "robot_sha256": "c67585aafa6b55aad072632451aca2cb6ee96ddac3be4dc0acf27b4ade9d0782",
+  "runs": [
+    {
+      "run": 1,
+      "returncode": 0,
+      "delivered": false,
+      "seconds": 31.338,
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio_events": {},
+          "fragment_dispatch": {},
+          "fragment_summary": [],
+          "radio_summary": [],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio_events": {},
+          "fragment_dispatch": {},
+          "fragment_summary": [],
+          "radio_summary": [],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        }
+      },
+      "command": [
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/G-ppi-group/renode-test",
+        "--skip-building",
+        "--save-logs",
+        "always",
+        "--renode-config",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/renode-config.ini",
+        "-r",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/G-group-1024/run-01/robot",
+        "--variable",
+        "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/G-ppi-group",
+        "--variable",
+        "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-A-OFF/zephyr/zephyr.elf",
+        "--variable",
+        "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/G-group-1024/run-01/A.uart.log",
+        "--variable",
+        "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-B-OFF/zephyr/zephyr.elf",
+        "--variable",
+        "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/G-group-1024/run-01/B.uart.log",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/control.robot"
+      ]
+    }
+  ]
+}

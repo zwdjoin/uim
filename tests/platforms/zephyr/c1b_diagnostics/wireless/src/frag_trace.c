@@ -5,6 +5,10 @@
 #include <zephyr/sys/printk.h>
 #include <string.h>
 
+#ifdef C1B_TRACE_WINDOW
+#include <zephyr/sys/atomic.h>
+extern atomic_t c1b_trace_active;
+#endif
 #define CAP 64
 struct frag_event {
     uint32_t cycle, length, completed_length;
@@ -25,6 +29,9 @@ static uint8_t copy_addr(uint8_t *dst, struct net_linkaddr *addr)
 }
 enum net_verdict __wrap_ieee802154_6lo_reassemble(struct net_pkt *pkt)
 {
+#ifdef C1B_TRACE_WINDOW
+    if (!atomic_get(&c1b_trace_active)) return __real_ieee802154_6lo_reassemble(pkt);
+#endif
     struct frag_event e = {0};
     bool fragment = false;
     if (pkt && pkt->buffer && pkt->buffer->len >= 4) {

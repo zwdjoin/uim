@@ -1,0 +1,19 @@
+Preparing suites
+Will run the following 1 test files:
+  - /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/engineering/reports/product-mvp/wp3-c1-b/pre12-2/tools/temp-workqueue.robot
+
+Starting suites
+Running suite on Renode pid 283 using port 49152: /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/engineering/reports/product-mvp/wp3-c1-b/pre12-2/tools/temp-workqueue.robot
++++++ Starting test 'temp-workqueue.Temperature System Workqueue'
+!!!!! Log saved to "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/K-workqueue/robot//logs/temp-workqueue.Temperature_System_Workqueue.fail0.log"
++++++ Finished test 'temp-workqueue.Temperature System Workqueue' in 7.69 seconds with status [92mOK[0m
+Suite /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/engineering/reports/product-mvp/wp3-c1-b/pre12-2/tools/temp-workqueue.robot finished successfully in 7.91 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 283
+Renode pid 283 closed
+Aggregating all robot results
+Output:  /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/K-workqueue/robot/robot_output.xml
+Log:     /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/K-workqueue/robot/log.html
+Report:  /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/K-workqueue/robot/report.html
+Tests finished successfully :)

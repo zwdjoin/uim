@@ -1,0 +1,47 @@
+From 56037d3f196d8b8871e6ef8dc7d5433dd5fc0bfa Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:38:26 +0800
+Subject: [PATCH] Experiment: synchronize EGU MMIO and latch event before
+ interrupt
+
+---
+ .../Peripherals/Miscellaneous/NRF52840_EGU.cs     | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
+index df91b1cb0..cdb6caa4d 100644
+--- a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
+@@ -24,6 +24,19 @@ public NRF52840_EGU(IMachine machine) : base(machine)
+             Reset();
+         }
+ 
++        public override uint ReadDoubleWord(long offset)
++        {
++            NRF52840Timing.Sync(Machine);
++            return base.ReadDoubleWord(offset);
++        }
++
++        public override void WriteDoubleWord(long offset, uint value)
++        {
++            NRF52840Timing.Sync(Machine);
++            base.WriteDoubleWord(offset, value);
++            NRF52840Timing.CompleteWrite(Machine);
++        }
++
+         public override void Reset()
+         {
+             interruptManager.Reset();
+@@ -44,8 +57,8 @@ private void DefineRegisters()
+                 {
+                     if(value)
+                     {
+-                        interruptManager.SetInterrupt((Events)i);
+                         events[i].Value = true;
++                        interruptManager.SetInterrupt((Events)i);
+ 
+                         this.NoisyLog("Triggering event {0}.", i);
+ 
+-- 
+2.50.1 (Apple Git-155)
+

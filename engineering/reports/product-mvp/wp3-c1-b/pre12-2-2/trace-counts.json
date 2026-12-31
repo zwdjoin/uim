@@ -1,0 +1,69 @@
+{
+  "trace-fault-456.csv": {
+    "ack_requested_tx": 1,
+    "ack_tx_end": 1,
+    "crc_ok": 10,
+    "injected_ack_drop": 1,
+    "rx_state_1": 1,
+    "rx_state_3": 11,
+    "tx_end": 13,
+    "tx_type_1": 12,
+    "tx_type_2": 1
+  },
+  "trace-fault-observe-456.csv": {
+    "ack_requested_tx": 1,
+    "ack_tx_end": 1,
+    "crc_ok": 10,
+    "injected_ack_drop": 1,
+    "rx_state_11": 1,
+    "rx_state_3": 11,
+    "rx_state_9": 1,
+    "tx_end": 14,
+    "tx_type_1": 13,
+    "tx_type_2": 1
+  },
+  "trace-observe-1024.csv": {
+    "ack_dsn_match_candidate": 22,
+    "ack_requested_tx": 22,
+    "ack_rx_crc_ok": 22,
+    "ack_tx_end": 22,
+    "crc_ok": 52,
+    "rx_state_2": 2,
+    "rx_state_3": 53,
+    "tx_end": 55,
+    "tx_type_1": 33,
+    "tx_type_2": 22
+  },
+  "trace-observe-456.csv": {
+    "ack_dsn_match_candidate": 12,
+    "ack_requested_tx": 12,
+    "ack_rx_crc_ok": 12,
+    "ack_tx_end": 12,
+    "crc_ok": 33,
+    "rx_state_2": 2,
+    "rx_state_3": 34,
+    "tx_end": 36,
+    "tx_type_1": 24,
+    "tx_type_2": 12
+  },
+  "trace-success-0-01.csv": {
+    "ack_dsn_match_candidate": 2,
+    "ack_requested_tx": 2,
+    "ack_rx_crc_ok": 2,
+    "ack_tx_end": 2,
+    "crc_ok": 15,
+    "rx_state_3": 16,
+    "tx_end": 16,
+    "tx_type_1": 14,
+    "tx_type_2": 2
+  },
+  "trace-success-0-02.csv": {
+    "ack_requested_tx": 1,
+    "crc_ok": 10,
+    "rx_state_11": 1,
+    "rx_state_3": 11,
+    "rx_state_9": 1,
+    "tx_end": 13,
+    "tx_type_1": 13
+  }
+}

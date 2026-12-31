@@ -1,0 +1,72 @@
+{
+  "elf_a_sha256": "3595b203198482e2c501d999d015eb78518cfbe438f1cb493efe41ae6266da2d",
+  "elf_b_sha256": "44f5f0270040358980a21333e1e64fc4c2123dfb217ce3d5ec17241afae42c67",
+  "infrastructure_sha256": "12d294ee9b28b550265d446560396d80f16c4acc86d35b49b84594aac479c400",
+  "platform_sha256": "4b368678d6f319c6d4e61cd4bda1d6b7e0e5f6be183eb127721e344539c9843e",
+  "robot_sha256": "6b5b32449ad3875405d392a40d4b6014b9fa4e02b51874ea5b20c09917246616",
+  "runs": [
+    {
+      "run": 1,
+      "returncode": 1,
+      "delivered": false,
+      "seconds": 126.992,
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio_events": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 7,
+            "CCA_RESULT": 7,
+            "CCA_END": 7,
+            "TX_REQUEST": 7,
+            "TX_ARM_CALL": 7,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6
+          },
+          "fragment_dispatch": {},
+          "fragment_summary": [
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "radio_summary": [],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        },
+        "B": {
+          "result": [],
+          "radio_events": {},
+          "fragment_dispatch": {},
+          "fragment_summary": [],
+          "radio_summary": [],
+          "queue_summary": []
+        }
+      },
+      "command": [
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/renode-diagnostic/renode-test",
+        "--skip-building",
+        "--save-logs",
+        "always",
+        "--renode-config",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/renode-config.ini",
+        "-r",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/runs-diagnostic-original-1024/run-01/robot",
+        "--variable",
+        "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/renode-diagnostic",
+        "--variable",
+        "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/fw-original-1024-A-ON/zephyr/zephyr.elf",
+        "--variable",
+        "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/runs-diagnostic-original-1024/run-01/A.uart.log",
+        "--variable",
+        "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/fw-original-1024-B-ON/zephyr/zephyr.elf",
+        "--variable",
+        "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/runs-diagnostic-original-1024/run-01/B.uart.log",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/engineering/reports/product-mvp/wp3-c1-b/pre12-2/tools/trace-on.robot"
+      ]
+    }
+  ]
+}

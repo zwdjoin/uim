@@ -1,0 +1,18 @@
+Preparing suites
+Will run the following 1 test files:
+  - tests/platforms/zephyr/c1b_diagnostics/wireless/trace_off.robot
+
+Starting suites
+Running suite on Renode pid 90732 using port 49152: tests/platforms/zephyr/c1b_diagnostics/wireless/trace_off.robot
++++++ Starting test 'trace_off.Run Diagnostic-Free Wireless Control'
++++++ Finished test 'trace_off.Run Diagnostic-Free Wireless Control' in 16.64 seconds with status [92mOK[0m
+Suite tests/platforms/zephyr/c1b_diagnostics/wireless/trace_off.robot finished successfully in 16.7 seconds.
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Closing Renode pid 90732
+Renode pid 90732 closed
+Aggregating all robot results
+Output:  /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/build/pre12-1-run-56-timer-model/robot/robot_output.xml
+Log:     /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/build/pre12-1-run-56-timer-model/robot/log.html
+Report:  /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/build/pre12-1-run-56-timer-model/robot/report.html
+Tests finished successfully :)

@@ -1,0 +1,122 @@
+[
+  {
+    "size": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final-trace/renode-test",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--skip-building",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final-trace",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/accepted-v2/sim-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/accepted-v2/sim-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_3_control.robot"
+    ],
+    "elf_sha256": {
+      "A": "30e8907d172273c8fe046ca756add57546d96a1654de1723287c739420ef1769",
+      "B": "520e3eaed1609da3627602b0709c5d1c6496d3b85c0b07cc001630311edb87d9"
+    }
+  },
+  {
+    "size": 512,
+    "passed": false,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=0 failed=0 status=0 received=0"
+      ]
+    },
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final-trace/renode-test",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--skip-building",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final-trace",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/accepted-v2/sim-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/accepted-v2/sim-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_3_control.robot"
+    ],
+    "elf_sha256": {
+      "A": "041526fbbd2e6206d892b3e89424592f9382042d8b32bd1938730778013f6a1a",
+      "B": "f181d3f2e931ac5afd78dc58a7ee17cff277dc41e298cbfeef63c7a01645bc75"
+    }
+  },
+  {
+    "size": 1080,
+    "passed": false,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=0 failed=0 status=0 received=0"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final-trace/renode-test",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--skip-building",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final-trace",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/accepted-v2/sim-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/accepted-v2/sim-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/build/pre12-2-3/sim-fault/1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-3-investigation/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_3_control.robot"
+    ],
+    "elf_sha256": {
+      "A": "855d62e456db3552c2881c6bbb50cbda82872853c01303be311522043847068f",
+      "B": "dd3363a7e953722ec3b5b2b4e46f57ff5d5097f23755aa00e1819bc39bec3917"
+    }
+  }
+]

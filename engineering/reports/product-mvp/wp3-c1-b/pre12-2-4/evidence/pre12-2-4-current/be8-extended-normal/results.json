@@ -1,0 +1,1652 @@
+[
+  {
+    "seed": 12345,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:12345",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 12.032
+  },
+  {
+    "seed": 12345,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:12345",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.408
+  },
+  {
+    "seed": 12345,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:12345",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-12345-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.067
+  },
+  {
+    "seed": 8128,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:8128",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.927
+  },
+  {
+    "seed": 8128,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:8128",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.951
+  },
+  {
+    "seed": 8128,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:8128",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-8128-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.301
+  },
+  {
+    "seed": 4242,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:4242",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.859
+  },
+  {
+    "seed": 4242,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:4242",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.304
+  },
+  {
+    "seed": 4242,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:4242",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-4242-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.396
+  },
+  {
+    "seed": 15,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:15",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.075
+  },
+  {
+    "seed": 15,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:15",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.95
+  },
+  {
+    "seed": 15,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:15",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-15-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.944
+  },
+  {
+    "seed": 23,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:23",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.998
+  },
+  {
+    "seed": 23,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:23",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.769
+  },
+  {
+    "seed": 23,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:23",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-23-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.288
+  },
+  {
+    "seed": 31,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:31",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.853
+  },
+  {
+    "seed": 31,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:31",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.873
+  },
+  {
+    "seed": 31,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:31",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-31-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.369
+  },
+  {
+    "seed": 42,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:42",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.993
+  },
+  {
+    "seed": 42,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:42",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.928
+  },
+  {
+    "seed": 42,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:42",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-42-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.014
+  },
+  {
+    "seed": 73,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:73",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 11.092
+  },
+  {
+    "seed": 73,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:73",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 14.634
+  },
+  {
+    "seed": 73,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:73",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-73-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.854
+  },
+  {
+    "seed": 101,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:101",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 16.336
+  },
+  {
+    "seed": 101,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:101",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 12.944
+  },
+  {
+    "seed": 101,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:101",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-101-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 16.817
+  },
+  {
+    "seed": 999,
+    "core_bytes": 56,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-0/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:999",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-0/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-0-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-0/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "99070509d1bf06cc67ffbedd0fb2de41b99a0512a50525214df8681f7fe9b57b",
+      "B": "c60640eb3aea49e0f21ea077406d9f7825833105c95d1f8533db5a55d2e89616"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 13.965
+  },
+  {
+    "seed": 999,
+    "core_bytes": 512,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-456/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:999",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-456/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-456-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-456/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "54958ae4d8ca0b059677dd656f72c843b8e10821797bede44c1648d8affa373a",
+      "B": "ddd796d12bb3ed2951b3cd8f147aedaea8db4fd0734ce08fafadc2a58ea801f5"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 12.834
+  },
+  {
+    "seed": 999,
+    "core_bytes": 1080,
+    "passed": true,
+    "returncode": 0,
+    "nodes": {
+      "A": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ],
+      "B": [
+        "C1B_WIRELESS_RESULT done=1 failed=0 status=0 received=1"
+      ]
+    },
+    "exchanges": {},
+    "drop_ack": false,
+    "injected_ack_losses": 0,
+    "quantum": "0.00001",
+    "command": [
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/renode-test",
+      "--skip-building",
+      "--robot-framework-remote-server-port",
+      "0",
+      "--save-logs",
+      "always",
+      "--renode-config",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/config.ini",
+      "-r",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-1024/robot",
+      "--variable",
+      "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final",
+      "--variable",
+      "SEED:999",
+      "--variable",
+      "QUANTUM:0.00001",
+      "--variable",
+      "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-A/zephyr/zephyr.elf",
+      "--variable",
+      "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-1024/A.uart.log",
+      "--variable",
+      "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-normal-1024-B/zephyr/zephyr.elf",
+      "--variable",
+      "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/build/pre12-2-4/be8-extended-normal/seed-999-1024/B.uart.log",
+      "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-4-concurrent-mac/tests/platforms/zephyr/c1b_diagnostics/tools/pre12_2_4_barrier.robot"
+    ],
+    "elf_sha256": {
+      "A": "f2b9d410881ca1b843bf5a102367cded82f0a7a4666c65568ae9df5e4ef0caeb",
+      "B": "2c1a5439bae9e72054e27d3bbcbef3268687731a60c5230601f1075f72b3af5a"
+    },
+    "config_sha256": {
+      "A": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3",
+      "B": "f36c6dd93a24fdcb59bb3ebe8a73b2ae707225e1bf84523ff96be2c7829392e3"
+    },
+    "runtime_sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+    "seconds": 10.902
+  }
+]

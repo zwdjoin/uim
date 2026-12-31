@@ -1,0 +1,122 @@
+From 08c93411e7919e6584e4c5cf2b38d6f35b8275d9 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:13:16 +0800
+Subject: [PATCH] Experiment: apply PPI group tasks to channel enable bits
+
+---
+ .../Peripherals/Miscellaneous/NRF52840_PPI.cs | 32 ++++++-------------
+ .../NRF52840_PPIGroupTests.cs                 | 31 ++++++++++++++++++
+ 2 files changed, 41 insertions(+), 22 deletions(-)
+ create mode 100644 src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+
+diff --git a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
+index ecb046b31..f50af694c 100644
+--- a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
+@@ -30,10 +30,6 @@ public NRF52840_PPI(IMachine machine) : base(machine)
+         public override void Reset()
+         {
+             base.Reset();
+-            for(var i = 0; i < ChannelGroups; i++)
+-            {
+-                channelGroupEnabled[i] = false;
+-            }
+             for(var i = 0; i < ConfigurableChannels; i++)
+             {
+                 eventEndpoint[i] = 0;
+@@ -73,7 +69,10 @@ private void DefineRegisters()
+                     {
+                         if(value)
+                         {
+-                            channelGroupEnabled[j] = true;
++                            for(var channel = 0; channel < Channels; channel++)
++                            {
++                                if(channelGroups[j][channel].Value) channelEnabled[channel].Value = true;
++                            }
+                         }
+                     })
+                 ;
+@@ -83,7 +82,10 @@ private void DefineRegisters()
+                     {
+                         if(value)
+                         {
+-                            channelGroupEnabled[j] = false;
++                            for(var channel = 0; channel < Channels; channel++)
++                            {
++                                if(channelGroups[j][channel].Value) channelEnabled[channel].Value = false;
++                            }
+                         }
+                     })
+                 ;
+@@ -235,21 +237,8 @@ private void EventReceived(int id, uint offset)
+             }
+             if(!channelEnabled[id].Value)
+             {
+-                var foundGroup = false;
+-                // if the channel is disabled, it may be enabled by a group
+-                for(var i = 0; i < ChannelGroups; i++)
+-                {
+-                    if(channelGroupEnabled[i] && channelGroups[i][id].Value)
+-                    {
+-                        foundGroup = true;
+-                        break;
+-                    }
+-                }
+-                if(!foundGroup)
+-                {
+-                    this.Log(LogLevel.Noisy, "Received an event on channel {0} from 0x{1:X}, but it's disabled.", id, eventEndpoint[id]);
+-                    return;
+-                }
++                this.Log(LogLevel.Noisy, "Received an event on channel {0} from 0x{1:X}, but it's disabled.", id, eventEndpoint[id]);
++                return;
+             }
+             if(taskEndpoint[id] != 0)
+             {
+@@ -273,7 +262,6 @@ private void EventReceived(int id, uint offset)
+         private readonly uint[] eventEndpoint = new uint[Channels];
+         private readonly uint[] taskEndpoint = new uint[Channels];
+         private readonly uint[] forkEndpoint = new uint[Channels];
+-        private readonly bool[] channelGroupEnabled = new bool[ChannelGroups];
+ 
+         private readonly IFlagRegisterField[][] channelGroups = new IFlagRegisterField[ChannelGroups][];
+ 
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+new file mode 100644
+index 000000000..e9937a69e
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+@@ -0,0 +1,31 @@
++// This file is licensed under the MIT License.
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Miscellaneous;
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_PPIGroupTests
++    {
++        [Test]
++        public void GroupTasksUpdateChannelEnableRegister()
++        {
++            using(var emulation = new Emulation())
++            {
++                var machine = new Machine();
++                emulation.AddMachine(machine);
++                var ppi = new NRF52840_PPI(machine);
++                machine.SystemBus.Register(ppi, new Antmicro.Renode.Peripherals.Bus.BusRangeRegistration(0x4001f000, 0x1000));
++                ppi.WriteDoubleWord(0x800, 1u << 7);
++                ppi.WriteDoubleWord(0x000, 1);
++                Assert.AreEqual(1u << 7, ppi.ReadDoubleWord(0x500));
++                ppi.WriteDoubleWord(0x004, 1);
++                Assert.AreEqual(0u, ppi.ReadDoubleWord(0x500));
++                ppi.WriteDoubleWord(0x504, 1u << 7);
++                ppi.WriteDoubleWord(0x004, 1);
++                Assert.AreEqual(0u, ppi.ReadDoubleWord(0x500));
++            }
++        }
++    }
++}
+-- 
+2.50.1 (Apple Git-155)
+

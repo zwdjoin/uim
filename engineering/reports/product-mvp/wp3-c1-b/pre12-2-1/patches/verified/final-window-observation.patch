@@ -1,0 +1,216 @@
+--- a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
++++ b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+@@ -34,12 +34,15 @@
+         public override uint ReadDoubleWord(long offset)
+         {
+             NRF52840Timing.Sync(Machine);
+-            return base.ReadDoubleWord(offset);
++            var result = base.ReadDoubleWord(offset);
++            if(offset >= 0x540 && offset < 0x558) Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 101, (ulong)offset, result, compares[1], running ? 1UL : 0UL);
++            return result;
+         }
+ 
+         public override void WriteDoubleWord(long offset, uint value)
+         {
+             NRF52840Timing.Sync(Machine);
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 100, (ulong)offset, value, baseCount, running ? 1UL : 0UL);
+             base.WriteDoubleWord(offset, value);
+             NRF52840Timing.CompleteWrite(Machine);
+         }
+@@ -127,6 +130,7 @@
+         }
+         private void CompareReached()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 102, scheduledTarget, baseCount);
+             if(!running || !TimerMode) return;
+             baseCount = scheduledTarget;
+             var matches = new bool[numberOfEvents];
+--- a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
+@@ -36,6 +36,7 @@
+                     var resetVersion = resetGeneration;
+                     ((BaseClockSource)Machine.ClockSource).PostAfterAdvance(() =>
+                     {
++                        Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 202, (ulong)j, task, fork);
+                         if(resetVersion != resetGeneration) return;
+                         if(task != 0) BusController.WriteDoubleWord(task, 1);
+                         if(fork != 0) { BusController.WriteDoubleWord(fork, 1); }
+@@ -80,6 +81,7 @@
+         public override void WriteDoubleWord(long offset, uint value)
+         {
+             NRF52840Timing.Sync(Machine);
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 200, (ulong)offset, value);
+             if(offset == 0x504 || offset == 0x508 || (offset >= 0x510 && offset <= 0x5ac))
+             if(!initialized)
+             {
+@@ -275,6 +277,7 @@
+                 // this happens when we are registered for an event in the peripheral, but we receive a different one
+                 return;
+             }
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 201, (ulong)id, eventEndpoint[id], taskEndpoint[id], channelEnabled[id].Value ? 1UL : 0UL);
+             if(!channelEnabled[id].Value) return;
+             if(propagationTimers[id].Enabled) return;
+             pendingTask[id] = taskEndpoint[id];
+--- a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_EGU.cs
+@@ -33,6 +33,7 @@
+         public override void WriteDoubleWord(long offset, uint value)
+         {
+             NRF52840Timing.Sync(Machine);
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 300, (ulong)offset, value);
+             base.WriteDoubleWord(offset, value);
+             NRF52840Timing.CompleteWrite(Machine);
+         }
+@@ -57,6 +58,7 @@
+                 {
+                     if(value)
+                     {
++                        Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 301, (ulong)i);
+                         events[i].Value = true;
+                         interruptManager.SetInterrupt((Events)i);
+ 
+--- a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
++++ b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+@@ -118,6 +118,7 @@
+ 
+         public void ReceiveFrame(byte[] frame, IRadio sender)
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 400, (ulong)radioState, (ulong)frame.Length, Antmicro.Renode.Time.Pre12WindowTrace.Hash(frame));
+             var rxStamp = TimeDomainsManager.Instance.GetEffectiveVirtualTimeStamp();
+             var addressLength = (int)baseAddressLength.Value + 1;
+             var headerLengthInAir = HeaderLengthInAir();
+@@ -405,6 +406,7 @@
+ 
+         private void SetEvent(Events @event)
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 401, (ulong)@event, (ulong)radioState);
+             lock(irqGate) events[(int)@event].Value = true;
+             EventTriggered?.Invoke((uint)@event * 4 + 0x100);
+ 
+@@ -538,6 +540,7 @@
+ 
+         private void Disable()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 0, (ulong)radioState);
+             BitCounterStop();
+             if(IsIEEE802154Mode && (radioState == State.RxDisable || radioState == State.TxDisable)) return;
+             ++radioOperationGeneration;
+@@ -598,6 +601,7 @@
+ 
+         private void TxEnable()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 1, (ulong)radioState);
+             if(IsIEEE802154Mode)
+             {
+                 ++radioOperationGeneration;
+@@ -620,6 +624,7 @@
+ 
+         private void RxEnable()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 2, (ulong)radioState);
+             if(IsIEEE802154Mode)
+             {
+                 ++radioOperationGeneration;
+@@ -642,6 +647,7 @@
+ 
+         private void Start()
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 402, 3, (ulong)radioState);
+             // common task for both reception and transmission
+             if(radioState == State.TxIdle)
+             {
+@@ -719,6 +725,9 @@
+             BusController.ReadBytes((ulong)(dataAddress + headerLengthInRAM), payloadLengthInRAM, data, addressLength + headerLengthInAir);
+             this.Log(LogLevel.Noisy, "Data: {0} Maxlen {1} statlen {2}", Misc.PrettyPrintCollectionHex(data), maxPacketLength.Value, staticLength.Value);
+ 
++            var pos = addressLength + headerLengthInAir;
++            if(payloadLengthInRAM >= 3 && pos + 2 < data.Length)
++                Antmicro.Renode.Time.Pre12WindowTrace.Record(Machine, 404, payloadLengthOnAir, (ulong)(data[pos] | (data[pos+1] << 8)), data[pos+2], Antmicro.Renode.Time.Pre12WindowTrace.Hash(data));
+             var txStamp = TimeDomainsManager.Instance.GetEffectiveVirtualTimeStamp();
+             FrameSent?.Invoke(this, data);
+ 
+--- a/src/Emulator/Main/Peripherals/Wireless/WirelessMedium.cs
++++ b/src/Emulator/Main/Peripherals/Wireless/WirelessMedium.cs
+@@ -100,6 +100,7 @@
+ 
+         private void FrameSentHandler(IRadio sender, byte[] packet)
+         {
++            Antmicro.Renode.Time.Pre12WindowTrace.Record(sender.GetMachine(), 500, (ulong)packet.Length, Antmicro.Renode.Time.Pre12WindowTrace.Hash(packet));
+             var senderPosition = radios[sender];
+             var currentEmulation = EmulationManager.Instance.CurrentEmulation;
+             currentEmulation.TryGetEmulationElementName(sender, out var senderName);
+@@ -139,6 +140,7 @@
+                     continue;
+                 }
+ 
++                Antmicro.Renode.Time.Pre12WindowTrace.Record(receiver.GetMachine(), 501, (ulong)packet.Length, Antmicro.Renode.Time.Pre12WindowTrace.Hash(packet), vts.TimeElapsed.Ticks);
+                 receiver.GetMachine().HandleTimeDomainEvent(receiver.ReceiveFrame, packetCopy, sender, vts, () =>
+                 {
+                     this.NoisyLog("Packet {0}:chan{1} -> {2}:chan{3} delivered, size {4}.",
+--- /dev/null
++++ b/src/Emulator/Main/Time/Pre12WindowTrace.cs
+@@ -0,0 +1,64 @@
++// Experimental trace only. No trace is written unless UIM_WINDOW_TRACE is set.
++using System;
++using System.IO;
++using System.Runtime.CompilerServices;
++using Antmicro.Renode.Core;
++namespace Antmicro.Renode.Time
++{
++    public static class Pre12WindowTrace
++    {
++        private struct Entry { public ulong Local, Clock, A, B, C, D; public int Machine, Kind; public long Seq; }
++        private const int Capacity = 32768, Pre = 16000, Post = 1500;
++        private static readonly Entry[] Buffer = new Entry[Capacity];
++        private static readonly object Gate = new object();
++        private static readonly string Path = Environment.GetEnvironmentVariable("UIM_WINDOW_TRACE");
++        private static long total, trigger = -1;
++        private static bool stopped;
++        static Pre12WindowTrace()
++        {
++            if(Path == null) return;
++            AppDomain.CurrentDomain.ProcessExit += (_, __) =>
++            {
++                lock(Gate)
++                {
++                    long start = Math.Max(0, total - Capacity);
++                    if(trigger >= 0) start = Math.Max(start, trigger - Pre);
++                    using(var w = new StreamWriter(new FileStream(Path, FileMode.CreateNew, FileAccess.Write, FileShare.Read)))
++                    {
++                        w.WriteLine("sequence,local_ticks,clock_ticks,machine,kind,a,b,c,d");
++                        for(long i = start; i < total; i++)
++                        {
++                            var e = Buffer[i % Capacity];
++                            w.WriteLine($"{e.Seq},{e.Local},{e.Clock},{e.Machine},{e.Kind},{e.A},{e.B},{e.C},{e.D}");
++                        }
++                    }
++                    File.WriteAllText(Path + ".summary", $"capacity={Capacity} total={total} start={start} trigger={trigger} frozen={stopped} overwritten={Math.Max(0, total-Capacity)}\n");
++                }
++            };
++        }
++        public static void Record(IMachine machine, int kind, ulong a=0, ulong b=0, ulong c=0, ulong d=0)
++        {
++            if(Path == null || stopped) return;
++            if(kind == 201 && !Relevant(b) && !Relevant(c)) return;
++            if(kind == 202 && !Relevant(b) && !Relevant(c)) return;
++            lock(Gate)
++            {
++                if(stopped) return;
++                if(trigger < 0 && kind == 101 && a == 0x54c && c == 130 && b >= 130) trigger = total;
++                Buffer[total % Capacity] = new Entry { Seq=total, Local=machine.LocalTimeSource.ElapsedVirtualTime.Ticks,
++                    Clock=machine.ClockSource.CurrentValue.Ticks, Machine=RuntimeHelpers.GetHashCode(machine), Kind=kind,A=a,B=b,C=c,D=d };
++                total++;
++                if(trigger >= 0 && total >= trigger + Post) stopped = true;
++            }
++        }
++        private static bool Relevant(ulong address)
++        {
++            var page = address & 0xfffff000UL;
++            return page == 0x40001000 || page == 0x40008000 || page == 0x40017000 || page == 0x4000b000;
++        }
++        public static uint Hash(byte[] data)
++        {
++            unchecked { uint h = 2166136261; foreach(var b in data) h = (h ^ b) * 16777619; return h; }
++        }
++    }
++}

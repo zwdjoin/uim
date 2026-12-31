@@ -1,0 +1,252 @@
+diff --git a/include/zephyr/net/ieee802154.h b/include/zephyr/net/ieee802154.h
+index 023ad455..5255b5a8 100644
+--- a/include/zephyr/net/ieee802154.h
++++ b/include/zephyr/net/ieee802154.h
+@@ -266,6 +266,11 @@ struct ieee802154_rx_duplicate_entry {
+ #endif
+ 
+ struct ieee802154_context {
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++	struct k_spinlock access_priority_lock;
++	uint32_t access_priority_last_ms;
++	uint8_t access_failure_streak;
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	atomic_t contention_level;
+ 	atomic_t contention_success;
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index 922dde78..0065216d 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -115,6 +115,17 @@ config NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES
+ 	default 4
+ 	range 0 4
+ 
++config NET_L2_IEEE802154_ACCESS_PRIORITY
++	bool "Prioritize access after final channel or ACK failures (experimental)"
++	depends on NET_L2_IEEE802154_COMBINED_CCA
++	default n
++	help
++	  After a final busy or no-ACK failure, reduce the next initial
++	  backoff exponent by at most three, with a floor of three.
++	  Reset on success or after 100 ms without a result. Standard
++	  busy backoff and retry budgets remain unchanged. This local
++	  experiment requires protocol and fairness validation.
++
+ config NET_L2_IEEE802154_CCA_EVENT_RETRY
+ 	bool "Retry rejected requests immediately after driver recovery (experimental)"
+ 	depends on NET_L2_IEEE802154_COMBINED_CCA
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index 30ab70be..3e20019a 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -174,6 +174,10 @@ inline int ieee802154_wait_for_ack(struct net_if *iface, bool ack_required)
+ 	return ret;
+ }
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++extern void ieee802154_access_result(struct net_if *iface, int result);
++#endif
++
+ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_buf *frag)
+ {
+ 	uint8_t remaining_attempts = CONFIG_NET_L2_IEEE802154_RADIO_TX_RETRIES + 1;
+@@ -194,6 +198,10 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 
+ 	hw_csma = IS_ENABLED(CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA) &&
+ 		  ieee802154_radio_get_hw_capabilities(iface) & IEEE802154_HW_CSMA;
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++	bool priority = !hw_csma &&
++		(ieee802154_radio_get_hw_capabilities(iface) & IEEE802154_HW_CCA_TX);
++#endif
+ 
+ 	/* Media access (CSMA, ALOHA, ...) and retransmission, see section 6.7.4.4. */
+ 	while (remaining_attempts) {
+@@ -244,6 +252,11 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 			     IEEE802154_HW_TX_RX_ACK) && --remaining_attempts) {
+ 				continue;
+ 			}
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++			if (priority) {
++				ieee802154_access_result(iface, ret);
++			}
++#endif
+ 			return ret;
+ 		}
+ 
+@@ -253,6 +266,11 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 			 * was successfully received and shall not perform the retransmission
+ 			 * procedure."
+ 			 */
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++			if (priority) {
++				ieee802154_access_result(iface, 0);
++			}
++#endif
+ 			return 0;
+ 		}
+ 
+@@ -261,6 +279,11 @@ int ieee802154_radio_send(struct net_if *iface, struct net_pkt *pkt, struct net_
+ 		ret = ieee802154_wait_for_ack(iface, ack_required);
+ 		if (ret == 0) {
+ 			/* ACK received - transmission is successful. */
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++			if (priority) {
++				ieee802154_access_result(iface, 0);
++			}
++#endif
+ 			return 0;
+ 		}
+ 
+@@ -751,6 +774,11 @@ void ieee802154_init(struct net_if *iface)
+ 
+ 	NET_DBG("Initializing IEEE 802.15.4 stack on iface %p", iface);
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++	memset(&ctx->access_priority_lock, 0, sizeof(ctx->access_priority_lock));
++	ctx->access_priority_last_ms = k_uptime_get_32();
++	ctx->access_failure_streak = 0;
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	atomic_clear(&ctx->contention_level);
+ 	atomic_clear(&ctx->contention_success);
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 611e4926..0f9b4888 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -186,6 +186,43 @@ static uint8_t airtime_window(struct net_if *iface, uint8_t be, unsigned int use
+ }
+ #endif
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++void ieee802154_access_result(struct net_if *iface, int result)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	k_spinlock_key_t key = k_spin_lock(&ctx->access_priority_lock);
++	uint32_t now = k_uptime_get_32();
++
++	if (result == 0) {
++		ctx->access_failure_streak = 0;
++	} else if (result == -EBUSY || result == -ENOMSG) {
++		if ((uint32_t)(now - ctx->access_priority_last_ms) > 100U) {
++			ctx->access_failure_streak = 0;
++		}
++		ctx->access_failure_streak = MIN(ctx->access_failure_streak + 1U, 3U);
++	}
++	if (result == 0 || result == -EBUSY || result == -ENOMSG) {
++		ctx->access_priority_last_ms = now;
++	}
++	k_spin_unlock(&ctx->access_priority_lock, key);
++}
++
++uint8_t ieee802154_access_initial_be(struct net_if *iface, uint8_t be)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	k_spinlock_key_t key = k_spin_lock(&ctx->access_priority_lock);
++	uint32_t now = k_uptime_get_32();
++	uint8_t reduction = ctx->access_failure_streak;
++
++	if ((uint32_t)(now - ctx->access_priority_last_ms) > 100U) {
++		ctx->access_failure_streak = 0;
++		reduction = 0;
++	}
++	k_spin_unlock(&ctx->access_priority_lock, key);
++	return be > 3U ? MAX(3U, be - MIN(be, reduction)) : be;
++}
++#endif
++
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ /*
+  * The radio owns the final CCA-to-TX transition. A rejected request is
+@@ -204,6 +241,9 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	be = contention_backoff(iface);
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++	be = ieee802154_access_initial_be(iface, be);
++#endif
+ 
+ 	while (busy <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO) {
+ 		int ret;
+diff --git a/tests/net/ieee802154/l2_combined/src/fake_driver.c b/tests/net/ieee802154/l2_combined/src/fake_driver.c
+index eed3e4e1..597541dc 100644
+--- a/tests/net/ieee802154/l2_combined/src/fake_driver.c
++++ b/tests/net/ieee802154/l2_combined/src/fake_driver.c
+@@ -30,6 +30,10 @@ int cca_results[16];
+ int cca_result_count;
+ int tx_count;
+ int tx_results[16];
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++uint8_t observed_be[16];
++extern uint8_t ieee802154_access_initial_be(struct net_if *, uint8_t);
++#endif
+ int bad_frame;
+ static const uint8_t expected_frame[] = {0x21, 0x00, 0x47, 0x55};
+ 
+@@ -84,6 +88,9 @@ static int fake_tx(const struct device *dev, enum ieee802154_tx_mode mode,
+         bad_frame++;
+         return -EIO;
+     }
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++    observed_be[tx_count] = ieee802154_access_initial_be(net_if_get_default(), 6);
++#endif
+     return tx_results[tx_count++];
+ }
+ 
+diff --git a/tests/net/ieee802154/l2_combined/src/main.c b/tests/net/ieee802154/l2_combined/src/main.c
+index 34ddc4b4..d495d0f4 100644
+--- a/tests/net/ieee802154/l2_combined/src/main.c
++++ b/tests/net/ieee802154/l2_combined/src/main.c
+@@ -213,4 +213,52 @@ ZTEST(l2_combined, test_event_retry_ack_reenters_backoff)
+     zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 2 : 0);
+ }
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_ACCESS_PRIORITY
++extern void ieee802154_access_result(struct net_if *, int);
++extern uint8_t ieee802154_access_initial_be(struct net_if *, uint8_t);
++extern uint8_t observed_be[16];
++ZTEST(l2_combined, test_access_priority_tracks_final_result_only)
++{
++	struct net_if *iface = net_if_get_default();
++
++	reset();
++	ieee802154_access_result(iface, 0);
++	for (int i = 0; i < 4; i++) {
++		tx_results[i] = -ENOMSG;
++	}
++	zassert_equal(send_frame(true), -ENOMSG);
++	zassert_equal(tx_count, CONFIG_NET_L2_IEEE802154_RADIO_TX_RETRIES + 1);
++	for (int i = 0; i < tx_count; i++) {
++		zassert_equal(observed_be[i], 6);
++	}
++	zassert_equal(ieee802154_access_initial_be(iface, 6), 5);
++
++	reset();
++	tx_results[0] = -ENOMSG;
++	zassert_ok(send_frame(true));
++	zassert_equal(tx_count, 2);
++	zassert_equal(observed_be[0], 5);
++	zassert_equal(observed_be[1], 5);
++	zassert_equal(ieee802154_access_initial_be(iface, 6), 6);
++}
++ZTEST(l2_combined, test_access_priority_is_bounded_and_resets)
++{
++	struct net_if *iface = net_if_get_default();
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++
++	ieee802154_access_result(iface, 0);
++	zassert_equal(ieee802154_access_initial_be(iface, 6), 6);
++	for (int i = 0; i < 10; i++) {
++		ieee802154_access_result(iface, -ENOMSG);
++	}
++	zassert_equal(ieee802154_access_initial_be(iface, 6), 3);
++	zassert_equal(ieee802154_access_initial_be(iface, 2), 2);
++	ieee802154_access_result(iface, 0);
++	zassert_equal(ieee802154_access_initial_be(iface, 6), 6);
++	ieee802154_access_result(iface, -EBUSY);
++	zassert_equal(ieee802154_access_initial_be(iface, 6), 5);
++	ctx->access_priority_last_ms = k_uptime_get_32() - 101U;
++	zassert_equal(ieee802154_access_initial_be(iface, 6), 6);
++}
++#endif
+ ZTEST_SUITE(l2_combined, NULL, NULL, NULL, NULL, NULL);

@@ -7,6 +7,10 @@
 #include <errno.h>
 #include <string.h>
 
+#ifdef C1B_TRACE_WINDOW
+#include <zephyr/sys/atomic.h>
+extern atomic_t c1b_trace_active;
+#endif
 #define CAPACITY 64
 struct event {
     uint32_t cycle, hash, frame_hash, length;
@@ -35,6 +39,9 @@ static uint64_t be64(const uint8_t *p)
 }
 static void save(struct event *e)
 {
+#ifdef C1B_TRACE_WINDOW
+    if (!atomic_get(&c1b_trace_active)) return;
+#endif
     k_spinlock_key_t key = k_spin_lock(&lock);
     if (frozen) { k_spin_unlock(&lock, key); return; }
     e->cycle = k_cycle_get_32();

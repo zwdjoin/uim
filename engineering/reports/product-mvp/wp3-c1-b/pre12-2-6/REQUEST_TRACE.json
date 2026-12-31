@@ -1,0 +1,4251 @@
+{
+  "seed-1001-1024/A.uart.log": {
+    "capacity": 1024,
+    "count": 205,
+    "lost": 0,
+    "complete": true,
+    "event_counts": {
+      "request": 31,
+      "length_dsn": 31,
+      "tx_hash": 31,
+      "accepted": 24,
+      "tx_result": 24,
+      "rx_done": 16,
+      "rx_hash": 16,
+      "rejected": 7,
+      "wait_begin": 7,
+      "wait_end": 7,
+      "ack_start": 11
+    },
+    "sampled_states": {
+      "accepted:4": 24,
+      "rejected:3": 7
+    },
+    "tx_results": {
+      "0": 18,
+      "1": 5,
+      "5": 1
+    },
+    "tx_hashes": {
+      "337704189": 1,
+      "2847933553": 1,
+      "1149636885": 2,
+      "3313988953": 2,
+      "3758524651": 4,
+      "3910324531": 8,
+      "1519733184": 1,
+      "3152716410": 1,
+      "1590223506": 1,
+      "2709823946": 1,
+      "1098177562": 1,
+      "3566401058": 1,
+      "3369308778": 1,
+      "3389083986": 1,
+      "4049146082": 1,
+      "3299971594": 1,
+      "351670922": 1,
+      "1775536656": 1,
+      "293681733": 1
+    },
+    "rx_hashes": {
+      "4213810014": 1,
+      "3856020262": 1,
+      "668931296": 1,
+      "1992355387": 1,
+      "3144975343": 1,
+      "1992161687": 1,
+      "2454222711": 1,
+      "2733066863": 1,
+      "4147591431": 1,
+      "2196190447": 1,
+      "3800646415": 1,
+      "1666496023": 1,
+      "4144886959": 1,
+      "2144782015": 1,
+      "3705125657": 1,
+      "4233113172": 1
+    },
+    "wait_ms": {
+      "count": 7,
+      "min": 0.48828125,
+      "mean": 2.5460379464285716,
+      "p50": 2.99072265625,
+      "p90": 4.119873046875,
+      "p95": 4.119873046875,
+      "p99": 4.119873046875,
+      "max": 4.119873046875
+    },
+    "wait_results": {
+      "0": 7
+    },
+    "rejected_examples": [
+      {
+        "id": 3,
+        "event_index": 15,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 12,
+            "kind": "request",
+            "id": 3,
+            "cycle": 337,
+            "value": 3
+          },
+          {
+            "index": 13,
+            "kind": "length_dsn",
+            "id": 3,
+            "cycle": 337,
+            "value": 5566
+          },
+          {
+            "index": 14,
+            "kind": "tx_hash",
+            "id": 3,
+            "cycle": 337,
+            "value": 1149636885
+          },
+          {
+            "index": 15,
+            "kind": "rejected",
+            "id": 3,
+            "cycle": 337,
+            "value": 3
+          },
+          {
+            "index": 16,
+            "kind": "wait_begin",
+            "id": 3,
+            "cycle": 337,
+            "value": 0
+          },
+          {
+            "index": 17,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 351,
+            "value": 0
+          },
+          {
+            "index": 18,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 351,
+            "value": -438947034
+          },
+          {
+            "index": 19,
+            "kind": "wait_end",
+            "id": 3,
+            "cycle": 353,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "event_index": 40,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 37,
+            "kind": "request",
+            "id": 7,
+            "cycle": 3974,
+            "value": 3
+          },
+          {
+            "index": 38,
+            "kind": "length_dsn",
+            "id": 7,
+            "cycle": 3974,
+            "value": 30400
+          },
+          {
+            "index": 39,
+            "kind": "tx_hash",
+            "id": 7,
+            "cycle": 3974,
+            "value": -536442645
+          },
+          {
+            "index": 40,
+            "kind": "rejected",
+            "id": 7,
+            "cycle": 3974,
+            "value": 3
+          },
+          {
+            "index": 41,
+            "kind": "wait_begin",
+            "id": 7,
+            "cycle": 3974,
+            "value": 0
+          },
+          {
+            "index": 42,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4063,
+            "value": 0
+          },
+          {
+            "index": 43,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4069,
+            "value": 0
+          },
+          {
+            "index": 44,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4070,
+            "value": 1992355387
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "event_index": 82,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 79,
+            "kind": "request",
+            "id": 14,
+            "cycle": 5148,
+            "value": 3
+          },
+          {
+            "index": 80,
+            "kind": "length_dsn",
+            "id": 14,
+            "cycle": 5148,
+            "value": 30401
+          },
+          {
+            "index": 81,
+            "kind": "tx_hash",
+            "id": 14,
+            "cycle": 5148,
+            "value": -384642765
+          },
+          {
+            "index": 82,
+            "kind": "rejected",
+            "id": 14,
+            "cycle": 5149,
+            "value": 3
+          },
+          {
+            "index": 83,
+            "kind": "wait_begin",
+            "id": 14,
+            "cycle": 5149,
+            "value": 0
+          },
+          {
+            "index": 84,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5165,
+            "value": 0
+          },
+          {
+            "index": 85,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5171,
+            "value": 0
+          },
+          {
+            "index": 86,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5172,
+            "value": 1992161687
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "event_index": 91,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 88,
+            "kind": "request",
+            "id": 15,
+            "cycle": 5208,
+            "value": 3
+          },
+          {
+            "index": 89,
+            "kind": "length_dsn",
+            "id": 15,
+            "cycle": 5208,
+            "value": 30401
+          },
+          {
+            "index": 90,
+            "kind": "tx_hash",
+            "id": 15,
+            "cycle": 5208,
+            "value": -384642765
+          },
+          {
+            "index": 91,
+            "kind": "rejected",
+            "id": 15,
+            "cycle": 5208,
+            "value": 3
+          },
+          {
+            "index": 92,
+            "kind": "wait_begin",
+            "id": 15,
+            "cycle": 5208,
+            "value": 0
+          },
+          {
+            "index": 93,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5324,
+            "value": 0
+          },
+          {
+            "index": 94,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5331,
+            "value": 0
+          },
+          {
+            "index": 95,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5331,
+            "value": -1840744585
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "event_index": 103,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 100,
+            "kind": "request",
+            "id": 16,
+            "cycle": 5620,
+            "value": 3
+          },
+          {
+            "index": 101,
+            "kind": "length_dsn",
+            "id": 16,
+            "cycle": 5620,
+            "value": 30401
+          },
+          {
+            "index": 102,
+            "kind": "tx_hash",
+            "id": 16,
+            "cycle": 5620,
+            "value": -384642765
+          },
+          {
+            "index": 103,
+            "kind": "rejected",
+            "id": 16,
+            "cycle": 5621,
+            "value": 3
+          },
+          {
+            "index": 104,
+            "kind": "wait_begin",
+            "id": 16,
+            "cycle": 5621,
+            "value": 0
+          },
+          {
+            "index": 105,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5743,
+            "value": 0
+          },
+          {
+            "index": 106,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5749,
+            "value": 0
+          },
+          {
+            "index": 107,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5750,
+            "value": -147375865
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "event_index": 112,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 109,
+            "kind": "request",
+            "id": 17,
+            "cycle": 5901,
+            "value": 3
+          },
+          {
+            "index": 110,
+            "kind": "length_dsn",
+            "id": 17,
+            "cycle": 5901,
+            "value": 30401
+          },
+          {
+            "index": 111,
+            "kind": "tx_hash",
+            "id": 17,
+            "cycle": 5901,
+            "value": -384642765
+          },
+          {
+            "index": 112,
+            "kind": "rejected",
+            "id": 17,
+            "cycle": 5901,
+            "value": 3
+          },
+          {
+            "index": 113,
+            "kind": "wait_begin",
+            "id": 17,
+            "cycle": 5901,
+            "value": 0
+          },
+          {
+            "index": 114,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5947,
+            "value": 0
+          },
+          {
+            "index": 115,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5953,
+            "value": 0
+          },
+          {
+            "index": 116,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5953,
+            "value": -2098776849
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "event_index": 121,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 118,
+            "kind": "request",
+            "id": 18,
+            "cycle": 5979,
+            "value": 3
+          },
+          {
+            "index": 119,
+            "kind": "length_dsn",
+            "id": 18,
+            "cycle": 5979,
+            "value": 30401
+          },
+          {
+            "index": 120,
+            "kind": "tx_hash",
+            "id": 18,
+            "cycle": 5979,
+            "value": -384642765
+          },
+          {
+            "index": 121,
+            "kind": "rejected",
+            "id": 18,
+            "cycle": 5980,
+            "value": 3
+          },
+          {
+            "index": 122,
+            "kind": "wait_begin",
+            "id": 18,
+            "cycle": 5980,
+            "value": 0
+          },
+          {
+            "index": 123,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6106,
+            "value": 0
+          },
+          {
+            "index": 124,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6113,
+            "value": 0
+          },
+          {
+            "index": 125,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6113,
+            "value": -494320881
+          }
+        ]
+      }
+    ]
+  },
+  "seed-1001-1024/B.uart.log": {
+    "capacity": 1024,
+    "count": 166,
+    "lost": 0,
+    "complete": true,
+    "event_counts": {
+      "request": 23,
+      "length_dsn": 23,
+      "tx_hash": 23,
+      "rejected": 3,
+      "wait_begin": 3,
+      "rx_done": 18,
+      "rx_hash": 18,
+      "wait_end": 3,
+      "accepted": 20,
+      "tx_result": 20,
+      "ack_start": 12
+    },
+    "sampled_states": {
+      "rejected:3": 3,
+      "accepted:4": 20
+    },
+    "tx_results": {
+      "0": 17,
+      "5": 2,
+      "1": 1
+    },
+    "tx_hashes": {
+      "4213810014": 2,
+      "3856020262": 1,
+      "1089433506": 1,
+      "668931296": 1,
+      "1992355387": 1,
+      "3144975343": 2,
+      "1992161687": 4,
+      "2454222711": 1,
+      "2733066863": 1,
+      "4147591431": 1,
+      "2196190447": 1,
+      "3800646415": 1,
+      "1666496023": 1,
+      "4144886959": 1,
+      "2144782015": 1,
+      "3705125657": 2,
+      "4233113172": 1
+    },
+    "rx_hashes": {
+      "337704189": 1,
+      "2847933553": 1,
+      "1149636885": 1,
+      "3313988953": 1,
+      "3758524651": 1,
+      "1519733184": 1,
+      "3152716410": 1,
+      "1590223506": 1,
+      "2709823946": 1,
+      "1098177562": 1,
+      "3566401058": 1,
+      "3369308778": 1,
+      "3389083986": 1,
+      "4049146082": 1,
+      "3299971594": 1,
+      "351670922": 1,
+      "1775536656": 1,
+      "293681733": 1
+    },
+    "wait_ms": {
+      "count": 3,
+      "min": 0.48828125,
+      "mean": 1.9632975260416667,
+      "p50": 1.495361328125,
+      "p90": 3.90625,
+      "p95": 3.90625,
+      "p99": 3.90625,
+      "max": 3.90625
+    },
+    "wait_results": {
+      "0": 3
+    },
+    "rejected_examples": [
+      {
+        "id": 1,
+        "event_index": 3,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 0,
+            "kind": "request",
+            "id": 1,
+            "cycle": 87,
+            "value": 3
+          },
+          {
+            "index": 1,
+            "kind": "length_dsn",
+            "id": 1,
+            "cycle": 87,
+            "value": 12624
+          },
+          {
+            "index": 2,
+            "kind": "tx_hash",
+            "id": 1,
+            "cycle": 87,
+            "value": -81157282
+          },
+          {
+            "index": 3,
+            "kind": "rejected",
+            "id": 1,
+            "cycle": 87,
+            "value": 3
+          },
+          {
+            "index": 4,
+            "kind": "wait_begin",
+            "id": 1,
+            "cycle": 87,
+            "value": 0
+          },
+          {
+            "index": 5,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 134,
+            "value": 0
+          },
+          {
+            "index": 6,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 134,
+            "value": 337704189
+          },
+          {
+            "index": 7,
+            "kind": "wait_end",
+            "id": 1,
+            "cycle": 136,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "event_index": 52,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 49,
+            "kind": "request",
+            "id": 9,
+            "cycle": 4503,
+            "value": 3
+          },
+          {
+            "index": 50,
+            "kind": "length_dsn",
+            "id": 9,
+            "cycle": 4503,
+            "value": 30294
+          },
+          {
+            "index": 51,
+            "kind": "tx_hash",
+            "id": 9,
+            "cycle": 4503,
+            "value": 1992161687
+          },
+          {
+            "index": 52,
+            "kind": "rejected",
+            "id": 9,
+            "cycle": 4503,
+            "value": 3
+          },
+          {
+            "index": 53,
+            "kind": "wait_begin",
+            "id": 9,
+            "cycle": 4503,
+            "value": 0
+          },
+          {
+            "index": 54,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4622,
+            "value": 0
+          },
+          {
+            "index": 55,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4628,
+            "value": 0
+          },
+          {
+            "index": 56,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4629,
+            "value": -536442645
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "event_index": 149,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 146,
+            "kind": "request",
+            "id": 21,
+            "cycle": 33241,
+            "value": 3
+          },
+          {
+            "index": 147,
+            "kind": "length_dsn",
+            "id": 21,
+            "cycle": 33241,
+            "value": 5471
+          },
+          {
+            "index": 148,
+            "kind": "tx_hash",
+            "id": 21,
+            "cycle": 33241,
+            "value": -589841639
+          },
+          {
+            "index": 149,
+            "kind": "rejected",
+            "id": 21,
+            "cycle": 33241,
+            "value": 3
+          },
+          {
+            "index": 150,
+            "kind": "wait_begin",
+            "id": 21,
+            "cycle": 33241,
+            "value": 0
+          },
+          {
+            "index": 151,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 33256,
+            "value": 0
+          },
+          {
+            "index": 152,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 33256,
+            "value": 1775536656
+          },
+          {
+            "index": 153,
+            "kind": "wait_end",
+            "id": 21,
+            "cycle": 33257,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  },
+  "seed-1004-1024/A.uart.log": {
+    "capacity": 1024,
+    "count": 486,
+    "lost": 0,
+    "complete": true,
+    "event_counts": {
+      "request": 78,
+      "length_dsn": 78,
+      "tx_hash": 78,
+      "accepted": 60,
+      "tx_result": 60,
+      "rejected": 18,
+      "wait_begin": 18,
+      "rx_done": 28,
+      "rx_hash": 28,
+      "wait_end": 18,
+      "ack_start": 22
+    },
+    "sampled_states": {
+      "accepted:4": 60,
+      "rejected:3": 18
+    },
+    "tx_results": {
+      "0": 36,
+      "1": 13,
+      "5": 11
+    },
+    "tx_hashes": {
+      "3053372744": 1,
+      "4070708010": 2,
+      "3730235848": 1,
+      "4230681114": 2,
+      "2980327016": 1,
+      "1037985074": 5,
+      "3498575388": 1,
+      "1210721310": 1,
+      "1348939476": 2,
+      "3595188042": 3,
+      "3921462324": 1,
+      "3629575038": 4,
+      "872719260": 2,
+      "243634322": 7,
+      "2129137340": 1,
+      "835535776": 1,
+      "531340058": 1,
+      "4236065586": 4,
+      "2886896554": 2,
+      "2938008058": 1,
+      "3271041986": 5,
+      "3996780426": 1,
+      "706354802": 9,
+      "2789998530": 7,
+      "1080679278": 1,
+      "2481859404": 1,
+      "2052723998": 1,
+      "1331910464": 1,
+      "1842294910": 1,
+      "1527720708": 1,
+      "3862105822": 1,
+      "1081876304": 1,
+      "945515054": 1,
+      "15219132": 1,
+      "122067670": 1,
+      "439176637": 1,
+      "2250946202": 1
+    },
+    "rx_hashes": {
+      "1616001185": 1,
+      "437851843": 1,
+      "2104604885": 1,
+      "1827853205": 1,
+      "827172006": 1,
+      "736291736": 1,
+      "2516008738": 1,
+      "94265592": 1,
+      "2304788710": 1,
+      "3035996440": 1,
+      "1017498106": 1,
+      "433718744": 1,
+      "3669476230": 1,
+      "287822936": 1,
+      "832100506": 1,
+      "4231769286": 1,
+      "2584190604": 1,
+      "920952988": 1,
+      "3625494736": 1,
+      "2338901456": 1,
+      "2332828420": 1,
+      "341243876": 1,
+      "3274277776": 1,
+      "1288899872": 1,
+      "4220850172": 1,
+      "3156567516": 1,
+      "228323069": 1,
+      "3225650584": 1
+    },
+    "wait_ms": {
+      "count": 18,
+      "min": 0.48828125,
+      "mean": 3.4247504340277777,
+      "p50": 3.570556640625,
+      "p90": 4.33349609375,
+      "p95": 4.364013671875,
+      "p99": 4.364013671875,
+      "max": 4.364013671875
+    },
+    "wait_results": {
+      "0": 18
+    },
+    "rejected_examples": [
+      {
+        "id": 2,
+        "event_index": 8,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 5,
+            "kind": "request",
+            "id": 2,
+            "cycle": 136,
+            "value": 3
+          },
+          {
+            "index": 6,
+            "kind": "length_dsn",
+            "id": 2,
+            "cycle": 136,
+            "value": 12692
+          },
+          {
+            "index": 7,
+            "kind": "tx_hash",
+            "id": 2,
+            "cycle": 136,
+            "value": -224259286
+          },
+          {
+            "index": 8,
+            "kind": "rejected",
+            "id": 2,
+            "cycle": 136,
+            "value": 3
+          },
+          {
+            "index": 9,
+            "kind": "wait_begin",
+            "id": 2,
+            "cycle": 136,
+            "value": 0
+          },
+          {
+            "index": 10,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 176,
+            "value": 0
+          },
+          {
+            "index": 11,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 176,
+            "value": 1616001185
+          },
+          {
+            "index": 12,
+            "kind": "wait_end",
+            "id": 2,
+            "cycle": 178,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "event_index": 26,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 23,
+            "kind": "request",
+            "id": 5,
+            "cycle": 388,
+            "value": 3
+          },
+          {
+            "index": 24,
+            "kind": "length_dsn",
+            "id": 5,
+            "cycle": 388,
+            "value": 12694
+          },
+          {
+            "index": 25,
+            "kind": "tx_hash",
+            "id": 5,
+            "cycle": 388,
+            "value": -64286182
+          },
+          {
+            "index": 26,
+            "kind": "rejected",
+            "id": 5,
+            "cycle": 388,
+            "value": 3
+          },
+          {
+            "index": 27,
+            "kind": "wait_begin",
+            "id": 5,
+            "cycle": 388,
+            "value": 0
+          },
+          {
+            "index": 28,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 402,
+            "value": 0
+          },
+          {
+            "index": 29,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 402,
+            "value": 437851843
+          },
+          {
+            "index": 30,
+            "kind": "wait_end",
+            "id": 5,
+            "cycle": 404,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "event_index": 58,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 55,
+            "kind": "request",
+            "id": 10,
+            "cycle": 4276,
+            "value": 3
+          },
+          {
+            "index": 56,
+            "kind": "length_dsn",
+            "id": 10,
+            "cycle": 4276,
+            "value": 30360
+          },
+          {
+            "index": 57,
+            "kind": "tx_hash",
+            "id": 10,
+            "cycle": 4276,
+            "value": 1037985074
+          },
+          {
+            "index": 58,
+            "kind": "rejected",
+            "id": 10,
+            "cycle": 4276,
+            "value": 3
+          },
+          {
+            "index": 59,
+            "kind": "wait_begin",
+            "id": 10,
+            "cycle": 4276,
+            "value": 0
+          },
+          {
+            "index": 60,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4399,
+            "value": 0
+          },
+          {
+            "index": 61,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4405,
+            "value": 0
+          },
+          {
+            "index": 62,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4405,
+            "value": 827172006
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "event_index": 70,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 67,
+            "kind": "request",
+            "id": 11,
+            "cycle": 4736,
+            "value": 3
+          },
+          {
+            "index": 68,
+            "kind": "length_dsn",
+            "id": 11,
+            "cycle": 4736,
+            "value": 30360
+          },
+          {
+            "index": 69,
+            "kind": "tx_hash",
+            "id": 11,
+            "cycle": 4736,
+            "value": 1037985074
+          },
+          {
+            "index": 70,
+            "kind": "rejected",
+            "id": 11,
+            "cycle": 4736,
+            "value": 3
+          },
+          {
+            "index": 71,
+            "kind": "wait_begin",
+            "id": 11,
+            "cycle": 4736,
+            "value": 0
+          },
+          {
+            "index": 72,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4827,
+            "value": 0
+          },
+          {
+            "index": 73,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4833,
+            "value": 0
+          },
+          {
+            "index": 74,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4833,
+            "value": -1778958558
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "event_index": 109,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 106,
+            "kind": "request",
+            "id": 18,
+            "cycle": 5975,
+            "value": 3
+          },
+          {
+            "index": 107,
+            "kind": "length_dsn",
+            "id": 18,
+            "cycle": 5975,
+            "value": 30364
+          },
+          {
+            "index": 108,
+            "kind": "tx_hash",
+            "id": 18,
+            "cycle": 5975,
+            "value": -699779254
+          },
+          {
+            "index": 109,
+            "kind": "rejected",
+            "id": 18,
+            "cycle": 5975,
+            "value": 3
+          },
+          {
+            "index": 110,
+            "kind": "wait_begin",
+            "id": 18,
+            "cycle": 5975,
+            "value": 0
+          },
+          {
+            "index": 111,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6074,
+            "value": 0
+          },
+          {
+            "index": 112,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6080,
+            "value": 0
+          },
+          {
+            "index": 113,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6081,
+            "value": 94265592
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "event_index": 128,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 125,
+            "kind": "request",
+            "id": 21,
+            "cycle": 6494,
+            "value": 3
+          },
+          {
+            "index": 126,
+            "kind": "length_dsn",
+            "id": 21,
+            "cycle": 6494,
+            "value": 30366
+          },
+          {
+            "index": 127,
+            "kind": "tx_hash",
+            "id": 21,
+            "cycle": 6494,
+            "value": -665392258
+          },
+          {
+            "index": 128,
+            "kind": "rejected",
+            "id": 21,
+            "cycle": 6494,
+            "value": 3
+          },
+          {
+            "index": 129,
+            "kind": "wait_begin",
+            "id": 21,
+            "cycle": 6494,
+            "value": 0
+          },
+          {
+            "index": 130,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6603,
+            "value": 0
+          },
+          {
+            "index": 131,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6609,
+            "value": 0
+          },
+          {
+            "index": 132,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6610,
+            "value": -1990178586
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "event_index": 142,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 139,
+            "kind": "request",
+            "id": 23,
+            "cycle": 6882,
+            "value": 3
+          },
+          {
+            "index": 140,
+            "kind": "length_dsn",
+            "id": 23,
+            "cycle": 6882,
+            "value": 30366
+          },
+          {
+            "index": 141,
+            "kind": "tx_hash",
+            "id": 23,
+            "cycle": 6882,
+            "value": -665392258
+          },
+          {
+            "index": 142,
+            "kind": "rejected",
+            "id": 23,
+            "cycle": 6883,
+            "value": 3
+          },
+          {
+            "index": 143,
+            "kind": "wait_begin",
+            "id": 23,
+            "cycle": 6883,
+            "value": 0
+          },
+          {
+            "index": 144,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6991,
+            "value": 0
+          },
+          {
+            "index": 145,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6997,
+            "value": 0
+          },
+          {
+            "index": 146,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6997,
+            "value": -1258970856
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "event_index": 166,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 163,
+            "kind": "request",
+            "id": 27,
+            "cycle": 7645,
+            "value": 3
+          },
+          {
+            "index": 164,
+            "kind": "length_dsn",
+            "id": 27,
+            "cycle": 7645,
+            "value": 30368
+          },
+          {
+            "index": 165,
+            "kind": "tx_hash",
+            "id": 27,
+            "cycle": 7645,
+            "value": 243634322
+          },
+          {
+            "index": 166,
+            "kind": "rejected",
+            "id": 27,
+            "cycle": 7645,
+            "value": 3
+          },
+          {
+            "index": 167,
+            "kind": "wait_begin",
+            "id": 27,
+            "cycle": 7645,
+            "value": 0
+          },
+          {
+            "index": 168,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 7775,
+            "value": 0
+          },
+          {
+            "index": 169,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 7781,
+            "value": 0
+          },
+          {
+            "index": 170,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 7782,
+            "value": 1017498106
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "event_index": 175,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 172,
+            "kind": "request",
+            "id": 28,
+            "cycle": 7839,
+            "value": 3
+          },
+          {
+            "index": 173,
+            "kind": "length_dsn",
+            "id": 28,
+            "cycle": 7839,
+            "value": 30368
+          },
+          {
+            "index": 174,
+            "kind": "tx_hash",
+            "id": 28,
+            "cycle": 7839,
+            "value": 243634322
+          },
+          {
+            "index": 175,
+            "kind": "rejected",
+            "id": 28,
+            "cycle": 7840,
+            "value": 3
+          },
+          {
+            "index": 176,
+            "kind": "wait_begin",
+            "id": 28,
+            "cycle": 7840,
+            "value": 0
+          },
+          {
+            "index": 177,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 7968,
+            "value": 0
+          },
+          {
+            "index": 178,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 7974,
+            "value": 0
+          },
+          {
+            "index": 179,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 7975,
+            "value": 433718744
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "event_index": 194,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 191,
+            "kind": "request",
+            "id": 31,
+            "cycle": 8318,
+            "value": 3
+          },
+          {
+            "index": 192,
+            "kind": "length_dsn",
+            "id": 31,
+            "cycle": 8318,
+            "value": 30368
+          },
+          {
+            "index": 193,
+            "kind": "tx_hash",
+            "id": 31,
+            "cycle": 8318,
+            "value": 243634322
+          },
+          {
+            "index": 194,
+            "kind": "rejected",
+            "id": 31,
+            "cycle": 8318,
+            "value": 3
+          },
+          {
+            "index": 195,
+            "kind": "wait_begin",
+            "id": 31,
+            "cycle": 8318,
+            "value": 0
+          },
+          {
+            "index": 196,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 8451,
+            "value": 0
+          },
+          {
+            "index": 197,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 8457,
+            "value": 0
+          },
+          {
+            "index": 198,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 8458,
+            "value": -625491066
+          }
+        ]
+      },
+      {
+        "id": 38,
+        "event_index": 239,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 236,
+            "kind": "request",
+            "id": 38,
+            "cycle": 10020,
+            "value": 3
+          },
+          {
+            "index": 237,
+            "kind": "length_dsn",
+            "id": 38,
+            "cycle": 10020,
+            "value": 30372
+          },
+          {
+            "index": 238,
+            "kind": "tx_hash",
+            "id": 38,
+            "cycle": 10020,
+            "value": -58901710
+          },
+          {
+            "index": 239,
+            "kind": "rejected",
+            "id": 38,
+            "cycle": 10021,
+            "value": 3
+          },
+          {
+            "index": 240,
+            "kind": "wait_begin",
+            "id": 38,
+            "cycle": 10021,
+            "value": 0
+          },
+          {
+            "index": 241,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 10145,
+            "value": 0
+          },
+          {
+            "index": 242,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 10152,
+            "value": 0
+          },
+          {
+            "index": 243,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 10152,
+            "value": -63198010
+          }
+        ]
+      },
+      {
+        "id": 39,
+        "event_index": 248,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 245,
+            "kind": "request",
+            "id": 39,
+            "cycle": 10230,
+            "value": 3
+          },
+          {
+            "index": 246,
+            "kind": "length_dsn",
+            "id": 39,
+            "cycle": 10230,
+            "value": 30372
+          },
+          {
+            "index": 247,
+            "kind": "tx_hash",
+            "id": 39,
+            "cycle": 10230,
+            "value": -58901710
+          },
+          {
+            "index": 248,
+            "kind": "rejected",
+            "id": 39,
+            "cycle": 10230,
+            "value": 3
+          },
+          {
+            "index": 249,
+            "kind": "wait_begin",
+            "id": 39,
+            "cycle": 10230,
+            "value": 0
+          },
+          {
+            "index": 250,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 10349,
+            "value": 0
+          },
+          {
+            "index": 251,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 10355,
+            "value": 0
+          },
+          {
+            "index": 252,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 10355,
+            "value": -1710776692
+          }
+        ]
+      }
+    ]
+  },
+  "seed-1004-1024/B.uart.log": {
+    "capacity": 1024,
+    "count": 469,
+    "lost": 0,
+    "complete": true,
+    "event_counts": {
+      "rx_done": 35,
+      "rx_hash": 35,
+      "request": 70,
+      "length_dsn": 70,
+      "tx_hash": 70,
+      "accepted": 51,
+      "tx_result": 51,
+      "rejected": 19,
+      "wait_begin": 19,
+      "wait_end": 19,
+      "ack_start": 30
+    },
+    "sampled_states": {
+      "accepted:4": 51,
+      "rejected:3": 19
+    },
+    "tx_results": {
+      "0": 28,
+      "1": 13,
+      "5": 9,
+      "2": 1
+    },
+    "tx_hashes": {
+      "1616001185": 1,
+      "437851843": 3,
+      "2104604885": 2,
+      "1827853205": 1,
+      "827172006": 2,
+      "736291736": 1,
+      "2516008738": 1,
+      "94265592": 8,
+      "2304788710": 3,
+      "3035996440": 2,
+      "1017498106": 4,
+      "433718744": 1,
+      "3669476230": 2,
+      "287822936": 5,
+      "832100506": 1,
+      "4231769286": 4,
+      "2584190604": 1,
+      "920952988": 2,
+      "3625494736": 3,
+      "2338901456": 3,
+      "2332828420": 1,
+      "341243876": 5,
+      "3274277776": 1,
+      "1288899872": 6,
+      "4220850172": 4,
+      "3156567516": 1,
+      "228323069": 1,
+      "3225650584": 1
+    },
+    "rx_hashes": {
+      "3053372744": 1,
+      "4070708010": 1,
+      "4230681114": 1,
+      "2980327016": 1,
+      "1037985074": 1,
+      "3498575388": 1,
+      "1210721310": 1,
+      "1348939476": 1,
+      "3595188042": 1,
+      "3921462324": 1,
+      "3629575038": 1,
+      "872719260": 1,
+      "243634322": 1,
+      "2129137340": 1,
+      "835535776": 1,
+      "531340058": 1,
+      "4236065586": 1,
+      "2886896554": 1,
+      "2938008058": 1,
+      "3271041986": 1,
+      "3996780426": 1,
+      "706354802": 1,
+      "1080679278": 1,
+      "2481859404": 1,
+      "2052723998": 1,
+      "1331910464": 1,
+      "1842294910": 1,
+      "1527720708": 1,
+      "3862105822": 1,
+      "1081876304": 1,
+      "945515054": 1,
+      "15219132": 1,
+      "122067670": 1,
+      "439176637": 1,
+      "2250946202": 1
+    },
+    "wait_ms": {
+      "count": 19,
+      "min": 0.335693359375,
+      "mean": 2.8654399671052633,
+      "p50": 3.265380859375,
+      "p90": 4.2724609375,
+      "p95": 4.2724609375,
+      "p99": 4.2724609375,
+      "max": 4.2724609375
+    },
+    "wait_results": {
+      "0": 19
+    },
+    "rejected_examples": [
+      {
+        "id": 2,
+        "event_index": 10,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 7,
+            "kind": "request",
+            "id": 2,
+            "cycle": 233,
+            "value": 3
+          },
+          {
+            "index": 8,
+            "kind": "length_dsn",
+            "id": 2,
+            "cycle": 233,
+            "value": 12666
+          },
+          {
+            "index": 9,
+            "kind": "tx_hash",
+            "id": 2,
+            "cycle": 233,
+            "value": 437851843
+          },
+          {
+            "index": 10,
+            "kind": "rejected",
+            "id": 2,
+            "cycle": 233,
+            "value": 3
+          },
+          {
+            "index": 11,
+            "kind": "wait_begin",
+            "id": 2,
+            "cycle": 233,
+            "value": 0
+          },
+          {
+            "index": 12,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 246,
+            "value": 0
+          },
+          {
+            "index": 13,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 246,
+            "value": -224259286
+          },
+          {
+            "index": 14,
+            "kind": "wait_end",
+            "id": 2,
+            "cycle": 248,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "event_index": 28,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 25,
+            "kind": "request",
+            "id": 5,
+            "cycle": 469,
+            "value": 3
+          },
+          {
+            "index": 26,
+            "kind": "length_dsn",
+            "id": 5,
+            "cycle": 469,
+            "value": 5499
+          },
+          {
+            "index": 27,
+            "kind": "tx_hash",
+            "id": 5,
+            "cycle": 469,
+            "value": 2104604885
+          },
+          {
+            "index": 28,
+            "kind": "rejected",
+            "id": 5,
+            "cycle": 469,
+            "value": 3
+          },
+          {
+            "index": 29,
+            "kind": "wait_begin",
+            "id": 5,
+            "cycle": 469,
+            "value": 0
+          },
+          {
+            "index": 30,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 495,
+            "value": 0
+          },
+          {
+            "index": 31,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 495,
+            "value": -64286182
+          },
+          {
+            "index": 32,
+            "kind": "wait_end",
+            "id": 5,
+            "cycle": 497,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "event_index": 69,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 66,
+            "kind": "request",
+            "id": 12,
+            "cycle": 4869,
+            "value": 3
+          },
+          {
+            "index": 67,
+            "kind": "length_dsn",
+            "id": 12,
+            "cycle": 4869,
+            "value": 30336
+          },
+          {
+            "index": 68,
+            "kind": "tx_hash",
+            "id": 12,
+            "cycle": 4869,
+            "value": 94265592
+          },
+          {
+            "index": 69,
+            "kind": "rejected",
+            "id": 12,
+            "cycle": 4869,
+            "value": 3
+          },
+          {
+            "index": 70,
+            "kind": "wait_begin",
+            "id": 12,
+            "cycle": 4869,
+            "value": 0
+          },
+          {
+            "index": 71,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5000,
+            "value": 0
+          },
+          {
+            "index": 72,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5007,
+            "value": 0
+          },
+          {
+            "index": 73,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5007,
+            "value": 1037985074
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "event_index": 78,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 75,
+            "kind": "request",
+            "id": 13,
+            "cycle": 5085,
+            "value": 3
+          },
+          {
+            "index": 76,
+            "kind": "length_dsn",
+            "id": 13,
+            "cycle": 5085,
+            "value": 30336
+          },
+          {
+            "index": 77,
+            "kind": "tx_hash",
+            "id": 13,
+            "cycle": 5085,
+            "value": 94265592
+          },
+          {
+            "index": 78,
+            "kind": "rejected",
+            "id": 13,
+            "cycle": 5085,
+            "value": 3
+          },
+          {
+            "index": 79,
+            "kind": "wait_begin",
+            "id": 13,
+            "cycle": 5085,
+            "value": 0
+          },
+          {
+            "index": 80,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5194,
+            "value": 0
+          },
+          {
+            "index": 81,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5200,
+            "value": 0
+          },
+          {
+            "index": 82,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5200,
+            "value": -796391908
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "event_index": 87,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 84,
+            "kind": "request",
+            "id": 14,
+            "cycle": 5268,
+            "value": 3
+          },
+          {
+            "index": 85,
+            "kind": "length_dsn",
+            "id": 14,
+            "cycle": 5268,
+            "value": 30336
+          },
+          {
+            "index": 86,
+            "kind": "tx_hash",
+            "id": 14,
+            "cycle": 5268,
+            "value": 94265592
+          },
+          {
+            "index": 87,
+            "kind": "rejected",
+            "id": 14,
+            "cycle": 5268,
+            "value": 3
+          },
+          {
+            "index": 88,
+            "kind": "wait_begin",
+            "id": 14,
+            "cycle": 5268,
+            "value": 0
+          },
+          {
+            "index": 89,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5353,
+            "value": 0
+          },
+          {
+            "index": 90,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5360,
+            "value": 0
+          },
+          {
+            "index": 91,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5360,
+            "value": 1210721310
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "event_index": 106,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 103,
+            "kind": "request",
+            "id": 17,
+            "cycle": 5615,
+            "value": 3
+          },
+          {
+            "index": 104,
+            "kind": "length_dsn",
+            "id": 17,
+            "cycle": 5615,
+            "value": 30336
+          },
+          {
+            "index": 105,
+            "kind": "tx_hash",
+            "id": 17,
+            "cycle": 5615,
+            "value": 94265592
+          },
+          {
+            "index": 106,
+            "kind": "rejected",
+            "id": 17,
+            "cycle": 5615,
+            "value": 3
+          },
+          {
+            "index": 107,
+            "kind": "wait_begin",
+            "id": 17,
+            "cycle": 5615,
+            "value": 0
+          },
+          {
+            "index": 108,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5708,
+            "value": 0
+          },
+          {
+            "index": 109,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5714,
+            "value": 0
+          },
+          {
+            "index": 110,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5715,
+            "value": 1348939476
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "event_index": 125,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 122,
+            "kind": "request",
+            "id": 20,
+            "cycle": 6116,
+            "value": 3
+          },
+          {
+            "index": 123,
+            "kind": "length_dsn",
+            "id": 20,
+            "cycle": 6116,
+            "value": 30337
+          },
+          {
+            "index": 124,
+            "kind": "tx_hash",
+            "id": 20,
+            "cycle": 6116,
+            "value": -1990178586
+          },
+          {
+            "index": 125,
+            "kind": "rejected",
+            "id": 20,
+            "cycle": 6116,
+            "value": 3
+          },
+          {
+            "index": 126,
+            "kind": "wait_begin",
+            "id": 20,
+            "cycle": 6116,
+            "value": 0
+          },
+          {
+            "index": 127,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6247,
+            "value": 0
+          },
+          {
+            "index": 128,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6253,
+            "value": 0
+          },
+          {
+            "index": 129,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6254,
+            "value": -699779254
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "event_index": 134,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 131,
+            "kind": "request",
+            "id": 21,
+            "cycle": 6290,
+            "value": 3
+          },
+          {
+            "index": 132,
+            "kind": "length_dsn",
+            "id": 21,
+            "cycle": 6290,
+            "value": 30337
+          },
+          {
+            "index": 133,
+            "kind": "tx_hash",
+            "id": 21,
+            "cycle": 6290,
+            "value": -1990178586
+          },
+          {
+            "index": 134,
+            "kind": "rejected",
+            "id": 21,
+            "cycle": 6290,
+            "value": 3
+          },
+          {
+            "index": 135,
+            "kind": "wait_begin",
+            "id": 21,
+            "cycle": 6290,
+            "value": 0
+          },
+          {
+            "index": 136,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6420,
+            "value": 0
+          },
+          {
+            "index": 137,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6426,
+            "value": 0
+          },
+          {
+            "index": 138,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6427,
+            "value": -373504972
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "event_index": 158,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 155,
+            "kind": "request",
+            "id": 25,
+            "cycle": 7064,
+            "value": 3
+          },
+          {
+            "index": 156,
+            "kind": "length_dsn",
+            "id": 25,
+            "cycle": 7064,
+            "value": 30339
+          },
+          {
+            "index": 157,
+            "kind": "tx_hash",
+            "id": 25,
+            "cycle": 7064,
+            "value": 1017498106
+          },
+          {
+            "index": 158,
+            "kind": "rejected",
+            "id": 25,
+            "cycle": 7064,
+            "value": 3
+          },
+          {
+            "index": 159,
+            "kind": "wait_begin",
+            "id": 25,
+            "cycle": 7064,
+            "value": 0
+          },
+          {
+            "index": 160,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 7174,
+            "value": 0
+          },
+          {
+            "index": 161,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 7180,
+            "value": 0
+          },
+          {
+            "index": 162,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 7181,
+            "value": -665392258
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "event_index": 210,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 207,
+            "kind": "request",
+            "id": 34,
+            "cycle": 8774,
+            "value": 3
+          },
+          {
+            "index": 208,
+            "kind": "length_dsn",
+            "id": 34,
+            "cycle": 8774,
+            "value": 30342
+          },
+          {
+            "index": 209,
+            "kind": "tx_hash",
+            "id": 34,
+            "cycle": 8774,
+            "value": 287822936
+          },
+          {
+            "index": 210,
+            "kind": "rejected",
+            "id": 34,
+            "cycle": 8774,
+            "value": 3
+          },
+          {
+            "index": 211,
+            "kind": "wait_begin",
+            "id": 34,
+            "cycle": 8774,
+            "value": 0
+          },
+          {
+            "index": 212,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 8783,
+            "value": 0
+          },
+          {
+            "index": 213,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 8789,
+            "value": 0
+          },
+          {
+            "index": 214,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 8789,
+            "value": 243634322
+          }
+        ]
+      },
+      {
+        "id": 35,
+        "event_index": 220,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 217,
+            "kind": "request",
+            "id": 35,
+            "cycle": 8941,
+            "value": 3
+          },
+          {
+            "index": 218,
+            "kind": "length_dsn",
+            "id": 35,
+            "cycle": 8941,
+            "value": 30342
+          },
+          {
+            "index": 219,
+            "kind": "tx_hash",
+            "id": 35,
+            "cycle": 8941,
+            "value": 287822936
+          },
+          {
+            "index": 220,
+            "kind": "rejected",
+            "id": 35,
+            "cycle": 8941,
+            "value": 3
+          },
+          {
+            "index": 221,
+            "kind": "wait_begin",
+            "id": 35,
+            "cycle": 8941,
+            "value": 0
+          },
+          {
+            "index": 222,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 8946,
+            "value": 0
+          },
+          {
+            "index": 223,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 8946,
+            "value": 2129137340
+          },
+          {
+            "index": 224,
+            "kind": "wait_end",
+            "id": 35,
+            "cycle": 8952,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 38,
+        "event_index": 238,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 235,
+            "kind": "request",
+            "id": 38,
+            "cycle": 9525,
+            "value": 3
+          },
+          {
+            "index": 236,
+            "kind": "length_dsn",
+            "id": 38,
+            "cycle": 9525,
+            "value": 30344
+          },
+          {
+            "index": 237,
+            "kind": "tx_hash",
+            "id": 38,
+            "cycle": 9525,
+            "value": -63198010
+          },
+          {
+            "index": 238,
+            "kind": "rejected",
+            "id": 38,
+            "cycle": 9525,
+            "value": 3
+          },
+          {
+            "index": 239,
+            "kind": "wait_begin",
+            "id": 38,
+            "cycle": 9525,
+            "value": 0
+          },
+          {
+            "index": 240,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 9635,
+            "value": 0
+          },
+          {
+            "index": 241,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 9641,
+            "value": 0
+          },
+          {
+            "index": 242,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 9642,
+            "value": 835535776
+          }
+        ]
+      }
+    ]
+  },
+  "seed-12345-1024/A.uart.log": {
+    "capacity": 1024,
+    "count": 395,
+    "lost": 0,
+    "complete": true,
+    "event_counts": {
+      "request": 60,
+      "length_dsn": 60,
+      "tx_hash": 60,
+      "accepted": 41,
+      "tx_result": 41,
+      "rx_done": 27,
+      "rx_hash": 27,
+      "rejected": 19,
+      "wait_begin": 19,
+      "ack_start": 22,
+      "wait_end": 19
+    },
+    "sampled_states": {
+      "accepted:4": 41,
+      "rejected:3": 19
+    },
+    "tx_results": {
+      "0": 30,
+      "5": 9,
+      "1": 2
+    },
+    "tx_hashes": {
+      "3965117552": 1,
+      "1957858466": 1,
+      "636842480": 1,
+      "2615180370": 1,
+      "3498045104": 1,
+      "3956205882": 1,
+      "3437798404": 2,
+      "2863283014": 4,
+      "3217002828": 1,
+      "1446830914": 1,
+      "973742428": 8,
+      "2074000934": 1,
+      "2572219268": 2,
+      "1363670826": 2,
+      "4233589268": 2,
+      "3718750824": 4,
+      "255212258": 3,
+      "63069466": 11,
+      "1363762904": 1,
+      "4195272874": 1,
+      "838853956": 1,
+      "1512956330": 1,
+      "1640546952": 1,
+      "2748656482": 1,
+      "1041643388": 1,
+      "657746258": 1,
+      "2426381256": 1,
+      "1161309690": 1,
+      "625581940": 1,
+      "1945249263": 1,
+      "1461065036": 1
+    },
+    "rx_hashes": {
+      "1256105900": 1,
+      "2734541112": 1,
+      "883068078": 1,
+      "2509636977": 1,
+      "4000036153": 1,
+      "4023326905": 1,
+      "2341815837": 1,
+      "3432241957": 1,
+      "490313801": 1,
+      "3509439353": 1,
+      "1943093717": 1,
+      "1590827421": 1,
+      "2836514601": 1,
+      "1291469161": 1,
+      "2308379407": 1,
+      "2731524963": 1,
+      "3068706321": 1,
+      "4021616423": 1,
+      "2138927049": 1,
+      "2476871507": 1,
+      "29822001": 1,
+      "711396767": 1,
+      "2421169481": 1,
+      "3107538467": 1,
+      "1314153201": 1,
+      "2530151360": 1,
+      "3594700259": 1
+    },
+    "wait_ms": {
+      "count": 19,
+      "min": 0.6103515625,
+      "mean": 3.5753752055921053,
+      "p50": 3.662109375,
+      "p90": 4.2724609375,
+      "p95": 4.33349609375,
+      "p99": 4.33349609375,
+      "max": 4.33349609375
+    },
+    "wait_results": {
+      "0": 19
+    },
+    "rejected_examples": [
+      {
+        "id": 7,
+        "event_index": 39,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 36,
+            "kind": "request",
+            "id": 7,
+            "cycle": 4194,
+            "value": 3
+          },
+          {
+            "index": 37,
+            "kind": "length_dsn",
+            "id": 7,
+            "cycle": 4194,
+            "value": 30321
+          },
+          {
+            "index": 38,
+            "kind": "tx_hash",
+            "id": 7,
+            "cycle": 4194,
+            "value": -857168892
+          },
+          {
+            "index": 39,
+            "kind": "rejected",
+            "id": 7,
+            "cycle": 4194,
+            "value": 3
+          },
+          {
+            "index": 40,
+            "kind": "wait_begin",
+            "id": 7,
+            "cycle": 4194,
+            "value": 0
+          },
+          {
+            "index": 41,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4325,
+            "value": 0
+          },
+          {
+            "index": 42,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4331,
+            "value": 0
+          },
+          {
+            "index": 43,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4332,
+            "value": -1785330319
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "event_index": 53,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 50,
+            "kind": "request",
+            "id": 9,
+            "cycle": 4583,
+            "value": 3
+          },
+          {
+            "index": 51,
+            "kind": "length_dsn",
+            "id": 9,
+            "cycle": 4583,
+            "value": 30322
+          },
+          {
+            "index": 52,
+            "kind": "tx_hash",
+            "id": 9,
+            "cycle": 4583,
+            "value": -1431684282
+          },
+          {
+            "index": 53,
+            "kind": "rejected",
+            "id": 9,
+            "cycle": 4583,
+            "value": 3
+          },
+          {
+            "index": 54,
+            "kind": "wait_begin",
+            "id": 9,
+            "cycle": 4583,
+            "value": 0
+          },
+          {
+            "index": 55,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4679,
+            "value": 0
+          },
+          {
+            "index": 56,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4686,
+            "value": 0
+          },
+          {
+            "index": 57,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4686,
+            "value": -294931143
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "event_index": 62,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 59,
+            "kind": "request",
+            "id": 10,
+            "cycle": 4723,
+            "value": 3
+          },
+          {
+            "index": 60,
+            "kind": "length_dsn",
+            "id": 10,
+            "cycle": 4723,
+            "value": 30322
+          },
+          {
+            "index": 61,
+            "kind": "tx_hash",
+            "id": 10,
+            "cycle": 4723,
+            "value": -1431684282
+          },
+          {
+            "index": 62,
+            "kind": "rejected",
+            "id": 10,
+            "cycle": 4723,
+            "value": 3
+          },
+          {
+            "index": 63,
+            "kind": "wait_begin",
+            "id": 10,
+            "cycle": 4723,
+            "value": 0
+          },
+          {
+            "index": 64,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4852,
+            "value": 0
+          },
+          {
+            "index": 65,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4858,
+            "value": 0
+          },
+          {
+            "index": 66,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4859,
+            "value": -271640391
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "event_index": 71,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 68,
+            "kind": "request",
+            "id": 11,
+            "cycle": 4916,
+            "value": 3
+          },
+          {
+            "index": 69,
+            "kind": "length_dsn",
+            "id": 11,
+            "cycle": 4916,
+            "value": 30322
+          },
+          {
+            "index": 70,
+            "kind": "tx_hash",
+            "id": 11,
+            "cycle": 4916,
+            "value": -1431684282
+          },
+          {
+            "index": 71,
+            "kind": "rejected",
+            "id": 11,
+            "cycle": 4916,
+            "value": 3
+          },
+          {
+            "index": 72,
+            "kind": "wait_begin",
+            "id": 11,
+            "cycle": 4916,
+            "value": 0
+          },
+          {
+            "index": 73,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5025,
+            "value": 0
+          },
+          {
+            "index": 74,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5031,
+            "value": 0
+          },
+          {
+            "index": 75,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5031,
+            "value": -1953151459
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "event_index": 95,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 92,
+            "kind": "request",
+            "id": 15,
+            "cycle": 5604,
+            "value": 3
+          },
+          {
+            "index": 93,
+            "kind": "length_dsn",
+            "id": 15,
+            "cycle": 5604,
+            "value": 30325
+          },
+          {
+            "index": 94,
+            "kind": "tx_hash",
+            "id": 15,
+            "cycle": 5604,
+            "value": 973742428
+          },
+          {
+            "index": 95,
+            "kind": "rejected",
+            "id": 15,
+            "cycle": 5604,
+            "value": 3
+          },
+          {
+            "index": 96,
+            "kind": "wait_begin",
+            "id": 15,
+            "cycle": 5604,
+            "value": 0
+          },
+          {
+            "index": 97,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5733,
+            "value": 0
+          },
+          {
+            "index": 98,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5740,
+            "value": 0
+          },
+          {
+            "index": 99,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5740,
+            "value": -862725339
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "event_index": 109,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 106,
+            "kind": "request",
+            "id": 17,
+            "cycle": 6001,
+            "value": 3
+          },
+          {
+            "index": 107,
+            "kind": "length_dsn",
+            "id": 17,
+            "cycle": 6001,
+            "value": 30325
+          },
+          {
+            "index": 108,
+            "kind": "tx_hash",
+            "id": 17,
+            "cycle": 6001,
+            "value": 973742428
+          },
+          {
+            "index": 109,
+            "kind": "rejected",
+            "id": 17,
+            "cycle": 6001,
+            "value": 3
+          },
+          {
+            "index": 110,
+            "kind": "wait_begin",
+            "id": 17,
+            "cycle": 6001,
+            "value": 0
+          },
+          {
+            "index": 111,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6134,
+            "value": 0
+          },
+          {
+            "index": 112,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6140,
+            "value": 0
+          },
+          {
+            "index": 113,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6140,
+            "value": 490313801
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "event_index": 118,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 115,
+            "kind": "request",
+            "id": 18,
+            "cycle": 6187,
+            "value": 3
+          },
+          {
+            "index": 116,
+            "kind": "length_dsn",
+            "id": 18,
+            "cycle": 6187,
+            "value": 30325
+          },
+          {
+            "index": 117,
+            "kind": "tx_hash",
+            "id": 18,
+            "cycle": 6188,
+            "value": 973742428
+          },
+          {
+            "index": 118,
+            "kind": "rejected",
+            "id": 18,
+            "cycle": 6188,
+            "value": 3
+          },
+          {
+            "index": 119,
+            "kind": "wait_begin",
+            "id": 18,
+            "cycle": 6188,
+            "value": 0
+          },
+          {
+            "index": 120,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6316,
+            "value": 0
+          },
+          {
+            "index": 121,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6322,
+            "value": 0
+          },
+          {
+            "index": 122,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6322,
+            "value": -785527943
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "event_index": 132,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 129,
+            "kind": "request",
+            "id": 20,
+            "cycle": 6572,
+            "value": 3
+          },
+          {
+            "index": 130,
+            "kind": "length_dsn",
+            "id": 20,
+            "cycle": 6572,
+            "value": 30325
+          },
+          {
+            "index": 131,
+            "kind": "tx_hash",
+            "id": 20,
+            "cycle": 6572,
+            "value": 973742428
+          },
+          {
+            "index": 132,
+            "kind": "rejected",
+            "id": 20,
+            "cycle": 6572,
+            "value": 3
+          },
+          {
+            "index": 133,
+            "kind": "wait_begin",
+            "id": 20,
+            "cycle": 6572,
+            "value": 0
+          },
+          {
+            "index": 134,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6657,
+            "value": 0
+          },
+          {
+            "index": 135,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6664,
+            "value": 0
+          },
+          {
+            "index": 136,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6664,
+            "value": 1943093717
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "event_index": 156,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 153,
+            "kind": "request",
+            "id": 24,
+            "cycle": 7267,
+            "value": 3
+          },
+          {
+            "index": 154,
+            "kind": "length_dsn",
+            "id": 24,
+            "cycle": 7267,
+            "value": 30327
+          },
+          {
+            "index": 155,
+            "kind": "tx_hash",
+            "id": 24,
+            "cycle": 7267,
+            "value": -1722748028
+          },
+          {
+            "index": 156,
+            "kind": "rejected",
+            "id": 24,
+            "cycle": 7267,
+            "value": 3
+          },
+          {
+            "index": 157,
+            "kind": "wait_begin",
+            "id": 24,
+            "cycle": 7267,
+            "value": 0
+          },
+          {
+            "index": 158,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 7377,
+            "value": 0
+          },
+          {
+            "index": 159,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 7384,
+            "value": 0
+          },
+          {
+            "index": 160,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 7384,
+            "value": 1590827421
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "event_index": 180,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 177,
+            "kind": "request",
+            "id": 28,
+            "cycle": 8028,
+            "value": 3
+          },
+          {
+            "index": 178,
+            "kind": "length_dsn",
+            "id": 28,
+            "cycle": 8028,
+            "value": 24185
+          },
+          {
+            "index": 179,
+            "kind": "tx_hash",
+            "id": 28,
+            "cycle": 8028,
+            "value": -61378028
+          },
+          {
+            "index": 180,
+            "kind": "rejected",
+            "id": 28,
+            "cycle": 8028,
+            "value": 3
+          },
+          {
+            "index": 181,
+            "kind": "wait_begin",
+            "id": 28,
+            "cycle": 8028,
+            "value": 0
+          },
+          {
+            "index": 182,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 8159,
+            "value": 0
+          },
+          {
+            "index": 183,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 8165,
+            "value": 0
+          },
+          {
+            "index": 184,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 8166,
+            "value": -1458452695
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "event_index": 197,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 194,
+            "kind": "request",
+            "id": 30,
+            "cycle": 8649,
+            "value": 3
+          },
+          {
+            "index": 195,
+            "kind": "length_dsn",
+            "id": 30,
+            "cycle": 8649,
+            "value": 30330
+          },
+          {
+            "index": 196,
+            "kind": "tx_hash",
+            "id": 30,
+            "cycle": 8650,
+            "value": -576216472
+          },
+          {
+            "index": 197,
+            "kind": "rejected",
+            "id": 30,
+            "cycle": 8650,
+            "value": 3
+          },
+          {
+            "index": 198,
+            "kind": "wait_begin",
+            "id": 30,
+            "cycle": 8650,
+            "value": 0
+          },
+          {
+            "index": 199,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 8777,
+            "value": 0
+          },
+          {
+            "index": 200,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 8783,
+            "value": 0
+          },
+          {
+            "index": 201,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 8784,
+            "value": -1986587889
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "event_index": 206,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 203,
+            "kind": "request",
+            "id": 31,
+            "cycle": 8830,
+            "value": 3
+          },
+          {
+            "index": 204,
+            "kind": "length_dsn",
+            "id": 31,
+            "cycle": 8830,
+            "value": 30330
+          },
+          {
+            "index": 205,
+            "kind": "tx_hash",
+            "id": 31,
+            "cycle": 8830,
+            "value": -576216472
+          },
+          {
+            "index": 206,
+            "kind": "rejected",
+            "id": 31,
+            "cycle": 8831,
+            "value": 3
+          },
+          {
+            "index": 207,
+            "kind": "wait_begin",
+            "id": 31,
+            "cycle": 8831,
+            "value": 0
+          },
+          {
+            "index": 208,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 8950,
+            "value": 0
+          },
+          {
+            "index": 209,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 8956,
+            "value": 0
+          },
+          {
+            "index": 210,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 8957,
+            "value": -1563442333
+          }
+        ]
+      }
+    ]
+  },
+  "seed-12345-1024/B.uart.log": {
+    "capacity": 1024,
+    "count": 384,
+    "lost": 0,
+    "complete": true,
+    "event_counts": {
+      "request": 58,
+      "length_dsn": 58,
+      "tx_hash": 58,
+      "rejected": 14,
+      "wait_begin": 14,
+      "rx_done": 28,
+      "rx_hash": 28,
+      "wait_end": 14,
+      "accepted": 44,
+      "tx_result": 44,
+      "ack_start": 24
+    },
+    "sampled_states": {
+      "rejected:3": 14,
+      "accepted:4": 44
+    },
+    "tx_results": {
+      "1": 11,
+      "0": 28,
+      "5": 5
+    },
+    "tx_hashes": {
+      "3253136508": 3,
+      "1256105900": 2,
+      "2734541112": 1,
+      "883068078": 1,
+      "2509636977": 2,
+      "4000036153": 2,
+      "4023326905": 1,
+      "2341815837": 1,
+      "3432241957": 4,
+      "490313801": 3,
+      "3509439353": 1,
+      "1943093717": 2,
+      "1590827421": 4,
+      "2836514601": 6,
+      "1291469161": 2,
+      "2308379407": 1,
+      "2731524963": 1,
+      "3068706321": 3,
+      "4021616423": 1,
+      "2138927049": 2,
+      "2476871507": 3,
+      "29822001": 1,
+      "711396767": 1,
+      "2421169481": 4,
+      "3107538467": 3,
+      "1314153201": 1,
+      "2530151360": 1,
+      "3594700259": 1
+    },
+    "rx_hashes": {
+      "3965117552": 1,
+      "2615180370": 1,
+      "3498045104": 1,
+      "3956205882": 1,
+      "3437798404": 1,
+      "2863283014": 1,
+      "3217002828": 1,
+      "1446830914": 1,
+      "973742428": 1,
+      "2074000934": 1,
+      "2572219268": 1,
+      "1363670826": 1,
+      "4233589268": 1,
+      "3718750824": 1,
+      "255212258": 1,
+      "1363762904": 1,
+      "4195272874": 1,
+      "838853956": 1,
+      "1512956330": 1,
+      "1640546952": 1,
+      "2748656482": 1,
+      "1041643388": 1,
+      "657746258": 1,
+      "2426381256": 1,
+      "1161309690": 1,
+      "625581940": 1,
+      "1945249263": 1,
+      "1461065036": 1
+    },
+    "wait_ms": {
+      "count": 14,
+      "min": 0.213623046875,
+      "mean": 3.0888148716517856,
+      "p50": 3.23486328125,
+      "p90": 4.180908203125,
+      "p95": 4.2724609375,
+      "p99": 4.2724609375,
+      "max": 4.2724609375
+    },
+    "wait_results": {
+      "0": 14
+    },
+    "rejected_examples": [
+      {
+        "id": 1,
+        "event_index": 3,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 0,
+            "kind": "request",
+            "id": 1,
+            "cycle": 108,
+            "value": 3
+          },
+          {
+            "index": 1,
+            "kind": "length_dsn",
+            "id": 1,
+            "cycle": 108,
+            "value": 12786
+          },
+          {
+            "index": 2,
+            "kind": "tx_hash",
+            "id": 1,
+            "cycle": 108,
+            "value": -1041830788
+          },
+          {
+            "index": 3,
+            "kind": "rejected",
+            "id": 1,
+            "cycle": 108,
+            "value": 3
+          },
+          {
+            "index": 4,
+            "kind": "wait_begin",
+            "id": 1,
+            "cycle": 108,
+            "value": 0
+          },
+          {
+            "index": 5,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 113,
+            "value": 0
+          },
+          {
+            "index": 6,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 113,
+            "value": -329849744
+          },
+          {
+            "index": 7,
+            "kind": "wait_end",
+            "id": 1,
+            "cycle": 115,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "event_index": 21,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 18,
+            "kind": "request",
+            "id": 4,
+            "cycle": 377,
+            "value": 3
+          },
+          {
+            "index": 19,
+            "kind": "length_dsn",
+            "id": 4,
+            "cycle": 377,
+            "value": 12787
+          },
+          {
+            "index": 20,
+            "kind": "tx_hash",
+            "id": 4,
+            "cycle": 377,
+            "value": 1256105900
+          },
+          {
+            "index": 21,
+            "kind": "rejected",
+            "id": 4,
+            "cycle": 377,
+            "value": 3
+          },
+          {
+            "index": 22,
+            "kind": "wait_begin",
+            "id": 4,
+            "cycle": 377,
+            "value": 0
+          },
+          {
+            "index": 23,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 407,
+            "value": 0
+          },
+          {
+            "index": 24,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 407,
+            "value": -1679786926
+          },
+          {
+            "index": 25,
+            "kind": "wait_end",
+            "id": 4,
+            "cycle": 409,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "event_index": 47,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 44,
+            "kind": "request",
+            "id": 8,
+            "cycle": 4057,
+            "value": 3
+          },
+          {
+            "index": 45,
+            "kind": "length_dsn",
+            "id": 8,
+            "cycle": 4057,
+            "value": 30454
+          },
+          {
+            "index": 46,
+            "kind": "tx_hash",
+            "id": 8,
+            "cycle": 4057,
+            "value": -1785330319
+          },
+          {
+            "index": 47,
+            "kind": "rejected",
+            "id": 8,
+            "cycle": 4057,
+            "value": 3
+          },
+          {
+            "index": 48,
+            "kind": "wait_begin",
+            "id": 8,
+            "cycle": 4057,
+            "value": 0
+          },
+          {
+            "index": 49,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4110,
+            "value": 0
+          },
+          {
+            "index": 50,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4116,
+            "value": 0
+          },
+          {
+            "index": 51,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4116,
+            "value": -338761414
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "event_index": 61,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 58,
+            "kind": "request",
+            "id": 10,
+            "cycle": 4410,
+            "value": 3
+          },
+          {
+            "index": 59,
+            "kind": "length_dsn",
+            "id": 10,
+            "cycle": 4410,
+            "value": 30455
+          },
+          {
+            "index": 60,
+            "kind": "tx_hash",
+            "id": 10,
+            "cycle": 4410,
+            "value": -294931143
+          },
+          {
+            "index": 61,
+            "kind": "rejected",
+            "id": 10,
+            "cycle": 4410,
+            "value": 3
+          },
+          {
+            "index": 62,
+            "kind": "wait_begin",
+            "id": 10,
+            "cycle": 4410,
+            "value": 0
+          },
+          {
+            "index": 63,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 4519,
+            "value": 0
+          },
+          {
+            "index": 64,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 4526,
+            "value": 0
+          },
+          {
+            "index": 65,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 4526,
+            "value": -857168892
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "event_index": 85,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 82,
+            "kind": "request",
+            "id": 14,
+            "cycle": 5098,
+            "value": 3
+          },
+          {
+            "index": 83,
+            "kind": "length_dsn",
+            "id": 14,
+            "cycle": 5098,
+            "value": 30458
+          },
+          {
+            "index": 84,
+            "kind": "tx_hash",
+            "id": 14,
+            "cycle": 5098,
+            "value": -862725339
+          },
+          {
+            "index": 85,
+            "kind": "rejected",
+            "id": 14,
+            "cycle": 5098,
+            "value": 3
+          },
+          {
+            "index": 86,
+            "kind": "wait_begin",
+            "id": 14,
+            "cycle": 5098,
+            "value": 0
+          },
+          {
+            "index": 87,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5208,
+            "value": 0
+          },
+          {
+            "index": 88,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5214,
+            "value": 0
+          },
+          {
+            "index": 89,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5214,
+            "value": -1431684282
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "event_index": 94,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 91,
+            "kind": "request",
+            "id": 15,
+            "cycle": 5272,
+            "value": 3
+          },
+          {
+            "index": 92,
+            "kind": "length_dsn",
+            "id": 15,
+            "cycle": 5272,
+            "value": 30458
+          },
+          {
+            "index": 93,
+            "kind": "tx_hash",
+            "id": 15,
+            "cycle": 5272,
+            "value": -862725339
+          },
+          {
+            "index": 94,
+            "kind": "rejected",
+            "id": 15,
+            "cycle": 5273,
+            "value": 3
+          },
+          {
+            "index": 95,
+            "kind": "wait_begin",
+            "id": 15,
+            "cycle": 5273,
+            "value": 0
+          },
+          {
+            "index": 96,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5401,
+            "value": 0
+          },
+          {
+            "index": 97,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5407,
+            "value": 0
+          },
+          {
+            "index": 98,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5407,
+            "value": -1077964468
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "event_index": 103,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 100,
+            "kind": "request",
+            "id": 16,
+            "cycle": 5454,
+            "value": 3
+          },
+          {
+            "index": 101,
+            "kind": "length_dsn",
+            "id": 16,
+            "cycle": 5454,
+            "value": 30458
+          },
+          {
+            "index": 102,
+            "kind": "tx_hash",
+            "id": 16,
+            "cycle": 5454,
+            "value": -862725339
+          },
+          {
+            "index": 103,
+            "kind": "rejected",
+            "id": 16,
+            "cycle": 5454,
+            "value": 3
+          },
+          {
+            "index": 104,
+            "kind": "wait_begin",
+            "id": 16,
+            "cycle": 5454,
+            "value": 0
+          },
+          {
+            "index": 105,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 5573,
+            "value": 0
+          },
+          {
+            "index": 106,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 5579,
+            "value": 0
+          },
+          {
+            "index": 107,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 5579,
+            "value": 1446830914
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "event_index": 152,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 149,
+            "kind": "request",
+            "id": 25,
+            "cycle": 6901,
+            "value": 3
+          },
+          {
+            "index": 150,
+            "kind": "length_dsn",
+            "id": 25,
+            "cycle": 6901,
+            "value": 30462
+          },
+          {
+            "index": 151,
+            "kind": "tx_hash",
+            "id": 25,
+            "cycle": 6901,
+            "value": 1590827421
+          },
+          {
+            "index": 152,
+            "kind": "rejected",
+            "id": 25,
+            "cycle": 6901,
+            "value": 3
+          },
+          {
+            "index": 153,
+            "kind": "wait_begin",
+            "id": 25,
+            "cycle": 6901,
+            "value": 0
+          },
+          {
+            "index": 154,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 6991,
+            "value": 0
+          },
+          {
+            "index": 155,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 6997,
+            "value": 0
+          },
+          {
+            "index": 156,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 6997,
+            "value": 973742428
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "event_index": 161,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 158,
+            "kind": "request",
+            "id": 26,
+            "cycle": 7065,
+            "value": 3
+          },
+          {
+            "index": 159,
+            "kind": "length_dsn",
+            "id": 26,
+            "cycle": 7065,
+            "value": 30462
+          },
+          {
+            "index": 160,
+            "kind": "tx_hash",
+            "id": 26,
+            "cycle": 7065,
+            "value": 1590827421
+          },
+          {
+            "index": 161,
+            "kind": "rejected",
+            "id": 26,
+            "cycle": 7066,
+            "value": 3
+          },
+          {
+            "index": 162,
+            "kind": "wait_begin",
+            "id": 26,
+            "cycle": 7066,
+            "value": 0
+          },
+          {
+            "index": 163,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 7194,
+            "value": 0
+          },
+          {
+            "index": 164,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 7200,
+            "value": 0
+          },
+          {
+            "index": 165,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 7201,
+            "value": 2074000934
+          }
+        ]
+      },
+      {
+        "id": 28,
+        "event_index": 175,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 172,
+            "kind": "request",
+            "id": 28,
+            "cycle": 7420,
+            "value": 3
+          },
+          {
+            "index": 173,
+            "kind": "length_dsn",
+            "id": 28,
+            "cycle": 7420,
+            "value": 30463
+          },
+          {
+            "index": 174,
+            "kind": "tx_hash",
+            "id": 28,
+            "cycle": 7420,
+            "value": -1458452695
+          },
+          {
+            "index": 175,
+            "kind": "rejected",
+            "id": 28,
+            "cycle": 7420,
+            "value": 3
+          },
+          {
+            "index": 176,
+            "kind": "wait_begin",
+            "id": 28,
+            "cycle": 7420,
+            "value": 0
+          },
+          {
+            "index": 177,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 7537,
+            "value": 0
+          },
+          {
+            "index": 178,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 7544,
+            "value": 0
+          },
+          {
+            "index": 179,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 7544,
+            "value": -1722748028
+          }
+        ]
+      },
+      {
+        "id": 32,
+        "event_index": 199,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 196,
+            "kind": "request",
+            "id": 32,
+            "cycle": 7882,
+            "value": 3
+          },
+          {
+            "index": 197,
+            "kind": "length_dsn",
+            "id": 32,
+            "cycle": 7882,
+            "value": 30463
+          },
+          {
+            "index": 198,
+            "kind": "tx_hash",
+            "id": 32,
+            "cycle": 7882,
+            "value": -1458452695
+          },
+          {
+            "index": 199,
+            "kind": "rejected",
+            "id": 32,
+            "cycle": 7882,
+            "value": 3
+          },
+          {
+            "index": 200,
+            "kind": "wait_begin",
+            "id": 32,
+            "cycle": 7882,
+            "value": 0
+          },
+          {
+            "index": 201,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 7976,
+            "value": 0
+          },
+          {
+            "index": 202,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 7982,
+            "value": 0
+          },
+          {
+            "index": 203,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 7982,
+            "value": 1363670826
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "event_index": 213,
+        "sampled_state": 3,
+        "neighbor_events": [
+          {
+            "index": 210,
+            "kind": "request",
+            "id": 34,
+            "cycle": 8223,
+            "value": 3
+          },
+          {
+            "index": 211,
+            "kind": "length_dsn",
+            "id": 34,
+            "cycle": 8223,
+            "value": 24064
+          },
+          {
+            "index": 212,
+            "kind": "tx_hash",
+            "id": 34,
+            "cycle": 8223,
+            "value": 1291469161
+          },
+          {
+            "index": 213,
+            "kind": "rejected",
+            "id": 34,
+            "cycle": 8223,
+            "value": 3
+          },
+          {
+            "index": 214,
+            "kind": "wait_begin",
+            "id": 34,
+            "cycle": 8223,
+            "value": 0
+          },
+          {
+            "index": 215,
+            "kind": "ack_start",
+            "id": 0,
+            "cycle": 8316,
+            "value": 0
+          },
+          {
+            "index": 216,
+            "kind": "rx_done",
+            "id": 0,
+            "cycle": 8323,
+            "value": 0
+          },
+          {
+            "index": 217,
+            "kind": "rx_hash",
+            "id": 0,
+            "cycle": 8323,
+            "value": -61378028
+          }
+        ]
+      }
+    ]
+  }
+}

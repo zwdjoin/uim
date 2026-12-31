@@ -1,0 +1,22 @@
+  BigGustave -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/BigGustave/src/BigGustave/bin/Release/net10.0/BigGustave.dll
+  ELFSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/ELFSharp/ELFSharp/bin/Release/net10.0/ELFSharp.dll
+  PacketDotNet -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/Packet.Net/PacketDotNet/bin/Release/net10.0/PacketDotNet.dll
+  FdtSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/FdtSharp/FdtSharp/bin/Release/net10.0/FdtSharp.dll
+  CxxDemangler -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/CxxDemangler/CxxDemangler/bin/Release/net10.0/CxxDemangler.dll
+  Xwt -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/termsharp/xwt/Xwt/bin/Release/net10.0/Xwt.dll
+  crypto -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/bc-csharp/crypto/bin/Release/net10.0/crypto.dll
+  Migrant -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/Migrant/Migrant/bin/Release/net10.0/Migrant.dll
+  TermSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/termsharp/bin/Release/net10.0/TermSharp.dll
+  OptionsParser -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/options-parser/bin/Release/net10.0/OptionsParser.dll
+  AntShell -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/lib/AntShell/AntShell/bin/Release/net10.0/AntShell.dll
+  Analyzers -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/tools/analyzers/bin/Release/netstandard2.0/Analyzers.dll
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/src/Infrastructure/src/Emulator/Main/Utilities/BitmapImageExtensions.cs(42,13): warning CS0162: 检测到无法访问的代码 [/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/src/Infrastructure/src/Infrastructure.csproj::TargetFramework=net10.0]
+  Infrastructure -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/src/Infrastructure/src/bin/Release/net10.0/Infrastructure.dll
+
+已成功生成。
+
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/src/Infrastructure/src/Emulator/Main/Utilities/BitmapImageExtensions.cs(42,13): warning CS0162: 检测到无法访问的代码 [/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/build-root-candidate-trace/src/Infrastructure/src/Infrastructure.csproj::TargetFramework=net10.0]
+    1 个警告
+    0 个错误
+
+已用时间 00:00:12.78

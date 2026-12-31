@@ -1,0 +1,29 @@
+  BigGustave -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/BigGustave/src/BigGustave/bin/Release/net10.0/BigGustave.dll
+  Migrant -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/Migrant/Migrant/bin/Release/net10.0/Migrant.dll
+  ELFSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/ELFSharp/ELFSharp/bin/Release/net10.0/ELFSharp.dll
+  OptionsParser -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/options-parser/bin/Release/net10.0/OptionsParser.dll
+  CxxDemangler -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/CxxDemangler/CxxDemangler/bin/Release/net10.0/CxxDemangler.dll
+  FdtSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/FdtSharp/FdtSharp/bin/Release/net10.0/FdtSharp.dll
+  Xwt -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/termsharp/xwt/Xwt/bin/Release/net10.0/Xwt.dll
+  crypto -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/bc-csharp/crypto/bin/Release/net10.0/crypto.dll
+  TermSharp -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/termsharp/bin/Release/net10.0/TermSharp.dll
+  AntShell -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/AntShell/AntShell/bin/Release/net10.0/AntShell.dll
+  PacketDotNet -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/lib/Packet.Net/PacketDotNet/bin/Release/net10.0/PacketDotNet.dll
+  Analyzers -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/tools/analyzers/bin/Release/netstandard2.0/Analyzers.dll
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Main/Utilities/BitmapImageExtensions.cs(42,13): warning CS0162: 检测到无法访问的代码 [/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Infrastructure.csproj::TargetFramework=net10.0]
+  Infrastructure -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/bin/Release/net10.0/Infrastructure.dll
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs(26,13): warning CS0618: “Machine.SystemBus”已过时:“Machine's `SystemBus` property is going to be removed; use `GetSystemBus(IPeripheral peripheral)` in code related to a specific peripheral and `GetBusControllerByName(string name)` otherwise” [/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/PeripheralsTests.csproj::TargetFramework=net10.0]
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs(19,17): warning CS0618: “Machine.SystemBus”已过时:“Machine's `SystemBus` property is going to be removed; use `GetSystemBus(IPeripheral peripheral)` in code related to a specific peripheral and `GetBusControllerByName(string name)` otherwise” [/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/PeripheralsTests.csproj::TargetFramework=net10.0]
+  PeripheralsTests -> /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/bin/Release/net10.0/PeripheralsTests.dll
+/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/bin/Release/net10.0/PeripheralsTests.dll (.NETCoreApp,Version=v10.0)的测试运行
+总共 1 个测试文件与指定模式相匹配。
+  失败 ShouldNotReplayIEEEFrameArrivingWhileTransmitting [823 ms]
+  错误消息:
+     Expected: 0
+  But was:  1
+
+  堆栈跟踪:
+     at Antmicro.Renode.PeripheralsTests.NRF52840_RadioTests.ShouldNotReplayIEEEFrameArrivingWhileTransmitting() in /Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-1-investigation/build/pre12-2-1/build-host/src/Infrastructure/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs:line 316
+
+
+失败!  - 失败:     1，通过:     0，已跳过:     0，总计:     1，持续时间: 823 ms - PeripheralsTests.dll (net10.0)

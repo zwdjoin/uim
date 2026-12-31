@@ -1,0 +1,292 @@
+diff --git a/drivers/ieee802154/ieee802154_nrf5.c b/drivers/ieee802154/ieee802154_nrf5.c
+index b0f28c0f..c02ac683 100644
+--- a/drivers/ieee802154/ieee802154_nrf5.c
++++ b/drivers/ieee802154/ieee802154_nrf5.c
+@@ -241,6 +241,9 @@ static void nrf5_get_capabilities_at_boot(void)
+ 	nrf_802154_capabilities_t caps = nrf_802154_capabilities_get();
+ 
+ 	nrf5_data.capabilities =
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++		IEEE802154_HW_CCA_EVENT_RETRY |
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ 		IEEE802154_HW_CCA_TX |
+ #endif
+@@ -716,10 +719,17 @@ static int nrf5_tx(const struct device *dev,
+ 			if (k_can_yield() && nrf_802154_state_get() == NRF_802154_STATE_RECEIVE) {
+ #ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
+ 				request_trace(4, trace_id, 0);
++#endif
+ 				int wait_result = k_sem_take(&nrf5_radio->rx_activity_done, K_MSEC(6));
++#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
+ 				request_trace(5, trace_id, wait_result);
++#endif
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++				if (wait_result == 0) {
++					return -EINTR;
++				}
+ #else
+-				(void)k_sem_take(&nrf5_radio->rx_activity_done, K_MSEC(6));
++				ARG_UNUSED(wait_result);
+ #endif
+ 			}
+ #endif
+diff --git a/include/zephyr/net/ieee802154_radio.h b/include/zephyr/net/ieee802154_radio.h
+index 86e46d33..7cc283d9 100644
+--- a/include/zephyr/net/ieee802154_radio.h
++++ b/include/zephyr/net/ieee802154_radio.h
+@@ -526,6 +526,12 @@ enum ieee802154_hw_caps {
+ 	 */
+ 	IEEE802154_HW_CCA_TX = BIT(13),
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++	/** EAGAIN denotes rejection. EINTR denotes rejection followed by a
++	 * receive completion notification and permits an immediate retry.
++	 */
++	IEEE802154_HW_CCA_EVENT_RETRY = BIT(14),
++#endif
+ 
+ 	/* Note: Update also IEEE802154_HW_CAPS_BITS_COMMON_COUNT when changing
+ 	 * the ieee802154_hw_caps type.
+@@ -533,7 +539,9 @@ enum ieee802154_hw_caps {
+ };
+ 
+ /** @brief Number of bits used by ieee802154_hw_caps type. */
+-#ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++#define IEEE802154_HW_CAPS_BITS_COMMON_COUNT (15)
++#elif defined(CONFIG_NET_L2_IEEE802154_COMBINED_CCA)
+ #define IEEE802154_HW_CAPS_BITS_COMMON_COUNT (14)
+ #else
+ #define IEEE802154_HW_CAPS_BITS_COMMON_COUNT (13)
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index 2645d01e..922dde78 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -115,6 +115,18 @@ config NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES
+ 	default 4
+ 	range 0 4
+ 
++config NET_L2_IEEE802154_CCA_EVENT_RETRY
++	bool "Retry rejected requests immediately after driver recovery (experimental)"
++	depends on NET_L2_IEEE802154_COMBINED_CCA
++	depends on IEEE802154_NRF5_REQUEST_RECOVERY || ZTEST
++	default n
++	help
++	  Keep the existing bounded rejection budget. A capable driver
++	  returns EINTR after a rejected request and receive notification.
++	  Skip the additional L2 backoff only for that result. EAGAIN
++	  continues to use normal backoff. The notification is a hint,
++	  not permission to transmit. This is experimental.
++
+ endif # NET_L2_IEEE802154_RADIO_CSMA_CA
+ 
+ endmenu
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 9fa0907e..611e4926 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -197,6 +197,9 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ {
+ 	unsigned int busy = 0;
+ 	unsigned int rejected = 0;
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++	bool after_rejection = false;
++#endif
+ 	uint8_t be = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	be = contention_backoff(iface);
+@@ -204,12 +207,20 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 
+ 	while (busy <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO) {
+ 		int ret;
+-		/* Use the same random backoff distribution for a fresh request. */
++		/* The driver may have just observed receive completion. */
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++		if (!after_rejection)
++#endif
++		{
+ #ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
+-		uint8_t wait_be = airtime_window(iface, be, 0);
+-		csma_backoff(iface, wait_be);
++			uint8_t wait_be = airtime_window(iface, be, 0);
++			csma_backoff(iface, wait_be);
+ #else
+-		csma_backoff(iface, be);
++			csma_backoff(iface, be);
++#endif
++		}
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++		after_rejection = false;
+ #endif
+ 		*ack_required = ieee802154_prepare_for_ack(iface, pkt, frag);
+ 		ret = ieee802154_radio_tx(iface, IEEE802154_TX_MODE_CCA, pkt, frag);
+@@ -220,14 +231,25 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 			(void)airtime_window(iface, be, used);
+ 		}
+ #endif
+-		if (ret == -EAGAIN && rejected < 4U) {
++		bool event_retry = false;
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++		event_retry = ret == -EINTR &&
++			(ieee802154_radio_get_hw_capabilities(iface) & IEEE802154_HW_CCA_EVENT_RETRY);
++#endif
++		if ((ret == -EAGAIN || event_retry) && rejected < 4U) {
+ 			rejected++;
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++			after_rejection = event_retry;
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 			ieee802154_csma_feedback(iface, true);
+ 			be = MAX(be, contention_backoff(iface));
+ #endif
+ 			continue;
+ 		}
++		if (event_retry) {
++			return -EAGAIN;
++		}
+ 		if (ret != -EBUSY) {
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 			if (ret == 0 && busy == 0 && rejected == 0) {
+diff --git a/tests/net/ieee802154/l2_combined/CMakeLists.txt b/tests/net/ieee802154/l2_combined/CMakeLists.txt
+index 528fe558..de3b6e0a 100644
+--- a/tests/net/ieee802154/l2_combined/CMakeLists.txt
++++ b/tests/net/ieee802154/l2_combined/CMakeLists.txt
+@@ -4,3 +4,7 @@ project(ieee802154_l2_combined)
+ target_include_directories(app PRIVATE ${ZEPHYR_BASE}/subsys/net/ip
+   ${ZEPHYR_BASE}/subsys/net/l2/ieee802154)
+ target_sources(app PRIVATE src/fake_driver.c src/main.c)
++
++if(CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY)
++  zephyr_link_libraries(-Wl,--wrap=z_impl_sys_rand_get)
++endif()
+diff --git a/tests/net/ieee802154/l2_combined/event_retry.conf b/tests/net/ieee802154/l2_combined/event_retry.conf
+new file mode 100644
+index 00000000..dcce01e3
+--- /dev/null
++++ b/tests/net/ieee802154/l2_combined/event_retry.conf
+@@ -0,0 +1 @@
++CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY=y
+diff --git a/tests/net/ieee802154/l2_combined/src/fake_driver.c b/tests/net/ieee802154/l2_combined/src/fake_driver.c
+index 3084ac88..eed3e4e1 100644
+--- a/tests/net/ieee802154/l2_combined/src/fake_driver.c
++++ b/tests/net/ieee802154/l2_combined/src/fake_driver.c
+@@ -22,6 +22,7 @@ LOG_MODULE_REGISTER(net_ieee802154_fake_driver, LOG_LEVEL_DBG);
+ static uint8_t mock_ext_addr_be[8] = {0x00, 0x12, 0x4b, 0x00, 0x00, 0x9e, 0xa3, 0xc2};
+ bool retransmission;
+ bool combined_capable = true;
++bool event_capable = true;
+ bool rx_hw_ack = true;
+ int ack_count;
+ int cca_count;
+@@ -36,6 +37,9 @@ static enum ieee802154_hw_caps fake_get_capabilities(const struct device *dev)
+ {
+ 	return IEEE802154_HW_FCS | (rx_hw_ack ? IEEE802154_HW_RX_TX_ACK : 0) |
+ 		IEEE802154_HW_TX_RX_ACK | (combined_capable ? IEEE802154_HW_CCA_TX : 0) |
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++		(event_capable ? IEEE802154_HW_CCA_EVENT_RETRY : 0) |
++#endif
+ 		(retransmission ? IEEE802154_HW_RETRANSMISSION : 0);
+ }
+ 
+diff --git a/tests/net/ieee802154/l2_combined/src/main.c b/tests/net/ieee802154/l2_combined/src/main.c
+index 7e46014a..34ddc4b4 100644
+--- a/tests/net/ieee802154/l2_combined/src/main.c
++++ b/tests/net/ieee802154/l2_combined/src/main.c
+@@ -26,6 +26,7 @@ static int send_frame(bool ar)
+ 
+ extern int cca_count;
+ extern bool combined_capable;
++extern bool event_capable;
+ static void reset(void)
+ {
+     tx_count = 0;
+@@ -33,6 +34,7 @@ static void reset(void)
+     cca_count = 0;
+     retransmission = false;
+     combined_capable = true;
++    event_capable = true;
+     memset(tx_results, 0, sizeof(int) * 16);
+ }
+ ZTEST(l2_combined, test_success)
+@@ -103,6 +105,7 @@ ZTEST(l2_combined, test_driver_without_combined_capability_uses_legacy)
+     zassert_equal(tx_count, 1);
+     zassert_equal(bad_frame, 0);
+     combined_capable = true;
++    event_capable = true;
+ }
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ extern void ieee802154_csma_feedback(struct net_if *, bool);
+@@ -142,4 +145,72 @@ ZTEST(l2_combined, test_airtime_decay_and_saturation)
+     zassert_equal(ctx->airtime_last_ms, future);
+ }
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
++static k_tid_t draw_owner;
++static unsigned int draws;
++extern void __real_z_impl_sys_rand_get(void *, size_t);
++void __wrap_z_impl_sys_rand_get(void *buf, size_t len)
++{
++    if (draw_owner == k_current_get() && len == sizeof(uint32_t)) {
++        draws++;
++    }
++    __real_z_impl_sys_rand_get(buf, len);
++}
++ZTEST(l2_combined, test_event_retry_skips_only_rejected_backoff)
++{
++    reset();
++    tx_results[0] = -EINTR;
++    tx_results[1] = -EBUSY;
++    tx_results[2] = -EINTR;
++    draws = 0;
++    draw_owner = k_current_get();
++    int ret = send_frame(true);
++    draw_owner = NULL;
++    zassert_ok(ret);
++    zassert_equal(tx_count, 4);
++    zassert_equal(draws, (CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0) ? 2 : 1);
++}
++ZTEST(l2_combined, test_event_retry_budget_and_fallback)
++{
++    reset();
++    for (int i = 0; i < 5; ++i) tx_results[i] = -EINTR;
++    draws = 0;
++    draw_owner = k_current_get();
++    int ret = send_frame(true);
++    draw_owner = NULL;
++    zassert_equal(ret, -EAGAIN);
++    zassert_equal(tx_count, 5);
++    zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 1 : 0);
++
++    reset();
++    tx_results[0] = -EAGAIN;
++    draws = 0;
++    draw_owner = k_current_get();
++    ret = send_frame(true);
++    draw_owner = NULL;
++    zassert_ok(ret);
++    zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 2 : 0);
++}
++ZTEST(l2_combined, test_event_retry_requires_capability)
++{
++    reset();
++    event_capable = false;
++    tx_results[0] = -EINTR;
++    zassert_equal(send_frame(true), -EINTR);
++    zassert_equal(tx_count, 1);
++}
++ZTEST(l2_combined, test_event_retry_ack_reenters_backoff)
++{
++    reset();
++    tx_results[0] = -EINTR;
++    tx_results[1] = -ENOMSG;
++    draws = 0;
++    draw_owner = k_current_get();
++    int ret = send_frame(true);
++    draw_owner = NULL;
++    zassert_ok(ret);
++    zassert_equal(tx_count, 3);
++    zassert_equal(draws, CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE > 0 ? 2 : 0);
++}
++#endif
+ ZTEST_SUITE(l2_combined, NULL, NULL, NULL, NULL, NULL);

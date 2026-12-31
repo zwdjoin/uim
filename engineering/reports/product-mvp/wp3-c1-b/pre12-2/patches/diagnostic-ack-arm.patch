@@ -1,0 +1,37 @@
+--- a/drivers/nrf_802154/driver/src/nrf_802154_trx.c
++++ b/drivers/nrf_802154/driver/src/nrf_802154_trx.c
+@@ -1730,6 +1730,34 @@
+         }
+     }
+ 
++    if (!result)
++    {
++        extern volatile uint32_t c1b_pre12_ack_count;
++        extern volatile uint32_t c1b_pre12_ack_overflow;
++        extern volatile uint32_t c1b_pre12_ack_records[8][19];
++        uint32_t i = c1b_pre12_ack_count;
++        if (i < 8)
++        {
++            volatile uint32_t *r = c1b_pre12_ack_records[i];
++            r[0] = 2; r[1] = delay_us;
++            r[2] = m_timer_value_on_radio_end_event;
++            r[3] = timer_cc_ramp_up_start; r[4] = timer_cc_now;
++            r[5] = timer_cc_fem_start;
++            r[6] = nrf_radio_state_get(NRF_RADIO);
++            r[7] = nrf_radio_event_check(NRF_RADIO, NRF_RADIO_EVENT_TXREADY);
++            r[8] = m_trx_state;
++            r[9] = nrf_timer_cc_get(NRF_802154_TIMER_INSTANCE, NRF_TIMER_CC_CHANNEL0);
++            r[10] = nrf_timer_cc_get(NRF_802154_TIMER_INSTANCE, NRF_TIMER_CC_CHANNEL1);
++            r[11] = nrf_timer_cc_get(NRF_802154_TIMER_INSTANCE, NRF_TIMER_CC_CHANNEL2);
++            r[12] = nrf_timer_cc_get(NRF_802154_TIMER_INSTANCE, NRF_TIMER_CC_CHANNEL3);
++            c1b_pre12_ack_count = i + 1;
++        }
++        else
++        {
++            ++c1b_pre12_ack_overflow;
++        }
++    }
++
+     if (result)
+     {
+ #if !defined(NRF53_SERIES)

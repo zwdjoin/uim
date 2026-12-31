@@ -1,0 +1,215 @@
+{
+  "scope": "Local build outputs only; ELF binaries are not archived",
+  "artifacts": [
+    {
+      "path": "ci-core/zephyr/zephyr.elf",
+      "bytes": 2872524,
+      "sha256": "f2a40b7a569c8c922fa951ca07cb2e8762707b52177c26c64c3aed72b46c57e8",
+      "config_sha256": "74a5afebb25173f06b16cecffdaf856134c16aae569a0fcc9607cc058b2ec0f7"
+    },
+    {
+      "path": "ci-core-final-hal/zephyr/zephyr.elf",
+      "bytes": 2871140,
+      "sha256": "1ff16541128d63c4d3efc4b28fa156622f308039bf22215fcec7fd36924258be",
+      "config_sha256": "0eae3d5a53deb9d5fcb152ef56fcdf8df1d66ae89dc2eb509d05762ec99fc5a5"
+    },
+    {
+      "path": "ci-pre6/zephyr/zephyr.elf",
+      "bytes": 3010612,
+      "sha256": "ddffc53f41f112e5f398105b5640bed9276bf57e5a0521dee12e50f6c06bf80d",
+      "config_sha256": "234154b0fa37330aec1bd0555c13edd049319638dacb6cea3ad503a05c4c31e6"
+    },
+    {
+      "path": "continuous-A/zephyr/zephyr.elf",
+      "bytes": 3579108,
+      "sha256": "88bb86707bb1057d6cbf6e1fdb7bb3aa7def798c688029fccd13b8b14c31a289",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "continuous-B/zephyr/zephyr.elf",
+      "bytes": 3578696,
+      "sha256": "9cff736b8dfd1e6e318265952cd96d5011c7cfc80c61fe9895210c5897f53da2",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "core-clean/zephyr/zephyr.elf",
+      "bytes": 2858780,
+      "sha256": "753746488693e910aaeeba0e71ce6596b72cf51265320a0c2a87f63edee58670",
+      "config_sha256": "74a5afebb25173f06b16cecffdaf856134c16aae569a0fcc9607cc058b2ec0f7"
+    },
+    {
+      "path": "final-hal-v2/fw-0-A-OFF/zephyr/zephyr.elf",
+      "bytes": 3579020,
+      "sha256": "04ff1763ede1d1ce4f205b4da51d90286cada7da7eea1c9797257de0a63e9bef",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-0-A-ON/zephyr/zephyr.elf",
+      "bytes": 3634764,
+      "sha256": "9e7a6a7ada0f346c5575bb1b228d90380a425240c583689dd2d6b47d4cc2b9cf",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-0-B-OFF/zephyr/zephyr.elf",
+      "bytes": 3578788,
+      "sha256": "f4a658723004af0758fd75e5a2b0c3ec10ada7e32c6196ac6aadecdcc8d540d4",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-0-B-ON/zephyr/zephyr.elf",
+      "bytes": 3634532,
+      "sha256": "a0a2de497cd3e930c36732f05dd99dd2ebcc6bb9565cc75302c655d8dc2713c2",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-1024-A-OFF/zephyr/zephyr.elf",
+      "bytes": 3579372,
+      "sha256": "f106b985a42ee2d38a54c994bcb565486fc73b54f2dad9bc01e124fbba52dc4e",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-1024-A-ON/zephyr/zephyr.elf",
+      "bytes": 3635140,
+      "sha256": "69ec77dc240053e4ff4f263b623ebc07ada914c01c8f7117015cfd6fe5a49d8c",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-1024-B-OFF/zephyr/zephyr.elf",
+      "bytes": 3579148,
+      "sha256": "0af49456d77dcc6587ebe3ed8ca38980acceaa5cb81a5cdd3312a112829344fe",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-1024-B-ON/zephyr/zephyr.elf",
+      "bytes": 3634900,
+      "sha256": "07ffadaf06d4bc47c9bc2abb99ff8b10d6f2bc4b9f9128f2985d720ba439c6a9",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-456-A-OFF/zephyr/zephyr.elf",
+      "bytes": 3579316,
+      "sha256": "656bd5addaf490687a5ccff38951f87acebe32c837215165c229da90d697b72d",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-456-A-ON/zephyr/zephyr.elf",
+      "bytes": 3635084,
+      "sha256": "011d9cba70c6e78434866c9b2ddbe06932f00a1dd19f821e663065abce672360",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-456-B-OFF/zephyr/zephyr.elf",
+      "bytes": 3579092,
+      "sha256": "7ed6c56566fcb23cf9990daf8fa0a214ac52611fe953ca3b7334cc7c834bb635",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "final-hal-v2/fw-456-B-ON/zephyr/zephyr.elf",
+      "bytes": 3634844,
+      "sha256": "88a462944d8b4215a01f8b6364b176ff1eda727803622260699eb08bba2c2a1b",
+      "config_sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7"
+    },
+    {
+      "path": "fw-original-0-A/zephyr/zephyr.elf",
+      "bytes": 3582800,
+      "sha256": "29b33e1aed26300e5deabc49037fb7602e3ba24100443ec32adf1b390a71d923",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-0-A-ON/zephyr/zephyr.elf",
+      "bytes": 3638768,
+      "sha256": "b44d6bee2cbc6a19ede078106ff8865917c84afa7a65b8f423751e35532d0c85",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-0-B/zephyr/zephyr.elf",
+      "bytes": 3582568,
+      "sha256": "2de0ffb33bf4e07a850943266091bc97ba8fd4a4daae5b0288cc0e0aca1465e8",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-0-B-ON/zephyr/zephyr.elf",
+      "bytes": 3638560,
+      "sha256": "4f72f3bc1e137133c8169d909665e443e5eaaffc46d43322dd4ef686b830287f",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-1024-A/zephyr/zephyr.elf",
+      "bytes": 3583168,
+      "sha256": "f43be6183a704da0f41ec8ff523be81fc17c434b44708208bf968621e7a4a2c9",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-1024-A-ON/zephyr/zephyr.elf",
+      "bytes": 3639144,
+      "sha256": "3595b203198482e2c501d999d015eb78518cfbe438f1cb493efe41ae6266da2d",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-1024-B/zephyr/zephyr.elf",
+      "bytes": 3582920,
+      "sha256": "2890b21a6a83a975aeb6b24017c1523e0ab7aafd9c510fe92408731f73de210c",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-1024-B-ON/zephyr/zephyr.elf",
+      "bytes": 3638904,
+      "sha256": "44f5f0270040358980a21333e1e64fc4c2123dfb217ce3d5ec17241afae42c67",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-456-A/zephyr/zephyr.elf",
+      "bytes": 3583096,
+      "sha256": "2495dbe6602f8fb2563c2f706c7eb2b9d8f21289c7200ec245592dc87e4d7cab",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-456-A-ON/zephyr/zephyr.elf",
+      "bytes": 3639088,
+      "sha256": "bac6febd805ce21acf297a0ba8b7b53b9036cf42e87ab7416da597e1bf1ece42",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-456-B/zephyr/zephyr.elf",
+      "bytes": 3582872,
+      "sha256": "a86291436477bb7b825275a65a6c3090d15cd1c2b57142a95183f143c298896a",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "fw-original-456-B-ON/zephyr/zephyr.elf",
+      "bytes": 3638848,
+      "sha256": "dc487fe77c80288b1d67ee03b99c8016adfe12036bfcd1085e98c5c8d487922e",
+      "config_sha256": "88ee660f733875e39e3dd84772730587c65e6052d39cbd6222554b6e0a0ff4d2"
+    },
+    {
+      "path": "observe-1024-A/zephyr/zephyr.elf",
+      "bytes": 3644132,
+      "sha256": "0c62d0aa2fc8172b16ee977ac618d68dcce88e7314897b2059f48fd26d638ed3",
+      "config_sha256": "4e51f8a0df430cae02754ba4f1e0cc8561123ee6be675078a362c2aa8ac3320a"
+    },
+    {
+      "path": "observe-1024-B/zephyr/zephyr.elf",
+      "bytes": 3643892,
+      "sha256": "aab8c0c7775a740c7964f3efc655985cae577384ee916e37bc4cc2f266ea59de",
+      "config_sha256": "4e51f8a0df430cae02754ba4f1e0cc8561123ee6be675078a362c2aa8ac3320a"
+    },
+    {
+      "path": "observe-456-A/zephyr/zephyr.elf",
+      "bytes": 3644076,
+      "sha256": "4ce2850a65880b354a86df55a4c0dbca12a55cb702bab5b35abe6d5c6620cafc",
+      "config_sha256": "4e51f8a0df430cae02754ba4f1e0cc8561123ee6be675078a362c2aa8ac3320a"
+    },
+    {
+      "path": "observe-456-B/zephyr/zephyr.elf",
+      "bytes": 3643836,
+      "sha256": "f222d2ab3558831df61f9e4b577959988823e9aaa2aed69c1fa74091912a7e43",
+      "config_sha256": "4e51f8a0df430cae02754ba4f1e0cc8561123ee6be675078a362c2aa8ac3320a"
+    },
+    {
+      "path": "temp-workqueue-fw-v2/zephyr/zephyr.elf",
+      "bytes": 736768,
+      "sha256": "18fe1948d2c18b21bc2d8c5e7c1c29fd65ba951f823e4e81dceea03316c81ee4",
+      "config_sha256": "c6dd00f5370ecee4f07a222781e0986472c6ca5ec0632901fe6cc88160150771"
+    }
+  ]
+}

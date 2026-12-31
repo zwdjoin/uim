@@ -1,0 +1,134 @@
+--- a/drivers/nrf_802154/driver/src/nrf_802154_trx.c
++++ b/drivers/nrf_802154/driver/src/nrf_802154_trx.c
+@@ -51,6 +51,7 @@
+ #include "hal/nrf_egu.h"
+ #include "hal/nrf_radio.h"
+ #include "hal/nrf_timer.h"
++#include "hal/nrf_ppi.h"
+ #if defined(NRF53_SERIES)
+ #include "hal/nrf_vreqctrl.h"
+ #endif
+@@ -146,6 +147,7 @@
+ #endif
+ #define RSSI_SETTLE_TIME_US 15           ///< Time required for RSSI measurements to become valid after signal level change.
+ 
++
+ #if NRF_802154_INTERNAL_RADIO_IRQ_HANDLING
+ void nrf_802154_radio_irq_handler(void); ///< Prototype required by internal RADIO IRQ handler
+ #endif  // NRF_802154_INTERNAL_RADIO_IRQ_HANDLING
+@@ -220,6 +222,46 @@
+ 
+ static volatile trx_state_t m_trx_state;
+ 
++/* PRE12.1 temporary diagnostic-only snapshot from an isolated HAL archive. */
++extern volatile uint32_t c1b_pre12_ack_count;
++extern volatile uint32_t c1b_pre12_ack_overflow;
++extern volatile uint32_t c1b_pre12_ack_records[8][19];
++
++static void pre12_ack_diag_store(uint32_t branch, uint32_t delay_us,
++                                 uint32_t rx_end, uint32_t ramp_cc1,
++                                 uint32_t timer_now, uint32_t fem_cc0,
++                                 uint32_t radio_state, uint32_t txready)
++{
++    uint32_t i = c1b_pre12_ack_count;
++    if (i >= 8)
++    {
++        c1b_pre12_ack_overflow++;
++        return;
++    }
++    volatile uint32_t *r = c1b_pre12_ack_records[i];
++    r[0] = branch;
++    r[1] = delay_us;
++    r[2] = rx_end;
++    r[3] = ramp_cc1;
++    r[4] = timer_now;
++    r[5] = fem_cc0;
++    r[6] = radio_state;
++    r[7] = txready;
++    r[8] = (uint32_t)m_trx_state;
++    r[9] = NRF_802154_TIMER_INSTANCE->CC[NRF_TIMER_CC_CHANNEL0];
++    r[10] = NRF_802154_TIMER_INSTANCE->CC[NRF_TIMER_CC_CHANNEL1];
++    r[11] = NRF_802154_TIMER_INSTANCE->CC[NRF_TIMER_CC_CHANNEL2];
++    r[12] = NRF_802154_TIMER_INSTANCE->CC[NRF_TIMER_CC_CHANNEL3];
++    r[13] = NRF_802154_TIMER_INSTANCE->SHORTS;
++    r[14] = NRF_PPI->CHEN;
++    r[15] = NRF_PPI->CH[NRF_802154_PPI_TIMER_COMPARE_TO_RADIO_TXEN].EEP;
++    r[16] = NRF_PPI->CH[NRF_802154_PPI_TIMER_COMPARE_TO_RADIO_TXEN].TEP;
++    r[17] = NRF_802154_PPI_TIMER_COMPARE_TO_RADIO_TXEN;
++    r[18] = *(volatile uint32_t *)((uintptr_t)NRF_802154_TIMER_INSTANCE + 0xff8UL);
++    c1b_pre12_ack_count = i + 1;
++}
++
++
+ typedef struct
+ {
+     bool          psdu_being_received;    ///< If PSDU is currently being received.
+@@ -1642,6 +1684,9 @@
+     // Set TIMER's CC to the moment when ramp-up should occur.
+     if (delay_us <= TXRU_TIME + EVENT_LAT)
+     {
++        pre12_ack_diag_store(1, delay_us, m_timer_value_on_radio_end_event, 0, 0, 0,
++                             nrf_radio_state_get(NRF_RADIO),
++                             nrf_radio_event_check(NRF_RADIO, NRF_RADIO_EVENT_TXREADY));
+         nrf_timer_task_trigger(NRF_802154_TIMER_INSTANCE, NRF_TIMER_TASK_SHUTDOWN);
+         nrf_802154_log_function_exit(NRF_802154_LOG_VERBOSITY_LOW);
+         return result;
+@@ -1693,6 +1738,7 @@
+     // Set PPIs
+     nrf_802154_trx_ppi_for_ack_tx_set();
+ 
++
+     // Since this point the transmission is armed on TIMER's CC1
+ 
+     // Detect if PPI will work in future or has just worked.
+@@ -1707,8 +1753,11 @@
+     // FEM time is set to a value in the past that was used by LNA. After the timer overflows,
+     // the timer stops with a short on the past value used by LNA. We have to detect if the current
+     // timer value is after the overflow.
+-    if ((timer_cc_now < timer_cc_ramp_up_start) &&
+-        ((timer_cc_fem_start >= timer_cc_ramp_up_start) || (timer_cc_now > timer_cc_fem_start)))
++    bool timer_schedule_ok = (timer_cc_now < timer_cc_ramp_up_start) &&
++        ((timer_cc_fem_start >= timer_cc_ramp_up_start) || (timer_cc_now > timer_cc_fem_start));
++    nrf_radio_state_t radio_state_at_check = NRF_RADIO_STATE_DISABLED;
++    bool txready_at_check = false;
++    if (timer_schedule_ok)
+     {
+         result = true;
+     }
+@@ -1716,18 +1765,30 @@
+     {
+         nrf_802154_trx_ppi_for_ramp_up_propagation_delay_wait();
+ 
+-        if (nrf_radio_state_get(NRF_RADIO) == NRF_RADIO_STATE_TXRU)
++        radio_state_at_check = nrf_radio_state_get(NRF_RADIO);
++        if (radio_state_at_check == NRF_RADIO_STATE_TXRU)
+         {
+             result = true;
+         }
+-        else if (nrf_radio_event_check(NRF_RADIO, NRF_RADIO_EVENT_TXREADY))
+-        {
+-            result = true;
+-        }
+         else
+         {
+-            result = false;
++            txready_at_check = nrf_radio_event_check(NRF_RADIO, NRF_RADIO_EVENT_TXREADY);
++            if (txready_at_check)
++            {
++                result = true;
++            }
++            else
++            {
++                result = false;
++            }
+         }
++    }
++    if (!result)
++    {
++        pre12_ack_diag_store(timer_schedule_ok ? 2 : 4, delay_us,
++                             m_timer_value_on_radio_end_event, timer_cc_ramp_up_start,
++                             timer_cc_now, timer_cc_fem_start, radio_state_at_check,
++                             txready_at_check);
+     }
+ 
+     if (result)

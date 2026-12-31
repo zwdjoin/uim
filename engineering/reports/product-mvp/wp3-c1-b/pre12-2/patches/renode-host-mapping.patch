@@ -1,0 +1,21 @@
+diff --git a/platforms/cpus/nrf52840.repl b/platforms/cpus/nrf52840.repl
+index fc1b8292..60f0dbdc 100644
+--- a/platforms/cpus/nrf52840.repl
++++ b/platforms/cpus/nrf52840.repl
+@@ -86,6 +86,9 @@ pdm: Sound.NRF52840_PDM @ sysbus 0x4001D000
+ radio: Wireless.NRF52840_Radio @ sysbus 0x40001000
+     -> nvic@1
+ 
++temp: Miscellaneous.NRF52840_TEMP @ sysbus 0x4000C000
++    -> nvic@12
++
+ rng: Miscellaneous.NRF52840_RNG @ sysbus 0x4000D000
+     -> nvic@13
+ 
+diff --git a/src/Infrastructure b/src/Infrastructure
+index 43995ff3..902f64c3 160000
+--- a/src/Infrastructure
++++ b/src/Infrastructure
+@@ -1 +1 @@
+-Subproject commit 43995ff3c32267466c893e41aabc492bfed0600b
++Subproject commit 902f64c335b78f3b6369d99ea79cf08047ce1009

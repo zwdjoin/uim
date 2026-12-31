@@ -1,0 +1,19 @@
+Preparing suites
+Will run the following 1 test files:
+  - /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/tests/platforms/zephyr/c1b_diagnostics/wireless/trace_off.robot
+
+Starting suites
+Running suite on Renode pid 88992 using port 49152: /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/tests/platforms/zephyr/c1b_diagnostics/wireless/trace_off.robot
++++++ Starting test 'trace_off.Run Diagnostic-Free Wireless Control'
+!!!!! Log saved to "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/build/pre12-1-run-56-fulltrace/results//logs/trace_off.Run_Diagnostic-Free_Wireless_Control.fail0.log"
++++++ Finished test 'trace_off.Run Diagnostic-Free Wireless Control' in 16.11 seconds with status [92mOK[0m
+Suite /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/tests/platforms/zephyr/c1b_diagnostics/wireless/trace_off.robot finished successfully in 16.18 seconds.
+Closing Renode pid 88992
+Renode pid 88992 closed
++++++ Finished suite [95m1/1[0m
+Cleaning up suites
+Aggregating all robot results
+Output:  /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/build/pre12-1-run-56-fulltrace/results/robot_output.xml
+Log:     /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/build/pre12-1-run-56-fulltrace/results/log.html
+Report:  /Users/zwd/work/codex/projects/uim/.worktrees/pre12-1-root-cause/build/pre12-1-run-56-fulltrace/results/report.html
+Tests finished successfully :)

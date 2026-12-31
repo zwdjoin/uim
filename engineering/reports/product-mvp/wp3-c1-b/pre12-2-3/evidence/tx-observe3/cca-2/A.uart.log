@@ -1,0 +1,65 @@
+*** Booting Zephyr OS build v3.7.0-6-g7665c3ca0f63 ***
+C1B_NODE role=A node_id=55494d0000000001 source_sha=worktree
+C1B_SIZE payload=456 core_frame=512 udp_datagram=512
+C1B_UDP sent=1 send_errors=0 delivered=0 rejected=0
+C1B_STAGE_BEGIN count=33 dropped=0
+C1B_STAGE i=0 stage=1 result=0 size=76 family=2
+C1B_STAGE i=1 stage=2 result=0 size=76 family=2
+C1B_STAGE i=2 stage=5 result=0 size=0 family=0
+C1B_STAGE i=3 stage=1 result=0 size=76 family=2
+C1B_STAGE i=4 stage=2 result=0 size=76 family=2
+C1B_STAGE i=5 stage=5 result=0 size=0 family=0
+C1B_STAGE i=6 stage=1 result=0 size=48 family=2
+C1B_STAGE i=7 stage=2 result=0 size=48 family=2
+C1B_STAGE i=8 stage=5 result=0 size=0 family=0
+C1B_STAGE i=9 stage=1 result=0 size=76 family=2
+C1B_STAGE i=10 stage=2 result=0 size=76 family=2
+C1B_STAGE i=11 stage=5 result=0 size=0 family=0
+C1B_STAGE i=12 stage=1 result=0 size=560 family=2
+C1B_STAGE i=13 stage=2 result=1 size=560 family=2
+C1B_STAGE i=14 stage=3 result=1 size=118 family=0
+C1B_STAGE i=15 stage=5 result=0 size=0 family=0
+C1B_STAGE i=16 stage=5 result=0 size=0 family=0
+C1B_STAGE i=17 stage=3 result=1 size=118 family=0
+C1B_STAGE i=18 stage=5 result=0 size=0 family=0
+C1B_STAGE i=19 stage=3 result=1 size=118 family=0
+C1B_STAGE i=20 stage=5 result=0 size=0 family=0
+C1B_STAGE i=21 stage=3 result=1 size=118 family=0
+C1B_STAGE i=22 stage=5 result=0 size=0 family=0
+C1B_STAGE i=23 stage=3 result=1 size=118 family=0
+C1B_STAGE i=24 stage=5 result=0 size=0 family=0
+C1B_STAGE i=25 stage=3 result=0 size=46 family=0
+C1B_STAGE i=26 stage=5 result=0 size=0 family=0
+C1B_STAGE i=27 stage=1 result=0 size=48 family=2
+C1B_STAGE i=28 stage=2 result=0 size=48 family=2
+C1B_STAGE i=29 stage=5 result=0 size=0 family=0
+C1B_STAGE i=30 stage=1 result=0 size=48 family=2
+C1B_STAGE i=31 stage=2 result=0 size=48 family=2
+C1B_STAGE i=32 stage=5 result=0 size=0 family=0
+C1B_TX_OBS capacity=128 count=13 dropped=0
+C1B_TX i=0 cycle=99 error=0 dsn=179 len=51
+C1B_TX i=1 cycle=398 error=0 dsn=180 len=51
+C1B_TX i=2 cycle=443 error=0 dsn=181 len=23
+C1B_TX i=3 cycle=528 error=0 dsn=182 len=51
+C1B_TX i=4 cycle=1140 error=5 dsn=183 len=120
+C1B_TX i=5 cycle=1312 error=0 dsn=183 len=120
+C1B_TX i=6 cycle=1490 error=0 dsn=184 len=120
+C1B_TX i=7 cycle=1655 error=0 dsn=185 len=120
+C1B_TX i=8 cycle=1819 error=0 dsn=186 len=120
+C1B_TX i=9 cycle=1984 error=0 dsn=187 len=120
+C1B_TX i=10 cycle=2086 error=0 dsn=188 len=48
+C1B_TX i=11 cycle=33261 error=0 dsn=189 len=23
+C1B_TX i=12 cycle=66076 error=0 dsn=190 len=23
+C1B_STACK_BEGIN capacity=24 count=8 dropped=0
+C1B_STACK id=536902944 name= size=8192 unused=3432 rc=0
+C1B_STACK id=536901936 name=uim_udp_rx size=6144 unused=2032 rc=0
+C1B_STACK id=536903624 name=rx_q[0] size=1536 unused=976 rc=0
+C1B_STACK id=536903384 name=net_mgmt size=768 unused=608 rc=0
+C1B_STACK id=536875904 name=nrf5_rx size=832 unused=512 rc=0
+C1B_STACK id=536905368 name=sysworkq size=2048 unused=1456 rc=0
+C1B_STACK id=536905000 name=idle size=320 unused=272 rc=0
+C1B_STACK id=536905184 name=main size=4096 unused=3008 rc=0
+C1B_STACK_END count=8 dropped=0
+PRE12_ACK_DIAG_BEGIN capacity=8 count=0 overflow=0
+PRE12_ACK_DIAG_END count=0 overflow=0
+C1B_WIRELESS_RESULT done=0 failed=0 status=0 received=0

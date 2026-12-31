@@ -1,0 +1,229 @@
+From 5a385023bedfe6e28a404cc0fb3d1f0a2fc6e084 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:26:00 +0800
+Subject: [PATCH] Experiment: schedule PPI tasks on peripheral clock boundaries
+
+---
+ .../Peripherals/Miscellaneous/NRF52840_PPI.cs | 134 +++++++++++++-----
+ 1 file changed, 95 insertions(+), 39 deletions(-)
+
+diff --git a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
+index ecb046b31..fce1a1daf 100644
+--- a/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
++++ b/src/Emulator/Peripherals/Peripherals/Miscellaneous/NRF52840_PPI.cs
+@@ -11,6 +11,9 @@
+ using Antmicro.Renode.Core;
+ using Antmicro.Renode.Core.Structure.Registers;
+ using Antmicro.Renode.Logging;
++using Antmicro.Renode.Peripherals.Timers;
++using Antmicro.Renode.Peripherals.Bus;
++using Antmicro.Renode.Time;
+ 
+ namespace Antmicro.Renode.Peripherals.Miscellaneous
+ {
+@@ -22,6 +25,22 @@ public NRF52840_PPI(IMachine machine) : base(machine)
+             {
+                 var j = i;
+                 eventCallbacks[i] = offset => EventReceived(j, offset);
++                propagationTimers[i] = new LimitTimer(machine.ClockSource, 16000000, this, $"ppi{j}",
++                    limit: 1, direction: Direction.Ascending, workMode: WorkMode.OneShot, eventEnabled: true);
++                propagationTimers[i].LimitReached += () =>
++                {
++                    var task = pendingTask[j];
++                    var fork = pendingFork[j];
++                    pendingTask[j] = 0;
++                    pendingFork[j] = 0;
++                    var resetVersion = resetGeneration;
++                    ((BaseClockSource)Machine.ClockSource).PostAfterAdvance(() =>
++                    {
++                        if(resetVersion != resetGeneration) return;
++                        if(task != 0) BusController.WriteDoubleWord(task, 1);
++                        if(fork != 0) { BusController.WriteDoubleWord(fork, 1); }
++                    });
++                };
+             }
+             DefineRegisters();
+             Reset();
+@@ -29,11 +48,12 @@ public NRF52840_PPI(IMachine machine) : base(machine)
+ 
+         public override void Reset()
+         {
++            resetGeneration++;
+             base.Reset();
+-            for(var i = 0; i < ChannelGroups; i++)
+-            {
+-                channelGroupEnabled[i] = false;
+-            }
++            foreach(var timer in propagationTimers) timer.Reset();
++            Array.Fill(lastGroupEnableTick, ulong.MaxValue);
++            Array.Clear(pendingTask, 0, pendingTask.Length);
++            Array.Clear(pendingFork, 0, pendingFork.Length);
+             for(var i = 0; i < ConfigurableChannels; i++)
+             {
+                 eventEndpoint[i] = 0;
+@@ -51,14 +71,23 @@ public override void Reset()
+             initialized = false;
+         }
+ 
++        public override uint ReadDoubleWord(long offset)
++        {
++            NRF52840Timing.Sync(Machine);
++            return base.ReadDoubleWord(offset);
++        }
++
+         public override void WriteDoubleWord(long offset, uint value)
+         {
++            NRF52840Timing.Sync(Machine);
++            if(offset == 0x504 || offset == 0x508 || (offset >= 0x510 && offset <= 0x5ac))
+             if(!initialized)
+             {
+                 DefinePreprogrammedChannels();
+                 initialized = true;
+             }
+             base.WriteDoubleWord(offset, value);
++            NRF52840Timing.CompleteWrite(Machine);
+         }
+ 
+         public long Size => 0x1000;
+@@ -73,7 +102,14 @@ private void DefineRegisters()
+                     {
+                         if(value)
+                         {
+-                            channelGroupEnabled[j] = true;
++                            for(var channel = 0; channel < Channels; channel++)
++                            {
++                                if(channelGroups[j][channel].Value)
++                                {
++                                    channelEnabled[channel].Value = true;
++                                    lastGroupEnableTick[channel] = PpiTick;
++                                }
++                            }
+                         }
+                     })
+                 ;
+@@ -83,7 +119,11 @@ private void DefineRegisters()
+                     {
+                         if(value)
+                         {
+-                            channelGroupEnabled[j] = false;
++                            for(var channel = 0; channel < Channels; channel++)
++                            {
++                                if(channelGroups[j][channel].Value && lastGroupEnableTick[channel] != PpiTick)
++                                    channelEnabled[channel].Value = false;
++                            }
+                         }
+                     })
+                 ;
+@@ -226,6 +266,8 @@ private void UpdateEventEndpoint(uint oldValue, uint newValue, int eventId)
+             }
+         }
+ 
++        // Diagnostic experiment only: discover the bus lock used by this
++        // registration, and never wait for it while the clock lock is held.
+         private void EventReceived(int id, uint offset)
+         {
+             if((eventEndpoint[id] & EventOffsetMask) != offset)
+@@ -233,39 +275,28 @@ private void EventReceived(int id, uint offset)
+                 // this happens when we are registered for an event in the peripheral, but we receive a different one
+                 return;
+             }
+-            if(!channelEnabled[id].Value)
+-            {
+-                var foundGroup = false;
+-                // if the channel is disabled, it may be enabled by a group
+-                for(var i = 0; i < ChannelGroups; i++)
+-                {
+-                    if(channelGroupEnabled[i] && channelGroups[i][id].Value)
+-                    {
+-                        foundGroup = true;
+-                        break;
+-                    }
+-                }
+-                if(!foundGroup)
+-                {
+-                    this.Log(LogLevel.Noisy, "Received an event on channel {0} from 0x{1:X}, but it's disabled.", id, eventEndpoint[id]);
+-                    return;
+-                }
+-            }
+-            if(taskEndpoint[id] != 0)
+-            {
+-                this.Log(LogLevel.Noisy, "Received an event on channel {0} from 0x{1:X}. Triggering task at 0x{2:X}", id, eventEndpoint[id], taskEndpoint[id]);
+-                Machine.LocalTimeSource.ExecuteInNearestSyncedState(_ => BusController.WriteDoubleWord(taskEndpoint[id], 1));
+-            }
+-            else
+-            {
+-                this.Log(LogLevel.Warning, "Received an event on channel {0} from 0x{1:X}, but there is no task configured", id, eventEndpoint[id]);
+-            }
+-            if(forkEndpoint[id] != 0)
+-            {
+-                this.Log(LogLevel.Noisy, "Received an event on channel {0} from 0x{1:X}. Triggering fork task at 0x{2:X}", id, eventEndpoint[id], forkEndpoint[id]);
+-                Machine.LocalTimeSource.ExecuteInNearestSyncedState(_ => BusController.WriteDoubleWord(forkEndpoint[id], 1));
+-            }
++            if(!channelEnabled[id].Value) return;
++            if(propagationTimers[id].Enabled) return;
++            pendingTask[id] = taskEndpoint[id];
++            pendingFork[id] = forkEndpoint[id];
++            if(pendingTask[id] == 0 && pendingFork[id] == 0) return;
++            propagationTimers[id].Reset();
++            propagationTimers[id].Value = 0;
++            propagationTimers[id].Enabled = true;
++        }
++
++        private ulong GroupMask(int group)
++        {
++            ulong mask = 0;
++            for(var i = 0; i < Channels; i++) if(channelGroups[group][i].Value) mask |= 1UL << i;
++            return mask;
+         }
++        private ulong resetGeneration;
++        private ulong PpiTick => Machine.ClockSource.CurrentValue.Ticks * 2 / 125;
++        private readonly ulong[] lastGroupEnableTick = new ulong[Channels];
++        private readonly LimitTimer[] propagationTimers = new LimitTimer[Channels];
++        private readonly uint[] pendingTask = new uint[Channels];
++        private readonly uint[] pendingFork = new uint[Channels];
+ 
+         private IFlagRegisterField[] channelEnabled = new IFlagRegisterField[Channels];
+ 
+@@ -273,7 +304,6 @@ private void EventReceived(int id, uint offset)
+         private readonly uint[] eventEndpoint = new uint[Channels];
+         private readonly uint[] taskEndpoint = new uint[Channels];
+         private readonly uint[] forkEndpoint = new uint[Channels];
+-        private readonly bool[] channelGroupEnabled = new bool[ChannelGroups];
+ 
+         private readonly IFlagRegisterField[][] channelGroups = new IFlagRegisterField[ChannelGroups][];
+ 
+@@ -394,4 +424,30 @@ private enum Registers
+             Fork31TaskEndpoint = 0x98C,
+         }
+     }
++    internal static class NRF52840Timing
++    {
++        [ThreadStatic]
++        private static bool synchronizing;
++
++        public static void CompleteWrite(IMachine machine)
++        {
++            if(!synchronizing && machine.TryGetCurrentCPU(out var cpu) && cpu.OnPossessedThread)
++                machine.TryRestartTranslationBlockOnCurrentCpu(quiet: true);
++        }
++
++        public static void Sync(IMachine machine)
++        {
++            if(synchronizing || !machine.TryGetCurrentCPU(out var cpu) || !cpu.OnPossessedThread) return;
++            try
++            {
++                synchronizing = true;
++                cpu.SyncTime();
++            }
++            finally
++            {
++                synchronizing = false;
++            }
++        }
++    }
++
+ }
+\ No newline at end of file
+-- 
+2.50.1 (Apple Git-155)
+

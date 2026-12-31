@@ -1,0 +1,50 @@
+diff --git a/subsys/net/l2/ieee802154/Kconfig b/subsys/net/l2/ieee802154/Kconfig
+index c9722909..8d98b40d 100644
+--- a/subsys/net/l2/ieee802154/Kconfig
++++ b/subsys/net/l2/ieee802154/Kconfig
+@@ -132,6 +132,14 @@ config NET_L2_IEEE802154_SECURITY_CRYPTO_DEV_NAME
+ 	  IEEE 802.15.4 soft MAC will use to run authentication, encryption and
+ 	  decryption operations on incoming/outgoing frames.
+ 
++config NET_L2_IEEE802154_SLEEP_BACKOFF
++	bool "Yield during CSMA backoff [EXPERIMENTAL]"
++	default n
++	help
++	  Use a kernel sleep for nonzero CSMA backoff in thread context.
++	  This allows receive processing while waiting for channel access.
++	  Timer resolution and scheduling can extend the backoff.
++
+ source "subsys/net/l2/ieee802154/Kconfig.radio"
+ 
+ endif
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index 06b00b79..029d88da 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -48,7 +48,26 @@ static inline int unslotted_csma_ca_channel_access(struct net_if *iface)
+ 			 * radio API should expose a precise radio clock instead (which may
+ 			 * fall back to k_busy_wait() if the radio does not have a clock).
+ 			 */
++#ifdef CONFIG_NET_L2_IEEE802154_SLEEP_BACKOFF
++			uint32_t delay_us = bo_n * unit_backoff_period_us;
++
++			if (delay_us && k_can_yield()) {
++				/* Include the partial current tick and tolerate early
++				 * wakeups without shortening the selected backoff.
++				 */
++				int64_t deadline = k_uptime_ticks() +
++					k_us_to_ticks_ceil64(delay_us) + 1;
++				int64_t now;
++
++				while ((now = k_uptime_ticks()) < deadline) {
++					k_sleep(K_TICKS(deadline - now));
++				}
++			} else if (delay_us) {
++				k_busy_wait(delay_us);
++			}
++#else
+ 			k_busy_wait(bo_n * unit_backoff_period_us);
++#endif
+ 		}
+ 
+ 		ret = ieee802154_radio_cca(iface);

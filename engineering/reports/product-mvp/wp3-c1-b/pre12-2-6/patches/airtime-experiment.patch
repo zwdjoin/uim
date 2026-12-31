@@ -1,0 +1,194 @@
+diff --git a/include/zephyr/net/ieee802154.h b/include/zephyr/net/ieee802154.h
+index 09d31cc6..023ad455 100644
+--- a/include/zephyr/net/ieee802154.h
++++ b/include/zephyr/net/ieee802154.h
+@@ -16,6 +16,7 @@
+ 
+ #include <limits.h>
+ #include <zephyr/sys/atomic.h>
++#include <zephyr/spinlock.h>
+ #include <zephyr/net/net_l2.h>
+ #include <zephyr/net/net_mgmt.h>
+ #include <zephyr/crypto/cipher.h>
+@@ -270,6 +271,11 @@ struct ieee802154_context {
+ 	atomic_t contention_success;
+ 	atomic_t contention_last_ms;
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++	struct k_spinlock airtime_lock;
++	uint32_t airtime_debt_us;
++	uint64_t airtime_last_ms;
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_RX_DUPLICATE_FILTER
+ 	struct k_mutex rx_duplicate_lock;
+ 	struct ieee802154_rx_duplicate_entry rx_duplicates[IEEE802154_RX_DUPLICATE_SLOTS];
+diff --git a/include/zephyr/net/ieee802154_radio.h b/include/zephyr/net/ieee802154_radio.h
+index ccfd3a66..86e46d33 100644
+--- a/include/zephyr/net/ieee802154_radio.h
++++ b/include/zephyr/net/ieee802154_radio.h
+@@ -520,10 +520,12 @@ enum ieee802154_hw_caps {
+ 	/** RxOnWhenIdle handling supported */
+ 	IEEE802154_RX_ON_WHEN_IDLE = BIT(12),
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ 	/** Experimental combined CCA/TX with EAGAIN for an unaccepted request.
+ 	 * A completed busy CCA returns EBUSY.
+ 	 */
+ 	IEEE802154_HW_CCA_TX = BIT(13),
++#endif
+ 
+ 	/* Note: Update also IEEE802154_HW_CAPS_BITS_COMMON_COUNT when changing
+ 	 * the ieee802154_hw_caps type.
+@@ -531,7 +533,11 @@ enum ieee802154_hw_caps {
+ };
+ 
+ /** @brief Number of bits used by ieee802154_hw_caps type. */
++#ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ #define IEEE802154_HW_CAPS_BITS_COMMON_COUNT (14)
++#else
++#define IEEE802154_HW_CAPS_BITS_COMMON_COUNT (13)
++#endif
+ 
+ /** @brief This and higher values are specific to the protocol- or driver-specific extensions. */
+ #define IEEE802154_HW_CAPS_BITS_PRIV_START IEEE802154_HW_CAPS_BITS_COMMON_COUNT
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index f3dd1c74..2645d01e 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -91,6 +91,15 @@ config NET_L2_IEEE802154_CONTENTION_MEMORY
+ 	  uncontended success and reset after an idle interval. This is a
+ 	  local policy and requires protocol review before production use.
+ 
++config NET_L2_IEEE802154_AIRTIME_FAIR
++	bool "Airtime-aware local contention estimate (experimental)"
++	depends on NET_L2_IEEE802154_CONTENTION_MEMORY
++	default n
++	help
++	  Under observed contention, use recent local transmit airtime to
++	  select a bounded random backoff window. The local airtime budget
++	  is a heuristic, not an IEEE fairness guarantee.
++
+ config NET_L2_IEEE802154_CCA_SCHED_RECOVERY
+ 	bool "Bounded recovery of nRF5 unexecuted CCA (experimental)"
+ 	depends on IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION || ZTEST
+diff --git a/subsys/net/l2/ieee802154/ieee802154.c b/subsys/net/l2/ieee802154/ieee802154.c
+index 5878aefd..30ab70be 100644
+--- a/subsys/net/l2/ieee802154/ieee802154.c
++++ b/subsys/net/l2/ieee802154/ieee802154.c
+@@ -755,6 +755,11 @@ void ieee802154_init(struct net_if *iface)
+ 	atomic_clear(&ctx->contention_level);
+ 	atomic_clear(&ctx->contention_success);
+ 	atomic_clear(&ctx->contention_last_ms);
++#endif
++#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++	memset(&ctx->airtime_lock, 0, sizeof(ctx->airtime_lock));
++	ctx->airtime_debt_us = 0;
++	ctx->airtime_last_ms = k_uptime_get();
+ #endif
+ 	k_sem_init(&ctx->ctx_lock, 1, 1);
+ 	k_sem_init(&ctx->ack_lock, 0, 1);
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index c8258f79..9fa0907e 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -153,6 +153,39 @@ static uint8_t contention_backoff(struct net_if *iface)
+ }
+ #endif
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++/* Estimate local on-air use with a 25% replenishment rate. Only apply the
++ * resulting window under observed contention. This is a local experiment.
++ */
++static uint8_t airtime_window(struct net_if *iface, uint8_t be, unsigned int used_us)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	uint64_t now = k_uptime_get();
++	k_spinlock_key_t key = k_spin_lock(&ctx->airtime_lock);
++	/* A caller may have read the clock before another caller acquired
++	 * the lock. Never move the accounting timestamp backwards.
++	 */
++	uint64_t elapsed = now >= ctx->airtime_last_ms ? now - ctx->airtime_last_ms : 0;
++	uint32_t debt = ctx->airtime_debt_us;
++
++	if (now > ctx->airtime_last_ms) {
++		ctx->airtime_last_ms = now;
++	}
++	debt = elapsed >= 400U ? 0U : debt - MIN(debt, (uint32_t)elapsed * 250U);
++	debt = MIN(100000U, debt + used_us);
++	ctx->airtime_debt_us = debt;
++	k_spin_unlock(&ctx->airtime_lock, key);
++	if (atomic_get(&ctx->contention_level) > 0) {
++		uint32_t threshold = 2000U;
++		while (debt > threshold && be < CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE) {
++			be++;
++			threshold *= 2U;
++		}
++	}
++	return be;
++}
++#endif
++
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ /*
+  * The radio owns the final CCA-to-TX transition. A rejected request is
+@@ -172,9 +205,21 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 	while (busy <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO) {
+ 		int ret;
+ 		/* Use the same random backoff distribution for a fresh request. */
++#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++		uint8_t wait_be = airtime_window(iface, be, 0);
++		csma_backoff(iface, wait_be);
++#else
+ 		csma_backoff(iface, be);
++#endif
+ 		*ack_required = ieee802154_prepare_for_ack(iface, pkt, frag);
+ 		ret = ieee802154_radio_tx(iface, IEEE802154_TX_MODE_CCA, pkt, frag);
++#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++		if (ret == 0 || ret == -ENOMSG) {
++			/* 250 kbit/s PHY approximation, including PHY/FCS and ACK. */
++			unsigned int used = (frag->len + 8U) * 32U + (*ack_required ? 544U : 0U);
++			(void)airtime_window(iface, be, used);
++		}
++#endif
+ 		if (ret == -EAGAIN && rejected < 4U) {
+ 			rejected++;
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+diff --git a/tests/net/ieee802154/l2_combined/prj.conf b/tests/net/ieee802154/l2_combined/prj.conf
+index 4d3059e9..241b4873 100644
+--- a/tests/net/ieee802154/l2_combined/prj.conf
++++ b/tests/net/ieee802154/l2_combined/prj.conf
+@@ -11,3 +11,7 @@ CONFIG_LOG=n
+ CONFIG_MAIN_STACK_SIZE=2048
+ CONFIG_MINIMAL_LIBC=y
+ CONFIG_NET_L2_IEEE802154_COMBINED_CCA=y
++
++CONFIG_NET_IPV6_MLD=n
++CONFIG_NET_IPV6_ND=n
++CONFIG_NET_IPV6_DAD=n
+diff --git a/tests/net/ieee802154/l2_combined/src/main.c b/tests/net/ieee802154/l2_combined/src/main.c
+index 64d9c3f6..7e46014a 100644
+--- a/tests/net/ieee802154/l2_combined/src/main.c
++++ b/tests/net/ieee802154/l2_combined/src/main.c
+@@ -124,4 +124,22 @@ ZTEST(l2_combined, test_feedback_bounded_and_decays)
+     atomic_clear(&ctx->contention_success);
+ }
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++ZTEST(l2_combined, test_airtime_decay_and_saturation)
++{
++    struct ieee802154_context *ctx = net_if_l2_data(net_if_get_default());
++    reset();
++    k_sleep(K_MSEC(500));
++    ctx->airtime_debt_us = 100000U;
++    ctx->airtime_last_ms = k_uptime_get() - 500U;
++    zassert_ok(send_frame(true));
++    zassert_true(ctx->airtime_debt_us < 2000U);
++    ctx->airtime_debt_us = 100000U;
++    uint64_t future = k_uptime_get() + 1000U;
++    ctx->airtime_last_ms = future;
++    zassert_ok(send_frame(true));
++    zassert_equal(ctx->airtime_debt_us, 100000U);
++    zassert_equal(ctx->airtime_last_ms, future);
++}
++#endif
+ ZTEST_SUITE(l2_combined, NULL, NULL, NULL, NULL, NULL);

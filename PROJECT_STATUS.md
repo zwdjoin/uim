@@ -1,3 +1,39 @@
+## 最新持续验证与交付状态
+
+PRE12.2.4 维持 PARTIAL / BLOCKED_EXTERNAL_DEPENDENCY。仿真候选、长测与剩余问题见 [交接](engineering/reports/product-mvp/wp3-c1-b/pre12-2-4/HANDOVER.md)。PR #141 保持 Draft / OPEN，PRE10 未启动。
+
+---
+
+## PRE12.2.3 当前状态
+
+隔离 Zephyr 已实现硬件 ACK 有界重试及 MAC 接收去重。实际 L2 测试通过，正常与受控丢 ACK 各 10/10，双端竞争 4/10。整体 PARTIAL/BLOCKED，真实 RF 未验证。PRE12.3、PRE10 未启动。详见 [PRE12.2.3 报告](engineering/reports/product-mvp/wp3-c1-b/pre12-2-3/HANDOVER.md)。
+
+---
+
+## PRE12.2.2 隔离模型调查
+
+ROOT_CAUSE_PARTIALLY_CONFIRMED。模型专项 48/48，独立代码审查 PASS。最终基础通信 6/7，受控丢 ACK 后未恢复，稳定性 BLOCKED。Zephyr 硬件 ACK 错误路径提前返回，限定修复需单独授权。PRE12.3 与 PRE10 未启动，真实 RF 未验证。见 [调查交接](engineering/reports/product-mvp/wp3-c1-b/pre12-2-2/HANDOVER.md)。
+
+---
+
+## PRE12.2.1 状态
+
+ROOT_CAUSE_PARTIALLY_CONFIRMED。隔离候选与单项测试已完成，正常固件通信尚未稳定，独立技术评审 BLOCKED。原 PRE12.2 状态保留，PRE10 未启动。详见 [调查报告](engineering/reports/product-mvp/wp3-c1-b/pre12-2-1/ROOT_CAUSE_REPORT.md)。
+
+---
+
+## PRE12.2 当前状态
+
+HAL 源码测试与 TEMP 专项通过，联合无线验收 PARTIAL。原始模型下 512/1080 B ACK 调度失败，真实硬件 BLOCKED_EXTERNAL_DEPENDENCY。PRE10 未启动。详情见 engineering/reports/product-mvp/wp3-c1-b/pre12-2/IMPLEMENTATION_REPORT.md 及该目录的 HANDOVER.md。
+
+# 当前状态（2026-12-27，PRE12 联合根因定位）
+
+PRE12 只读调查绑定 main `f18458174fe6a67eb1971c1abcc0fe604eb14b92`。现有 PRE11 插桩 Renode 证据显示 Nordic HAL ACK arm 返回 false，且首个 FRAG1 的同步 MAC 发送因 NO_ACK 返回错误，Zephyr 因此不会进入下一轮 FRAGN 构造。该结论不证明未插桩固件或真实 nRF52840 的根因；PPI/TIMER/RADIO 事件差异及 trace 时序影响仍未区分。报告与实验计划见 `engineering/reports/product-mvp/wp3-c1-b/pre12/`。
+
+本轮未修改产品源码、无线行为或验收标准，未执行新构建/模拟/无线测试。PRE11 继续 PARTIAL/BLOCKED；PRE10 继续 BLOCKED。独立交付复核完成前，不将报告标为 Review PASS。
+
+---
+
 # 当前状态（2026-12-27，PRE11 诊断交付已合入）
 
 PR [#139](https://github.com/zwdjoin/uim/pull/139) 已 squash merge，merge commit `146ca52b8d0cc0b6c059546bcfda9061988604ae`。PR head `4383ee7fe01fa90ad3aab007d2d62f300800383e` 的 CI 为 10 SUCCESS、1 SKIPPED（macOS Bootstrap，配置性跳过）、0 FAIL、0 PENDING。
@@ -292,3 +328,14 @@ Software measurement status is COMPLETE subject to PR #135 review/CI/integration
 ### WP3-C1-A.3 integration update
 
 PR [#133](https://github.com/zwdjoin/uim/pull/133) is merged; merge SHA/current main `ff003a55c6cad63b400026477e550a54f02ec3b4`. Independent review and all required PR checks passed at Head `9748eeea5b34131e695f7d5c8ab71c099722fd33`. Main Push checks for Bootstrap Ubuntu, Studio, Studio Browser and Zephyr Core-only passed. Bootstrap macOS was skipped and remains unverified. WP3-C1-A.3 remains PARTIAL for UNKNOWN total live RAM high-water, exact network data-pool high-water and physical nRF52840 measurements. See the integration update in `engineering/reports/product-mvp/wp3-c1-a3/RESULT.md`.
+
+## WP3-C1-B PRE12.1 调查状态
+
+- HAL 基线 ACK-arm false 及 Renode Timer 语义与芯片/HAL 预期差异有直接证据；完整 2×2×2 矩阵已完成：baseline Timer 四格均失败；Timer stand-in 的 START-only 和 delay-only 均失败，START+delay 两次恢复 ACK 生命周期，故 Renode 因果充分性尚未确认。状态 ROOT_CAUSE_PARTIALLY_CONFIRMED；真实 nRF52840 UNKNOWN / BLOCKED_EXTERNAL_DEPENDENCY，PRE10 继续 BLOCKED。
+- 56 B Core/UDP 应用双向交付不等于 MAC ACK 成功；大包 FRAG1 NO_ACK 后同步发送循环提前退出，未进入 FRAGN 构造。ACK 正常时 FRAGN 生成/重组尚未验证。
+- 诊断 Trace OFF/ON 均可复现；ON 有 Flash/RAM 布局成本，不能声称零时序影响。临时 Timer/Copied-HAL 判别实验不是产品修复或硬件验收。未修改正式 REQ/TC/DAG/Gate/M0/M1，未启动 PRE10。
+- 证据及 SHA：`engineering/reports/product-mvp/wp3-c1-b/pre12-1/`；独立 Review PASS，绑定报告内容 HEAD `5c3b225ba6117bae7835118d246a4b16d125e9f8`；当前提交只记录该 Review 并更新哈希。
+
+## 2026-12-29 PRE12.2.6 MAC 实验
+
+状态 PARTIAL / BLOCKED。隔离实验修正 CCA 请求拒绝分类，验证有界恢复，并定位重组缓存和 RX 描述符不足的级联影响。双节点 6/8、7/8、8/8 各 180/180 通过。多节点混合负载仍有缺失，6/8 无 pacing 为 0/30 全交付，8/8 为 29/30，6/8 加 pacing 为 27/30。候选未启用生产默认。真实双板 RF 和功耗为 BLOCKED_EXTERNAL_DEPENDENCY，产品时延和公平性目标待确认。PR #141 保持 Draft / OPEN，未合并，PRE10 未启动。详见 engineering/reports/product-mvp/wp3-c1-b/pre12-2-6/。

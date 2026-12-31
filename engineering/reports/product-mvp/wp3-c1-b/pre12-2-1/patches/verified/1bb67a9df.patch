@@ -1,0 +1,822 @@
+From 1bb67a9dfd96c9ce08e46c2a0597433c6f435b93 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:34:32 +0800
+Subject: [PATCH] Experiment: model IEEE RADIO receive windows and state
+ transitions
+
+---
+ .../Peripherals/Wireless/NRF52840_Radio.cs    | 436 +++++++++++++-----
+ .../PeripheralsTests/NRF52840_RadioTests.cs   |  55 ++-
+ 2 files changed, 372 insertions(+), 119 deletions(-)
+
+diff --git a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+index 1b2cc75f3..0c0a5f290 100644
+--- a/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
++++ b/src/Emulator/Peripherals/Peripherals/Wireless/NRF52840_Radio.cs
+@@ -14,6 +14,7 @@
+ using Antmicro.Renode.Logging;
+ using Antmicro.Renode.Peripherals.Miscellaneous;
+ using Antmicro.Renode.Time;
++using Antmicro.Renode.Peripherals.Timers;
+ using Antmicro.Renode.Utilities;
+ 
+ namespace Antmicro.Renode.Peripherals.Wireless
+@@ -27,19 +28,85 @@ public NRF52840_Radio(IMachine machine) : base(machine)
+             shorts = new Shorts();
+             events = new IFlagRegisterField[(int)Events.PHYEnd + 1];
+             rxBuffer = new ConcurrentQueue<KeyValuePair<byte[], IRadio>>();
++            transitionTimer = new LimitTimer(machine.ClockSource, 2000000, this, "radioTransition",
++                limit: 1, direction: Direction.Ascending, workMode: WorkMode.OneShot, eventEnabled: true);
++            transitionTimer.LimitReached += () => { var action = transitionAction; transitionAction = null; action?.Invoke(); };
++            ccaTimer = new LimitTimer(machine.ClockSource, 1000000, this, "radioCca",
++                limit: 128, direction: Direction.Ascending, workMode: WorkMode.OneShot, eventEnabled: true);
++            ccaTimer.LimitReached += FinishCCA;
++            ieeeTimers = new LimitTimer[5];
++            ieeeActions = new Action[5];
++            for(var i = 0; i < ieeeTimers.Length; i++)
++            {
++                var index = i;
++                ieeeTimers[i] = new LimitTimer(machine.ClockSource, 4000000, this, "ieeeEvent" + i,
++                    limit: 1, direction: Direction.Ascending, workMode: WorkMode.OneShot, eventEnabled: true);
++                ieeeTimers[i].LimitReached += () =>
++                {
++                    var action = ieeeActions[index];
++                    ieeeActions[index] = null;
++                    action?.Invoke();
++                };
++            }
+             DefineRegisters();
+             Reset();
+         }
+ 
++        public override uint ReadDoubleWord(long offset)
++        {
++            NRF52840Timing.Sync(Machine);
++            if(offset == 0x304 || offset == 0x308 || (offset >= 0x100 && offset <= 0x16c))
++                lock(irqGate) return base.ReadDoubleWord(offset);
++            return base.ReadDoubleWord(offset);
++        }
++
++        public override void WriteDoubleWord(long offset, uint value)
++        {
++            NRF52840Timing.Sync(Machine);
++            WriteRegister(offset, value);
++            NRF52840Timing.CompleteWrite(Machine);
++        }
++
++        private void WriteRegister(long offset, uint value)
++        {
++
++            if(offset == 0x304 || offset == 0x308)
++            {
++                lock(irqGate) base.WriteDoubleWord(offset, value);
++                return;
++            }
++            if(offset >= 0x100 && offset <= 0x16c)
++            {
++                lock(irqGate) base.WriteDoubleWord(offset, value);
++                if((value & 1) != 0 && eventWriteActions.TryGetValue(offset, out var action))
++                    action();
++                return;
++            }
++            base.WriteDoubleWord(offset, value);
++        }
++
+         public override void Reset()
+         {
+             radioState = State.Disabled;
++            receivingFrame = false;
++            bitCounterActive = false;
++            transitionTimer.Enabled = false;
++            ccaTimer.Enabled = false;
++            transitionAction = null;
++            for(var i = 0; i < ieeeTimers.Length; i++)
++            {
++                ieeeTimers[i].Enabled = false;
++                ieeeActions[i] = null;
++            }
+             ccaRunning = false;
+             radioBusyUntil = TimeInterval.Empty;
+             ++ccaGeneration;
+             ++radioOperationGeneration;
+-            interruptManager.Reset();
+-            base.Reset();
++            lock(irqGate)
++            {
++                base.Reset();
++                interruptManager.Reset();
++            }
+             addressPrefixes = new byte[8];
+             while(rxBuffer.TryDequeue(out var _)) { }
+         }
+@@ -51,30 +118,38 @@ public void FakePacket()
+ 
+         public void ReceiveFrame(byte[] frame, IRadio sender)
+         {
+-            if(radioState != State.RxIdle)
+-            {
+-                rxBuffer.Enqueue(new KeyValuePair<byte[], IRadio>(frame, sender));
+-                return;
+-            }
+-
++            var rxStamp = TimeDomainsManager.Instance.GetEffectiveVirtualTimeStamp();
+             var addressLength = (int)baseAddressLength.Value + 1;
+             var headerLengthInAir = HeaderLengthInAir();
+             var headerLengthInRAM = HeaderLengthInRAM();
+-
+-            var dataAddress = (uint)packetPointer.Value;
+-            BusController.WriteBytes(frame, address: dataAddress, startingIndex: addressLength, count: headerLengthInRAM);
++            if(frame.Length <= addressLength + (int)s0Length.Value) return;
+             var crcLen = IsIEEE802154Mode ? 2 : 4;
+             var payloadLengthOnAir = Math.Min(frame[addressLength + (int)s0Length.Value], (byte)maxPacketLength.Value);
+-            var payloadLengthInRAM = GetPayloadLengthInRAM(payloadLengthOnAir, (uint)crcLen);
+-            BusController.WriteBytes(frame, address: (ulong)(dataAddress + headerLengthInRAM), startingIndex: addressLength + headerLengthInAir, count: payloadLengthInRAM);
+-
+             var packetLength = (uint)(headerLengthInAir + payloadLengthOnAir + (crcIncludedInLength.Value ? 0 : crcLen));
+             var timeSource = Machine.LocalTimeSource;
+-            radioBusyUntil = timeSource.ElapsedVirtualTime + GetAirTime(packetLength);
+-            if(ccaRunning && timeSource.ElapsedVirtualTime < ccaEndTime)
++            if(ccaRunning && Machine.ClockSource.CurrentValue < ccaEndTime) ccaBusyObserved = true;
++            if(IsIEEE802154Mode)
++            {
++                // Energy is present even when the receiver is disabled or still ramping.
++                var busyEnd = Machine.ClockSource.CurrentValue + GetAirTime(packetLength);
++                if(busyEnd > radioBusyUntil) radioBusyUntil = busyEnd;
++                if(radioState != State.Rx || receivingFrame)
++                {
++                    return;
++                }
++                receivingFrame = true;
++            }
++            else if(radioState != State.RxIdle)
+             {
+-                ccaBusyObserved = true;
++                rxBuffer.Enqueue(new KeyValuePair<byte[], IRadio>(frame, sender));
++                return;
+             }
++
++            var dataAddress = (uint)packetPointer.Value;
++            BusController.WriteBytes(frame, address: dataAddress, startingIndex: addressLength, count: headerLengthInRAM);
++            var payloadLengthInRAM = GetPayloadLengthInRAM(payloadLengthOnAir, (uint)crcLen);
++            BusController.WriteBytes(frame, address: (ulong)(dataAddress + headerLengthInRAM), startingIndex: addressLength + headerLengthInAir, count: payloadLengthInRAM);
++            if(!IsIEEE802154Mode) radioBusyUntil = timeSource.ElapsedVirtualTime + GetAirTime(packetLength);
+             radioState = State.Rx;
+             ScheduleRadioEvents(packetLength, receiving: true);
+         }
+@@ -114,17 +189,11 @@ private void DefineTask(Registers register, Action callback, string name)
+ 
+         private void DefineEvent(Registers register, Action callbackOnSet, Events @event, string name)
+         {
++            eventWriteActions[(long)register] = callbackOnSet;
+             register.Define(this, name: name)
+                 .WithFlag(0, out events[(int)@event], writeCallback: (_, value) =>
+                 {
+-                    if(value)
+-                    {
+-                        callbackOnSet();
+-                    }
+-                    else
+-                    {
+-                        interruptManager.SetInterrupt(@event, false);
+-                    }
++                    if(!value) interruptManager.SetInterrupt(@event, false);
+                 })
+                 .WithReservedBits(1, 31)
+             ;
+@@ -140,6 +209,8 @@ private void DefineRegisters()
+ 
+             DefineTask(Registers.Disable, Disable, "TASKS_DISABLE");
+             DefineTask(Registers.Stop, Stop, "TASKS_STOP");
++            DefineTask(Registers.BitCounterStart, BitCounterStart, "TASKS_BCSTART");
++            DefineTask(Registers.BitCounterStop, BitCounterStop, "TASKS_BCSTOP");
+             DefineTask(Registers.CCAStart, CCAStart, "TASKS_CCASTART");
+             DefineTask(Registers.CCAStop, CCAStop, "TASKS_CCASTOP");
+ 
+@@ -152,6 +223,7 @@ private void DefineRegisters()
+             DefineEvent(Registers.CRCOk, () => this.Log(LogLevel.Error, "Trying to trigger CRCOk event, not supported"), Events.CRCOk, "EVENTS_CRCOK");
+             DefineEvent(Registers.CRCError, () => { }, Events.CRCError, "EVENTS_CRCERROR");
+             DefineEvent(Registers.Sync, () => { }, Events.Sync, "EVENTS_SYNC");
++            DefineEvent(Registers.FrameStartReceived, () => { }, Events.FrameStart, "EVENTS_FRAMESTART");
+ 
+             DefineEvent(Registers.RadioDisabled, Disable, Events.Disabled, "EVENTS_DISABLED");
+             DefineEvent(Registers.CCAIdle, () => { }, Events.CCAIdle, "EVENTS_CCAIDLE");
+@@ -298,11 +370,11 @@ private void DefineRegisters()
+             ;
+ 
+             Registers.BitCounterCompare.Define(this, name: "BCC")
+-                .WithValueField(0, 32, out bitCountCompare)
++                .WithValueField(0, 32, out bitCountCompare, writeCallback: (_, value) => ScheduleBitCounter(value))
+             ;
+ 
+             Registers.ModeConfiguration0.Define(this, 0x200)
+-                .WithTaggedFlag("RU", 0)
++                .WithFlag(0, out fastRamp, name: "RU")
+                 .WithReservedBits(1, 7)
+                 .WithTag("DTX", 8, 2)
+                 .WithReservedBits(10, 22)
+@@ -333,8 +405,7 @@ private void LogUnhandledShort(IFlagRegisterField field, string shortName)
+ 
+         private void SetEvent(Events @event)
+         {
+-            interruptManager.SetInterrupt(@event);
+-            events[(int)@event].Value = true;
++            lock(irqGate) events[(int)@event].Value = true;
+             EventTriggered?.Invoke((uint)@event * 4 + 0x100);
+ 
+             switch(@event)
+@@ -372,12 +443,20 @@ private void SetEvent(Events @event)
+                     }
+                     break;
+                 case Events.End:
+-                    if(shorts.EndStart.Value)
++                    if(IsIEEE802154Mode && shorts.EndDisable.Value)
++                    {
++                        Disable();
++                    }
++                    else if(shorts.EndStart.Value)
+                     {
+                         Start();
+                     }
+                     break;
+             }
++            // Publish the interrupt after PPI and shortcuts. A concurrent
++            // software clear may have changed the sticky event meanwhile.
++            lock(irqGate) interruptManager.SetInterrupt(@event, events[(int)@event].Value);
++
+         }
+ 
+         private bool IsIEEE802154Mode => mode.Value == IEEE802154Mode;
+@@ -394,6 +473,7 @@ private TimeInterval GetAirTime(uint packetLength)
+ 
+         private void Stop()
+         {
++            BitCounterStop();
+             if(ccaRunning)
+             {
+                 CCAStop();
+@@ -414,31 +494,24 @@ private void CCAStart()
+             }
+ 
+             ccaRunning = true;
+-            var generation = ++ccaGeneration;
+-            var timeSource = Machine.LocalTimeSource;
+-            ccaBusyObserved = radioBusyUntil > timeSource.ElapsedVirtualTime;
+-            ccaEndTime = timeSource.ElapsedVirtualTime + TimeInterval.FromMicroseconds(128); // 8 symbols
+-            timeSource.ExecuteInSyncedState(_ =>
+-            {
+-                if(!ccaRunning || generation != ccaGeneration)
+-                {
+-                    return;
+-                }
+-                ccaRunning = false;
+-                // The wireless-medium abstraction supplies frames, not RSSI samples. A
+-                // frame currently on air is the model's repeatable busy signal. Energy-only
+-                // noise and CCACTRL threshold tuning cannot be represented by this interface;
+-                // the mode and thresholds are retained for register readback but do not alter
+-                // this packet-presence based result.
+-                if(ccaBusyObserved || radioBusyUntil > timeSource.ElapsedVirtualTime)
+-                {
+-                    SetEvent(Events.CCABusy);
+-                }
+-                else
+-                {
+-                    SetEvent(Events.CCAIdle);
+-                }
+-            }, new TimeStamp(ccaEndTime, timeSource.Domain));
++            ++ccaGeneration;
++            var now = Machine.ClockSource.CurrentValue;
++            ccaBusyObserved = radioBusyUntil > now;
++            ccaEndTime = now + TimeInterval.FromMicroseconds(128);
++            ccaTimer.Reset();
++            ccaTimer.Value = 0;
++            ccaTimer.Limit = 128;
++            ccaTimer.Enabled = true;
++        }
++
++        private void FinishCCA()
++        {
++            if(!ccaRunning) return;
++            ccaRunning = false;
++            if(ccaBusyObserved || radioBusyUntil > Machine.ClockSource.CurrentValue)
++                SetEvent(Events.CCABusy);
++            else
++                SetEvent(Events.CCAIdle);
+         }
+ 
+         private void CCAStop()
+@@ -448,20 +521,49 @@ private void CCAStop()
+                 return;
+             }
+             ccaRunning = false;
++            ccaTimer.Enabled = false;
+             ++ccaGeneration;
+             ccaBusyObserved = false;
+             SetEvent(Events.CCAStopped);
+         }
+ 
++        private void ScheduleTransition(ulong halfMicroseconds, Action action)
++        {
++            transitionTimer.Reset();
++            transitionTimer.Value = 0;
++            transitionTimer.Limit = halfMicroseconds;
++            transitionAction = action;
++            transitionTimer.Enabled = true;
++        }
++
+         private void Disable()
+         {
++            BitCounterStop();
++            if(IsIEEE802154Mode && (radioState == State.RxDisable || radioState == State.TxDisable)) return;
+             ++radioOperationGeneration;
++            receivingFrame = false;
+             if(ccaRunning)
+             {
+                 ccaRunning = false;
++                ccaTimer.Enabled = false;
+                 ccaBusyObserved = false;
+                 ++ccaGeneration;
+             }
++            if(IsIEEE802154Mode)
++            {
++                if(radioState == State.Disabled) { SetEvent(Events.Disabled); return; }
++                var tx = radioState == State.Tx || radioState == State.TxIdle ||
++                    radioState == State.TxRampup || radioState == State.TxDisable;
++                radioState = tx ? State.TxDisable : State.RxDisable;
++                ScheduleTransition(tx ? 42UL : 1UL, FinishDisable);
++                return;
++            }
++            FinishDisable();
++        }
++
++        private void FinishDisable()
++        {
++            BitCounterStop();
+             radioState = State.Disabled;
+             SetEvent(Events.Disabled);
+             LogUnhandledShort(shorts.DisabledRSSIStop, nameof(shorts.DisabledRSSIStop));
+@@ -469,8 +571,6 @@ private void Disable()
+             LogUnhandledShort(shorts.DisabledTxEnable, nameof(shorts.DisabledTxEnable));
+         }
+ 
+-        // These comments sum up some details gathered from the documentation.
+-        //
+         // Packet:
+         // preamble, address (base + prefix), CI, TERM1, S0, LENGTH, S1, PAYLOAD, STATIC PAYLOAD (from STATLEN), CRC, TERM2
+ 
+@@ -498,31 +598,45 @@ private void Disable()
+ 
+         private void TxEnable()
+         {
++            if(IsIEEE802154Mode)
++            {
++                ++radioOperationGeneration;
++                radioState = State.TxRampup;
++                ScheduleTransition(fastRamp.Value ? 80UL : 260UL, () =>
++                {
++                    radioState = State.TxIdle;
++                    SetEvent(Events.Ready);
++                    SetEvent(Events.TxReady);
++                    if(shorts.ReadyStart.Value || shorts.TxReadyStart.Value) Start();
++                });
++                return;
++            }
+             radioState = State.TxIdle;
+-            // we're skipping rampup, it's instant
+-
+             SetEvent(Events.Ready);
+             SetEvent(Events.TxReady);
+-
+-            if(shorts.ReadyStart.Value || shorts.TxReadyStart.Value)
+-            {
+-                Start();
+-            }
++            if(shorts.ReadyStart.Value || shorts.TxReadyStart.Value) Start();
+             LogUnhandledShort(shorts.ReadyEnergyDetectStart, nameof(shorts.ReadyEnergyDetectStart));
+         }
+ 
+         private void RxEnable()
+         {
++            if(IsIEEE802154Mode)
++            {
++                ++radioOperationGeneration;
++                radioState = State.RxRampup;
++                ScheduleTransition(fastRamp.Value ? 80UL : 260UL, () =>
++                {
++                    radioState = State.RxIdle;
++                    SetEvent(Events.Ready);
++                    SetEvent(Events.RxReady);
++                    if(shorts.ReadyStart.Value || shorts.RxReadyStart.Value) Start();
++                });
++                return;
++            }
+             radioState = State.RxIdle;
+-            // we're skipping rampup, it's instant
+-
+             SetEvent(Events.Ready);
+             SetEvent(Events.RxReady);
+-
+-            if(shorts.ReadyStart.Value || shorts.RxReadyStart.Value)
+-            {
+-                Start();
+-            }
++            if(shorts.ReadyStart.Value || shorts.RxReadyStart.Value) Start();
+             LogUnhandledShort(shorts.ReadyEnergyDetectStart, nameof(shorts.ReadyEnergyDetectStart));
+         }
+ 
+@@ -535,6 +649,7 @@ private void Start()
+             }
+             else if(radioState == State.RxIdle)
+             {
++                if(IsIEEE802154Mode) { radioState = State.Rx; return; }
+                 // Can only receive one packet per enable
+                 if(rxBuffer.TryDequeue(out var pair))
+                 {
+@@ -604,86 +719,160 @@ private void SendPacket()
+             BusController.ReadBytes((ulong)(dataAddress + headerLengthInRAM), payloadLengthInRAM, data, addressLength + headerLengthInAir);
+             this.Log(LogLevel.Noisy, "Data: {0} Maxlen {1} statlen {2}", Misc.PrettyPrintCollectionHex(data), maxPacketLength.Value, staticLength.Value);
+ 
++            var txStamp = TimeDomainsManager.Instance.GetEffectiveVirtualTimeStamp();
+             FrameSent?.Invoke(this, data);
+ 
+             var packetLength = (uint)(headerLengthInAir + payloadLengthOnAir + (crcIncludedInLength.Value ? 0 : crcLen));
+-            radioBusyUntil = Machine.LocalTimeSource.ElapsedVirtualTime + GetAirTime(packetLength);
++            radioBusyUntil = Machine.ClockSource.CurrentValue + GetAirTime(packetLength);
+             ScheduleRadioEvents(packetLength);
+ 
+         }
+ 
++        // The radio is a machine-local peripheral. Schedule its sub-microsecond
++        // events on the machine clock, not the time-domain synchronization frontier.
++        private void ScheduleIeeeEvent(int slot, ulong ticks, Action action)
++        {
++            var timer = ieeeTimers[slot];
++            timer.Enabled = false;
++            timer.Reset();
++            timer.Value = 0;
++            timer.Limit = Math.Max(1UL, ticks);
++            ieeeActions[slot] = action;
++            timer.Enabled = true;
++        }
++
++        private void BitCounterStart()
++        {
++            bitCounterActive = true;
++            bitCounterStart = Machine.ClockSource.CurrentValue.Ticks;
++            ScheduleBitCounter(bitCountCompare.Value);
++        }
++
++        private void BitCounterStop()
++        {
++            bitCounterActive = false;
++            ieeeTimers[1].Enabled = false;
++            ieeeActions[1] = null;
++        }
++
++        private void ScheduleBitCounter(ulong target)
++        {
++            if(!bitCounterActive) return;
++            ieeeTimers[1].Enabled = false;
++            ieeeActions[1] = null;
++            // ClockSource ticks are nanoseconds; one IEEE bit takes 4 us.
++            var elapsed = Machine.ClockSource.CurrentValue.Ticks - bitCounterStart;
++            var targetTicks = target * 4000;
++            if(targetTicks <= elapsed) return;
++            var timerTicks = (targetTicks - elapsed + 249) / 250;
++            ScheduleIeeeEvent(1, timerTicks, () =>
++            {
++                if(bitCounterActive)
++                {
++                    SetEvent(Events.BitCountMatch);
++                }
++            });
++        }
++
++        private void ScheduleIeeeRadioEvents(uint packetLen, bool receiving)
++        {
++            var generation = ++radioOperationGeneration;
++            var addressTicks = (receiving ? 183UL : 160UL) * 4;
++            var endTicks = (ulong)(packetLen + 5) * 32 * 4 + (receiving ? 23UL * 4 : 0);
++            ScheduleIeeeEvent(0, addressTicks, () =>
++            {
++                if(generation != radioOperationGeneration) return;
++                if(receiving) SetEvent(Events.Sync);
++                SetEvent(Events.Address);
++                if(shorts.AddressRSSIStart.Value) SetEvent(Events.RSSIEnd);
++                if(shorts.AddressBitCountStart.Value) BitCounterStart();
++                SetEvent(Events.FrameStart);
++                if(shorts.FrameStartBitCountStart.Value && !bitCounterActive) BitCounterStart();
++            });
++            if(receiving)
++                ScheduleIeeeEvent(2, endTicks - 1, () =>
++                {
++                    if(generation == radioOperationGeneration) SetEvent(Events.CRCOk);
++                });
++            ScheduleIeeeEvent(3, endTicks, () =>
++            {
++                if(generation != radioOperationGeneration) return;
++                receivingFrame = false;
++                radioState = receiving ? State.RxIdle : State.TxIdle;
++                SetEvent(Events.Payload);
++                BitCounterStop();
++                SetEvent(Events.End);
++                SetEvent(Events.PHYEnd);
++            });
++        }
++
+         private void ScheduleRadioEvents(uint packetLen, bool receiving = false)
+         {
++            if(IsIEEE802154Mode)
++            {
++                ScheduleIeeeRadioEvents(packetLen, receiving);
++                return;
++            }
+             var timeSource = Machine.LocalTimeSource;
+             var now = timeSource.ElapsedVirtualTime;
+ 
+             var airTime = GetAirTime(packetLen);
+ 
+-            // Bit-counter
+-            var bcMatchTime = now + TimeInterval.FromMicroseconds(bitCountCompare.Value);
+-            var bcMatchTimeStamp = new TimeStamp(bcMatchTime, timeSource.Domain);
+-
+-            // End event
+-            var endTime = now + airTime;
+-            var endTimeStamp = new TimeStamp(endTime, timeSource.Domain);
+             var operationGeneration = ++radioOperationGeneration;
++            var addressDelay = IsIEEE802154Mode ? TimeInterval.FromMicroseconds(receiving ? 183UL : 160UL) : TimeInterval.Empty;
++            var addressTime = now + addressDelay;
++            var addressStamp = new TimeStamp(addressTime, timeSource.Domain);
++            Action address = () =>
++            {
++                if(operationGeneration != radioOperationGeneration) return;
++                if(receiving && IsIEEE802154Mode) SetEvent(Events.Sync);
++                SetEvent(Events.Address);
++                if(shorts.AddressRSSIStart.Value) SetEvent(Events.RSSIEnd);
++                if(shorts.AddressBitCountStart.Value)
++                {
++                    var bitTime = IsIEEE802154Mode ? 4UL : 1UL;
++                    var match = new TimeStamp(addressTime + TimeInterval.FromMicroseconds(bitCountCompare.Value * bitTime), timeSource.Domain);
++                    timeSource.ExecuteInSyncedState(_ =>
++                    {
++                        if(operationGeneration == radioOperationGeneration) SetEvent(Events.BitCountMatch);
++                    }, match);
++                }
++            };
++            if(IsIEEE802154Mode)
++                timeSource.ExecuteInSyncedState(_ => address(), addressStamp);
++            else
++                address();
+ 
++            // nRF52 802.15.4 HAL accounts for a 23 us RX END event latency.
++            var rxLatency = receiving && IsIEEE802154Mode ? TimeInterval.FromMicroseconds(23) : TimeInterval.Empty;
++            var endTime = now + airTime + rxLatency;
++            var endTimeStamp = new TimeStamp(endTime, timeSource.Domain);
+             var disableTime = endTime + TimeInterval.FromMicroseconds(10);
+             var disableTimeStamp = new TimeStamp(disableTime, timeSource.Domain);
+-
+-            // Address modelled as happening immediatley and serves as anchor
+-            // point for other events. RIOT triggers IRQ from it.
+             if(receiving && IsIEEE802154Mode)
+             {
+-                SetEvent(Events.Sync);
+-            }
+-            SetEvent(Events.Address);
+-
+-            // RSSI sample period is 0.25 us. Acceptable to model as happening
+-            // immediatley upon start
+-            if(shorts.AddressRSSIStart.Value)
+-            {
+-                SetEvent(Events.RSSIEnd);
+-            }
+-
+-            // Schedule a single bit-counter compare event not eariler than
+-            // `bitCountCompare` microseconds from now.
+-            // This is sufficient for BLE with RIOT stack, however it is possible to use bit
+-            // counter to generate successive events, which this model will not
+-            // support.
+-            if(shorts.AddressBitCountStart.Value)
+-            {
++                var crcTime = new TimeStamp(endTime - TimeInterval.FromNanoseconds(250), timeSource.Domain);
+                 timeSource.ExecuteInSyncedState(_ =>
+                 {
+-                    if(operationGeneration == radioOperationGeneration)
+-                    {
+-                        SetEvent(Events.BitCountMatch);
+-                    }
+-                }, bcMatchTimeStamp);
++                    if(operationGeneration == radioOperationGeneration) SetEvent(Events.CRCOk);
++                }, crcTime);
+             }
+-
+-            // The model does not split address/payload events across the physical frame,
+-            // but END/PHYEND occur at the mode-specific end of airtime.
+             timeSource.ExecuteInSyncedState(_ =>
+             {
+-                if(operationGeneration != radioOperationGeneration)
+-                {
+-                    return;
+-                }
++                if(operationGeneration != radioOperationGeneration) return;
++                receivingFrame = false;
+                 radioState = receiving ? State.RxIdle : State.TxIdle;
+                 SetEvent(Events.Payload);
++                if(receiving && !IsIEEE802154Mode) SetEvent(Events.CRCOk);
+                 SetEvent(Events.End);
+-                SetEvent(Events.CRCOk);
+-                if(IsIEEE802154Mode && !receiving)
+-                {
+-                    SetEvent(Events.PHYEnd);
+-                }
++                if(!receiving && !IsIEEE802154Mode) SetEvent(Events.CRCOk);
++                if(IsIEEE802154Mode) SetEvent(Events.PHYEnd);
+             }, endTimeStamp);
+ 
+             // BLE stacks use disabled event as common processing trigger.
+             timeSource.ExecuteInSyncedState(_ =>
+             {
+-                if(operationGeneration == radioOperationGeneration && shorts.EndDisable.Value)
++                if(!IsIEEE802154Mode && operationGeneration == radioOperationGeneration && shorts.EndDisable.Value)
+                 {
+                     Disable();
+                 }
+@@ -708,8 +897,17 @@ private void FillCurrentAddress(byte[] data, int startIndex, uint logicalAddress
+             data[startIndex + i] = addressPrefixes[logicalAddress];
+         }
+ 
++        private bool bitCounterActive;
++        private ulong bitCounterStart;
++        private readonly LimitTimer[] ieeeTimers;
++        private readonly Action[] ieeeActions;
++        private readonly LimitTimer transitionTimer;
++        private readonly LimitTimer ccaTimer;
++        private Action transitionAction;
++        private IFlagRegisterField fastRamp;
+         private State radioState;
+         private bool ccaRunning;
++        private bool receivingFrame;
+         private bool ccaBusyObserved;
+         private TimeInterval ccaEndTime;
+         private uint ccaGeneration;
+@@ -749,6 +947,8 @@ private void FillCurrentAddress(byte[] data, int startIndex, uint logicalAddress
+         private IValueRegisterField mode;
+ 
+         private readonly IFlagRegisterField[] events;
++        private readonly object irqGate = new object();
++        private readonly Dictionary<long, Action> eventWriteActions = new Dictionary<long, Action>();
+         private readonly InterruptManager<Events> interruptManager;
+ 
+         private readonly ConcurrentQueue<KeyValuePair<byte[], IRadio>> rxBuffer;
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
+index 17ef293f7..2551a94cb 100644
+--- a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_RadioTests.cs
+@@ -32,6 +32,46 @@ public void TearDown()
+             emulation.Dispose();
+         }
+ 
++        [Test]
++        public void ShouldHandleConcurrentInterruptUpdates()
++        {
++            var method = typeof(NRF52840_Radio).GetMethod("SetEvent",
++                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
++            var ready = System.Enum.Parse(method.GetParameters()[0].ParameterType, "Ready");
++            var disabled = System.Enum.Parse(method.GetParameters()[0].ParameterType, "Disabled");
++            using(var start = new System.Threading.Barrier(2))
++            {
++                var events = System.Threading.Tasks.Task.Run(() =>
++                {
++                    start.SignalAndWait();
++                    for(var i = 0; i < 50000; i++)
++                    {
++                        method.Invoke(radio, new[] { (i & 1) == 0 ? ready : disabled });
++                        radio.WriteDoubleWord(0x100, 0);
++                        radio.WriteDoubleWord(0x110, 0);
++                    }
++                });
++                var masks = System.Threading.Tasks.Task.Run(() =>
++                {
++                    start.SignalAndWait();
++                    for(var i = 0; i < 50000; i++)
++                    {
++                        radio.WriteDoubleWord(0x304, 0x11);
++                        radio.WriteDoubleWord(0x308, 0x11);
++                    }
++                });
++                Assert.IsTrue(System.Threading.Tasks.Task.WaitAll(new[] { events, masks }, 30000));
++            }
++            radio.WriteDoubleWord(0x308, 0xFFFFFFFF);
++            radio.WriteDoubleWord(0x100, 0);
++            radio.WriteDoubleWord(0x110, 0);
++            radio.WriteDoubleWord(0x304, 1);
++            method.Invoke(radio, new[] { ready });
++            Assert.IsTrue(radio.IRQ.IsSet);
++            radio.WriteDoubleWord(0x100, 0);
++            Assert.IsFalse(radio.IRQ.IsSet);
++        }
++
+         [Test]
+         public void ShouldReportCCAIdleAfterEightSymbols()
+         {
+@@ -62,6 +102,7 @@ public void ShouldReportCCABusyWhenFrameIsOnAir()
+             machine.GetSystemBus(radio).Register(memory, new Antmicro.Renode.Peripherals.Bus.BusRangeRegistration(0, 0x100));
+             radio.WriteDoubleWord(0x510, 15); // IEEE 802.15.4
+             radio.WriteDoubleWord(0x004, 1); // RXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // RX ramp
+             radio.WriteDoubleWord(0x02C, 1); // CCASTART
+ 
+             radio.ReceiveFrame(new byte[] { 0x00, 0x00 }, null);
+@@ -78,6 +119,7 @@ public void ShouldReportBusyWhenShortFrameEndsDuringCCAWindow()
+             machine.GetSystemBus(radio).Register(memory, new Antmicro.Renode.Peripherals.Bus.BusRangeRegistration(0, 0x100));
+             radio.WriteDoubleWord(0x510, 3); // use short synthetic activity to cover overlap handling
+             radio.WriteDoubleWord(0x004, 1); // RXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // RX ramp
+             radio.WriteDoubleWord(0x02C, 1); // CCASTART
+             emulation.RunFor(TimeInterval.FromMicroseconds(64));
+             radio.ReceiveFrame(new byte[] { 0x00, 0x00 }, null);
+@@ -95,10 +137,12 @@ public void ShouldApplyCCABusyDisableShortcut()
+             radio.WriteDoubleWord(0x510, 15); // IEEE 802.15.4
+             radio.WriteDoubleWord(0x200, (1u << 11) | (1u << 13)); // RXREADY_CCASTART | CCABUSY_DISABLE
+             radio.WriteDoubleWord(0x004, 1); // RXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // RX ramp
+             radio.ReceiveFrame(new byte[] { 0x00, 0x00 }, null);
+             emulation.RunFor(TimeInterval.FromMicroseconds(128));
+ 
+             Assert.AreEqual(1, radio.ReadDoubleWord(0x148));
++            emulation.RunFor(TimeInterval.FromMicroseconds(1)); // RX disable ramp
+             Assert.AreEqual(1, radio.ReadDoubleWord(0x110));
+             Assert.AreEqual(0, radio.ReadDoubleWord(0x550)); // DISABLED
+         }
+@@ -122,6 +166,7 @@ public void ShouldRaisePHYENDAndInterruptAt802154Airtime()
+             ConfigureTx(mode: 15);
+             radio.WriteDoubleWord(0x304, 1u << 27); // PHYEND interrupt
+             radio.WriteDoubleWord(0x000, 1); // TXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // TX ramp
+             radio.WriteDoubleWord(0x008, 1); // START
+ 
+             // PHR + two-byte PSDU + two-byte FCS + preamble/SFD = 10 bytes.
+@@ -141,6 +186,7 @@ public void ShouldApplyPHYENDStartShortcutWithoutSendingTwice()
+             radio.FrameSent += (_, _) => ++sentFrames;
+             radio.WriteDoubleWord(0x200, 1u << 21); // PHYEND_START
+             radio.WriteDoubleWord(0x000, 1); // TXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // TX ramp
+             radio.WriteDoubleWord(0x008, 1); // START
+             emulation.RunFor(TimeInterval.FromMicroseconds(320));
+ 
+@@ -154,10 +200,12 @@ public void ShouldApplyPHYENDDisableShortcut()
+             ConfigureTx(mode: 15);
+             radio.WriteDoubleWord(0x200, 1u << 20); // PHYEND_DISABLE
+             radio.WriteDoubleWord(0x000, 1); // TXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // TX ramp
+             radio.WriteDoubleWord(0x008, 1); // START
+             emulation.RunFor(TimeInterval.FromMicroseconds(320));
+ 
+             Assert.AreEqual(1, radio.ReadDoubleWord(0x16C));
++            emulation.RunFor(TimeInterval.FromMicroseconds(21)); // TX disable ramp
+             Assert.AreEqual(1, radio.ReadDoubleWord(0x110));
+             Assert.AreEqual(0, radio.ReadDoubleWord(0x550)); // DISABLED
+         }
+@@ -168,7 +216,7 @@ public void ShouldApplyCCAIdleTxEnableShortcut()
+             ConfigureTx(mode: 15);
+             radio.WriteDoubleWord(0x200, (1u << 11) | (1u << 12)); // RXREADY_CCASTART | CCAIDLE_TXEN
+             radio.WriteDoubleWord(0x004, 1); // RXEN
+-            emulation.RunFor(TimeInterval.FromMicroseconds(128));
++            emulation.RunFor(TimeInterval.FromMicroseconds(388)); // RX ramp + CCA + TX ramp
+ 
+             Assert.AreEqual(1, radio.ReadDoubleWord(0x144));
+             Assert.AreEqual(1, radio.ReadDoubleWord(0x154)); // TXREADY
+@@ -193,6 +241,8 @@ public void ShouldStopReceiveAndCancelItsScheduledEnd()
+             machine.GetSystemBus(radio).Register(memory, new Antmicro.Renode.Peripherals.Bus.BusRangeRegistration(0, 0x100));
+             radio.WriteDoubleWord(0x510, 15); // IEEE 802.15.4
+             radio.WriteDoubleWord(0x004, 1); // RXEN
++            radio.WriteDoubleWord(0x200, 1u << 19); // RXREADY_START
++            emulation.RunFor(TimeInterval.FromMicroseconds(130));
+             radio.ReceiveFrame(new byte[] { 0x00, 0x00 }, null);
+             radio.WriteDoubleWord(0x00C, 1); // STOP
+             emulation.RunFor(TimeInterval.FromMicroseconds(400));
+@@ -209,6 +259,7 @@ public void ShouldApplyEndStartShortcutForConsecutivePackets()
+             radio.FrameSent += (_, _) => ++sentFrames;
+             radio.WriteDoubleWord(0x200, 1u << 5); // END_START
+             radio.WriteDoubleWord(0x000, 1); // TXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // TX ramp
+             radio.WriteDoubleWord(0x008, 1); // START
+             emulation.RunFor(TimeInterval.FromMicroseconds(321));
+ 
+@@ -220,6 +271,7 @@ public void ShouldCancelPacketEventsWhenDisabledBeforeCompletion()
+         {
+             ConfigureTx(mode: 15);
+             radio.WriteDoubleWord(0x000, 1); // TXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // TX ramp
+             radio.WriteDoubleWord(0x008, 1); // START
+             radio.WriteDoubleWord(0x010, 1); // DISABLE
+             emulation.RunFor(TimeInterval.FromMicroseconds(400));
+@@ -288,6 +340,7 @@ public void ShouldUseIEEE802154LengthIncludingFCSForAirtimeAndRAM()
+             byte[] sentFrame = null;
+             radio.FrameSent += (_, frame) => sentFrame = frame;
+             radio.WriteDoubleWord(0x000, 1); // TXEN
++            emulation.RunFor(TimeInterval.FromMicroseconds(130)); // TX ramp
+             radio.WriteDoubleWord(0x008, 1); // START
+             emulation.RunFor(TimeInterval.FromMicroseconds(767));
+             Assert.AreEqual(0, radio.ReadDoubleWord(0x10C));
+-- 
+2.50.1 (Apple Git-155)
+

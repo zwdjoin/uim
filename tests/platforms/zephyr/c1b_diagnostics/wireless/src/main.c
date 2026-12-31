@@ -28,17 +28,63 @@
 #define PEER_TEXT "fd00:1::a"
 #define SHORT_ADDR 2
 #endif
+#if (defined(C1B_ROLE_A) && !defined(C1B_REVERSE)) || \
+    (defined(C1B_ROLE_B) && defined(C1B_REVERSE))
+#define C1B_INITIATOR 1
+#endif
 static uint8_t region[CONFIG_UIM_CORE_HEAP_SIZE] __aligned(16);
 static uim_zephyr_pool_record_t records[CONFIG_UIM_CORE_POOL_MAX_ALLOCS];
 static uim_zephyr_pool_t pool;
 static uim_zephyr_udp_t udp;
+#ifdef C1B_TX_OBSERVE
+extern void c1b_tx_observe_dump(void);
+#endif
+#ifdef C1B_MAC_OBSERVE
+extern void c1b_mac_dump(void);
+#endif
 extern void c1b_resources_sample(void);
 extern void c1b_resources_dump(void);
-static atomic_t done, failed;
+extern void c1b_pre12_ack_dump(void);
+#ifdef C1B_FRAG_OBSERVE
+extern void c1b_frag_dump(void);
+#endif
+static atomic_t done, failed, received;
+#ifdef C1B_TRACE_WINDOW
+atomic_t c1b_trace_active;
+#endif
+#ifdef C1B_READY_BARRIER
+/* Renode test controller releases both initialized nodes together. */
+volatile uint32_t c1b_start_gate;
+#endif
+#ifdef C1B_CONCURRENT_CONTINUOUS
+static uint64_t peer_generation;
+#endif
 #ifndef C1B_PAYLOAD_SIZE
 #define C1B_PAYLOAD_SIZE 128
 #endif
 static uint8_t payload[C1B_PAYLOAD_SIZE];
+
+#ifdef C1B_PERF
+extern void c1b_perf_begin(void);
+extern void c1b_perf_end(void);
+extern void c1b_perf_dump(void);
+extern void c1b_perf_send(uint64_t sequence, uint32_t start, uint32_t end, int rc);
+extern void c1b_perf_receive(uint64_t sequence);
+#endif
+
+static uim_status_t send_message(uim_core_runtime_t *rt, uint32_t type,
+                                 const void *buf, size_t size,
+                                 uim_core_message_id_v1_t *id)
+{
+#ifdef C1B_PERF
+    uint32_t start = k_cycle_get_32();
+#endif
+    uim_status_t rc = uim_core_runtime_message_send(rt, PEER, type, buf, size, id);
+#ifdef C1B_PERF
+    c1b_perf_send(rc == UIM_OK ? id->sequence : 0, start, k_cycle_get_32(), rc);
+#endif
+    return rc;
+}
 
 static void *allocate(void *ctx, size_t size, size_t align)
 { return uim_zephyr_pool_alloc(ctx, size, align); }
@@ -47,9 +93,9 @@ static void deallocate(void *ctx, void *p, size_t size, size_t align)
 static void started(uim_core_t *core, uim_core_runtime_t *rt, uint64_t gen, void *ctx)
 {
     ARG_UNUSED(core); ARG_UNUSED(gen); ARG_UNUSED(ctx);
-#ifdef C1B_ROLE_A
+#if defined(C1B_INITIATOR) || defined(C1B_SIMULTANEOUS)
     uim_core_message_id_v1_t id;
-    if (uim_core_runtime_message_send(rt, PEER, 90, payload, sizeof(payload), &id) != UIM_OK)
+    if (send_message(rt, 90, payload, sizeof(payload), &id) != UIM_OK)
         atomic_set(&failed, 1);
 #else
     ARG_UNUSED(rt);
@@ -63,18 +109,55 @@ static uint32_t service(uim_core_runtime_t *rt, uint64_t gen, uint32_t budget, v
     uint8_t buf[C1B_PAYLOAD_SIZE]; uint64_t size = 0;
     uim_status_t rc = uim_core_runtime_message_receive(rt, &view, buf, sizeof(buf), &size);
     if (rc == UIM_OK) {
+#ifdef C1B_PERF
+        c1b_perf_receive(view.sequence);
+#endif
         if (view.source_address != PEER || size != sizeof(buf) || memcmp(buf, payload, sizeof(buf))) {
             atomic_set(&failed, 1);
         } else {
-#ifdef C1B_ROLE_A
+            atomic_inc(&received);
+#ifdef C1B_CONCURRENT_CONTINUOUS
+#ifdef C1B_TRACE_WINDOW
+            atomic_set(&c1b_trace_active, atomic_get(&received) >= 3 &&
+                       atomic_get(&received) < 7);
+#endif
+            if (!peer_generation) peer_generation = view.session_generation;
+            if (view.message_type != 90 || !peer_generation ||
+                view.session_generation != peer_generation ||
+                view.sequence != (uint64_t)atomic_get(&received) ||
+                atomic_get(&received) > 20) {
+                atomic_set(&failed, 1);
+            } else if (atomic_get(&received) == 20) {
+#ifdef C1B_PERF_ALTERNATING
+#ifndef C1B_INITIATOR
+                uim_core_message_id_v1_t id;
+                if (send_message(rt, 90, buf, size, &id) != UIM_OK)
+                    atomic_set(&failed, 1);
+                else
+#endif
+#endif
+                atomic_set(&done, 1);
+            } else {
+                uim_core_message_id_v1_t id;
+                if (send_message(rt, 90, buf, size, &id) != UIM_OK)
+                    atomic_set(&failed, 1);
+            }
+#else
+            if (atomic_get(&received) > 1) atomic_set(&failed, 1);
+#ifdef C1B_SIMULTANEOUS
+            if (view.message_type != 90 || atomic_get(&received) != 1)
+                atomic_set(&failed, 1);
+            else atomic_set(&done, 1);
+#elif defined(C1B_INITIATOR)
             if (view.message_type != 91) atomic_set(&failed, 1);
             else atomic_set(&done, 1);
 #else
             uim_core_message_id_v1_t id;
             if (view.message_type != 90 ||
-                uim_core_runtime_message_send(rt, PEER, 91, buf, size, &id) != UIM_OK)
+                send_message(rt, 91, buf, size, &id) != UIM_OK)
                 atomic_set(&failed, 1);
             else atomic_set(&done, 1);
+#endif
 #endif
         }
         ++n;
@@ -133,17 +216,107 @@ int main(void)
     cfg.runtime.time_domain_id = 1; cfg.prepare = uim_zephyr_udp_prepare;
     cfg.started = started; cfg.transport_service = service;
     cfg.transport_work_budget = 3; cfg.context = &udp;
-#ifdef C1B_ROLE_A
+#if defined(C1B_INITIATOR) && !defined(C1B_SIMULTANEOUS) && !defined(C1B_PERF_ALTERNATING)
     k_sleep(K_SECONDS(2));
 #endif
+#ifdef C1B_READY_BARRIER
+    printk("C1B_READY role=%s\n",
+#ifdef C1B_ROLE_A
+           "A"
+#else
+           "B"
+#endif
+    );
+    while (!c1b_start_gate) {
+        k_sleep(K_MSEC(1));
+    }
+#endif
+#ifdef C1B_PERF
+    c1b_perf_begin();
+#endif
     if (uim_zephyr_runtime_start(&cfg, &gen)) return 6;
+#ifdef C1B_CONCURRENT_CONTINUOUS
+#ifdef C1B_PERF
+    /* Bound stalled experiments without changing any transmission pacing. */
+    int last_count = atomic_get(&received);
+    int64_t last_progress = k_uptime_get();
+    for (int i = 0; i < 1800 && !atomic_get(&failed) && !atomic_get(&done); ++i) {
+        k_sleep(K_MSEC(100));
+        int current = atomic_get(&received);
+        if (current != last_count) {
+            last_count = current;
+            last_progress = k_uptime_get();
+        } else if (k_uptime_get() - last_progress >= 15000) {
+            atomic_set(&failed, 1);
+            printk("C1B_PERF_STALL received=%d\n", current);
+        }
+    }
+#else
+    for (int i = 0; i < 18000 && !atomic_get(&failed) && !atomic_get(&done); ++i)
+        k_sleep(K_MSEC(10));
+#endif
+#ifdef C1B_PERF
+    c1b_perf_end();
+#endif
+    k_sleep(K_SECONDS(2)); /* Allow the peer to finish its final receive. */
+    printk("C1B_EXCHANGES count=%d expected=20\n", (int)atomic_get(&received));
+#else
     for (int i = 0; i < 800 && !atomic_get(&failed); ++i) k_sleep(K_MSEC(10));
+#endif
+#ifdef C1B_TRACE_WINDOW
+    atomic_clear(&c1b_trace_active);
+    printk("C1B_TRACE_WINDOW receive_range=3..6\n");
+#endif
+#ifdef C1B_TX_OBSERVE
+    printk("C1B_UDP sent=%d send_errors=%d delivered=%d rejected=%d\n",
+           (int)atomic_get(&udp.sent_to_socket), (int)atomic_get(&udp.send_errors),
+           (int)atomic_get(&udp.delivered_frames), (int)atomic_get(&udp.rejected_frames));
+    c1b_tx_observe_dump();
+#endif
     c1b_resources_sample();
     (void)uim_zephyr_runtime_request_stop();
     if (uim_zephyr_runtime_join(K_SECONDS(5), &status)) return 7;
     (void)uim_zephyr_udp_close(&udp);
+#ifdef C1B_MAC_OBSERVE
+    c1b_mac_dump();
+#endif
+#ifdef C1B_STAGE_TIMING
+    extern void c1b_stage_dump(void);
+    c1b_stage_dump();
+#endif
+#ifdef C1B_CCA_CAUSAL
+    extern void c1b_cca_causal_dump(void);
+    c1b_cca_causal_dump();
+#endif
+#ifdef C1B_PERF
+    c1b_perf_dump();
+#endif
+#ifdef C1B_CONTENTION_TRACE
+    extern void c1b_contention_dump(void);
+    c1b_contention_dump();
+#endif
     c1b_resources_dump();
-    printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d\n",
-           (int)atomic_get(&done), (int)atomic_get(&failed), (int)status);
+    c1b_pre12_ack_dump();
+#ifdef C1B_FRAG_OBSERVE
+    c1b_frag_dump();
+#endif
+#ifdef C1B_MAC_COUNTS
+    extern void c1b_mac_counts_dump(void);
+    c1b_mac_counts_dump();
+#endif
+#ifdef C1B_SCHED_CAUSES
+    extern void c1b_sched_causes_dump(void);
+    c1b_sched_causes_dump();
+#endif
+#ifdef CONFIG_IEEE802154_NRF5_REQUEST_TRACE
+    printk("C1B_UDP sent=%d send_errors=%d delivered=%d rejected=%d\n",
+           (int)atomic_get(&udp.sent_to_socket), (int)atomic_get(&udp.send_errors),
+           (int)atomic_get(&udp.delivered_frames), (int)atomic_get(&udp.rejected_frames));
+    extern void nrf5_request_trace_dump(void);
+    nrf5_request_trace_dump();
+#endif
+    printk("C1B_WIRELESS_RESULT done=%d failed=%d status=%d received=%d\n",
+           (int)atomic_get(&done), (int)atomic_get(&failed), (int)status,
+           (int)atomic_get(&received));
     return atomic_get(&done) && !atomic_get(&failed) && status == UIM_OK ? 0 : 8;
 }

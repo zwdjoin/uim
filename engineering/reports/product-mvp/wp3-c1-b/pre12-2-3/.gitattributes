@@ -1,0 +1,2 @@
+evidence/** -text -diff
+*.patch -text -diff

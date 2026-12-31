@@ -1,0 +1,46 @@
+diff --git a/src/Emulator/Main/Time/BaseClockSource.cs b/src/Emulator/Main/Time/BaseClockSource.cs
+index 00aac43..9cfeef1 100644
+--- a/src/Emulator/Main/Time/BaseClockSource.cs
++++ b/src/Emulator/Main/Time/BaseClockSource.cs
+@@ -224,6 +224,19 @@ namespace Antmicro.Renode.Time
+             {
+                 throw new InvalidOperationException("Reentrant clock advancement is not supported.");
+             }
++            if(!System.Threading.Monitor.TryEnter(advanceGate, 100))
++            {
++                try
++                {
++                    System.IO.File.AppendAllText(System.Environment.GetEnvironmentVariable("UIM_CLOCK_CONTENTION_LOG"),
++                        $"waiter={System.Threading.Thread.CurrentThread.ManagedThreadId} owner={postedActionOwner}\n{System.Environment.StackTrace}\n");
++                }
++                catch(System.Exception) { }
++            }
++            else
++            {
++                System.Threading.Monitor.Exit(advanceGate);
++            }
+             lock(advanceGate)
+             {
+                 var left = time;
+@@ -250,7 +263,12 @@ namespace Antmicro.Renode.Time
+                             AdvanceInner(step, immediately);
+                         }
+                     }
+-                    if(action != null) action();
++                    if(action != null)
++                    {
++                        postedActionOwner = $"{System.Threading.Thread.CurrentThread.ManagedThreadId}:{action.Method.DeclaringType?.FullName}.{action.Method.Name}";
++                        try { action(); }
++                        finally { postedActionOwner = null; }
++                    }
+                 }
+             }
+         }
+@@ -504,6 +522,7 @@ namespace Antmicro.Renode.Time
+         private TimeInterval totalElapsed;
+ 
+         private readonly Queue<Action> postAdvanceActions = new Queue<Action>();
++        private volatile string postedActionOwner;
+         private readonly object advanceGate = new object();
+ 
+         [Constructor]

@@ -1,0 +1,103 @@
+{
+  "elf_a_sha256": "bac6febd805ce21acf297a0ba8b7b53b9036cf42e87ab7416da597e1bf1ece42",
+  "elf_b_sha256": "dc487fe77c80288b1d67ee03b99c8016adfe12036bfcd1085e98c5c8d487922e",
+  "infrastructure_sha256": "fd95cc74906c1e42a99f9f00bbd2c9e26cc761ccf60d42199f9761f9dc8be814",
+  "platform_sha256": "4b368678d6f319c6d4e61cd4bda1d6b7e0e5f6be183eb127721e344539c9843e",
+  "robot_sha256": "6b5b32449ad3875405d392a40d4b6014b9fa4e02b51874ea5b20c09917246616",
+  "runs": [
+    {
+      "run": 1,
+      "returncode": 0,
+      "delivered": false,
+      "seconds": 28.967,
+      "nodes": {
+        "A": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio_events": {
+            "BACKOFF_START": 7,
+            "BACKOFF_WAIT": 11,
+            "MAC_RX_FRAME": 6,
+            "CCA_END": 7,
+            "CCA_RESULT": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 5,
+            "ACK_TIMEOUT": 1,
+            "TX_ERROR": 1
+          },
+          "fragment_dispatch": {},
+          "fragment_summary": [
+            "C1B_FRAG_END count=0 dropped=0"
+          ],
+          "radio_summary": [
+            "C1B_RADIO_END count=74 dropped=0"
+          ],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        },
+        "B": {
+          "result": [
+            "C1B_WIRELESS_RESULT done=0 failed=0 status=0"
+          ],
+          "radio_events": {
+            "BACKOFF_START": 6,
+            "BACKOFF_WAIT": 6,
+            "CCA_RESULT": 6,
+            "CCA_END": 6,
+            "TX_REQUEST": 6,
+            "TX_ARM_CALL": 6,
+            "TX_ARM_RETURN": 6,
+            "TX_START": 6,
+            "TX_FRAME_COMPLETE": 6,
+            "TX_SUCCESS": 6,
+            "MAC_RX_FRAME": 6,
+            "ACK_GENERATED": 1,
+            "ACK_SUBMIT": 1,
+            "ACK_ARM_RETURN": 1
+          },
+          "fragment_dispatch": {
+            "192": 1
+          },
+          "fragment_summary": [
+            "C1B_FRAG_END count=1 dropped=0"
+          ],
+          "radio_summary": [
+            "C1B_RADIO_END count=69 dropped=0"
+          ],
+          "queue_summary": [
+            "C1B_STACK_END count=8 dropped=0",
+            "PRE12_ACK_DIAG_END count=0 overflow=0"
+          ]
+        }
+      },
+      "command": [
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/renode/renode-test",
+        "--skip-building",
+        "--save-logs",
+        "always",
+        "--renode-config",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/renode-config.ini",
+        "-r",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/runs-temp-original-trace-456/run-01/robot",
+        "--variable",
+        "RENODE_ROOT:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/renode",
+        "--variable",
+        "ELF_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/fw-original-456-A-ON/zephyr/zephyr.elf",
+        "--variable",
+        "UART_A:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/runs-temp-original-trace-456/run-01/A.uart.log",
+        "--variable",
+        "ELF_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/fw-original-456-B-ON/zephyr/zephyr.elf",
+        "--variable",
+        "UART_B:/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/runs-temp-original-trace-456/run-01/B.uart.log",
+        "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/engineering/reports/product-mvp/wp3-c1-b/pre12-2/tools/trace-on.robot"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "accepted-trace/1080": {
+    "nodes": 6,
+    "complete": 6,
+    "radio": {
+      "BACKOFF_START": 103,
+      "CCA_RESULT": 104,
+      "CCA_END": 103,
+      "RAW_TX_REQUEST": 103,
+      "TX_REQUEST": 103,
+      "TX_ARM_CALL": 103,
+      "TX_ARM_RETURN": 103,
+      "RAW_TX_SCHEDULED": 103,
+      "TX_START": 103,
+      "TX_FRAME_COMPLETE": 103,
+      "TX_SUCCESS": 102,
+      "MAC_RX_FRAME": 102,
+      "ACK_RX_START": 66,
+      "ACK_RX_CALLBACK": 66,
+      "ACK_RX_COMPLETE": 66,
+      "ACK_CREATE_INPUT_DSN": 198,
+      "ACK_CREATE_NO_FRAME": 132,
+      "ACK_GENERATED": 66,
+      "ACK_SUBMIT": 66,
+      "ACK_ARM_RETURN": 66,
+      "ACK_TX_START": 66,
+      "ACK_TX_COMPLETE": 66,
+      "ACK_TIMEOUT": 1,
+      "TX_ERROR": 1
+    },
+    "cca": {
+      "0": 103,
+      "-16": 12
+    },
+    "fragment": {
+      "192": 6,
+      "224": 60
+    },
+    "reassembly": 6,
+    "nb_be": {
+      "0/7": 103,
+      "1/8": 10,
+      "2/8": 1,
+      "3/8": 1
+    }
+  },
+  "accepted-trace/512": {
+    "nodes": 6,
+    "complete": 6,
+    "radio": {
+      "BACKOFF_START": 72,
+      "CCA_RESULT": 72,
+      "CCA_END": 72,
+      "RAW_TX_REQUEST": 72,
+      "TX_REQUEST": 72,
+      "TX_ARM_CALL": 72,
+      "TX_ARM_RETURN": 72,
+      "RAW_TX_SCHEDULED": 72,
+      "TX_START": 72,
+      "TX_FRAME_COMPLETE": 72,
+      "TX_SUCCESS": 72,
+      "MAC_RX_FRAME": 72,
+      "ACK_RX_START": 36,
+      "ACK_RX_CALLBACK": 36,
+      "ACK_RX_COMPLETE": 36,
+      "ACK_CREATE_INPUT_DSN": 108,
+      "ACK_CREATE_NO_FRAME": 72,
+      "ACK_GENERATED": 36,
+      "ACK_SUBMIT": 36,
+      "ACK_ARM_RETURN": 36,
+      "ACK_TX_START": 36,
+      "ACK_TX_COMPLETE": 36
+    },
+    "cca": {
+      "0": 72,
+      "-16": 5
+    },
+    "fragment": {
+      "192": 6,
+      "224": 30
+    },
+    "reassembly": 6,
+    "nb_be": {
+      "0/7": 72,
+      "1/8": 4,
+      "2/8": 1
+    }
+  },
+  "accepted-trace-fault/1080": {
+    "nodes": 2,
+    "complete": 2,
+    "radio": {
+      "BACKOFF_START": 37,
+      "CCA_RESULT": 38,
+      "CCA_END": 37,
+      "RAW_TX_REQUEST": 37,
+      "TX_REQUEST": 37,
+      "TX_ARM_CALL": 37,
+      "TX_ARM_RETURN": 37,
+      "RAW_TX_SCHEDULED": 37,
+      "TX_START": 37,
+      "TX_FRAME_COMPLETE": 37,
+      "TX_SUCCESS": 34,
+      "MAC_RX_FRAME": 36,
+      "ACK_TIMEOUT": 3,
+      "TX_ERROR": 3,
+      "ACK_RX_START": 22,
+      "ACK_RX_CALLBACK": 22,
+      "ACK_RX_COMPLETE": 22,
+      "ACK_CREATE_INPUT_DSN": 72,
+      "ACK_CREATE_NO_FRAME": 48,
+      "ACK_GENERATED": 24,
+      "ACK_SUBMIT": 24,
+      "ACK_ARM_RETURN": 24,
+      "ACK_TX_START": 24,
+      "ACK_TX_COMPLETE": 24
+    },
+    "cca": {
+      "0": 37,
+      "-16": 6
+    },
+    "fragment": {
+      "192": 2,
+      "224": 20
+    },
+    "reassembly": 2,
+    "nb_be": {
+      "0/7": 37,
+      "1/8": 4,
+      "2/8": 1,
+      "3/8": 1
+    }
+  },
+  "accepted-trace-fault/512": {
+    "nodes": 2,
+    "complete": 2,
+    "radio": {
+      "BACKOFF_START": 27,
+      "CCA_RESULT": 28,
+      "CCA_END": 27,
+      "RAW_TX_REQUEST": 27,
+      "TX_REQUEST": 27,
+      "TX_ARM_CALL": 27,
+      "TX_ARM_RETURN": 27,
+      "RAW_TX_SCHEDULED": 27,
+      "TX_START": 27,
+      "TX_FRAME_COMPLETE": 27,
+      "TX_SUCCESS": 24,
+      "MAC_RX_FRAME": 26,
+      "ACK_TIMEOUT": 3,
+      "TX_ERROR": 3,
+      "ACK_RX_START": 12,
+      "ACK_RX_CALLBACK": 12,
+      "ACK_RX_COMPLETE": 12,
+      "ACK_CREATE_INPUT_DSN": 42,
+      "ACK_CREATE_NO_FRAME": 28,
+      "ACK_GENERATED": 14,
+      "ACK_SUBMIT": 14,
+      "ACK_ARM_RETURN": 14,
+      "ACK_TX_START": 14,
+      "ACK_TX_COMPLETE": 14
+    },
+    "cca": {
+      "0": 27,
+      "-16": 6
+    },
+    "fragment": {
+      "192": 2,
+      "224": 10
+    },
+    "reassembly": 2,
+    "nb_be": {
+      "0/7": 27,
+      "1/8": 4,
+      "2/8": 1,
+      "3/8": 1
+    }
+  },
+  "be8-traced-normal/1080": {
+    "nodes": 2,
+    "complete": 2,
+    "radio": {
+      "BACKOFF_START": 34,
+      "MAC_RX_FRAME": 34,
+      "CCA_RESULT": 34,
+      "CCA_END": 34,
+      "RAW_TX_REQUEST": 34,
+      "TX_REQUEST": 34,
+      "TX_ARM_CALL": 34,
+      "TX_ARM_RETURN": 34,
+      "RAW_TX_SCHEDULED": 34,
+      "TX_START": 34,
+      "TX_FRAME_COMPLETE": 34,
+      "TX_SUCCESS": 34,
+      "ACK_RX_START": 22,
+      "ACK_RX_CALLBACK": 22,
+      "ACK_RX_COMPLETE": 22,
+      "ACK_CREATE_INPUT_DSN": 66,
+      "ACK_CREATE_NO_FRAME": 44,
+      "ACK_GENERATED": 22,
+      "ACK_SUBMIT": 22,
+      "ACK_ARM_RETURN": 22,
+      "ACK_TX_START": 22,
+      "ACK_TX_COMPLETE": 22
+    },
+    "cca": {
+      "0": 34,
+      "-16": 1
+    },
+    "fragment": {
+      "192": 2,
+      "224": 20
+    },
+    "reassembly": 2,
+    "nb_be": {
+      "0/8": 34,
+      "1/8": 1
+    }
+  },
+  "be8-traced-normal/512": {
+    "nodes": 2,
+    "complete": 2,
+    "radio": {
+      "BACKOFF_START": 24,
+      "MAC_RX_FRAME": 24,
+      "CCA_RESULT": 24,
+      "CCA_END": 24,
+      "RAW_TX_REQUEST": 24,
+      "TX_REQUEST": 24,
+      "TX_ARM_CALL": 24,
+      "TX_ARM_RETURN": 24,
+      "RAW_TX_SCHEDULED": 24,
+      "TX_START": 24,
+      "TX_FRAME_COMPLETE": 24,
+      "TX_SUCCESS": 24,
+      "ACK_RX_START": 12,
+      "ACK_RX_CALLBACK": 12,
+      "ACK_RX_COMPLETE": 12,
+      "ACK_CREATE_INPUT_DSN": 36,
+      "ACK_CREATE_NO_FRAME": 24,
+      "ACK_GENERATED": 12,
+      "ACK_SUBMIT": 12,
+      "ACK_ARM_RETURN": 12,
+      "ACK_TX_START": 12,
+      "ACK_TX_COMPLETE": 12
+    },
+    "cca": {
+      "0": 24
+    },
+    "fragment": {
+      "192": 2,
+      "224": 10
+    },
+    "reassembly": 2,
+    "nb_be": {
+      "0/8": 24
+    }
+  },
+  "be8-traced-fault/1080": {
+    "nodes": 2,
+    "complete": 2,
+    "radio": {
+      "BACKOFF_START": 36,
+      "MAC_RX_FRAME": 36,
+      "CCA_RESULT": 36,
+      "CCA_END": 36,
+      "RAW_TX_REQUEST": 36,
+      "TX_REQUEST": 36,
+      "TX_ARM_CALL": 36,
+      "TX_ARM_RETURN": 36,
+      "RAW_TX_SCHEDULED": 36,
+      "TX_START": 36,
+      "TX_FRAME_COMPLETE": 36,
+      "TX_SUCCESS": 34,
+      "ACK_TIMEOUT": 2,
+      "TX_ERROR": 2,
+      "ACK_CREATE_INPUT_DSN": 72,
+      "ACK_CREATE_NO_FRAME": 48,
+      "ACK_GENERATED": 24,
+      "ACK_SUBMIT": 24,
+      "ACK_ARM_RETURN": 24,
+      "ACK_TX_START": 24,
+      "ACK_TX_COMPLETE": 24,
+      "ACK_RX_START": 22,
+      "ACK_RX_CALLBACK": 22,
+      "ACK_RX_COMPLETE": 22
+    },
+    "cca": {
+      "0": 36,
+      "-16": 1
+    },
+    "fragment": {
+      "192": 2,
+      "224": 20
+    },
+    "reassembly": 2,
+    "nb_be": {
+      "0/8": 36,
+      "1/8": 1
+    }
+  },
+  "be8-traced-fault/512": {
+    "nodes": 2,
+    "complete": 2,
+    "radio": {
+      "BACKOFF_START": 26,
+      "MAC_RX_FRAME": 26,
+      "CCA_RESULT": 26,
+      "CCA_END": 26,
+      "RAW_TX_REQUEST": 26,
+      "TX_REQUEST": 26,
+      "TX_ARM_CALL": 26,
+      "TX_ARM_RETURN": 26,
+      "RAW_TX_SCHEDULED": 26,
+      "TX_START": 26,
+      "TX_FRAME_COMPLETE": 26,
+      "TX_SUCCESS": 24,
+      "ACK_TIMEOUT": 2,
+      "TX_ERROR": 2,
+      "ACK_CREATE_INPUT_DSN": 42,
+      "ACK_CREATE_NO_FRAME": 28,
+      "ACK_GENERATED": 14,
+      "ACK_SUBMIT": 14,
+      "ACK_ARM_RETURN": 14,
+      "ACK_TX_START": 14,
+      "ACK_TX_COMPLETE": 14,
+      "ACK_RX_START": 12,
+      "ACK_RX_CALLBACK": 12,
+      "ACK_RX_COMPLETE": 12
+    },
+    "cca": {
+      "0": 26
+    },
+    "fragment": {
+      "192": 2,
+      "224": 10
+    },
+    "reassembly": 2,
+    "nb_be": {
+      "0/8": 26
+    }
+  }
+}

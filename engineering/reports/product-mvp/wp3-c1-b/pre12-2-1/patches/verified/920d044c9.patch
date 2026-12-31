@@ -1,0 +1,78 @@
+From 920d044c95bd2baaddd964b9e086db5b8b4b6225 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:01:15 +0800
+Subject: [PATCH] Experiment: synchronize nRF52840 TIMER MMIO with CPU virtual
+ time
+
+---
+ .../Timers/NRF52840TimerCpuSync.cs            | 32 +++++++++++++++++++
+ .../Peripherals/Timers/NRF52840_Timer.cs      | 14 ++++++++
+ 2 files changed, 46 insertions(+)
+ create mode 100644 src/Emulator/Peripherals/Peripherals/Timers/NRF52840TimerCpuSync.cs
+
+diff --git a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840TimerCpuSync.cs b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840TimerCpuSync.cs
+new file mode 100644
+index 000000000..b337f837d
+--- /dev/null
++++ b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840TimerCpuSync.cs
+@@ -0,0 +1,32 @@
++// This file is licensed under the MIT License.
++// Full license text is available in 'licenses/MIT.txt'.
++using Antmicro.Renode.Core;
++
++namespace Antmicro.Renode.Peripherals.Timers
++{
++    internal static class NRF52840TimerCpuSync
++    {
++        [System.ThreadStatic]
++        private static bool synchronizing;
++
++        public static void CompleteWrite(IMachine machine)
++        {
++            if(!synchronizing && machine.TryGetCurrentCPU(out var cpu) && cpu.OnPossessedThread)
++                machine.TryRestartTranslationBlockOnCurrentCpu(quiet: true);
++        }
++
++        public static void Sync(IMachine machine)
++        {
++            if(synchronizing || !machine.TryGetCurrentCPU(out var cpu) || !cpu.OnPossessedThread) return;
++            try
++            {
++                synchronizing = true;
++                cpu.SyncTime();
++            }
++            finally
++            {
++                synchronizing = false;
++            }
++        }
++    }
++}
+diff --git a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+index 1fc00e9cd..6c1a19998 100644
+--- a/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
++++ b/src/Emulator/Peripherals/Peripherals/Timers/NRF52840_Timer.cs
+@@ -44,6 +44,20 @@ public NRF52840_Timer(IMachine machine, int numberOfEvents) : base(machine)
+             DefineRegisters();
+         }
+ 
++        // Synchronize MMIO with the CPU's virtual time before accessing the timer.
++        public override uint ReadDoubleWord(long offset)
++        {
++            NRF52840TimerCpuSync.Sync(Machine);
++            return base.ReadDoubleWord(offset);
++        }
++
++        public override void WriteDoubleWord(long offset, uint value)
++        {
++            NRF52840TimerCpuSync.Sync(Machine);
++            base.WriteDoubleWord(offset, value);
++            NRF52840TimerCpuSync.CompleteWrite(Machine);
++        }
++
+         public override void Reset()
+         {
+             base.Reset();
+-- 
+2.50.1 (Apple Git-155)
+

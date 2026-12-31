@@ -1,0 +1,26 @@
+*** Booting Zephyr OS build v3.7.0-2-g21219f423258 ***
+Running TESTSUITE ieee802154_6lo_fragment
+===================================================================
+START - test_baseline
+ PASS - test_baseline in 0.001 seconds
+===================================================================
+START - test_duplicate_should_reassemble
+PROBE duplicate FRAG1
+PROBE reassembly incomplete after all fragments
+
+    Assertion failed at CMAKE_SOURCE_DIR/src/main.c:619: ieee802154_6lo_fragment_test_duplicate_should_reassemble: test_fragment(&test_data_8) is false
+
+ FAIL - test_duplicate_should_reassemble in 0.001 seconds
+===================================================================
+TESTSUITE ieee802154_6lo_fragment failed.
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE FAIL -  50.00% [ieee802154_6lo_fragment]: pass = 1, fail = 1, skip = 0, total = 2 duration = 0.002 seconds
+ - PASS - [ieee802154_6lo_fragment.test_baseline] duration = 0.001 seconds
+ - FAIL - [ieee802154_6lo_fragment.test_duplicate_should_reassemble] duration = 0.001 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION FAILED

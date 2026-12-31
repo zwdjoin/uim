@@ -1,0 +1,128 @@
+{
+  "uim_base": "e6812d37d9600ed78314c42d2de0ac117c1685f6",
+  "origin_main_local": "f18458174fe6a67eb1971c1abcc0fe604eb14b92",
+  "model_base": "e2c5427dc24271ec3e3538dbb90652d8ce0f2848",
+  "model_head": "e2a842b37e159e07b2d80b8844ef46a066f3f3a6",
+  "trace_head": "911cb19f74114fca24d59fcd3ed8d9e77814f1db",
+  "host_head": "02d3260b11c3ee686d1cf71d1e1879f9ca38e9d3",
+  "hal_head": "8557f8ca91dcacc1f657446b42e8ae16cd4bc6aa",
+  "temp_head": "902f64c335b78f3b6369d99ea79cf08047ce1009",
+  "zephyr_head": "36940db938a8f4a1e919496793ed439850a221c2",
+  "system": "macOS-26.6.2-arm64-arm-64bit",
+  "architecture": "arm64",
+  "files": {
+    "/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/zephyr-local/zephyr/subsys/net/l2/ieee802154/ieee802154.c": {
+      "sha256": "cdf71a4973243d8b734b507c2adbfa9e7d582da1649abc85d8d1b4d8cc055e01",
+      "bytes": 19414
+    },
+    "/Users/zwd/work/codex/platform/dev-tools/uim-recovery-20261226/zephyr-local/zephyr/drivers/ieee802154/ieee802154_nrf5.c": {
+      "sha256": "85174ed001d1a0bf4df4c96f6853f3bf9282002f97fe090654e6ab1040fa2e95",
+      "bytes": 34420
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final/output/bin/Release/Infrastructure.dll": {
+      "sha256": "96c2f5d8a658ae40fb70b567b2fed324c14794928c91013f271ec91219beba3e",
+      "bytes": 13111808
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-2-investigation/build/pre12-2-2/renode-final-trace/output/bin/Release/Infrastructure.dll": {
+      "sha256": "5864547a9b0602ac30fa25e0c1b9a0d8c75362ed6772d2289e5f68391a181d2e",
+      "bytes": 13114880
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-A-OFF/zephyr/zephyr.elf": {
+      "sha256": "04ff1763ede1d1ce4f205b4da51d90286cada7da7eea1c9797257de0a63e9bef",
+      "bytes": 3579020
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-A-OFF/zephyr/.config": {
+      "sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7",
+      "bytes": 43022
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-A-OFF/CMakeCache.txt": {
+      "sha256": "1237c215ea013119567336af733a95a9d230e7d5ab3c739765568b6ed5061f19",
+      "bytes": 33423
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-B-OFF/zephyr/zephyr.elf": {
+      "sha256": "f4a658723004af0758fd75e5a2b0c3ec10ada7e32c6196ac6aadecdcc8d540d4",
+      "bytes": 3578788
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-B-OFF/zephyr/.config": {
+      "sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7",
+      "bytes": 43022
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-0-B-OFF/CMakeCache.txt": {
+      "sha256": "ad933db3fa79dbc3536d82693402b1e9ae7e66584e585ae902f817ba1fba5d47",
+      "bytes": 33423
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-456-A-OFF/zephyr/zephyr.elf": {
+      "sha256": "656bd5addaf490687a5ccff38951f87acebe32c837215165c229da90d697b72d",
+      "bytes": 3579316
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-456-A-OFF/zephyr/.config": {
+      "sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7",
+      "bytes": 43022
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-456-A-OFF/CMakeCache.txt": {
+      "sha256": "4fa60a953f1f0436ae39ca577b3ce94c2d38cb64dc61c0a1707136ef01403186",
+      "bytes": 33449
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-456-B-OFF/zephyr/zephyr.elf": {
+      "sha256": "7ed6c56566fcb23cf9990daf8fa0a214ac52611fe953ca3b7334cc7c834bb635",
+      "bytes": 3579092
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-456-B-OFF/zephyr/.config": {
+      "sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7",
+      "bytes": 43022
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-456-B-OFF/CMakeCache.txt": {
+      "sha256": "4d7d273bc175ead8bea2d5498c5b106c03bd06d6d6e9df40d18aad27f3356350",
+      "bytes": 33449
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-A-OFF/zephyr/zephyr.elf": {
+      "sha256": "f106b985a42ee2d38a54c994bcb565486fc73b54f2dad9bc01e124fbba52dc4e",
+      "bytes": 3579372
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-A-OFF/zephyr/.config": {
+      "sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7",
+      "bytes": 43022
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-A-OFF/CMakeCache.txt": {
+      "sha256": "8001d1ec7677c5e42cd661bfedc2ed28b44a385dbaf1cdc2cb313159e7d8fa8f",
+      "bytes": 33462
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-B-OFF/zephyr/zephyr.elf": {
+      "sha256": "0af49456d77dcc6587ebe3ed8ca38980acceaa5cb81a5cdd3312a112829344fe",
+      "bytes": 3579148
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-B-OFF/zephyr/.config": {
+      "sha256": "ddcf0484983c63091c30c9b120cfdf53aa2c6d6e7778028472fc2c93c78b4ed7",
+      "bytes": 43022
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/final-hal-v2/fw-1024-B-OFF/CMakeCache.txt": {
+      "sha256": "f51d5b7c0deee2d805085dea302b06800bd98b2b2156424f84ab4696d62c6c27",
+      "bytes": 33462
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/observe-456-A/zephyr/zephyr.elf": {
+      "sha256": "4ce2850a65880b354a86df55a4c0dbca12a55cb702bab5b35abe6d5c6620cafc",
+      "bytes": 3644076
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/observe-456-B/zephyr/zephyr.elf": {
+      "sha256": "f222d2ab3558831df61f9e4b577959988823e9aaa2aed69c1fa74091912a7e43",
+      "bytes": 3643836
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/observe-1024-A/zephyr/zephyr.elf": {
+      "sha256": "0c62d0aa2fc8172b16ee977ac618d68dcce88e7314897b2059f48fd26d638ed3",
+      "bytes": 3644132
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/observe-1024-B/zephyr/zephyr.elf": {
+      "sha256": "aab8c0c7775a740c7964f3efc655985cae577384ee916e37bc4cc2f266ea59de",
+      "bytes": 3643892
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/continuous-A/zephyr/zephyr.elf": {
+      "sha256": "88bb86707bb1057d6cbf6e1fdb7bb3aa7def798c688029fccd13b8b14c31a289",
+      "bytes": 3579108
+    },
+    "/Users/zwd/work/codex/projects/uim/.worktrees/pre12-2-validation/build/pre12-2-validation/continuous-B/zephyr/zephyr.elf": {
+      "sha256": "9cff736b8dfd1e6e318265952cd96d5011c7cfc80c61fe9895210c5897f53da2",
+      "bytes": 3578696
+    }
+  },
+  "origin_main_remote_verified": "f18458174fe6a67eb1971c1abcc0fe604eb14b92"
+}

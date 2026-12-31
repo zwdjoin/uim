@@ -1,0 +1,101 @@
+diff --git a/subsys/net/l2/ieee802154/Kconfig.radio b/subsys/net/l2/ieee802154/Kconfig.radio
+index 93c672b2..33a003d8 100644
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -115,6 +115,15 @@ config NET_L2_IEEE802154_CCA_SCHED_MAX_RETRIES
+ 	default 4
+ 	range 0 4
+ 
++config NET_L2_IEEE802154_PACING_NO_BOOST
++	bool "Keep standard backoff while pacing (experimental)"
++	depends on NET_L2_IEEE802154_EVENT_AIRTIME_PACING
++	default n
++	help
++	  Use the contention estimate to gate airtime pacing, without
++	  also increasing the initial backoff window from local feedback.
++	  Actual busy CCA still updates the standard backoff exponent.
++
+ config NET_L2_IEEE802154_EVENT_AIRTIME_PACING
+ 	bool "Pace airtime after observed contention (experimental)"
+ 	depends on NET_L2_IEEE802154_AIRTIME_FAIR
+diff --git a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+index c552f1d6..f7dc0f4f 100644
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -186,6 +186,14 @@ static uint8_t airtime_window(struct net_if *iface, uint8_t be, unsigned int use
+ }
+ #endif
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST
++uint8_t ieee802154_pacing_initial_be(struct net_if *iface)
++{
++	(void)contention_backoff(iface);
++	return CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
++}
++#endif
++
+ #ifdef CONFIG_NET_L2_IEEE802154_EVENT_AIRTIME_PACING
+ static int event_airtime_pace(struct net_if *iface)
+ {
+@@ -227,7 +235,11 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 	}
+ #endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++#ifdef CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST
++	be = ieee802154_pacing_initial_be(iface);
++#else
+ 	be = contention_backoff(iface);
++#endif
+ #endif
+ 
+ 	while (busy <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO) {
+@@ -237,7 +249,7 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ 		if (!after_rejection)
+ #endif
+ 		{
+-#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++#if defined(CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR) && !defined(CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST)
+ 			uint8_t wait_be = airtime_window(iface, be, 0);
+ 			csma_backoff(iface, wait_be);
+ #else
+@@ -268,7 +280,9 @@ int ieee802154_csma_ca_tx(struct net_if *iface, struct net_pkt *pkt,
+ #endif
+ #ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
+ 			ieee802154_csma_feedback(iface, true);
++#ifndef CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST
+ 			be = MAX(be, contention_backoff(iface));
++#endif
+ #endif
+ 			continue;
+ 		}
+diff --git a/tests/net/ieee802154/l2_combined/src/main.c b/tests/net/ieee802154/l2_combined/src/main.c
+index 2d014462..b7a46ff1 100644
+--- a/tests/net/ieee802154/l2_combined/src/main.c
++++ b/tests/net/ieee802154/l2_combined/src/main.c
+@@ -227,4 +227,26 @@ ZTEST(l2_combined, test_event_pacing_uses_contention_and_debt)
+ 	atomic_clear(&ctx->contention_level);
+ }
+ #endif
++#ifdef CONFIG_NET_L2_IEEE802154_PACING_NO_BOOST
++extern uint8_t ieee802154_pacing_initial_be(struct net_if *iface);
++ZTEST(l2_combined, test_pacing_does_not_boost_initial_backoff)
++{
++	struct net_if *iface = net_if_get_default();
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++
++	reset();
++	atomic_set(&ctx->contention_level, 3);
++	atomic_set(&ctx->contention_last_ms, k_uptime_get_32());
++	ctx->airtime_debt_us = 0;
++	ctx->airtime_last_ms = k_uptime_get();
++	zassert_equal(ieee802154_pacing_initial_be(iface),
++		      CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE);
++	tx_results[0] = -EBUSY;
++	zassert_ok(send_frame(true));
++	zassert_equal(tx_count, 2);
++	zassert_equal(ieee802154_pacing_initial_be(iface),
++		      CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE);
++	atomic_clear(&ctx->contention_level);
++}
++#endif
+ ZTEST_SUITE(l2_combined, NULL, NULL, NULL, NULL, NULL);

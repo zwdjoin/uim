@@ -1,0 +1,75 @@
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -26,7 +26,7 @@
+ 		     CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BE,
+ 	     "The CSMA/CA min backoff exponent must be less or equal max backoff exponent.");
+ 
+-static void csma_backoff(struct net_if *iface, uint8_t be)
++static uint8_t csma_backoff(struct net_if *iface, uint8_t be)
+ {
+ 	struct ieee802154_context *ctx = net_if_l2_data(iface);
+ 	uint32_t turnaround_time = ieee802154_radio_get_a_turnaround_time(iface);
+@@ -58,7 +58,9 @@
+ #else
+ 		k_busy_wait(bo_n * unit_backoff_period_us);
+ #endif
+-	}
++		return bo_n;
++	}
++	return 0U;
+ }
+ 
+ /* See section 6.2.5.1. */
+@@ -189,11 +191,13 @@
+ #ifdef CONFIG_NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
+ __weak void c1b_cca_attempt(const uint8_t *header, size_t header_len, size_t frame_len,
+ 			   unsigned int busy, unsigned int rejected, unsigned int be,
+-			   uint32_t start, uint32_t end, int result)
++			   uint32_t start, uint32_t end, int result, unsigned int slots,
++			   uint32_t backoff_cycles)
+ {
+ 	ARG_UNUSED(header); ARG_UNUSED(header_len); ARG_UNUSED(frame_len);
+ 	ARG_UNUSED(busy); ARG_UNUSED(rejected); ARG_UNUSED(be);
+ 	ARG_UNUSED(start); ARG_UNUSED(end); ARG_UNUSED(result);
++	ARG_UNUSED(slots); ARG_UNUSED(backoff_cycles);
+ }
+ #endif
+ 
+@@ -218,6 +222,11 @@
+ 
+ 	while (busy <= CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MAX_BO) {
+ 		int ret;
++#ifdef CONFIG_NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
++		uint8_t trace_slots = 0U;
++		uint32_t trace_backoff = 0U;
++		uint32_t trace_before = k_cycle_get_32();
++#endif
+ 		/* The driver may have just observed receive completion. */
+ #ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
+ 		if (!after_rejection)
+@@ -225,9 +234,14 @@
+ 		{
+ #ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
+ 			uint8_t wait_be = airtime_window(iface, be, 0);
++#else
++			uint8_t wait_be = be;
++#endif
++#ifdef CONFIG_NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
++			trace_slots = csma_backoff(iface, wait_be);
++			trace_backoff = k_cycle_get_32() - trace_before;
++#else
+ 			csma_backoff(iface, wait_be);
+-#else
+-			csma_backoff(iface, be);
+ #endif
+ 		}
+ #ifdef CONFIG_NET_L2_IEEE802154_CCA_EVENT_RETRY
+@@ -244,7 +258,7 @@
+ 		ret = ieee802154_radio_tx(iface, IEEE802154_TX_MODE_CCA, pkt, frag);
+ #ifdef CONFIG_NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
+ 		c1b_cca_attempt(trace_header, trace_len, trace_frame_len, busy, rejected, be,
+-				trace_start, k_cycle_get_32(), ret);
++				trace_start, k_cycle_get_32(), ret, trace_slots, trace_backoff);
+ #endif
+ #ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
+ 		if (ret == 0 || ret == -ENOMSG) {

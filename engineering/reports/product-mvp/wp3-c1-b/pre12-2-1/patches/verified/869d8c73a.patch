@@ -1,0 +1,198 @@
+From 869d8c73abe55dfb4998366c0817a1b622aa33b1 Mon Sep 17 00:00:00 2001
+From: zwdjoin <zwdjoin@163.com>
+Date: Sun, 27 Dec 2026 22:41:15 +0800
+Subject: [PATCH] Test experimental TIMER and PPI timing and group behavior
+
+---
+ .../NRF52840_PPIGroupTests.cs                 | 31 +++++++
+ .../NRF52840_PPIPropagationTests.cs           | 43 +++++++++
+ .../PeripheralsTests/NRF52840_TimerTests.cs   | 89 +++++++++++++++++++
+ 3 files changed, 163 insertions(+)
+ create mode 100644 src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+ create mode 100644 src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs
+ create mode 100644 src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs
+
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+new file mode 100644
+index 000000000..e9937a69e
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIGroupTests.cs
+@@ -0,0 +1,31 @@
++// This file is licensed under the MIT License.
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Miscellaneous;
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_PPIGroupTests
++    {
++        [Test]
++        public void GroupTasksUpdateChannelEnableRegister()
++        {
++            using(var emulation = new Emulation())
++            {
++                var machine = new Machine();
++                emulation.AddMachine(machine);
++                var ppi = new NRF52840_PPI(machine);
++                machine.SystemBus.Register(ppi, new Antmicro.Renode.Peripherals.Bus.BusRangeRegistration(0x4001f000, 0x1000));
++                ppi.WriteDoubleWord(0x800, 1u << 7);
++                ppi.WriteDoubleWord(0x000, 1);
++                Assert.AreEqual(1u << 7, ppi.ReadDoubleWord(0x500));
++                ppi.WriteDoubleWord(0x004, 1);
++                Assert.AreEqual(0u, ppi.ReadDoubleWord(0x500));
++                ppi.WriteDoubleWord(0x504, 1u << 7);
++                ppi.WriteDoubleWord(0x004, 1);
++                Assert.AreEqual(0u, ppi.ReadDoubleWord(0x500));
++            }
++        }
++    }
++}
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs
+new file mode 100644
+index 000000000..42b8d523a
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_PPIPropagationTests.cs
+@@ -0,0 +1,43 @@
++// This file is licensed under the MIT License.
++using System.Collections.Generic;
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Bus;
++using Antmicro.Renode.Peripherals.Miscellaneous;
++using Antmicro.Renode.Time;
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_PPIPropagationTests
++    {
++        [Test]
++        public void TaskAndForkPropagateOnSamePeripheralTick()
++        {
++            using(var emulation = new Emulation())
++            {
++                var machine = new Machine();
++                emulation.AddMachine(machine);
++                var source = new NRF52840_EGU(machine);
++                var target = new NRF52840_EGU(machine);
++                var ppi = new NRF52840_PPI(machine);
++                var bus = machine.SystemBus;
++                bus.Register(source, new BusRangeRegistration(0x40017000, 0x1000));
++                bus.Register(target, new BusRangeRegistration(0x40018000, 0x1000));
++                bus.Register(ppi, new BusRangeRegistration(0x4001f000, 0x1000));
++                var ticks = new List<ulong>();
++                target.EventTriggered += _ => ticks.Add(machine.ClockSource.CurrentValue.Ticks);
++                ppi.WriteDoubleWord(0x510, 0x4001713c);
++                ppi.WriteDoubleWord(0x514, 0x40018000);
++                ppi.WriteDoubleWord(0x910, 0x40018004);
++                ppi.WriteDoubleWord(0x504, 1);
++                source.WriteDoubleWord(0x03c, 1);
++                emulation.RunFor(TimeInterval.FromNanoseconds(50));
++                Assert.AreEqual(0, ticks.Count);
++                emulation.RunFor(TimeInterval.FromNanoseconds(50));
++                Assert.AreEqual(2, ticks.Count);
++                Assert.AreEqual(ticks[0], ticks[1]);
++            }
++        }
++    }
++}
+diff --git a/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs
+new file mode 100644
+index 000000000..c8fb1cfa4
+--- /dev/null
++++ b/src/Emulator/Peripherals/Test/PeripheralsTests/NRF52840_TimerTests.cs
+@@ -0,0 +1,89 @@
++// This file is licensed under the MIT License.
++// Full license text is available in 'licenses/MIT.txt'.
++using Antmicro.Renode.Core;
++using Antmicro.Renode.Peripherals.Timers;
++using Antmicro.Renode.Time;
++using NUnit.Framework;
++
++namespace Antmicro.Renode.PeripheralsTests
++{
++    [TestFixture]
++    public class NRF52840_TimerTests
++    {
++        [SetUp]
++        public void SetUp()
++        {
++            emulation = new Emulation();
++            var machine = new Machine();
++            emulation.AddMachine(machine);
++            timer = new NRF52840_Timer(machine, 4);
++            timer.WriteDoubleWord(0x508, 3); // 32-bit mode
++        }
++
++        [TearDown]
++        public void TearDown() => emulation.Dispose();
++
++        [Test]
++        public void ShouldShareCounterAcrossCaptureChannelsAfterCompare()
++        {
++            timer.WriteDoubleWord(0x540, 16);
++            timer.WriteDoubleWord(0x544, 48);
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x048, 1);
++            timer.WriteDoubleWord(0x04c, 1);
++            Assert.AreEqual(32u, timer.ReadDoubleWord(0x548));
++            Assert.AreEqual(timer.ReadDoubleWord(0x548), timer.ReadDoubleWord(0x54c));
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
++            emulation.RunFor(TimeInterval.FromMicroseconds(1));
++            timer.WriteDoubleWord(0x04c, 1);
++            Assert.AreEqual(48u, timer.ReadDoubleWord(0x54c));
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x144));
++        }
++
++        [Test]
++        public void ShouldKeepCompareEventLatchedWhenWritingCapture()
++        {
++            timer.WriteDoubleWord(0x540, 16);
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x040, 1);
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
++            Assert.AreEqual(32u, timer.ReadDoubleWord(0x540));
++            timer.WriteDoubleWord(0x140, 0);
++            Assert.AreEqual(0u, timer.ReadDoubleWord(0x140));
++        }
++
++        [Test]
++        public void ShouldApplyCompareStopShortcut()
++        {
++            timer.WriteDoubleWord(0x540, 16);
++            timer.WriteDoubleWord(0x200, 1u << 8);
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(3));
++            timer.WriteDoubleWord(0x048, 1);
++            Assert.AreEqual(16u, timer.ReadDoubleWord(0x548));
++            Assert.AreEqual(1u, timer.ReadDoubleWord(0x140));
++        }
++
++        [Test]
++        public void ShouldResumeAndClearSharedCounter()
++        {
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x004, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(2));
++            timer.WriteDoubleWord(0x048, 1);
++            Assert.AreEqual(32u, timer.ReadDoubleWord(0x548));
++            timer.WriteDoubleWord(0x000, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(1));
++            timer.WriteDoubleWord(0x00c, 1);
++            emulation.RunFor(TimeInterval.FromMicroseconds(1));
++            timer.WriteDoubleWord(0x048, 1);
++            Assert.AreEqual(16u, timer.ReadDoubleWord(0x548));
++        }
++
++        private Emulation emulation;
++        private NRF52840_Timer timer;
++    }
++}
+-- 
+2.50.1 (Apple Git-155)
+
