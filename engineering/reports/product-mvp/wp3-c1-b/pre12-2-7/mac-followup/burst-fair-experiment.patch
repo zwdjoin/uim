@@ -1,0 +1,65 @@
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -107,6 +107,14 @@
+ 	  select a bounded random backoff window. The local airtime budget
+ 	  is a heuristic, not an IEEE fairness guarantee.
+ 
++config NET_L2_IEEE802154_BURST_FAIR
++	bool "Bound local airtime bursts (experimental)"
++	depends on NET_L2_IEEE802154_AIRTIME_FAIR
++	default n
++	help
++	  Defer new channel accesses when recent local transmit airtime
++	  exceeds a small burst allowance. Does not change retry budgets.
++
+ config NET_L2_IEEE802154_CCA_SCHED_RECOVERY
+ 	bool "Bounded recovery of nRF5 unexecuted CCA (experimental)"
+ 	depends on IEEE802154_NRF5_CCA_ERROR_CLASSIFICATION || ZTEST
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -201,6 +201,25 @@
+ }
+ #endif
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_BURST_FAIR
++static void wait_for_local_airtime(struct net_if *iface)
++{
++	struct ieee802154_context *ctx = net_if_l2_data(iface);
++	(void)airtime_window(iface, 0, 0);
++	k_spinlock_key_t key = k_spin_lock(&ctx->airtime_lock);
++	uint32_t debt = ctx->airtime_debt_us;
++	k_spin_unlock(&ctx->airtime_lock, key);
++
++	/* Allow a short burst. At most 100 ms is spent per access.
++	 * Channel access and retransmission budgets remain unchanged.
++	 */
++	if (debt > 8000U && k_can_yield()) {
++		uint32_t delay_ms = MIN(100U, (debt - 8000U + 249U) / 250U);
++		(void)k_sleep(K_MSEC(delay_ms));
++	}
++}
++#endif
++
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ /*
+  * The radio owns the final CCA-to-TX transition. A rejected request is
+@@ -216,7 +235,9 @@
+ 	bool after_rejection = false;
+ #endif
+ 	uint8_t be = CONFIG_NET_L2_IEEE802154_RADIO_CSMA_CA_MIN_BE;
+-#ifdef CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY
++#ifdef CONFIG_NET_L2_IEEE802154_BURST_FAIR
++	wait_for_local_airtime(iface);
++#elif defined(CONFIG_NET_L2_IEEE802154_CONTENTION_MEMORY)
+ 	be = contention_backoff(iface);
+ #endif
+ 
+@@ -232,7 +253,7 @@
+ 		if (!after_rejection)
+ #endif
+ 		{
+-#ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
++#if defined(CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR) && !defined(CONFIG_NET_L2_IEEE802154_BURST_FAIR)
+ 			uint8_t wait_be = airtime_window(iface, be, 0);
+ #else
+ 			uint8_t wait_be = be;

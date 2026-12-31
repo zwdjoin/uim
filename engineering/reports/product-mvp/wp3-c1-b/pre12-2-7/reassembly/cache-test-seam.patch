@@ -1,0 +1,24 @@
+--- a/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c
++++ b/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c
+@@ -279,11 +279,21 @@
+  *  If the reassembly not completed within reassembly timeout discard
+  *  the whole packet.
+  */
++#if defined(CONFIG_ZTEST)
++/* Test seam for forcing an already-running timeout to overlap slot reuse. */
++__weak void c1b_reass_timeout_entered(void)
++{
++}
++#endif
++
+ static void reass_timeout(struct k_work *work)
+ {
+ 	struct k_work_delayable *dwork = k_work_delayable_from_work(work);
+ 	struct frag_cache *fcache = CONTAINER_OF(dwork, struct frag_cache, timer);
+ 
++#if defined(CONFIG_ZTEST)
++	c1b_reass_timeout_entered();
++#endif
+ 	k_mutex_lock(&reass_lock, K_FOREVER);
+ 	/* A cancelled callback may already be running when the slot is reused. */
+ 	if (fcache->used && k_uptime_get() >= fcache->expires_ms) {

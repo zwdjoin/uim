@@ -36,3 +36,7 @@ PRE12.2.6 的 8/8 mixed 1012 唯一缺失为 N3 至 N4、512 B、序号 16，sen
 rx.zip 保存原始 UART、运行结果、配置、运行脚本及本地 ELF 哈希。脚本在原 Mac PR 工作树根目录执行，依赖上轮环境。lifetime.json 由 pre12_2_7_lifetime.py 读取各组目录生成，含逐节点等待、吞吐和交付比例 Jain。历史 Host、RADIO、TEMP、Core 测试沿用上轮记录。本轮没有完整产品构建和 RF、功耗实测。没有 SLA。未证明资源自适应 pacing 有效。下一步定位 1019 未完成路径，补充同帧 ACK 与 CCA 关联、超时竞态、无探针对照和多节点完整回归。禁止依据本实验启用生产配置。
 
 同一 ELF 复跑 recovery 1019 完成，交付 19/20/20/19，新增 1031 为 20/20/20/17。原始未完成保留。首次有效的 1001 至 1030 共 2/30 全交付。
+
+## 后续验证
+
+见 [缓存生命周期](reassembly/CACHE_LIFECYCLE.md) 和 [CCA 与突发实验](mac-followup/CCA_AND_BURST.md)。多节点验收仍为 BLOCKED。

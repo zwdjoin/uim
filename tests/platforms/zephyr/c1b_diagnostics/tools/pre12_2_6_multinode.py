@@ -32,6 +32,9 @@ def validate_profile(profile, config):
     if "-paced" in profile:
         required.extend(f"CONFIG_NET_L2_IEEE802154_{option}=y" for option in (
             "CONTENTION_MEMORY", "AIRTIME_FAIR", "EVENT_AIRTIME_PACING"))
+    if "-burst" in profile:
+        required.extend(f"CONFIG_NET_L2_IEEE802154_{option}=y" for option in (
+            "CONTENTION_MEMORY", "AIRTIME_FAIR", "BURST_FAIR"))
     if "-trace" in profile:
         required.append("CONFIG_IEEE802154_NRF5_REQUEST_TRACE=y")
     if "-priority" in profile:
@@ -41,8 +44,9 @@ def validate_profile(profile, config):
     lines = set(config.read_text().splitlines())
     missing = [line for line in required if line not in lines]
     disabled = {
-        "NET_L2_IEEE802154_CONTENTION_MEMORY": "-paced" in profile,
-        "NET_L2_IEEE802154_AIRTIME_FAIR": "-paced" in profile,
+        "NET_L2_IEEE802154_CONTENTION_MEMORY": "-paced" in profile or "-burst" in profile,
+        "NET_L2_IEEE802154_AIRTIME_FAIR": "-paced" in profile or "-burst" in profile,
+        "NET_L2_IEEE802154_BURST_FAIR": "-burst" in profile,
         "NET_L2_IEEE802154_EVENT_AIRTIME_PACING": "-paced" in profile,
         "NET_L2_IEEE802154_ACCESS_PRIORITY": "-priority" in profile,
         "NET_L2_IEEE802154_PACING_NO_BOOST": "-noboost" in profile,

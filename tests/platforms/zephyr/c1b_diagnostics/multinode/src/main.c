@@ -240,6 +240,10 @@ int main(void)
     extern void c1b_pool_trace_dump(void);
     c1b_pool_trace_dump();
 #endif
+#ifdef C1B_CCA_ATTEMPTS
+    extern void c1b_cca_attempt_dump(void);
+    c1b_cca_attempt_dump();
+#endif
 #ifdef C1B_TX_FRAME_TRACE
     extern void c1b_tx_frame_trace_dump(void);
     c1b_tx_frame_trace_dump();

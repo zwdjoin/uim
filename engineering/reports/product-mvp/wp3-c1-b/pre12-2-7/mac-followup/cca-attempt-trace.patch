@@ -1,0 +1,55 @@
+--- a/subsys/net/l2/ieee802154/Kconfig.radio
++++ b/subsys/net/l2/ieee802154/Kconfig.radio
+@@ -2,6 +2,13 @@
+ # SPDX-License-Identifier: Apache-2.0
+ 
+ menu "IEEE 802.15.4 Radio"
++
++config NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
++	bool "C1B experimental per-attempt trace"
++	default n
++	help
++	  Enable the test application observation hook for combined CCA attempts.
++
+ 
+ config NET_L2_IEEE802154_RADIO_DFLT_TX_POWER
+ 	int "Default radio transmission power"
+--- a/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
++++ b/subsys/net/l2/ieee802154/ieee802154_radio_csma_ca.c
+@@ -186,6 +186,17 @@
+ }
+ #endif
+ 
++#ifdef CONFIG_NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
++__weak void c1b_cca_attempt(const uint8_t *header, size_t header_len, size_t frame_len,
++			   unsigned int busy, unsigned int rejected, unsigned int be,
++			   uint32_t start, uint32_t end, int result)
++{
++	ARG_UNUSED(header); ARG_UNUSED(header_len); ARG_UNUSED(frame_len);
++	ARG_UNUSED(busy); ARG_UNUSED(rejected); ARG_UNUSED(be);
++	ARG_UNUSED(start); ARG_UNUSED(end); ARG_UNUSED(result);
++}
++#endif
++
+ #ifdef CONFIG_NET_L2_IEEE802154_COMBINED_CCA
+ /*
+  * The radio owns the final CCA-to-TX transition. A rejected request is
+@@ -223,7 +234,18 @@
+ 		after_rejection = false;
+ #endif
+ 		*ack_required = ieee802154_prepare_for_ack(iface, pkt, frag);
++#ifdef CONFIG_NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
++		uint8_t trace_header[16];
++		size_t trace_len = MIN(frag->len, sizeof(trace_header));
++		size_t trace_frame_len = frag->len;
++		memcpy(trace_header, frag->data, trace_len);
++		uint32_t trace_start = k_cycle_get_32();
++#endif
+ 		ret = ieee802154_radio_tx(iface, IEEE802154_TX_MODE_CCA, pkt, frag);
++#ifdef CONFIG_NET_L2_IEEE802154_C1B_ATTEMPT_TRACE
++		c1b_cca_attempt(trace_header, trace_len, trace_frame_len, busy, rejected, be,
++				trace_start, k_cycle_get_32(), ret);
++#endif
+ #ifdef CONFIG_NET_L2_IEEE802154_AIRTIME_FAIR
+ 		if (ret == 0 || ret == -ENOMSG) {
+ 			/* 250 kbit/s PHY approximation, including PHY/FCS and ACK. */

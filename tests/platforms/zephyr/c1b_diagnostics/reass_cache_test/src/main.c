@@ -86,3 +86,75 @@ ZTEST(reass_cache, test_peer_isolation)
     zassert_equal(k_mem_slab_num_free_get(rx), CONFIG_NET_PKT_RX_COUNT);
 }
 ZTEST_SUITE(reass_cache, NULL, NULL, NULL, expire_entries, NULL);
+
+/* Force cancellation while a delayed callback is already running. */
+static K_SEM_DEFINE(timeout_entered, 0, 1);
+static K_SEM_DEFINE(timeout_release, 0, 1);
+static K_SEM_DEFINE(timeout_finished, 0, 1);
+static struct k_work_delayable gated_timeout;
+
+static void gated_timeout_handler(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    k_sem_give(&timeout_entered);
+    k_sem_take(&timeout_release, K_FOREVER);
+    k_sem_give(&timeout_finished);
+}
+
+ZTEST(reass_cache, test_cancel_running_timeout)
+{
+    struct k_work_sync sync;
+    k_work_init_delayable(&gated_timeout, gated_timeout_handler);
+    zassert_true(k_work_reschedule(&gated_timeout, K_NO_WAIT) >= 0);
+    zassert_ok(k_sem_take(&timeout_entered, K_SECONDS(2)));
+    int state = k_work_cancel_delayable(&gated_timeout);
+    printk("C1B_CANCEL_RUNNING state=%d\n", state);
+    zassert_true(state & K_WORK_RUNNING);
+    zassert_not_equal(k_sem_take(&timeout_finished, K_NO_WAIT), 0);
+    k_sem_give(&timeout_release);
+    zassert_ok(k_sem_take(&timeout_finished, K_SECONDS(2)));
+    k_work_cancel_delayable_sync(&gated_timeout, &sync);
+}
+
+/* Hold the actual reassembly timeout before it takes the cache lock. */
+static atomic_t gate_reass_timeout;
+static K_SEM_DEFINE(reass_entered, 0, 1);
+static K_SEM_DEFINE(reass_release, 0, 1);
+static K_SEM_DEFINE(reass_drained, 0, 1);
+
+void c1b_reass_timeout_entered(void)
+{
+    if (atomic_cas(&gate_reass_timeout, 1, 0)) {
+        k_sem_give(&reass_entered);
+        k_sem_take(&reass_release, K_FOREVER);
+    }
+}
+
+static void reass_queue_barrier(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    k_sem_give(&reass_drained);
+}
+
+ZTEST(reass_cache, test_timeout_overlaps_slot_reuse)
+{
+    static struct k_work barrier;
+    atomic_set(&gate_reass_timeout, 1);
+    zassert_equal(ieee802154_6lo_reassemble(peer_fragment(0, true)), NET_OK);
+    zassert_ok(k_sem_take(&reass_entered,
+        K_SECONDS(CONFIG_NET_L2_IEEE802154_REASSEMBLY_TIMEOUT + 3)));
+
+    /* Complete and reuse the same slot while its old timeout is running. */
+    struct net_pkt *pkt = peer_fragment(0, false);
+    zassert_equal(ieee802154_6lo_reassemble(pkt), NET_CONTINUE);
+    net_pkt_unref(pkt);
+    zassert_equal(ieee802154_6lo_reassemble(peer_fragment(0, true)), NET_OK);
+    k_sem_give(&reass_release);
+    k_work_init(&barrier, reass_queue_barrier);
+    zassert_true(k_work_submit(&barrier) >= 0);
+    zassert_ok(k_sem_take(&reass_drained, K_SECONDS(2)));
+
+    pkt = peer_fragment(0, false);
+    zassert_equal(ieee802154_6lo_reassemble(pkt), NET_CONTINUE);
+    net_pkt_unref(pkt);
+}

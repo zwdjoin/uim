@@ -1,0 +1,90 @@
+--- a/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c
++++ b/subsys/net/l2/ieee802154/ieee802154_6lo_fragment.c
+@@ -46,9 +46,13 @@
+ 	uint16_t size;		       /* Datagram size */
+ 	uint16_t tag;		       /* Datagram tag */
+ 	bool used;
++	bool timer_initialized;
++	int64_t expires_ms;
+ };
+ 
+ static struct frag_cache cache[REASS_CACHE_SIZE];
++/* RX processing and the system workqueue share cache entries. */
++K_MUTEX_DEFINE(reass_lock);
+ 
+ /**
+  *  RFC 4944, section 5.3
+@@ -280,14 +284,18 @@
+ 	struct k_work_delayable *dwork = k_work_delayable_from_work(work);
+ 	struct frag_cache *fcache = CONTAINER_OF(dwork, struct frag_cache, timer);
+ 
+-	if (fcache->pkt) {
+-		net_pkt_unref(fcache->pkt);
+-	}
+-
+-	fcache->pkt = NULL;
+-	fcache->size = 0U;
+-	fcache->tag = 0U;
+-	fcache->used = false;
++	k_mutex_lock(&reass_lock, K_FOREVER);
++	/* A cancelled callback may already be running when the slot is reused. */
++	if (fcache->used && k_uptime_get() >= fcache->expires_ms) {
++		if (fcache->pkt) {
++			net_pkt_unref(fcache->pkt);
++		}
++		fcache->pkt = NULL;
++		fcache->size = 0U;
++		fcache->tag = 0U;
++		fcache->used = false;
++	}
++	k_mutex_unlock(&reass_lock);
+ }
+ 
+ /* The incoming link address can point into the frame headroom. */
+@@ -321,7 +329,13 @@
+ 		cache[i].tag = tag;
+ 		cache[i].used = true;
+ 
+-		k_work_init_delayable(&cache[i].timer, reass_timeout);
++		/* Never reinitialize work that could still be running. */
++		if (!cache[i].timer_initialized) {
++			k_work_init_delayable(&cache[i].timer, reass_timeout);
++			cache[i].timer_initialized = true;
++		}
++		cache[i].expires_ms = k_uptime_get() +
++			(int64_t)CONFIG_NET_L2_IEEE802154_REASSEMBLY_TIMEOUT * 1000;
+ 		k_work_reschedule(&cache[i].timer, FRAG_REASSEMBLY_TIMEOUT);
+ 		return &cache[i];
+ 	}
+@@ -522,12 +536,14 @@
+ 	 */
+ 	pkt->buffer = NULL;
+ 
++	k_mutex_lock(&reass_lock, K_FOREVER);
+ 	fcache = get_reass_cache(pkt, size, tag);
+ 	if (!fcache) {
+ 		fcache = set_reass_cache(pkt, size, tag);
+ 		if (!fcache) {
+ 			NET_ERR("Could not get a cache entry");
+ 			pkt->buffer = frag;
++			k_mutex_unlock(&reass_lock);
+ 			return NET_DROP;
+ 		}
+ 
+@@ -549,6 +565,7 @@
+ 		}
+ 
+ 		clear_reass_cache(fcache);
++		k_mutex_unlock(&reass_lock);
+ 
+ 		if (!fragment_packet_valid(pkt)) {
+ 			NET_ERR("Invalid fragmented packet");
+@@ -572,6 +589,8 @@
+ 
+ 		return NET_CONTINUE;
+ 	}
++
++	k_mutex_unlock(&reass_lock);
+ 
+ 	/* Unref Rx part of original packet */
+ 	if (!first_frag) {
